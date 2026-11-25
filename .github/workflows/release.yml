@@ -16,6 +16,7 @@ on:
           - all
           - macos
           - windows
+          - linux
       publish:
         description: "Create the GitHub release (off: build artifacts only)"
         required: false
@@ -92,10 +93,36 @@ jobs:
             DevConnectManageTool-Windows-v${{ inputs.version_name }}.zip
             DevConnectManageTool-Windows-v${{ inputs.version_name }}.msix
 
+  build-linux:
+    name: Build Linux
+    if: inputs.platform == 'all' || inputs.platform == 'linux'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          channel: stable
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter build linux --release
+      # The binary only runs next to its lib/ and data/, so ship the bundle.
+      - name: Archive bundle
+        env:
+          VERSION: ${{ inputs.version_name }}
+        run: |
+          tar -C build/linux/x64/release/bundle -czf \
+            "DevConnectManageTool-Linux-v$VERSION-x64.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DevConnect-linux-${{ inputs.version_name }}
+          path: DevConnectManageTool-Linux-v${{ inputs.version_name }}-x64.tar.gz
+
   release-github:
     name: Create GitHub Release
-    needs: [build-macos, build-windows]
-    if: always() && inputs.publish && (needs.build-macos.result == 'success' || needs.build-windows.result == 'success')
+    needs: [build-macos, build-windows, build-linux]
+    if: always() && inputs.publish && (needs.build-macos.result == 'success' || needs.build-windows.result == 'success' || needs.build-linux.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -112,4 +139,5 @@ jobs:
           files: |
             artifacts/**/*.zip
             artifacts/**/*.msix
+            artifacts/**/*.tar.gz
           generate_release_notes: true
