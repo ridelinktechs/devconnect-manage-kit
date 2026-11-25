@@ -19,5 +19,10 @@ let package = Package(
             dependencies: ["DevConnectSignals"],
             path: "client_sdks/devconnect-ios/Sources/DevConnect"
         ),
+        .testTarget(
+            name: "DevConnectTests",
+            dependencies: ["DevConnect", "DevConnectSignals"],
+            path: "client_sdks/devconnect-ios/Tests/DevConnectTests"
+        ),
     ]
 )
