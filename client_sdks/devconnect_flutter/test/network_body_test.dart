@@ -46,8 +46,8 @@ void main() {
   setUp(() => DevConnectClient.queuedMessages.clear());
 
   test(
-      'HttpOverrides reports text whole, images as data URLs, streams and '
-      'binary by their size, and the start of an untyped body', () async {
+      'HttpOverrides reports text up to 256 KB, images as data URLs, streams '
+      'and binary by their size, and an untyped body as text', () async {
     // A ~3 MB JSON API response.
     final big =
         utf8.encode('[${List.filled(250000, '"0123456789"').join(',')}]');
@@ -99,19 +99,21 @@ void main() {
     }, DevConnectHttpOverrides());
 
     final reports = _sent('client:network:request_complete');
-    expect(reports.first['responseBody'], utf8.decode(big));
+    final cut = utf8.decode(big).substring(0, 256 * 1024);
+    expect(reports.first['responseBody'], cut);
+    expect(reports.first['bodyTruncated'], isTrue);
     expect(reports.skip(1).map((r) => r['responseBody']), [
       '<event stream, 10 bytes>',
       'data:image/gif;base64,${base64Encode(utf8.encode('GIF89a'))}',
-      '1000 bytes', // the desktop shows `N bytes` as a binary body
+      '<1000 bytes>', // the desktop shows `<N bytes>` as a binary body
       {'ok': true},
       {'ok': true},
     ]);
-    final untyped = reports[4]['requestBody'] as String;
-    expect(untyped, startsWith('["0123456789","0123456789"'));
-    expect(untyped, endsWith('…[truncated, ${big.length} bytes]'));
-    expect(untyped.length, lessThan((1 << 20) + 40));
-    expect(reports.last['requestBody'], utf8.decode(big));
+    // A cut request body can't be replayed from the desktop's copy.
+    expect(reports.first['bodyReplayable'], isTrue);
+    expect(reports[4]['requestBody'], cut);
+    expect(reports[4]['bodyReplayable'], isFalse);
+    expect(reports.last['requestBody'], cut);
   });
 
   test('Dio reports raw bytes by their size and JSON lists as JSON', () {
@@ -127,11 +129,11 @@ void main() {
         _DioResponse(list, jsonDecode('[1, {"id": 2}]')), _DioHandler());
 
     expect(_sent('client:network:request_start').first['requestBody'],
-        '3145728 bytes');
+        '<3145728 bytes>');
     final reports = _sent('client:network:request_complete');
-    expect(reports[0]['requestBody'], '3145728 bytes');
-    expect(reports[0]['responseBody'], '5242880 bytes');
-    expect(reports[1]['responseBody'], '7 bytes');
+    expect(reports[0]['requestBody'], '<3145728 bytes>');
+    expect(reports[0]['responseBody'], '<5242880 bytes>');
+    expect(reports[1]['responseBody'], '<7 bytes>');
     expect(reports[2]['responseBody'], [
       1,
       {'id': 2},

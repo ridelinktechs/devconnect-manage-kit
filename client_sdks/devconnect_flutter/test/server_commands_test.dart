@@ -26,8 +26,11 @@ void main() {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     final connected = Completer<WebSocket>();
-    server.listen((request) async =>
-        connected.complete(await WebSocketTransformer.upgrade(request)));
+    server.listen((request) async {
+      final socket = await WebSocketTransformer.upgrade(request);
+      socket.add(jsonEncode({'type': 'server:hello', 'payload': {}}));
+      connected.complete(socket);
+    });
     final client = await DevConnectClient.init(
       appName: 'test',
       host: '127.0.0.1',

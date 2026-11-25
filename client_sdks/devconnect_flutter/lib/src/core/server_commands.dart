@@ -1,13 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 
 import '../storage_adapter.dart';
 
 /// Reads / writes / deletes / clears a registered storage, then sends its
-/// contents back.
-Future<void> handleStorageCommand(
+/// contents back. Null when done, else why not (`no_handler`, `error: …`).
+Future<String?> handleStorageCommand(
     Map<String, DevConnectStorageAdapter> storages,
     void Function(String type, Map<String, dynamic> payload) send,
     String type,
@@ -19,6 +16,8 @@ Future<void> handleStorageCommand(
           if (storages[storageType] case final adapter?)
             MapEntry(storageType, adapter),
         ];
+  if (targets.isEmpty) return 'no_handler';
+  String? failure;
   for (final MapEntry(key: name, value: adapter) in targets) {
     try {
       final key = p['key'] as String? ?? '';
@@ -33,10 +32,12 @@ Future<void> handleStorageCommand(
       send('client:storage:all_data',
           {'storageType': name, 'entries': await adapter.getAll()});
     } catch (e) {
+      failure ??= 'error: $e';
       send('client:storage:all_data',
           {'storageType': name, 'entries': {}, 'error': e.toString()});
     }
   }
+  return failure;
 }
 
 /// Delivers [url] the way the engine delivers a deep link, so the app's
@@ -48,32 +49,6 @@ void openUrl(String url) {
         MethodCall('pushRouteInformation', {'location': url, 'state': null})),
     (_) {},
   );
-}
-
-/// Sends a captured request again through `HttpClient`, which
-/// `DevConnectHttpOverrides` intercepts, so the replay shows up too.
-Future<void> replayRequest(Map<String, dynamic> p) async {
-  final url = Uri.tryParse(p['url'] as String? ?? '');
-  if (url == null) return;
-  final method = (p['method'] as String? ?? 'GET').toUpperCase();
-  final client = HttpClient();
-  try {
-    final request = await client.openUrl(method, url);
-    (p['headers'] as Map?)?.forEach((k, v) {
-      if ('$k'.toLowerCase() != 'content-length') {
-        request.headers.set('$k', '$v');
-      }
-    });
-    final body = p['body'];
-    if (body != null && method != 'GET' && method != 'HEAD') {
-      request.write(body is String ? body : jsonEncode(body));
-    }
-    await (await request.close()).drain<void>();
-  } catch (_) {
-    // Reported like any other failed request.
-  } finally {
-    client.close();
-  }
 }
 
 /// Rows past this are left out of a query result, which says `truncated`.

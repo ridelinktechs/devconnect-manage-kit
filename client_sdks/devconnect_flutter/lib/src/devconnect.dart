@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'devconnect_client.dart';
 import 'core/devconnect_setup.dart';
+import 'plugins/error_monitor.dart' as error_monitor;
 import 'storage_adapter.dart';
 import 'interceptors/network/dio_interceptor.dart';
 import 'interceptors/network/getx_interceptor.dart';
@@ -28,25 +29,28 @@ import 'interceptors/state/provider/provider_tree_walker.dart' as provider_helpe
 import 'interceptors/network/graphql/devconnect_link.dart' as graphql_helper;
 import 'interceptors/network/websocket/devconnect_websocket.dart' as ws_helper;
 import 'interceptors/network/mock_server_interceptor.dart' as mock_helper;
+import 'interceptors/network/grpc/devconnect_grpc.dart' as grpc_helper;
 
 /// DevConnect Flutter SDK - Main entry point.
 ///
 /// ## Minimal setup (captures ALL HTTP + ALL developer logs):
 /// ```dart
-/// void main() {
-///   DevConnect.runApp(
+/// void main() async {
+///   await DevConnect.initAndRunApp(
 ///     appName: 'MyApp',
-///     app: const MyApp(),
+///     runApp: () async => runApp(const MyApp()),
 ///   );
 /// }
 /// ```
 ///
-/// ## Or manual setup:
+/// ## Or manual setup (init and runApp in the same zone):
 /// ```dart
-/// void main() async {
-///   await DevConnect.init(appName: 'MyApp');
-///   HttpOverrides.global = DevConnect.httpOverrides();
-///   DevConnect.runZoned(() => runApp(const MyApp()));
+/// void main() {
+///   DevConnect.runZoned(() async {
+///     await DevConnect.init(appName: 'MyApp');
+///     HttpOverrides.global = DevConnect.httpOverrides();
+///     runApp(const MyApp());
+///   });
 /// }
 /// ```
 class DevConnect {
@@ -54,12 +58,24 @@ class DevConnect {
 
   static DevConnectClient get client => DevConnectClient.instance;
   static DevConnectClient? get clientSafe => DevConnectClient.instanceSafe;
-  static bool _initialized = false;
   static Future<void>? _initFuture;
 
-  /// Safe no-op guard for release builds.
-  /// Returns true if SDK is active (debug + initialized).
-  static bool get _active => kDebugMode && _initialized && clientSafe != null;
+  /// True if the SDK is on and its client exists.
+  static bool get _active => DevConnectClient.enabled && clientSafe != null;
+
+  /// Registrations made before the client exists, applied once it does.
+  static final _pending = <void Function(DevConnectClient client)>[];
+
+  static void _whenReady(void Function(DevConnectClient client) apply) {
+    if (!DevConnectClient.enabled) return;
+    final client = clientSafe;
+    client == null ? _pending.add(apply) : apply(client);
+  }
+
+  /// Whether to run at all: [enabled] (default true), and only in debug
+  /// builds unless [allowInRelease].
+  static bool _shouldRun(bool? enabled, bool allowInRelease) =>
+      (enabled ?? true) && (kDebugMode || allowInRelease);
 
   /// One-line setup that wraps your runApp call.
   ///
@@ -74,9 +90,13 @@ class DevConnect {
   ///
   /// This single call:
   /// - Connects to DevConnect desktop
-  /// - Intercepts ALL HTTP (http, Dio, Chopper, GraphQL, Firebase, OAuth2...)
+  /// - Intercepts ALL HTTP (http, Dio, Chopper, GraphQL, OAuth2...)
   /// - Captures print(), debugPrint(), log() from dart:developer
   /// - Does NOT capture framework/system logs, only YOUR code's print statements
+  ///
+  /// It runs [runApp] inside its log zone; put the app's own setup
+  /// (Firebase, prefs…) in [runApp] too. Errors thrown by [runApp] reach
+  /// the caller. The other parameters are those of [init].
   static Future<void> initAndRunApp({
     required String appName,
     required Future<void> Function() runApp,
@@ -86,6 +106,10 @@ class DevConnect {
     int port = 9090,
     bool auto_ = true,
     bool? enabled,
+    bool allowInRelease = false,
+    String? pairingCode,
+    int maxBodyBytes = 256 * 1024,
+    int breakpointTimeoutMs = 60000,
     bool autoInterceptHttp = true,
     bool autoInterceptLogs = true,
     /// Auto-start performance monitoring (default: true)
@@ -98,48 +122,57 @@ class DevConnect {
     bool autoError = true,
   }) async {
     // Production kill-switch: completely no-op in release builds.
-    if (!(enabled ?? kDebugMode)) {
+    if (!_shouldRun(enabled, allowInRelease)) {
+      DevConnectClient.enabled = false;
       WidgetsFlutterBinding.ensureInitialized();
       await runApp();
       return;
     }
+    DevConnectClient.enabled = true;
 
-    // When autoInterceptLogs is true, EVERYTHING runs inside runZoned:
-    //   ensureInitialized → monitors → init → runApp
-    //   This ensures print() is captured AND no zone mismatch.
-    //
-    // IMPORTANT: Do NOT call WidgetsFlutterBinding.ensureInitialized()
-    // before initAndRunApp. Put ALL your init (Firebase, prefs, etc.)
-    // inside the runApp callback.
     Future<void> start() async {
       WidgetsFlutterBinding.ensureInitialized();
-      await initAndRun(
-        autoPerformance: autoPerformance,
-        autoMemoryLeak: autoMemoryLeak,
-        autoBenchmark: autoBenchmark,
-        autoError: autoError,
+      if (autoError) error_monitor.startErrorMonitor();
+      await init(
         appName: appName,
         appVersion: appVersion,
         versionCode: versionCode,
         host: host,
         port: port,
         auto_: auto_,
-        autoInterceptHttp: autoInterceptHttp,
-        runApp: runApp,
+        allowInRelease: allowInRelease,
+        pairingCode: pairingCode,
+        maxBodyBytes: maxBodyBytes,
+        breakpointTimeoutMs: breakpointTimeoutMs,
+        autoPerformance: autoPerformance,
+        autoMemoryLeak: autoMemoryLeak,
+        autoBenchmark: autoBenchmark,
       );
+      // Intercept ALL HTTP traffic globally
+      if (autoInterceptHttp) {
+        HttpOverrides.global = DevConnectHttpOverrides();
+      }
+      await runApp();
     }
 
-    if (autoInterceptLogs) {
-      DevConnectLogInterceptor.runZoned(start);
-    } else {
-      await start();
-    }
+    await (autoInterceptLogs ? DevConnectLogInterceptor.runZoned(start) : start());
   }
 
   /// Initialize DevConnect and connect to desktop app.
   ///
-  /// [host] - Desktop IP. Leave null for auto-detect.
+  /// [host] - Desktop IP. Leave null for auto-detect; an explicit host is
+  /// never replaced by discovery.
   /// [auto_] - Auto-detect host if [host] is null (default: true).
+  /// [enabled] - false turns DevConnect off (pass `kDebugMode` to be explicit).
+  /// [allowInRelease] - let it run in profile and release builds too; it
+  /// stays off there otherwise, whatever [enabled] says.
+  /// [pairingCode] - the desktop's code (Settings › Connection), for
+  /// devices that reach it over Wi-Fi: the app then talks only to a desktop
+  /// that proves it knows the code. Without one, a Wi-Fi desktop can't run
+  /// commands and sees credentials masked.
+  /// [maxBodyBytes] - text bodies past this are cut (`bodyTruncated`).
+  /// [breakpointTimeoutMs] - how long a request waits at a desktop
+  /// breakpoint before it goes on unchanged.
   static Future<void> init({
     required String appName,
     String appVersion = '1.0.0',
@@ -149,34 +182,55 @@ class DevConnect {
     String platform = 'flutter',
     bool auto_ = true,
     bool? enabled,
+    bool allowInRelease = false,
+    String? pairingCode,
+    int maxBodyBytes = 256 * 1024,
+    int breakpointTimeoutMs = 60000,
     /// Auto-start performance monitoring (default: true)
     bool autoPerformance = true,
     /// Auto-start memory leak detection (default: true)
     bool autoMemoryLeak = true,
     /// Auto-start app benchmark (default: true)
     bool autoBenchmark = true,
-  }) async {
+  }) {
     // Production kill-switch: no-op in release builds by default.
-    if (!(enabled ?? kDebugMode) || _initialized) return;
-    _initialized = true;
-    _initFuture ??= doInit(
-      appName: appName,
-      appVersion: appVersion,
-      versionCode: versionCode,
-      host: host,
-      port: port,
-      platform: platform,
-      auto_: auto_,
-      autoPerformance: autoPerformance,
-      autoMemoryLeak: autoMemoryLeak,
-      autoBenchmark: autoBenchmark,
-    );
-    return _initFuture;
+    if (!_shouldRun(enabled, allowInRelease)) {
+      DevConnectClient.enabled = false;
+      _pending.clear();
+      return Future.value();
+    }
+    return _initFuture ??= () async {
+      DevConnectClient.enabled = true;
+      DevConnectClient.maxBodyBytes = maxBodyBytes;
+      DevConnectClient.breakpointTimeoutMs = breakpointTimeoutMs;
+      // The monitors and the client use the binding: init may come first in main.
+      WidgetsFlutterBinding.ensureInitialized();
+      final client = await DevConnectClient.init(
+        host: host,
+        port: port,
+        appName: appName,
+        appVersion: appVersion,
+        versionCode: versionCode,
+        platform: platform,
+        auto_: auto_,
+        pairingCode: pairingCode,
+      );
+      for (final apply in _pending) {
+        apply(client);
+      }
+      _pending.clear();
+      startPlugins(
+        autoPerformance: autoPerformance,
+        autoMemoryLeak: autoMemoryLeak,
+        autoBenchmark: autoBenchmark,
+      );
+    }();
   }
 
   /// Run a callback in a Zone that captures print() and debugPrint().
   ///
   /// Only captures developer-placed print statements, NOT framework logs.
+  /// Runs [body] as is while DevConnect is off.
   ///
   /// ```dart
   /// DevConnect.runZoned(() {
@@ -184,6 +238,7 @@ class DevConnect {
   /// });
   /// ```
   static R runZoned<R>(R Function() body) {
+    if (!DevConnectClient.enabled) return body();
     return DevConnectLogInterceptor.runZoned(body);
   }
 
@@ -198,36 +253,36 @@ class DevConnect {
   /// ```dart
   /// HttpOverrides.global = DevConnect.httpOverrides();
   /// ```
-  static DevConnectHttpOverrides httpOverrides() {
-    return DevConnectHttpOverrides();
-  }
+  static DevConnectHttpOverrides httpOverrides() =>
+      DevConnectHttpOverrides();
 
   /// Dio-specific interceptor for granular control.
   ///
   /// Use this if you want to intercept only specific Dio instances
   /// instead of all HTTP globally. Pass Dio's `Response.new` as
-  /// [responseFactory] to let desktop mock rules answer requests.
+  /// [responseFactory] to let desktop mock rules answer requests, and
+  /// `DioException.new` as [errorFactory] so a breakpoint can abort one.
   ///
   /// ```dart
-  /// final dc = DevConnect.dioInterceptor(responseFactory: Response.new);
+  /// final dc = DevConnect.dioInterceptor(
+  ///     responseFactory: Response.new, errorFactory: DioException.new);
   /// dio.interceptors.add(InterceptorsWrapper(
   ///     onRequest: dc.onRequest, onResponse: dc.onResponse, onError: dc.onError));
   /// ```
-  static DevConnectDioInterceptor dioInterceptor({Function? responseFactory}) {
-    return DevConnectDioInterceptor(responseFactory: responseFactory);
-  }
+  static DevConnectDioInterceptor dioInterceptor(
+          {Function? responseFactory, Function? errorFactory}) =>
+      DevConnectDioInterceptor(
+          responseFactory: responseFactory, errorFactory: errorFactory);
 
   // ---- Navigation ----
 
-  static DevConnectNavigationObserver navigationObserver() {
-    return DevConnectNavigationObserver();
-  }
+  static DevConnectNavigationObserver navigationObserver() =>
+      DevConnectNavigationObserver();
 
   // ---- Logging ----
 
-  static DevConnectLogger logger([String? tag]) {
-    return DevConnectLogger(tag: tag);
-  }
+  static DevConnectLogger logger([String? tag]) =>
+      DevConnectLogger(tag: tag);
 
   static void log(String message,
       {String? tag, Map<String, dynamic>? metadata}) {
@@ -261,18 +316,16 @@ class DevConnect {
   /// ```dart
   /// httpClient.addRequestModifier(DevConnect.getConnectModifier());
   /// ```
-  static dynamic Function(dynamic) getConnectModifier() {
-    return DevConnectGetConnectInterceptor().requestModifier();
-  }
+  static dynamic Function(dynamic) getConnectModifier() =>
+      DevConnectGetConnectInterceptor().requestModifier();
 
   /// GetConnect response modifier that captures HTTP responses.
   ///
   /// ```dart
   /// httpClient.addResponseModifier(DevConnect.getConnectResponseModifier());
   /// ```
-  static dynamic Function(dynamic, dynamic) getConnectResponseModifier() {
-    return DevConnectGetConnectInterceptor().responseModifier();
-  }
+  static dynamic Function(dynamic, dynamic) getConnectResponseModifier() =>
+      DevConnectGetConnectInterceptor().responseModifier();
 
   /// Returns a GetConnect interceptor instance for full control.
   ///
@@ -281,19 +334,16 @@ class DevConnect {
   /// httpClient.addRequestModifier(interceptor.requestModifier());
   /// httpClient.addResponseModifier(interceptor.responseModifier());
   /// ```
-  static DevConnectGetConnectInterceptor getConnectInterceptor() {
-    return DevConnectGetConnectInterceptor();
-  }
+  static DevConnectGetConnectInterceptor getConnectInterceptor() =>
+      DevConnectGetConnectInterceptor();
 
   // ---- Storage ----
 
-  static DevConnectStorage sharedPreferencesReporter() {
-    return const DevConnectStorage(storageType: 'shared_preferences');
-  }
+  static DevConnectStorage sharedPreferencesReporter() =>
+      const DevConnectStorage(storageType: 'shared_preferences');
 
-  static DevConnectStorage hiveReporter() {
-    return const DevConnectStorage(storageType: 'hive');
-  }
+  static DevConnectStorage hiveReporter() =>
+      const DevConnectStorage(storageType: 'hive');
 
   /// Reporter for Realm database operations.
   ///
@@ -303,29 +353,24 @@ class DevConnect {
   /// reporter.reportRead('User', results);
   /// reporter.reportDelete('User');
   /// ```
-  static DevConnectStorage realmReporter() {
-    return const DevConnectStorage(storageType: 'realm');
-  }
+  static DevConnectStorage realmReporter() =>
+      const DevConnectStorage(storageType: 'realm');
 
   /// Reporter for ObjectBox database operations.
-  static DevConnectStorage objectBoxReporter() {
-    return const DevConnectStorage(storageType: 'objectbox');
-  }
+  static DevConnectStorage objectBoxReporter() =>
+      const DevConnectStorage(storageType: 'objectbox');
 
   /// Reporter for Floor database operations (ORM on SQLite).
-  static DevConnectStorage floorReporter() {
-    return const DevConnectStorage(storageType: 'floor');
-  }
+  static DevConnectStorage floorReporter() =>
+      const DevConnectStorage(storageType: 'floor');
 
   /// Reporter for Sembast NoSQL database operations.
-  static DevConnectStorage sembastReporter() {
-    return const DevConnectStorage(storageType: 'sembast');
-  }
+  static DevConnectStorage sembastReporter() =>
+      const DevConnectStorage(storageType: 'sembast');
 
   /// Reporter for sqflite database operations.
-  static DevConnectStorage sqfliteReporter() {
-    return const DevConnectStorage(storageType: 'sqflite');
-  }
+  static DevConnectStorage sqfliteReporter() =>
+      const DevConnectStorage(storageType: 'sqflite');
 
   /// Reporter for flutter_secure_storage read/write/delete operations.
   ///
@@ -337,11 +382,9 @@ class DevConnect {
   /// reporter.reportRead('token', value: token);
   /// reporter.reportDelete('token');
   /// ```
-  static DevConnectSecureStorageReporter secureStorageReporter({
-    bool maskValues = true,
-  }) {
-    return DevConnectSecureStorageReporter(maskValues: maskValues);
-  }
+  static DevConnectSecureStorageReporter secureStorageReporter(
+          {bool maskValues = true}) =>
+      DevConnectSecureStorageReporter(maskValues: maskValues);
 
   /// Reporter for MMKV key-value storage operations.
   ///
@@ -351,9 +394,8 @@ class DevConnect {
   /// reporter.reportRead('username', value: username);
   /// reporter.reportDelete('username');
   /// ```
-  static DevConnectMmkvReporter mmkvReporter({String? mmkvId}) {
-    return DevConnectMmkvReporter(mmkvId: mmkvId);
-  }
+  static DevConnectMmkvReporter mmkvReporter({String? mmkvId}) =>
+      DevConnectMmkvReporter(mmkvId: mmkvId);
 
   // ---- Database ----
 
@@ -363,21 +405,16 @@ class DevConnect {
   /// final reporter = DevConnect.driftReporter();
   /// reporter.reportQuery(sql: 'SELECT * FROM users', duration: elapsed);
   /// ```
-  static DevConnectDriftReporter driftReporter() {
-    return DevConnectDriftReporter();
-  }
+  static DevConnectDriftReporter driftReporter() =>
+      DevConnectDriftReporter();
 
-  /// Wraps a Drift QueryExecutor to automatically report all SQL queries.
-  ///
-  /// ```dart
-  /// @DriftDatabase(tables: [Todos])
-  /// class AppDatabase extends _$AppDatabase {
-  ///   AppDatabase(QueryExecutor e) : super(DevConnect.driftQueryExecutor(e));
-  /// }
-  /// ```
-  static DevConnectDriftExecutor driftQueryExecutor(dynamic innerExecutor) {
-    return DevConnectDriftExecutor(innerExecutor);
-  }
+  /// Not a drift `QueryExecutor` (this package doesn't depend on drift), so
+  /// a database can't run on it. Report drift's statements with a drift
+  /// `QueryInterceptor` that calls [driftReporter] (README › Database).
+  @Deprecated('Not a drift QueryExecutor. Use a drift QueryInterceptor that '
+      'calls DevConnect.driftReporter() (README › Database).')
+  static DevConnectDriftExecutor driftQueryExecutor(dynamic innerExecutor) =>
+      DevConnectDriftExecutor(innerExecutor);
 
   /// Reporter for Isar database operations.
   ///
@@ -387,9 +424,8 @@ class DevConnect {
   /// reporter.reportQuery('users', filter: 'where().findAll()', resultCount: 10);
   /// reporter.reportDelete('users', 42);
   /// ```
-  static DevConnectIsarReporter isarReporter() {
-    return DevConnectIsarReporter();
-  }
+  static DevConnectIsarReporter isarReporter() =>
+      DevConnectIsarReporter();
 
   /// Auto-reporting wrapper for Isar database operations.
   ///
@@ -399,15 +435,8 @@ class DevConnect {
   /// final users = isarWrapper.query('users', () => isar.users.where().findAll());
   /// isarWrapper.delete('users', () => isar.users.delete(42), id: 42);
   /// ```
-  ///
-  /// Or wrap the instance directly:
-  /// ```dart
-  /// final w = DevConnectIsar.wrap(isar);
-  /// final id = w.put('users', () => isar.users.put(user));
-  /// ```
-  static DevConnectIsar isarWrapper() {
-    return DevConnectIsar.wrap(null);
-  }
+  static DevConnectIsar isarWrapper() =>
+      DevConnectIsar.wrap(null);
 
   /// Auto-reporting wrapper for Realm database operations.
   ///
@@ -417,15 +446,8 @@ class DevConnect {
   /// final users = realmWrapper.query('User', () => realm.all<User>().toList());
   /// realmWrapper.delete('User', () { realm.delete(user); });
   /// ```
-  ///
-  /// Or wrap the instance directly:
-  /// ```dart
-  /// final w = DevConnectRealm.wrap(realm);
-  /// w.write('User', () { realm.add(User('John')); });
-  /// ```
-  static DevConnectRealm realmWrapper() {
-    return DevConnectRealm.wrap(null);
-  }
+  static DevConnectRealm realmWrapper() =>
+      DevConnectRealm.wrap(null);
 
   // ---- State Management ----
 
@@ -437,9 +459,8 @@ class DevConnect {
   /// // Or auto-observe:
   /// observer.observe('counter', counter);
   /// ```
-  static DevConnectSignalsObserver signalsObserver() {
-    return DevConnectSignalsObserver();
-  }
+  static DevConnectSignalsObserver signalsObserver() =>
+      DevConnectSignalsObserver();
 
   static void reportStateChange({
     required String stateManager,
@@ -558,23 +579,19 @@ class DevConnect {
   ///   ref.read(appStateProvider.notifier).restore(state);
   /// };
   /// ```
-  static set onStateRestore(void Function(Map<String, dynamic> state)? handler) {
-    if (!_active) return;
-    clientSafe?.onStateRestore = handler;
-  }
+  static set onStateRestore(void Function(Map<String, dynamic> state)? handler) =>
+      _whenReady((client) => client.onStateRestore = handler);
 
   /// Set handler for the actions the desktop sends from State Inspector ›
-  /// Controls › Dispatch action. Set it after [init].
+  /// Controls › Dispatch action.
   ///
   /// ```dart
   /// DevConnect.onReduxDispatch = (action) => store.dispatch(action);
   /// ```
   static set onReduxDispatch(
     void Function(Map<String, dynamic> action)? handler,
-  ) {
-    if (!_active) return;
-    clientSafe?.onReduxDispatch = handler;
-  }
+  ) =>
+      _whenReady((client) => client.onReduxDispatch = handler);
 
   /// Set custom handler for "reload" requests from the desktop.
   ///
@@ -590,38 +607,28 @@ class DevConnect {
   ///   WidgetsBinding.instance.reassembleApplication();
   /// };
   /// ```
-  static set onReloadRequest(void Function()? handler) {
-    if (!_active) return;
-    clientSafe?.onReloadRequest = handler;
-  }
+  static set onReloadRequest(void Function()? handler) =>
+      _whenReady((client) => client.onReloadRequest = handler);
 
-  /// Set custom handler for "hot restart" requests from the desktop.
+  /// Set custom handler for "hot restart" requests from the desktop
+  /// (`server:hot_restart`, the state-resetting sibling of
+  /// [onReloadRequest]).
   ///
-  /// Hot restart is the heavier variant of reload — the Flutter IDE
-  /// distinguishes:
-  /// - **Hot reload**  (`server:reload`): re-execute the widget tree,
-  ///   **preserve state**. Wired to [onReloadRequest].
-  /// - **Hot restart** (`server:hot_restart`): tear down every `State`,
-  ///   **reset state**, then re-bootstrap. Wired to this hook.
-  ///
-  /// The default implementation of both calls [WidgetsBinding.reassembleApplication]
-  /// for the same reason (Flutter offers no public kill-and-relaunch API),
-  /// so to get true state-reset semantics — what the IDE does — apps must
-  /// register this hook and remount their root widget themselves:
+  /// The default calls [WidgetsBinding.reassembleApplication] (Flutter
+  /// offers no public kill-and-relaunch API), which keeps state. For a
+  /// real reset, remount the root widget under a new key:
   ///
   /// ```dart
-  /// final appKey = GlobalKey();
+  /// final appKey = ValueNotifier<Key>(UniqueKey());
   ///
-  /// // Wrap your root widget in a key you control
-  /// DevConnect.onHotRestartRequest = () {
-  ///   appKey.currentState?.reassemble();
-  ///   // or use a state-version counter to force a rebuild
-  /// };
+  /// runApp(ValueListenableBuilder<Key>(
+  ///   valueListenable: appKey,
+  ///   builder: (_, key, __) => MyApp(key: key),
+  /// ));
+  /// DevConnect.onHotRestartRequest = () => appKey.value = UniqueKey();
   /// ```
-  static set onHotRestartRequest(void Function()? handler) {
-    if (!_active) return;
-    clientSafe?.onHotRestartRequest = handler;
-  }
+  static set onHotRestartRequest(void Function()? handler) =>
+      _whenReady((client) => client.onHotRestartRequest = handler);
 
   // ---- Benchmark ----
 
@@ -662,10 +669,8 @@ class DevConnect {
   static void registerCommand(
     String name,
     dynamic Function(Map<String, dynamic>?) handler,
-  ) {
-    if (!_active) return;
-    client.registerCommand(name, handler);
-  }
+  ) =>
+      _whenReady((client) => client.registerCommand(name, handler));
 
   // ---- Storage ----
 
@@ -702,10 +707,8 @@ class DevConnect {
   static void registerDatabase(
     String name,
     Future<List<Map<String, Object?>>> Function(String sql) query,
-  ) {
-    if (!_active) return;
-    client.registerDatabase(name, query);
-  }
+  ) =>
+      _whenReady((client) => client.registerDatabase(name, query));
 
   // ---- Network (manual) ----
 
@@ -816,9 +819,8 @@ class DevConnect {
   ///   logPrinter: DevConnect.loggyPrinter(innerPrinter: const PrettyPrinter()),
   /// );
   /// ```
-  static DevConnectLoggyPrinter loggyPrinter({dynamic innerPrinter}) {
-    return DevConnectLoggyPrinter(innerPrinter: innerPrinter);
-  }
+  static DevConnectLoggyPrinter loggyPrinter({dynamic innerPrinter}) =>
+      DevConnectLoggyPrinter(innerPrinter: innerPrinter);
 
   // ---- Round 2: State auto-discovery (BLoC / Provider) ----
 
@@ -920,6 +922,21 @@ class DevConnect {
       error: error,
     );
   }
+
+  /// Reports a gRPC call (`client:grpc_call_start`) and returns the
+  /// function that reports its end: call it once with the `response`, or
+  /// the `error`. [path] is `/package.Service/Method` (grpc's
+  /// `ClientMethod.path`). The README has a `ClientInterceptor` built on it.
+  static grpc_helper.GrpcCallEnd reportGrpcCall(
+    String path, {
+    Object? request,
+    bool requestStreaming = false,
+    bool responseStreaming = false,
+  }) =>
+      grpc_helper.reportGrpcCall(path,
+          request: request,
+          requestStreaming: requestStreaming,
+          responseStreaming: responseStreaming);
 
   /// Connect to a WebSocket endpoint with DevConnect frame capture.
   static Future<ws_helper.DevConnectWebSocket> websocketConnect(String url,
