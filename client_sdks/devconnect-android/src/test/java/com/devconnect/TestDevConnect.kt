@@ -23,5 +23,11 @@ object TestDevConnect {
     fun payloads(type: String): List<JSONObject> =
         synchronized(DevConnect.preInitQueue) { DevConnect.preInitQueue.toList() }
             .filter { it.first == type }
+            .map { it.second.getJSONObject("payload") }
+
+    /** The whole queued messages (envelopes) of [type], oldest first. */
+    fun messages(type: String): List<JSONObject> =
+        synchronized(DevConnect.preInitQueue) { DevConnect.preInitQueue.toList() }
+            .filter { it.first == type }
             .map { it.second }
 }

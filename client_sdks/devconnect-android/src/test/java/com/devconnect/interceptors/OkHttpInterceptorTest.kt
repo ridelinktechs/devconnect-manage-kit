@@ -47,7 +47,8 @@ class OkHttpInterceptorTest {
     @Suppress("UNCHECKED_CAST")
     private fun queue() = queueField.get(DevConnect) as MutableList<Pair<String, JSONObject>>
 
-    private fun reports() = queue().filter { it.first == "client:network:request_complete" }.map { it.second }
+    private fun reports() = queue().filter { it.first == "client:network:request_complete" }
+        .map { it.second.getJSONObject("payload") }
 
     @Before
     fun captureEvents() {
