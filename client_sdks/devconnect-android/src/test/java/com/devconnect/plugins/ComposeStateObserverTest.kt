@@ -2,6 +2,7 @@ package com.devconnect.plugins
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
+import com.devconnect.TestDevConnect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -161,6 +162,7 @@ class ComposeStateObserverTest {
 
     @Test
     fun `a state the app dropped can be garbage collected`() {
+        TestDevConnect.enable()
         ComposeStateObserver.start()
         try {
             val lastValues = observerClass.getDeclaredField("lastValues").apply { isAccessible = true }
@@ -176,6 +178,7 @@ class ComposeStateObserverTest {
             fail("the observer keeps every state it ever saw alive")
         } finally {
             ComposeStateObserver.stop()
+            TestDevConnect.disable()
         }
     }
 

@@ -32,6 +32,7 @@ import java.util.UUID
  */
 class OkHttpInterceptor : okhttp3.Interceptor {
     override fun intercept(chain: okhttp3.Interceptor.Chain): Response {
+        if (!DevConnect.isActive) return chain.proceed(chain.request())
         val requestId = UUID.randomUUID().toString()
         val request = chain.request()
         OkHttpCalls.remember(requestId, chain.call())

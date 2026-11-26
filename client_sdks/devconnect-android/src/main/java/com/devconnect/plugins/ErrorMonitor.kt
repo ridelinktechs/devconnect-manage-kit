@@ -43,7 +43,7 @@ object ErrorMonitor {
      * ```
      */
     fun start(context: android.content.Context, opts: ErrorMonitorOptions = ErrorMonitorOptions()) {
-        if (running) return
+        if (running || !DevConnect.isActive) return
         running = true
         appContext = context.applicationContext
 

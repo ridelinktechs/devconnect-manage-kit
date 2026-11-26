@@ -166,6 +166,18 @@ class OkHttpInterceptorTest {
         assertEquals("<large, 52428800 bytes>", (d as JSONObject).getString("meta"))
     }
 
+    @Test
+    fun `with DevConnect off a call goes straight through, unreported`() {
+        enabledField.setBoolean(DevConnect, false)
+        val upload = SpyBody(length = 3)
+
+        val response = call(Request.Builder().url(URL).post(upload).build()) { respond(it, "ok".toResponseBody()) }
+
+        assertEquals("ok", response.body.string())
+        assertEquals(0, upload.writes)
+        assertTrue(queue().isEmpty())
+    }
+
     /** Counts reads; writes nothing, since the fake network never sends it. */
     private class SpyBody(private val length: Long, private val oneShot: Boolean = false) : RequestBody() {
         var writes = 0

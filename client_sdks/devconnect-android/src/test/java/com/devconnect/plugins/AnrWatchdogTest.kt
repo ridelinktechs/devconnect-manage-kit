@@ -1,6 +1,7 @@
 package com.devconnect.plugins
 
 import com.devconnect.DevConnect
+import com.devconnect.TestDevConnect
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -27,9 +28,20 @@ class AnrWatchdogTest {
         // watchdog's internal `lastAnrReportedMs` field.
     }
 
+    @Before
+    fun enable() = TestDevConnect.enable()
+
     @After
     fun teardown() {
         AnrWatchdog.stop()
+        TestDevConnect.disable()
+    }
+
+    @Test
+    fun `start does nothing while DevConnect is disabled`() {
+        TestDevConnect.disable()
+        AnrWatchdog.start()
+        assertTrue(!AnrWatchdog.isRunning())
     }
 
     @Test

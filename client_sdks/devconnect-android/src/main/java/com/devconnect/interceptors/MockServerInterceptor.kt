@@ -33,6 +33,7 @@ class MockServerInterceptor : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
+        if (!DevConnect.isActive) return chain.proceed(request)
         val rule = MockRuleStore.findMatch(
             method = request.method,
             url = request.url.toString(),

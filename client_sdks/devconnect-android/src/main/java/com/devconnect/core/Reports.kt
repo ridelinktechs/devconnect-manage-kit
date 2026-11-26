@@ -44,7 +44,10 @@ internal object Reports {
         method: String,
         url: String,
         headers: Map<String, Any?>?,
-        body: Any?
+        body: Any?,
+        bodyReplayable: Boolean? = null,
+        bodyTruncated: Boolean = false,
+        replayOf: String? = null,
     ) {
         try {
             DevConnect.send("client:network:request_start", buildPayload {
@@ -54,8 +57,16 @@ internal object Reports {
                 put("startTime", System.currentTimeMillis())
                 headers?.let { put("requestHeaders", headersToJson(it)) }
                 body?.let { put("requestBody", jsonValue(it)) }
+                putBodyFlags(bodyReplayable, bodyTruncated, replayOf)
             })
         } catch (_: Exception) {}
+    }
+
+    /** The §6/§8 fields: `bodyReplayable` when known, `bodyTruncated` only when true, `replayOf` when set. */
+    private fun JSONObject.putBodyFlags(bodyReplayable: Boolean?, bodyTruncated: Boolean, replayOf: String?) {
+        bodyReplayable?.let { put("bodyReplayable", it) }
+        if (bodyTruncated) put("bodyTruncated", true)
+        replayOf?.let { put("replayOf", it) }
     }
 
     fun reportNetworkComplete(
@@ -68,7 +79,10 @@ internal object Reports {
         responseHeaders: Map<String, Any?>?,
         requestBody: Any?,
         responseBody: Any?,
-        error: String?
+        error: String?,
+        bodyReplayable: Boolean? = null,
+        bodyTruncated: Boolean = false,
+        replayOf: String? = null,
     ) {
         val now = System.currentTimeMillis()
         try {
@@ -85,6 +99,7 @@ internal object Reports {
                 requestBody?.let { put("requestBody", jsonValue(it)) }
                 responseBody?.let { put("responseBody", jsonValue(it)) }
                 error?.let { put("error", it) }
+                putBodyFlags(bodyReplayable, bodyTruncated, replayOf)
             })
         } catch (_: Exception) {}
     }

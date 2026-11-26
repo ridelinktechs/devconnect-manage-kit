@@ -161,7 +161,7 @@ object ViewModelAutoDiscoverer {
     }
 
     fun start(context: Any? = null, opts: Options = Options()) {
-        if (!running.compareAndSet(false, true)) return
+        if (!DevConnect.isActive || !running.compareAndSet(false, true)) return
         val a = (context as? Application)
             ?: (context as? android.content.Context)?.applicationContext as? Application
             ?: return

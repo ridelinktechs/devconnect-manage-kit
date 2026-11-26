@@ -25,7 +25,7 @@ data class MemoryLeakDetectorOptions(
 )
 
 fun startMemoryLeakDetector(context: Any? = null, opts: MemoryLeakDetectorOptions = MemoryLeakDetectorOptions()) {
-    if (running) return
+    if (running || !DevConnect.isActive) return
     running = true
 
     // ---- Track Activity lifecycle for leak detection ----

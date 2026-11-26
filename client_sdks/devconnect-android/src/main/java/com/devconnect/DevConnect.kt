@@ -91,6 +91,12 @@ object DevConnect {
      * Production builds MUST pass `enabled = BuildConfig.DEBUG` explicitly.
      */
     private var enabled = false
+
+    /** init ran with `enabled = true`: interceptors and plugins capture only then. */
+    internal val isActive: Boolean get() = enabled
+
+    /** Captured text bodies are cut to this many bytes (`bodyTruncated: true`). */
+    @Volatile internal var maxBodyBytes = 256 * 1024
     @Volatile internal var deviceId = ""
         private set
 

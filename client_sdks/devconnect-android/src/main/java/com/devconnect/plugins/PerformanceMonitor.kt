@@ -37,7 +37,7 @@ data class PerformanceMonitorOptions(
 private val initTimeMs = System.currentTimeMillis()
 
 fun startPerformanceMonitor(context: Any? = null, opts: PerformanceMonitorOptions = PerformanceMonitorOptions()) {
-    if (running) return
+    if (running || !DevConnect.isActive) return
     running = true
 
     // Save context for battery/thermal

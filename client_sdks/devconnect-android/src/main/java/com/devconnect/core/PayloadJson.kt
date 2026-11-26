@@ -20,6 +20,14 @@ internal fun redactSensitiveValue(key: String, value: Any?): Any? {
     return value
 }
 
+/** Base64 without line breaks: java.util's (API 26+, and the JVM tests), else Android's. */
+@android.annotation.SuppressLint("NewApi")
+internal fun base64(bytes: ByteArray): String = try {
+    java.util.Base64.getEncoder().encodeToString(bytes)
+} catch (_: NoClassDefFoundError) {
+    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+}
+
 internal fun buildPayload(block: JSONObject.() -> Unit): JSONObject {
     return JSONObject().apply(block)
 }

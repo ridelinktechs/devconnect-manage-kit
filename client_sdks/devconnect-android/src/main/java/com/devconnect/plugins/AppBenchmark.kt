@@ -24,6 +24,7 @@ data class AppBenchmarkOptions(
 )
 
 fun setupAppBenchmark(context: Any? = null, opts: AppBenchmarkOptions = AppBenchmarkOptions()) {
+    if (!DevConnect.isActive) return
     val handler = Handler(Looper.getMainLooper())
 
     // ---- App Startup Benchmark ----

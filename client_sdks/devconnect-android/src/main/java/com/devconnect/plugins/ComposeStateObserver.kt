@@ -65,7 +65,7 @@ object ComposeStateObserver {
     fun isRunning(): Boolean = running.get()
 
     fun start(@Suppress("UNUSED_PARAMETER") context: Any? = null) {
-        if (!running.compareAndSet(false, true)) return
+        if (!DevConnect.isActive || !running.compareAndSet(false, true)) return
         try {
             val handle = Snapshot.registerApplyObserver { changedStates, _ ->
                 try {

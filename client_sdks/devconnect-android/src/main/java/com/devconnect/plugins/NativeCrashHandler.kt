@@ -48,7 +48,7 @@ object NativeCrashHandler {
      * poller is alive.
      */
     fun start() {
-        if (pollingJob?.isActive == true) return
+        if (!DevConnect.isActive || pollingJob?.isActive == true) return
 
         try {
             if (!libraryLoaded) {

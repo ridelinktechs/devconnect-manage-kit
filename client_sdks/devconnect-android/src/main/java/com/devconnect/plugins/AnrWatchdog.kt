@@ -36,7 +36,7 @@ object AnrWatchdog {
     fun isRunning(): Boolean = running.get()
 
     fun start(opts: Options = Options()) {
-        if (!running.compareAndSet(false, true)) return
+        if (!DevConnect.isActive || !running.compareAndSet(false, true)) return
 
         thread = Thread({
             try {
