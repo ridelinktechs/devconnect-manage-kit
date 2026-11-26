@@ -1,32 +1,33 @@
-/// DevConnect Flutter SDK - auto-intercepts network, state, storage, Firebase, OAuth2.
-library;
+/// DevConnect Flutter SDK: network, logs, state, storage, performance and
+/// errors in the DevConnect Manage Tool desktop app.
 ///
-/// ## Quick Start (1 line in main.dart):
+/// ## Quick Start (1 call in main.dart):
 /// ```dart
 /// void main() async {
-///   await DevConnect.init(appName: 'MyApp');
-///   runApp(MyApp());
+///   await DevConnect.initAndRunApp(
+///     appName: 'MyApp',
+///     runApp: () async => runApp(const MyApp()),
+///   );
 /// }
 /// ```
 ///
-/// ## With Dio auto-intercept:
-/// ```dart
-/// final dio = Dio();
-/// dio.interceptors.add(DevConnect.dioInterceptor());
-/// ```
+/// HTTP through dart:io (the http package, Dio's default adapter, Chopper…)
+/// is captured with no more setup.
 ///
-/// ## With http package auto-intercept:
+/// ## With Dio (Dio's own view, mocks before any connection, breakpoints):
 /// ```dart
-/// final client = DevConnect.httpClient();
-/// // or wrap existing: DevConnect.wrapHttpClient(existingClient);
+/// final dc = DevConnect.dioInterceptor(
+///     responseFactory: Response.new, errorFactory: DioException.new);
+/// dio.interceptors.add(InterceptorsWrapper(
+///     onRequest: dc.onRequest, onResponse: dc.onResponse, onError: dc.onError));
 /// ```
 ///
 /// ## With Riverpod:
 /// ```dart
-/// ProviderScope(
-///   observers: [DevConnect.riverpodObserver()],
-///   child: MyApp(),
-/// )
+/// final class DevConnectObserver extends ProviderObserver
+///     with DevConnectRiverpodObserver {}
+///
+/// ProviderScope(observers: [DevConnectObserver()], child: const MyApp());
 /// ```
 ///
 /// ## With BLoC:
@@ -45,6 +46,7 @@ library;
 ///
 /// Bloc.observer = AppBlocObserver();
 /// ```
+library;
 
 export 'src/devconnect.dart';
 export 'src/devconnect_client.dart';
@@ -52,10 +54,13 @@ export 'src/storage_adapter.dart';
 export 'src/interceptors/network/dio_interceptor.dart';
 export 'src/interceptors/network/getx_interceptor.dart';
 export 'src/interceptors/network/http_client_interceptor.dart';
+export 'src/interceptors/network/grpc/devconnect_grpc.dart' show GrpcCallEnd;
 export 'src/interceptors/logging/log_interceptor.dart';
 export 'src/interceptors/logging/loggy_interceptor.dart';
 export 'src/interceptors/navigation/navigation_observer.dart';
 export 'src/interceptors/network/websocket/devconnect_websocket.dart';
+export 'src/interceptors/state/getx_observer.dart';
+export 'src/interceptors/state/riverpod_observer.dart';
 export 'src/reporters/storage/drift_reporter.dart';
 export 'src/reporters/storage/isar_reporter.dart';
 export 'src/reporters/logging/log_reporter.dart';

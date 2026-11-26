@@ -19,17 +19,13 @@ import '../../../devconnect_client.dart';
 ///
 /// Read incoming messages through the wrapper (`listen`, `await for`,
 /// [frames]); listening to [inner] directly bypasses the capture.
-class DevConnectWebSocket extends Stream<dynamic> {
+class DevConnectWebSocket extends Stream<dynamic> with _WsCapture {
   final WebSocket _inner;
+  @override
   final String url;
 
-  /// Groups this connection's events on the desktop.
-  final String connectionId = const Uuid().v4();
-  bool _closeReported = false;
-
   DevConnectWebSocket._(this._inner, this.url) {
-    DevConnectClient.safeSend(
-        'client:ws_open', {'connectionId': connectionId, 'url': url});
+    _reportOpen();
   }
 
   /// Build a wrapper around an existing [WebSocket].
@@ -88,6 +84,113 @@ class DevConnectWebSocket extends Stream<dynamic> {
   String? get protocol => _inner.protocol;
   int? get closeCode => _inner.closeCode;
   String? get closeReason => _inner.closeReason;
+}
+
+/// Wraps a `web_socket_channel` `WebSocketChannel` — or any object with a
+/// `stream` and a `sink` — so its traffic shows up in the WebSocket
+/// inspector, like [DevConnectWebSocket]. Use its [stream] and [sink] in
+/// place of the channel's.
+///
+/// ```dart
+/// final channel = DevConnectWebSocketChannel(
+///     WebSocketChannel.connect(Uri.parse(url)), url);
+/// channel.stream.listen(print);
+/// channel.sink.add('hello');
+/// await channel.sink.close(1000, 'done');
+/// ```
+class DevConnectWebSocketChannel with _WsCapture {
+  DevConnectWebSocketChannel(this.inner, this.url) {
+    _reportOpen();
+  }
+
+  /// The wrapped channel.
+  final dynamic inner;
+  @override
+  final String url;
+
+  /// Received messages, each reported as a `receive` frame; the stream
+  /// ending (or failing) reports the close.
+  late final Stream<dynamic> stream = (inner.stream as Stream<dynamic>)
+      .transform(StreamTransformer<dynamic, dynamic>.fromHandlers(
+    handleData: (data, sink) {
+      _reportFrame('receive', data);
+      sink.add(data);
+    },
+    handleError: (error, stackTrace, sink) {
+      _reportClose(error: '$error');
+      sink.addError(error, stackTrace);
+    },
+    handleDone: (sink) {
+      _reportClose(
+          code: _read(() => inner.closeCode),
+          reason: _read(() => inner.closeReason));
+      sink.close();
+    },
+  ));
+
+  /// What goes out, each message reported as a `send` frame.
+  late final DevConnectWebSocketSink sink = DevConnectWebSocketSink._(this);
+
+  Future<void> get ready => inner.ready as Future<void>;
+  int? get closeCode => inner.closeCode as int?;
+  String? get closeReason => inner.closeReason as String?;
+  String? get protocol => inner.protocol as String?;
+
+  static T? _read<T>(T? Function() read) {
+    try {
+      return read();
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+/// The sink of a [DevConnectWebSocketChannel].
+class DevConnectWebSocketSink implements StreamSink<dynamic> {
+  DevConnectWebSocketSink._(this._channel);
+
+  final DevConnectWebSocketChannel _channel;
+
+  dynamic get _sink => _channel.inner.sink;
+
+  @override
+  void add(dynamic data) {
+    _sink.add(data);
+    _channel._reportFrame('send', data);
+  }
+
+  @override
+  void addError(Object error, [StackTrace? stackTrace]) =>
+      _sink.addError(error, stackTrace);
+
+  @override
+  Future<void> addStream(Stream<dynamic> stream) => stream.forEach(add);
+
+  /// Closes the connection, with a WebSocket close code and reason when
+  /// given.
+  @override
+  Future<void> close([int? closeCode, String? closeReason]) async {
+    _channel._reportClose(code: closeCode, reason: closeReason);
+    await (closeCode == null && closeReason == null
+        ? _sink.close()
+        : _sink.close(closeCode, closeReason));
+  }
+
+  @override
+  Future<void> get done async => await _sink.done;
+}
+
+/// One WebSocket connection's events: a `client:ws_open`, a
+/// `client:ws_frame` per frame, and exactly one `client:ws_close`.
+mixin _WsCapture {
+  String get url;
+
+  /// Groups this connection's events on the desktop.
+  final String connectionId = const Uuid().v4();
+  bool _closeReported = false;
+
+  void _reportOpen() => DevConnectClient.safeSend(
+      'client:ws_open', {'connectionId': connectionId, 'url': url});
 
   void _reportFrame(String direction, dynamic data) =>
       DevConnectClient.safeSend('client:ws_frame', _frame(direction, data));
