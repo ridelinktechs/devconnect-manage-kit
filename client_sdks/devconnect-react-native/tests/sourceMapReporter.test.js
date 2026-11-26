@@ -10,9 +10,9 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const sourceMapModule = require('../dist-test/reporters/errors/sourceMapReporter.js');
+const sourceMapModule = require('../dist/reporters/errors/sourceMapReporter.js');
 const { uploadSourceMap } = sourceMapModule;
 
 test.after(() => { Module._load = originalLoad; });

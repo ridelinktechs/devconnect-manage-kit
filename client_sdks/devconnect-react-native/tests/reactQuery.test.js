@@ -10,9 +10,9 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const rqModule = require('../dist-test/integrations/reactQuery.js');
+const rqModule = require('../dist/integrations/reactQuery.js');
 const { setupReactQueryDevConnect } = rqModule;
 
 test.after(() => { Module._load = originalLoad; });

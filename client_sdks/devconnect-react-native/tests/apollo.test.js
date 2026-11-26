@@ -10,9 +10,9 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const apolloModule = require('../dist-test/integrations/apollo.js');
+const apolloModule = require('../dist/integrations/apollo.js');
 const { setupApolloDevConnect } = apolloModule;
 
 let connected = true;

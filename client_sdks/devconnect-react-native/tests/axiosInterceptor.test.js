@@ -9,8 +9,8 @@ Module._load = function (request, parent, isMain) {
 };
 test.after(() => { Module._load = originalLoad; });
 
-const { DevConnect } = require('../dist-test/client.js');
-const { setupAxiosInterceptor } = require('../dist-test/interceptors/network/axiosInterceptor.js');
+const { DevConnect } = require('../dist/client.js');
+const { setupAxiosInterceptor } = require('../dist/interceptors/network/axiosInterceptor.js');
 
 test('a request the reporting can\'t read still goes out', () => {
   let onRequest;

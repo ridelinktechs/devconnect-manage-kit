@@ -62,7 +62,7 @@ let respondWith = () => new Response('');
 global.fetch = async () => respondWith();
 global.__DEV__ = true;
 
-const { DevConnect } = require('../dist-test/client.js');
+const { DevConnect } = require('../dist/client.js');
 
 let socket;
 test.before(async () => {

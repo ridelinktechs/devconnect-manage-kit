@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "build": "node scripts/write-version.js && tsc",
+    "test": "npm run build && node --test tests/*.test.js",
     "prepublishOnly": "npm run build",
     "lint": "eslint src/"
   },

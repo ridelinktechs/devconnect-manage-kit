@@ -17,8 +17,8 @@ class FakeSocket {
 }
 global.WebSocket = FakeSocket;
 
-const { DevConnect } = require('../dist-test/client.js');
-const { devConnectReduxMiddleware } = require('../dist-test/interceptors/state/reduxMiddleware.js');
+const { DevConnect } = require('../dist/client.js');
+const { devConnectReduxMiddleware } = require('../dist/interceptors/state/reduxMiddleware.js');
 
 let socket;
 let store;

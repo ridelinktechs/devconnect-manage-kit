@@ -19,9 +19,9 @@ class NativeWebSocket {
 NativeWebSocket.built = [];
 global.WebSocket = NativeWebSocket;
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const wsModule = require('../dist-test/interceptors/network/webSocketInterceptor.js');
+const wsModule = require('../dist/interceptors/network/webSocketInterceptor.js');
 const { installWebSocketInterceptor } = wsModule;
 
 test.after(() => { Module._load = originalLoad; });
