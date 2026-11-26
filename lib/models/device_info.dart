@@ -16,6 +16,13 @@ abstract class DeviceInfo with _$DeviceInfo {
     String? sdkVersion,
     DateTime? connectedAt,
     String? clientIp,
+
+    /// 'loopback' | 'pairing' | 'none' as the SDK reported it; null for
+    /// SDKs older than protocol v2.
+    String? trust,
+
+    /// Protocol features the SDK implements (`heartbeat`, `chunk`, ...).
+    @Default([]) List<String> capabilities,
   }) = _DeviceInfo;
 
   factory DeviceInfo.fromJson(Map<String, dynamic> json) =>

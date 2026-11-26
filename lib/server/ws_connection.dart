@@ -8,6 +8,9 @@ class WsConnection {
   final WebSocket socket;
   final DeviceInfo deviceInfo;
 
+  /// When the device last sent anything; see `WsServer.heartbeatTimeout`.
+  DateTime lastInbound = DateTime.now();
+
   WsConnection({required this.socket, required this.deviceInfo});
 
   void send(DCMessage message) {
