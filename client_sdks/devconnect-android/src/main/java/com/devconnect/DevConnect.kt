@@ -96,6 +96,9 @@ object DevConnect {
 
     /** Captured text bodies are cut to this many bytes (`bodyTruncated: true`). */
     @Volatile internal var maxBodyBytes = 256 * 1024
+
+    /** How long a request waits at a breakpoint before it goes on unmodified. */
+    @Volatile internal var breakpointTimeoutMs = 60_000L
     @Volatile internal var deviceId = ""
         private set
 
@@ -130,6 +133,8 @@ object DevConnect {
      * @param maxBodyBytes Captured text bodies are cut to this many bytes.
      * @param allowSecondaryProcesses Also run in the app's other processes, each
      *   as its own device (default: main process only).
+     * @param breakpointTimeoutMs How long a request held at a desktop breakpoint
+     *   waits before it goes on unmodified.
      *
      * Production usage:
      * ```kotlin
@@ -166,6 +171,7 @@ object DevConnect {
         pairingCode: String? = null,
         maxBodyBytes: Int = 256 * 1024,
         allowSecondaryProcesses: Boolean = false,
+        breakpointTimeoutMs: Long = 60_000,
     ) {
         if (!enabled) {
             this.enabled = false
@@ -181,6 +187,7 @@ object DevConnect {
         // Stable per app + device (and process), so a reconnect is the same device on the desktop.
         deviceId = HostDiscovery.generateStableDeviceId(appName, secondaryProcess)
         this.maxBodyBytes = maxBodyBytes.coerceAtLeast(0)
+        this.breakpointTimeoutMs = breakpointTimeoutMs.coerceAtLeast(0)
         this.enabled = true
 
         Startup.start(

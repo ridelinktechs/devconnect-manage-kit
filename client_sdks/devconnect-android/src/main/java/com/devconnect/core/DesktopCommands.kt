@@ -46,8 +46,16 @@ internal object DesktopCommands {
                 reply.ack()
             }
             "server:network:replay" -> DevConnect.initScope.launch {
-                replayRequest(payload)
+                Replay.run(payload)?.let(reply::reject) ?: reply.ack()
+            }
+            "server:breakpoints:update" -> {
+                com.devconnect.interceptors.Breakpoints.update(payload)
                 reply.ack()
+            }
+            "server:breakpoint:resume" -> {
+                val hitId = payload.optString("hitId")
+                if (com.devconnect.interceptors.Breakpoints.resume(hitId, payload)) reply.ack()
+                else reply.reject("error: no request is held at $hitId")
             }
             // Off the socket's reader: a big table can take a while.
             "server:database:request_schema" -> DevConnect.initScope.launch {
@@ -160,42 +168,6 @@ internal object DesktopCommands {
         }
         if (main == null || main.thread == Thread.currentThread()) block()
         else android.os.Handler(main).post(block)
-    }
-
-    /**
-     * Sends a captured request again: as a clone of the app's own OkHttp
-     * call when it's remembered (real headers, same interceptors), else over
-     * HttpURLConnection with the captured method, URL, headers and body.
-     */
-    private fun replayRequest(p: JSONObject) {
-        val requestId = p.optString("requestId")
-        val viaOkHttp = try {
-            requestId.isNotEmpty() && com.devconnect.interceptors.OkHttpCalls.replay(requestId)
-        } catch (_: LinkageError) {
-            false // the app doesn't ship OkHttp
-        }
-        if (viaOkHttp) return
-        val url = p.optString("url").ifEmpty { return }
-        val method = p.optString("method", "GET").uppercase()
-        try {
-            val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-            conn.requestMethod = method
-            p.optJSONObject("headers")?.let { headers ->
-                for (name in headers.keys()) {
-                    if (!name.equals("content-length", ignoreCase = true)) {
-                        conn.setRequestProperty(name, headers.optString(name))
-                    }
-                }
-            }
-            val body = p.opt("body")
-            if (body != null && body != JSONObject.NULL && method != "GET" && method != "HEAD") {
-                conn.doOutput = true
-                conn.outputStream.use { it.write(body.toString().toByteArray()) }
-            }
-            (if (conn.responseCode >= 400) conn.errorStream else conn.inputStream)?.use { it.readBytes() }
-        } catch (_: Exception) {
-            // Reported like any other failed request.
-        }
     }
 
     /** Opens [url] in this app, the way a tap on one of its links does. */

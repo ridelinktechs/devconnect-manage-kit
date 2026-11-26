@@ -49,6 +49,7 @@ internal object Reports {
         bodyTruncated: Boolean = false,
         replayOf: String? = null,
     ) {
+        if (bodyReplayable == false) Replay.markUnreplayable(requestId)
         try {
             DevConnect.send("client:network:request_start", buildPayload {
                 put("requestId", requestId)

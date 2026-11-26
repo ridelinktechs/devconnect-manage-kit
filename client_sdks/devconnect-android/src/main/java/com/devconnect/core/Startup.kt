@@ -108,6 +108,7 @@ internal object Startup {
             DevConnect.networkLatencyMs = 0
             DevConnect.networkOffline = false
             com.devconnect.interceptors.MockRuleStore.clearDesktopRules()
+            com.devconnect.interceptors.Breakpoints.reset()
         }
         client.onServerMessage = { type, json -> DesktopCommands.handle(type, json) }
         DevConnect.client = client

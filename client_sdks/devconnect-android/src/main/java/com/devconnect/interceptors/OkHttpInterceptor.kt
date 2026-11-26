@@ -4,7 +4,14 @@ import com.devconnect.DevConnect
 import okhttp3.Response
 import com.devconnect.core.CapturedBody
 import com.devconnect.core.Reports
+import com.devconnect.core.headersToJson
+import com.devconnect.core.jsonValue
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.buffer
+import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -37,18 +44,20 @@ class OkHttpInterceptor : okhttp3.Interceptor {
     override fun intercept(chain: okhttp3.Interceptor.Chain): Response {
         if (!DevConnect.isActive) return chain.proceed(chain.request())
         val requestId = UUID.randomUUID().toString()
-        val request = chain.request()
+        // A clone the desktop asked to replay carries the request to send instead (edited) and its origin.
+        val replay = OkHttpCalls.take(chain.call())
+        var request = replay?.request ?: chain.request()
         OkHttpCalls.remember(requestId, chain.call())
         val startTime = System.currentTimeMillis()
 
         // Extract request info
-        val method = request.method.uppercase()
-        val url = request.url.toString()
+        var method = request.method.uppercase()
+        var url = request.url.toString()
 
         // As sent: a desktop without pairing gets credentials masked as they leave (protocol v2 §3).
-        val reqHeaders = request.headers.toMap()
+        var reqHeaders = request.headers.toMap()
 
-        val requestBody = captureRequestBody(request.body)
+        var requestBody = captureRequestBody(request.body)
 
         // Detect special request types and tag
         val tag = when {
@@ -69,6 +78,7 @@ class OkHttpInterceptor : okhttp3.Interceptor {
             body = requestBody.value,
             bodyReplayable = requestBody.replayable,
             bodyTruncated = requestBody.truncated,
+            replayOf = replay?.requestOf,
         )
 
         // Log special requests
@@ -78,16 +88,32 @@ class OkHttpInterceptor : okhttp3.Interceptor {
         return try {
             // Desktop-set throttling; failing here reports like a real failure.
             DevConnect.applyNetworkConditions()
-            val response = chain.proceed(request)
+
+            Breakpoints.rule(method, url, "request")?.let { rule ->
+                val resume = Breakpoints.pause(rule, "request", requestId, describe(request, requestBody), null)
+                if (resume?.optString("action") == "abort") throw java.io.IOException(Breakpoints.ABORT_MESSAGE)
+                resume?.optJSONObject("request")?.let { edits ->
+                    request = withEdits(request, edits, bodyEditable = requestBody.replayable)
+                    method = request.method.uppercase()
+                    url = request.url.toString()
+                    reqHeaders = request.headers.toMap()
+                    requestBody = captureRequestBody(request.body)
+                }
+            }
+
+            var response = chain.proceed(request)
+            Breakpoints.rule(method, url, "response")?.let { rule ->
+                response = pauseAtResponse(rule, requestId, describe(request, requestBody), response)
+            }
 
             val resHeaders = response.headers.toMap()
-
+            val status = response.code
             captureResponse(response) { body ->
                 Reports.reportNetworkComplete(
                     requestId = requestId,
                     method = method,
                     url = url,
-                    statusCode = response.code,
+                    statusCode = status,
                     startTime = startTime,
                     requestHeaders = reqHeaders,
                     responseHeaders = resHeaders,
@@ -96,6 +122,7 @@ class OkHttpInterceptor : okhttp3.Interceptor {
                     error = null,
                     bodyReplayable = requestBody.replayable,
                     bodyTruncated = requestBody.truncated || body.truncated,
+                    replayOf = replay?.requestOf,
                 )
             }
         } catch (e: Exception) {
@@ -112,9 +139,60 @@ class OkHttpInterceptor : okhttp3.Interceptor {
                 error = e.message ?: e.toString(),
                 bodyReplayable = requestBody.replayable,
                 bodyTruncated = requestBody.truncated,
+                replayOf = replay?.requestOf,
             )
             throw e
         }
+    }
+
+    /** The request as a breakpoint hit shows it: `{method, url, headers, body}`. */
+    private fun describe(request: okhttp3.Request, body: Captured) = JSONObject()
+        .put("method", request.method)
+        .put("url", request.url.toString())
+        .put("headers", headersToJson(request.headers.toMap()))
+        .put("body", body.value?.let(::jsonValue) ?: JSONObject.NULL)
+
+    /** Holds [response] at a response breakpoint: abort fails the call, edits replace status, headers and (text) body. */
+    private fun pauseAtResponse(
+        rule: Breakpoints.Rule,
+        requestId: String,
+        request: JSONObject,
+        response: Response,
+    ): Response {
+        val type = response.body.contentType()
+        val keep = keepFor(type?.toString())
+        val bytes = response.peekBody(keep).bytes()
+        val length = response.body.contentLength()
+        val total = when {
+            length >= 0 -> length
+            bytes.size < keep -> bytes.size.toLong()
+            else -> bytes.size + 1L // more than we read
+        }
+        val captured = CapturedBody.of(bytes, total, type?.toString())
+        val shown = JSONObject()
+            .put("status", response.code)
+            .put("headers", headersToJson(response.headers.toMap()))
+            .put("body", captured.value ?: JSONObject.NULL)
+        val resume = Breakpoints.pause(rule, "response", requestId, request, shown)
+        if (resume?.optString("action") == "abort") {
+            response.close()
+            throw java.io.IOException(Breakpoints.ABORT_MESSAGE)
+        }
+        val edits = resume?.optJSONObject("response") ?: return response
+        val headers = edits.optJSONObject("headers")?.let(::headersOf) ?: response.headers
+        // A cut or placeholder body can't be edited: the original bytes go.
+        val text = (edits.opt("body") as? String)?.takeIf { captured.replayable && !CapturedBody.isPlaceholder(it) }
+        val body = if (text == null) {
+            response.body
+        } else {
+            response.close()
+            text.toResponseBody(headers["Content-Type"]?.toMediaTypeOrNull() ?: type)
+        }
+        return response.newBuilder()
+            .code(edits.optInt("status", response.code))
+            .headers(headers)
+            .body(body)
+            .build()
     }
 
     /** A captured body: its value for the desktop (text, a placeholder or a multipart map) and the §6 flags. */
@@ -283,26 +361,39 @@ private class TeeBody(
     }
 }
 
-/** Recent OkHttp calls by request id, so the desktop can replay one. */
+/** The last 100 OkHttp calls by request id, so the desktop can send one again (protocol v2 §8). */
 internal object OkHttpCalls {
+    /** A clone the desktop asked for: the request it replays, and what to send instead, if edited. */
+    class Replay(val requestOf: String, val request: okhttp3.Request?)
+
     private val recent = object : LinkedHashMap<String, okhttp3.Call>(64, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, okhttp3.Call>?) =
-            size > 200
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, okhttp3.Call>?) = size > 100
     }
+    private val pending = java.util.WeakHashMap<okhttp3.Call, Replay>()
 
     @Synchronized
     fun remember(requestId: String, call: okhttp3.Call) {
         recent[requestId] = call
     }
 
+    /** The replay [call] stands for, handed to the interceptor once. */
+    @Synchronized
+    fun take(call: okhttp3.Call): Replay? = pending.remove(call)
+
     /**
-     * Sends call [requestId] again as an OkHttp clone: the app's own client
-     * and interceptors run it (real auth headers, which the capture
-     * redacts) and DevConnect records it. False when it's not remembered.
+     * Sends call [requestId] again as an OkHttp clone, so the app's own
+     * client and interceptors run it and DevConnect records it with
+     * `replayOf`: as it was, or with [edits] (`{method, url, headers, body}`).
+     * Null when the call isn't remembered; false when its body was one-shot
+     * and nothing replaces it.
      */
-    fun replay(requestId: String): Boolean {
-        val call = synchronized(this) { recent[requestId] } ?: return false
-        call.clone().enqueue(object : okhttp3.Callback {
+    fun replay(requestId: String, edits: JSONObject?): Boolean? {
+        val call = synchronized(this) { recent[requestId] } ?: return null
+        val original = call.request()
+        if (edits == null && original.body?.isOneShot() == true) return false
+        val clone = call.clone()
+        synchronized(this) { pending[clone] = Replay(requestId, edits?.let { withEdits(original, it, bodyEditable = true) }) }
+        clone.enqueue(object : okhttp3.Callback {
             override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {}
 
             override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
@@ -312,3 +403,38 @@ internal object OkHttpCalls {
         return true
     }
 }
+
+/**
+ * [original] with the desktop's edits (`{method, url, headers, body}`); the
+ * body is replaced only when it's [bodyEditable] text, else the original
+ * bytes go.
+ */
+internal fun withEdits(original: okhttp3.Request, edits: JSONObject, bodyEditable: Boolean): okhttp3.Request {
+    val method = edits.optString("method").ifEmpty { original.method }.uppercase()
+    val url = edits.optString("url").ifEmpty { null }?.toHttpUrlOrNull() ?: original.url
+    val headers = edits.optJSONObject("headers")?.let(::headersOf) ?: original.headers
+    val type = headers["Content-Type"]?.toMediaTypeOrNull() ?: original.body?.contentType()
+    val text = when (val body = edits.opt("body")) {
+        is String -> body
+        is JSONObject, is org.json.JSONArray -> body.toString()
+        else -> null
+    }?.takeIf { bodyEditable && !CapturedBody.isPlaceholder(it) }
+    val body = when {
+        method == "GET" || method == "HEAD" -> null
+        text != null -> text.toRequestBody(type)
+        else -> original.body ?: ByteArray(0).toRequestBody(type)
+    }
+    return original.newBuilder().url(url).headers(headers).method(method, body).build()
+}
+
+/** Headers from the desktop's `{name: value}` (or `{name: [values]}`); Content-Length is left to OkHttp. */
+private fun headersOf(json: JSONObject): okhttp3.Headers = okhttp3.Headers.Builder().apply {
+    for (name in json.keys()) {
+        if (name.equals("content-length", ignoreCase = true)) continue
+        when (val value = json.opt(name)) {
+            is org.json.JSONArray -> for (i in 0 until value.length()) addUnsafeNonAscii(name, value.optString(i))
+            null, JSONObject.NULL -> Unit
+            else -> addUnsafeNonAscii(name, value.toString())
+        }
+    }
+}.build()
