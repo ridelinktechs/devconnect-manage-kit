@@ -63,4 +63,52 @@ void main() {
     await adapter.clear();
     expect(prefs.values, isEmpty);
   });
+
+  test('an edit keeps the type the key holds, so typed getters still work',
+      () async {
+    final prefs = _FakePrefs()
+      ..values.addAll({'ratio': 0.5, 'name': 'Ada', 'dark': false});
+    DevConnectSharedPreferences.wrap(prefs);
+    final adapter = DevConnectClient.storages['shared_preferences']!;
+
+    await adapter.set('ratio', 2);
+    await adapter.set('launches', '7');
+    await adapter.set('name', 5);
+    await adapter.set('dark', 'true');
+    expect(prefs.values['ratio'], isA<double>().having((v) => v, 'value', 2.0));
+    expect(prefs.values['launches'], 7);
+    expect(prefs.values['name'], '5');
+    expect(prefs.values['dark'], isTrue);
+    await expectLater(
+        Future.sync(() => adapter.set('launches', 'many')), throwsFormatException);
+    await expectLater(
+        Future.sync(() => adapter.set('launches', 2.5)), throwsFormatException);
+  });
+
+  test('secure storage values are reported as ***, as secure_storage',
+      () async {
+    DevConnectClient.queuedMessages.clear();
+    final storage = DevConnectSecureStorage.wrap(_FakeSecureStorage());
+    await storage.write(key: 'token', value: 'abc123');
+    await storage.readAll();
+    DevConnect.secureStorageReporter().reportRead('pin', value: '1234');
+    final ops = [
+      for (final m in DevConnectClient.queuedMessages)
+        m['payload'] as Map<String, dynamic>,
+    ];
+    expect(ops.map((o) => o['storageType']).toSet(), {'secure_storage'});
+    expect(ops.map((o) => o['value']), [
+      '***',
+      {'token': '***'},
+      '***',
+    ]);
+  });
+}
+
+/// The bits of FlutterSecureStorage the wrapper relies on.
+class _FakeSecureStorage {
+  final values = <String, String>{};
+  Future<void> write({required String key, required String? value}) async =>
+      values[key] = value!;
+  Future<Map<String, String>> readAll() async => Map.of(values);
 }

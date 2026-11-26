@@ -41,8 +41,8 @@ class DevConnectSecureStorage {
   }
 
   Future<Map<String, String>> readAll() async {
-    final all = await _inner.readAll();
-    _report('read', '*', maskValues ? '{...}' : all);
+    final Map<String, String> all = await _inner.readAll();
+    _report('read', '*', maskValues ? {for (final key in all.keys) key: '***'} : all);
     return all;
   }
 
@@ -50,7 +50,7 @@ class DevConnectSecureStorage {
 
   void _report(String operation, String key, dynamic value) {
     DevConnectClient.safeReportStorageOperation(
-      storageType: 'encrypted_storage',
+      storageType: 'secure_storage',
       key: key,
       value: value,
       operation: operation,

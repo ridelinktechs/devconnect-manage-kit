@@ -8,13 +8,13 @@ import '../../devconnect_client.dart';
 /// final secureStorage = FlutterSecureStorage();
 /// final reporter = DevConnect.secureStorageReporter();
 ///
-/// // After writing:
+/// // After writing (reported as ***):
 /// await secureStorage.write(key: 'token', value: 'abc123');
-/// reporter.reportWrite('token', value: '***masked***');
+/// reporter.reportWrite('token', value: 'abc123');
 ///
 /// // After reading:
 /// final token = await secureStorage.read(key: 'token');
-/// reporter.reportRead('token', value: token != null ? '***present***' : null);
+/// reporter.reportRead('token', value: token);
 ///
 /// // After deleting:
 /// await secureStorage.delete(key: 'token');
@@ -116,11 +116,6 @@ class DevConnectSecureStorageReporter {
 
   dynamic _processValue(dynamic value) {
     if (value == null) return null;
-    if (!maskValues) return value;
-    if (value is String) {
-      if (value.isEmpty) return '<empty>';
-      return '<${value.length} chars>';
-    }
-    return '<masked>';
+    return maskValues ? '***' : value;
   }
 }

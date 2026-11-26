@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show FramePhase;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -28,11 +29,10 @@ class PerformanceMonitorOptions {
   });
 }
 
-final _initTime = DateTime.now();
-
 void startPerformanceMonitor([PerformanceMonitorOptions opts = const PerformanceMonitorOptions()]) {
   if (_running) return;
   _running = true;
+  final initTime = DateTime.now();
 
   // Wait for 3 frames to ensure layout is stable before tracking
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -42,7 +42,7 @@ void startPerformanceMonitor([PerformanceMonitorOptions opts = const Performance
 
         // ---- Startup Time ----
         if (!_startupReported) {
-          final startupMs = DateTime.now().difference(_initTime).inMilliseconds;
+          final startupMs = DateTime.now().difference(initTime).inMilliseconds;
           DevConnectClient.safeSend('client:performance:metric', {
             'metricType': 'startup_time',
             'value': startupMs.toDouble(),
@@ -89,6 +89,7 @@ void stopPerformanceMonitor() {
   _totalBuildMs = 0;
   _totalRasterMs = 0;
   _cpuFrameCount = 0;
+  _vsyncs.clear();
 }
 
 // ---- CPU estimation state ----
@@ -102,6 +103,27 @@ int _lastFpsReport = 0;
 const _fpsReportInterval = 2000; // ms
 const _frameSampleRate = 5; // report every Nth frame to reduce overhead
 
+/// Vsync starts (µs) of the frames since the last FPS report, plus the
+/// frame before them.
+final _vsyncs = <int>[];
+
+/// Frames per second while frames were drawn: gaps over 100 ms between
+/// frames are idle time (nothing to draw) and left out. Null when no two
+/// frames came close together.
+@visibleForTesting
+double? renderedFps(List<int> vsyncMicros) {
+  var frames = 0;
+  var micros = 0;
+  for (var i = 1; i < vsyncMicros.length; i++) {
+    final gap = vsyncMicros[i] - vsyncMicros[i - 1];
+    if (gap > 0 && gap <= 100000) {
+      frames++;
+      micros += gap;
+    }
+  }
+  return frames == 0 ? null : frames * 1e6 / micros;
+}
+
 void _onFrameTimings(List<FrameTiming> timings) {
   if (!_running) return;
 
@@ -110,6 +132,7 @@ void _onFrameTimings(List<FrameTiming> timings) {
 
   for (final timing in timings) {
     _frameCount++;
+    _vsyncs.add(timing.timestampInMicroseconds(FramePhase.vsyncStart));
 
     final buildMs = timing.buildDuration.inMicroseconds / 1000.0;
     final rasterMs = timing.rasterDuration.inMicroseconds / 1000.0;
@@ -153,12 +176,15 @@ void _onFrameTimings(List<FrameTiming> timings) {
   // Report FPS periodically
   final elapsed = now - _lastFpsReport;
   if (elapsed >= _fpsReportInterval) {
-    final fps = (_frameCount / elapsed * 1000 * 10).roundToDouble() / 10;
-    DevConnectClient.safeSend('client:performance:metric', {
-      'metricType': 'fps',
-      'value': fps,
-      'label': 'UI Thread FPS',
-    });
+    final fps = renderedFps(_vsyncs);
+    if (fps != null) {
+      DevConnectClient.safeSend('client:performance:metric', {
+        'metricType': 'fps',
+        'value': (fps * 10).roundToDouble() / 10,
+        'label': 'UI Thread FPS',
+      });
+    }
+    _vsyncs.removeRange(0, _vsyncs.length - 1);
     _frameCount = 0;
     _lastFpsReport = now;
   }
@@ -317,16 +343,5 @@ void _reportSystemMetrics() {
         });
       }
     } catch (_) {}
-  }
-
-  // iOS — limited access from Dart, report what's available
-  if (Platform.isIOS) {
-    // Thread count via Isolate (main + other)
-    DevConnectClient.safeSend('client:performance:metric', {
-      'metricType': 'thread_count',
-      'value': Platform.numberOfProcessors.toDouble(),
-      'label': '${Platform.numberOfProcessors} cores',
-      'metadata': {'note': 'CPU cores (thread count not available on iOS from Dart)'},
-    });
   }
 }

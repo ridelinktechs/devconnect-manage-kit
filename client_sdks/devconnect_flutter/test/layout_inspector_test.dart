@@ -180,6 +180,35 @@ void main() {
     expect(_Probe.walked, isFalse);
   });
 
+  testWidgets(
+      'what text fields hold never leaves the app, and a password field on '
+      'screen means no screenshot', (tester) async {
+    final secret = TextEditingController(text: 'hunter2');
+    final note = TextEditingController(text: 'call mum');
+    addTearDown(secret.dispose);
+    addTearDown(note.dispose);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Column(children: [
+          TextField(controller: secret, obscureText: true),
+          TextField(controller: note),
+        ]),
+      ),
+    ));
+
+    final layout =
+        await tester.runAsync(() => captureLayout()) as Map<String, dynamic>;
+    final json = jsonEncode(layout);
+    expect(json, isNot(contains('hunter2')));
+    expect(json, isNot(contains('call mum')));
+    expect(layout['screenshot'], isNull);
+    final fields = _nodes(layout['root'] as Map<String, dynamic>)
+        .where((n) => n['name'] == 'TextField')
+        .toList();
+    expect(fields.first['props'], containsPair('controller', '••••'));
+    expect(fields.last['props'], isNot(contains('controller')));
+  });
+
   testWidgets('a widget whose diagnostics throw keeps its node',
       (tester) async {
     await tester.pumpWidget(const BrokenDiagnostics(key: Key('broken')));
