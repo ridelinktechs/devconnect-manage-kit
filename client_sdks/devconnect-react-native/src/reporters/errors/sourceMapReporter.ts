@@ -1,4 +1,6 @@
 import { DevConnect } from '../../client';
+import { hex, sha256, utf8 } from '../../core/hash';
+import { utf8Length } from '../../core/util';
 
 /**
  * Uploads Metro-generated source maps to the DevConnect desktop so
@@ -31,33 +33,8 @@ export interface SourceMapUploadOptions {
   maxBytes?: number;
 }
 
-/** Simple SHA-256 hex digest via Web Crypto. RN ≥ 0.65 supports `globalThis.crypto.subtle`. */
-async function sha256(input: string): Promise<string> {
-  try {
-    const subtle = (globalThis as any).crypto?.subtle;
-    if (subtle?.digest) {
-      const data = new TextEncoder().encode(input);
-      const buf = await subtle.digest('SHA-256', data);
-      const arr = Array.from(new Uint8Array(buf));
-      return arr.map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-  } catch (_) {}
-  // Fallback: FNV-1a 64-bit (not crypto-secure but stable).
-  // Mask to 64 bits after every multiply so BigInt doesn't grow unbounded
-  // for multi-megabyte inputs.
-  const MASK_64 = (1n << 64n) - 1n;
-  let h1 = 0xcbf29ce484222325n;
-  const bytes = new TextEncoder().encode(input);
-  for (let i = 0; i < bytes.byteLength; i++) {
-    h1 = (h1 ^ BigInt(bytes[i])) * 0x100000001b3n;
-    h1 = h1 & MASK_64; // ponytail: keep FNV-1a at 64 bits, prevents BigInt bloat on huge maps
-  }
-  return h1.toString(16).padStart(16, '0');
-}
-
-/** Encode a string as UTF-8 bytes and base64-encode the result. */
-function toBase64(content: string): string {
-  const bytes = new TextEncoder().encode(content);
+/** Base64 of [bytes]. */
+function toBase64(bytes: Uint8Array): string {
   // ponytail: use stdlib btoa when it accepts a Latin-1 string; otherwise
   // chunk through a manually-driven base64 over the byte array.
   let binary = '';
@@ -118,7 +95,7 @@ export async function uploadSourceMap(opts: SourceMapUploadOptions): Promise<{ u
 
   const maxBytes = opts.maxBytes ?? 5_242_880; // 5 MB
   // Size in UTF-8 bytes, not UTF-16 code units.
-  const sizeBytes = new TextEncoder().encode(content).byteLength;
+  const sizeBytes = utf8Length(content);
   if (sizeBytes > maxBytes) {
     return {
       uploaded: false,
@@ -126,8 +103,9 @@ export async function uploadSourceMap(opts: SourceMapUploadOptions): Promise<{ u
     };
   }
 
-  const mapId = await sha256(content);
-  const encoded = toBase64(content);
+  const bytes = utf8(content);
+  const mapId = hex(sha256(bytes));
+  const encoded = toBase64(bytes);
 
   DevConnect.safeSend('client:source_map_upload', {
     mapId,

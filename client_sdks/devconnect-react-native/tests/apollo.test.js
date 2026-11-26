@@ -69,8 +69,9 @@ test('initial snapshot respects maxSnapshotBytes cap (truncates UTF-8)', () => {
   const snap = events.find(e => e.type === 'client:state:snapshot');
   assert.ok(snap, 'expected a snapshot event');
   assert.equal(snap.payload.metadata?.truncated, true);
-  // State must be a string (truncated), not the full object.
-  assert.equal(typeof snap.payload.state, 'string');
+  // An object the desktop can parse, with the JSON's start as a preview.
+  assert.equal(snap.payload.state.truncated, true);
+  assert.ok(snap.payload.state.preview.startsWith('{"data":"xxx'));
   stop();
 });
 
@@ -140,12 +141,9 @@ test('an unchanged cache is sent again only after a change or a reconnect', asyn
   assert.deepEqual(events.map((e) => e.state), [{ a: 1 }, { a: 2 }, { a: 2 }]);
 });
 
-test('truncation finds the cut in one pass, without an encode/decode loop', () => {
+test('truncation cuts on a character boundary without TextEncoder (RN < 0.74 has none)', () => {
   const RealEncoder = global.TextEncoder;
-  let encodes = 0;
-  global.TextEncoder = class extends RealEncoder {
-    encode(input) { encodes++; return super.encode(input); }
-  };
+  delete global.TextEncoder;
   const { cache } = makeMockCache();
   cache.extract = () => ({ x: 'ß'.repeat(5000) });
   const events = [];
@@ -155,10 +153,9 @@ test('truncation finds the cut in one pass, without an encode/decode loop', () =
   } finally {
     global.TextEncoder = RealEncoder;
   }
-  assert.ok(encodes <= 2, `${encodes} encodes`);
-  const { state, metadata } = events[0];
+  const { state: { preview }, metadata } = events[0];
   assert.deepEqual(metadata, { truncated: true, originalSize: 10008 });
-  assert.ok(state.endsWith('…'));
-  assert.ok(JSON.stringify(cache.extract()).startsWith(state.slice(0, -1)));
-  assert.equal(Buffer.byteLength(state), 999);
+  assert.ok(preview.endsWith('…'));
+  assert.ok(JSON.stringify(cache.extract()).startsWith(preview.slice(0, -1)));
+  assert.equal(Buffer.byteLength(preview), 999);
 });
