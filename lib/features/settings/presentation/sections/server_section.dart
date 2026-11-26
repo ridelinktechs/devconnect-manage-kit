@@ -9,6 +9,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../header/section_title.dart';
 import '../shared/action_button.dart';
 import '../shared/status_chip.dart';
+import 'pairing_code_row.dart';
 
 /// Server & Connection card — status, the address apps connect to, port
 /// input, Start / Stop / Restart buttons and the start error banner. Owns
@@ -236,6 +237,8 @@ class ServerSection extends ConsumerWidget {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        PairingCodeRow(onCopy: onCopy),
       ],
     );
   }
