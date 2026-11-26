@@ -178,6 +178,7 @@ void main() {
     expect(find.text('orders'), findsOneWidget);
     expect(find.text('users'), findsNothing);
     expect(find.text('cache.db'), findsNothing, reason: 'no table matches');
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('with no database registered, the sidebar says how to add '
@@ -189,6 +190,7 @@ void main() {
       find.textContaining('DevConnect.registerDatabase(name, query)'),
       findsOneWidget,
     );
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('picking a table previews it on its database; the rows come '

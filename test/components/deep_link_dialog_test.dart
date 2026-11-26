@@ -63,5 +63,6 @@ void main() {
     expect(find.text(loc.deepLinkSent), findsOneWidget);
     await tester.pump(const Duration(seconds: 3)); // the toast times out
     await tester.pumpAndSettle();
+    await letCommandsTimeOut(tester);
   });
 }

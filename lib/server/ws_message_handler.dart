@@ -15,9 +15,13 @@ import '../models/storage/storage_entry.dart';
 import '../models/round/state_round_entry.dart';
 import '../models/round/protocol_entry.dart';
 import '../models/round/mock_entry.dart';
+import 'command_tracker.dart';
 import 'protocol/dc_message.dart';
 import 'ws_server.dart';
 import 'package:uuid/uuid.dart';
+
+export 'command_tracker.dart'
+    show CommandRejection, CommandResult, CommandStatus;
 
 part 'handlers/display_messages.dart';
 part 'handlers/log_messages.dart';
@@ -57,6 +61,26 @@ class WsMessageHandler {
   final _websocketController = StreamController<WebsocketFrameEntry>.broadcast();
   final _grpcController = StreamController<GrpcCallEntry>.broadcast();
   final _mockAuditController = StreamController<MockedRequestEntry>.broadcast();
+  final _breakpointHitController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _breakpointTimeoutController =
+      StreamController<Map<String, dynamic>>.broadcast();
+  final _commandRejectedController =
+      StreamController<CommandRejection>.broadcast();
+  final _commands = CommandTracker();
+
+  /// `client:breakpoint:hit` payloads (`hitId`, `ruleId`, `stage`,
+  /// `requestId`, `request`, `response?`) plus `deviceId`.
+  Stream<Map<String, dynamic>> get onBreakpointHit =>
+      _breakpointHitController.stream;
+
+  /// `{hitId, deviceId}`: the app stopped holding that request.
+  Stream<Map<String, dynamic>> get onBreakpointTimeout =>
+      _breakpointTimeoutController.stream;
+
+  /// Every `client:command_rejected`, tracked or not, for global toasts.
+  Stream<CommandRejection> get onCommandRejected =>
+      _commandRejectedController.stream;
 
   Stream<LogEntry> get onLog => _logController.stream;
   Stream<NetworkEntry> get onNetwork => _networkController.stream;
@@ -185,6 +209,7 @@ class WsMessageHandler {
   }
 
   void _handleMessage(DCMessage message) {
+    if (message.correlationId != null) _settleCommand(message);
     switch (message.type) {
       case WsMessageTypes.clientLog:
         _handleLog(message);
@@ -202,12 +227,14 @@ class WsMessageHandler {
       case WsMessageTypes.clientLayoutSnapshot:
         _layoutController.add({
           'deviceId': message.deviceId,
+          'correlationId': ?message.correlationId,
           ...message.payload,
         });
         break;
       case WsMessageTypes.clientStorageAllData:
         _storageSnapshotController.add({
           'deviceId': message.deviceId,
+          'correlationId': ?message.correlationId,
           ...message.payload,
         });
         break;
@@ -260,12 +287,14 @@ class WsMessageHandler {
       case WsMessageTypes.clientDatabaseSchema:
         _databaseSchemaController.add({
           'deviceId': message.deviceId,
+          'correlationId': ?message.correlationId,
           ...message.payload,
         });
         break;
       case WsMessageTypes.clientDatabaseQueryResult:
         _databaseQueryController.add({
           'deviceId': message.deviceId,
+          'correlationId': ?message.correlationId,
           ...message.payload,
         });
         break;
@@ -298,32 +327,84 @@ class WsMessageHandler {
       case WsMessageTypes.clientSourceMapUpload:
         _handleSourceMap(message);
         break;
+      case WsMessageTypes.clientCommandRejected:
+        _commandRejectedController.add(CommandRejection(
+          deviceId: message.deviceId,
+          command: '${message.payload['command'] ?? ''}',
+          reason: _rejectionReason(message),
+        ));
+        break;
+      case WsMessageTypes.clientBreakpointHit:
+        if (message.payload['hitId'] is String) {
+          _breakpointHitController.add(
+            {...message.payload, 'deviceId': message.deviceId},
+          );
+        }
+        break;
+      case WsMessageTypes.clientBreakpointTimeout:
+        if (message.payload['hitId'] is String) {
+          _breakpointTimeoutController.add(
+            {...message.payload, 'deviceId': message.deviceId},
+          );
+        }
+        break;
     }
   }
 
+  String _rejectionReason(DCMessage message) =>
+      '${message.payload['reason'] ?? 'unknown'}';
+
+  /// A reply settles the command it answers: an ack, a rejection, or any
+  /// other message carrying the command's id is its result.
+  void _settleCommand(DCMessage message) => _commands.complete(
+    message.correlationId,
+    message.deviceId,
+    switch (message.type) {
+      WsMessageTypes.clientCommandAck => const CommandResult(
+        CommandStatus.acked,
+      ),
+      WsMessageTypes.clientCommandRejected => CommandResult(
+        CommandStatus.rejected,
+        reason: _rejectionReason(message),
+      ),
+      _ => CommandResult(CommandStatus.result, payload: message.payload),
+    },
+  );
+
   // ---- Server -> Client commands ----
 
-  /// Dispatch a Redux action to the app
-  void dispatchReduxAction(String deviceId, Map<String, dynamic> action) {
+  /// Sends command [type] to [deviceId] with `correlationId` = its `id`;
+  /// completes with the app's ack, rejection or result message, or as
+  /// timed out after [timeout] (old SDKs never answer).
+  Future<CommandResult> sendCommand(
+    String deviceId,
+    String type,
+    Map<String, dynamic> payload, {
+    Duration timeout = const Duration(seconds: 5),
+  }) {
+    final id = _uuid.v4();
+    final result = _commands.track(id, deviceId, timeout);
     server.sendToDevice(deviceId, DCMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: WsMessageTypes.serverReduxDispatch,
+      id: id,
+      type: type,
       deviceId: 'server',
       timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: {'action': action},
+      payload: payload,
+      correlationId: id,
     ));
+    return result;
   }
 
+  /// Dispatch a Redux action to the app
+  Future<CommandResult> dispatchReduxAction(
+          String deviceId, Map<String, dynamic> action) =>
+      sendCommand(
+          deviceId, WsMessageTypes.serverReduxDispatch, {'action': action});
+
   /// Restore state snapshot on the app
-  void restoreState(String deviceId, Map<String, dynamic> state) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: WsMessageTypes.serverStateRestore,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: {'state': state},
-    ));
-  }
+  Future<CommandResult> restoreState(
+          String deviceId, Map<String, dynamic> state) =>
+      sendCommand(deviceId, WsMessageTypes.serverStateRestore, {'state': state});
 
   /// Sends a custom command to the app. Returns the id the SDKs echo back
   /// as `correlationId` in `client:custom:command_result`.
@@ -340,97 +421,77 @@ class WsMessageHandler {
     return id;
   }
 
-  void _command(String deviceId, String type, [Map<String, dynamic> payload = const {}]) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: _uuid.v4(),
-      type: type,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: payload,
-    ));
-  }
-
   /// Asks the app for the contents of its registered stores (or just
   /// [storageType]); each comes back as `client:storage:all_data`.
-  void requestStorage(String deviceId, {String? storageType}) => _command(
+  Future<CommandResult> requestStorage(String deviceId, {String? storageType}) => sendCommand(
       deviceId, WsMessageTypes.serverStorageRequestAll,
       {'storageType': ?storageType});
 
-  void writeStorage(String deviceId, String storageType, String key, Object? value) =>
-      _command(deviceId, WsMessageTypes.serverStorageWrite,
+  Future<CommandResult> writeStorage(String deviceId, String storageType, String key, Object? value) =>
+      sendCommand(deviceId, WsMessageTypes.serverStorageWrite,
           {'storageType': storageType, 'key': key, 'value': value});
 
-  void deleteStorage(String deviceId, String storageType, String key) => _command(
+  Future<CommandResult> deleteStorage(String deviceId, String storageType, String key) => sendCommand(
       deviceId, WsMessageTypes.serverStorageDelete,
       {'storageType': storageType, 'key': key});
 
-  void clearStorage(String deviceId, String storageType) => _command(
+  Future<CommandResult> clearStorage(String deviceId, String storageType) => sendCommand(
       deviceId, WsMessageTypes.serverStorageClear, {'storageType': storageType});
 
   /// Asks the app for its screen and view tree (`client:layout:snapshot`).
-  void captureLayout(String deviceId) =>
-      _command(deviceId, WsMessageTypes.serverLayoutCapture);
+  Future<CommandResult> captureLayout(String deviceId) =>
+      sendCommand(deviceId, WsMessageTypes.serverLayoutCapture, const {});
 
   /// Opens [url] in the app, as a deep link.
-  void openUrl(String deviceId, String url) =>
-      _command(deviceId, WsMessageTypes.serverOpenUrl, {'url': url});
+  Future<CommandResult> openUrl(String deviceId, String url) =>
+      sendCommand(deviceId, WsMessageTypes.serverOpenUrl, {'url': url});
 
   /// Opens the React Native dev menu.
-  void showDevMenu(String deviceId) =>
-      _command(deviceId, WsMessageTypes.serverDevMenu);
+  Future<CommandResult> showDevMenu(String deviceId) =>
+      sendCommand(deviceId, WsMessageTypes.serverDevMenu, const {});
 
   /// Applies network conditions to the app's own HTTP traffic.
-  void setNetworkConditions(String deviceId, {int latencyMs = 0, bool offline = false}) =>
-      _command(deviceId, WsMessageTypes.serverNetworkThrottle,
+  Future<CommandResult> setNetworkConditions(String deviceId, {int latencyMs = 0, bool offline = false}) =>
+      sendCommand(deviceId, WsMessageTypes.serverNetworkThrottle,
           {'latencyMs': latencyMs, 'offline': offline});
 
-  /// Has the app send [entry]'s request again.
-  void replayRequest(NetworkEntry entry) => _command(
+  /// Has the app send [entry]'s request again, `edited` with whichever of
+  /// [method], [url], [headers] and [body] is given.
+  Future<CommandResult> replayRequest(
+    NetworkEntry entry, {
+    String? method,
+    String? url,
+    Map<String, dynamic>? headers,
+    Object? body,
+  }) => sendCommand(
       entry.deviceId, WsMessageTypes.serverNetworkReplay, {
         'requestId': entry.id,
-        'method': entry.method,
-        'url': entry.url,
-        'headers': entry.requestHeaders,
-        'body': ?entry.requestBody,
+        'method': method ?? entry.method,
+        'url': url ?? entry.url,
+        'headers': headers ?? entry.requestHeaders,
+        'body': ?(body ?? entry.requestBody),
+        'edited':
+            method != null || url != null || headers != null || body != null,
       });
 
   /// Asks the app for the tables of every database it registered; they
   /// come back as `client:database:schema`.
-  void requestDatabaseSchema(String deviceId) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: _uuid.v4(),
-      type: WsMessageTypes.serverDatabaseRequestSchema,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: const {},
-    ));
-  }
+  Future<CommandResult> requestDatabaseSchema(String deviceId) => sendCommand(
+      deviceId, WsMessageTypes.serverDatabaseRequestSchema, const {});
 
   /// Runs [sql] on the app's [database]; the rows come back as
   /// `client:database:query_result`.
-  void queryDatabase(String deviceId, String database, String sql) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: _uuid.v4(),
-      type: WsMessageTypes.serverDatabaseQuery,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: {'database': database, 'sql': sql},
-    ));
-  }
+  Future<CommandResult> queryDatabase(
+          String deviceId, String database, String sql) =>
+      sendCommand(deviceId, WsMessageTypes.serverDatabaseQuery,
+          {'database': database, 'sql': sql});
 
   /// Ask the connected device app to reload itself.
   /// On Flutter: triggers full widget rebuild (`reassembleApplication`).
   /// On React Native: triggers Metro reload (`DevSettings.reload()`).
   /// On Android: recreates the host activity.
-  void triggerReload(String deviceId) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: WsMessageTypes.serverReload,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: const {},
-    ));
-  }
+  Future<CommandResult> triggerReload(String deviceId) =>
+      sendCommand(deviceId, WsMessageTypes.serverReload, const {});
 
   /// "Hot restart" — a heavier variant of [triggerReload].
   /// Primarily a Flutter-only concept: the official hot-restart tears down
@@ -439,32 +500,45 @@ class WsMessageHandler {
   /// can offer the same Hot Reload / Hot Restart pair that the Flutter IDE
   /// does. Non-Flutter SDKs fall back to the same behaviour as
   /// [triggerReload] (RN reloads Metro, Android recreates the activity).
-  void triggerHotRestart(String deviceId) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: WsMessageTypes.serverHotRestart,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: const {},
-    ));
-  }
+  Future<CommandResult> triggerHotRestart(String deviceId) =>
+      sendCommand(deviceId, WsMessageTypes.serverHotRestart, const {});
 
   /// Round 4: replace the SDK's mock-rule list with [rules].
-  void installMockRules(String deviceId, List<MockRule> rules) {
-    server.sendToDevice(deviceId, DCMessage(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: WsMessageTypes.serverMockRulesInstall,
-      deviceId: 'server',
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-      payload: {
+  Future<CommandResult> installMockRules(String deviceId, List<MockRule> rules) =>
+      sendCommand(deviceId, WsMessageTypes.serverMockRulesInstall, {
         'rules': rules.map((r) => r.toWireJson()).toList(),
-      },
-    ));
-  }
+      });
 
   /// Round 4: clear every mock rule on the SDK side — an empty rule list,
   /// which every SDK applies (none handles a separate clear message).
-  void clearMockRules(String deviceId) => installMockRules(deviceId, const []);
+  Future<CommandResult> clearMockRules(String deviceId) =>
+      installMockRules(deviceId, const []);
+
+  /// Replaces the app's breakpoint rules (`{id, enabled, method,
+  /// urlPattern, stage}` each).
+  Future<CommandResult> updateBreakpoints(
+    String deviceId,
+    List<Map<String, dynamic>> rules,
+  ) => sendCommand(
+    deviceId,
+    WsMessageTypes.serverBreakpointsUpdate,
+    {'rules': rules},
+  );
+
+  /// Releases the request held by breakpoint hit [hitId]: [action] is
+  /// `continue` (with any edited [request] / [response]) or `abort`.
+  Future<CommandResult> resumeBreakpoint(
+    String deviceId,
+    String hitId, {
+    required String action,
+    Map<String, dynamic>? request,
+    Map<String, dynamic>? response,
+  }) => sendCommand(deviceId, WsMessageTypes.serverBreakpointResume, {
+    'hitId': hitId,
+    'action': action,
+    'request': ?request,
+    'response': ?response,
+  });
 
   /// Read-only snapshot of the cached source maps. Used by the Error
   /// inspector to symbolicate stack frames; safe to call from any
@@ -501,5 +575,9 @@ class WsMessageHandler {
     _websocketController.close();
     _grpcController.close();
     _mockAuditController.close();
+    _breakpointHitController.close();
+    _breakpointTimeoutController.close();
+    _commandRejectedController.close();
+    _commands.dispose();
   }
 }

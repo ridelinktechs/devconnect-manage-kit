@@ -124,9 +124,8 @@ Future<void> _deliver(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// Lets the toasts run out.
-Future<void> _settle(WidgetTester tester) =>
-    tester.pump(const Duration(seconds: 3));
+/// Lets the toasts run out and the commands time out.
+Future<void> _settle(WidgetTester tester) => letCommandsTimeOut(tester);
 
 void main() {
   tearDown(() => AppPreferences().set('state_subscriptions', null));

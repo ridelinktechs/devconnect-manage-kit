@@ -46,6 +46,13 @@ class WsMessageTypes {
   /// Asks for the next [clientChunk] of a message.
   static const String serverChunkAck = 'server:chunk_ack';
 
+  /// `{rules: [{id, enabled, method, urlPattern, stage}]}` replaces the
+  /// app's breakpoint rules.
+  static const String serverBreakpointsUpdate = 'server:breakpoints:update';
+
+  /// `{hitId, action, request?, response?}` releases a held request.
+  static const String serverBreakpointResume = 'server:breakpoint:resume';
+
   // Client -> Server
   static const String clientHandshake = 'client:handshake';
 
@@ -116,4 +123,16 @@ class WsMessageTypes {
   static const String clientMockedRequest = 'client:mocked_request';
 
   static const String clientSourceMapUpload = 'client:source_map_upload';
+
+  /// `{command}`: the app applied a command that has no result message.
+  static const String clientCommandAck = 'client:command_ack';
+
+  /// `{command, reason}`: the app refused or failed a command.
+  static const String clientCommandRejected = 'client:command_rejected';
+
+  /// A request held by a breakpoint until `server:breakpoint:resume`.
+  static const String clientBreakpointHit = 'client:breakpoint:hit';
+
+  /// `{hitId}`: the app stopped waiting and let the request go on.
+  static const String clientBreakpointTimeout = 'client:breakpoint:timeout';
 }

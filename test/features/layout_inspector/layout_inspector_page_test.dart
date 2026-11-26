@@ -235,6 +235,7 @@ void main() {
     await answer(tester);
     expect(screen, findsOneWidget);
     expect(tester.takeException(), isNull);
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('prop keys widen with the panel', (tester) async {

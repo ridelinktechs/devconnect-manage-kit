@@ -385,6 +385,7 @@ void main() {
     await tester.tap(find.byTooltip('Reload'));
     await tester.pump();
     expect(page.sent(WsMessageTypes.serverStorageRequestAll), hasLength(2));
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('the key filter narrows the table and says when nothing '
@@ -401,6 +402,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'zzz');
     await tester.pump();
     expect(find.text('No keys match'), findsOneWidget);
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('an edit keeps the value\'s type, delete sends the key, and '
@@ -451,6 +453,7 @@ void main() {
     expect(page.sent(WsMessageTypes.serverStorageClear).single.payload, {
       'storageType': 'async_storage',
     });
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('Add key writes a new key, a JSON object as an object', (
@@ -476,6 +479,7 @@ void main() {
       'key': 'flags',
       'value': {'beta': true},
     });
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('a store\'s error shows above its table, without a misleading '
@@ -488,5 +492,6 @@ void main() {
     expect(find.text('MMKV is not initialised yet.'), findsOneWidget);
     expect(find.text('No keys match'), findsNothing);
     expect(find.text('No data'), findsNothing);
+    await letCommandsTimeOut(tester);
   });
 }

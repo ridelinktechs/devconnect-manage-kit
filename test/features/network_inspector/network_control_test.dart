@@ -79,6 +79,7 @@ void main() {
       'url': 'https://api.x.dev/login',
       'headers': {'Content-Type': 'application/json'},
       'body': {'user': 'an'},
+      'edited': false,
     });
   });
 }

@@ -152,8 +152,7 @@ Future<void> _deliver(WidgetTester tester) async {
 }
 
 /// Lets toasts and the unsaved bar's timers run out.
-Future<void> _settleTimers(WidgetTester tester) =>
-    tester.pump(const Duration(seconds: 3));
+Future<void> _settleTimers(WidgetTester tester) => letCommandsTimeOut(tester);
 
 Future<void> _hold(WidgetTester tester, Duration howLong) async {
   final gesture = await tester.startGesture(
