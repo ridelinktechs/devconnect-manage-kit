@@ -55,6 +55,15 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.devconnect.flutter
+        pluginClass: DevConnectPlugin
+      ios:
+        pluginClass: DevConnectPlugin
+
 platforms:
   android:
   ios:
