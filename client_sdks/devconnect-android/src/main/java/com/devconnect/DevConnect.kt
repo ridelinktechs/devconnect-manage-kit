@@ -449,7 +449,7 @@ object DevConnect {
         send("client:storage:operation", buildPayload {
             put("storageType", storageType)
             put("key", key)
-            value?.let { put("value", jsonValue(redactSensitiveValue(key, it))) }
+            value?.let { put("value", if (isSecureStorage(storageType)) "***" else jsonValue(redactSensitiveValue(key, it))) }
             put("operation", operation)
         })
     }
@@ -713,6 +713,16 @@ object DevConnect {
     }
 
     internal val storages = java.util.concurrent.ConcurrentHashMap<String, StorageAdapter>()
+
+    /** Storage types whose values never leave the device (encrypted stores), besides the secure_storage ones. */
+    internal val secureStorages: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** Encrypted / secure storage: its values are sent as `***` (protocol v2 §3). */
+    internal fun isSecureStorage(storageType: String): Boolean {
+        val type = storageType.lowercase()
+        return storageType in secureStorages ||
+            listOf("secure_storage", "encrypted_storage", "keychain").any { type.startsWith(it) }
+    }
 
     /**
      * Lets the desktop's Storage tab list, edit, delete and clear a store.

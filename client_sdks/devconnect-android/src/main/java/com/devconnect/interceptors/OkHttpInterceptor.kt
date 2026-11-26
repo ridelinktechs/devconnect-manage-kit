@@ -45,15 +45,8 @@ class OkHttpInterceptor : okhttp3.Interceptor {
         val method = request.method.uppercase()
         val url = request.url.toString()
 
-        // Request headers — redact Authorization / Cookie / Set-Cookie
-        // before forwarding to the desktop UI. The previous implementation
-        // forwarded these verbatim, leaking bearer tokens, session cookies,
-        // and CSRF tokens into a network log visible to anyone with access
-        // to the desktop inspector.
-        val reqHeaders = mutableMapOf<String, String>()
-        request.headers.forEach { (name, value) ->
-            reqHeaders[name] = redactHeader(name, value)
-        }
+        // As sent: a desktop without pairing gets credentials masked as they leave (protocol v2 §3).
+        val reqHeaders = request.headers.toMap()
 
         val requestBody = captureRequestBody(request.body)
 
@@ -87,11 +80,7 @@ class OkHttpInterceptor : okhttp3.Interceptor {
             DevConnect.applyNetworkConditions()
             val response = chain.proceed(request)
 
-            // Response headers — same redaction pass.
-            val resHeaders = mutableMapOf<String, String>()
-            response.headers.forEach { (name, value) ->
-                resHeaders[name] = redactHeader(name, value)
-            }
+            val resHeaders = response.headers.toMap()
 
             captureResponse(response) { body ->
                 Reports.reportNetworkComplete(
@@ -134,33 +123,6 @@ class OkHttpInterceptor : okhttp3.Interceptor {
     }
 
     private companion object {
-        // Header names that carry credentials. Compared case-insensitively.
-        val SENSITIVE_HEADERS = setOf(
-            "authorization",
-            "proxy-authorization",
-            "cookie",
-            "set-cookie",
-            "x-api-key",
-            "x-auth-token",
-            "x-csrf-token",
-            "x-xsrf-token",
-        )
-
-        // Substrings used to detect sensitive query / form-field names.
-        val SENSITIVE_KEY_HINTS = listOf(
-            "token", "password", "secret", "apikey", "api_key",
-            "authorization", "cookie", "credential",
-        )
-
-        fun redactHeader(name: String, value: String): String {
-            return if (name.lowercase() in SENSITIVE_HEADERS) "[REDACTED]" else value
-        }
-
-        fun redactValue(key: String, value: String): String {
-            val lower = key.lowercase()
-            return if (SENSITIVE_KEY_HINTS.any { lower.contains(it) }) "[REDACTED]" else value
-        }
-
         /** Content types that stay open (SSE, NDJSON, …): reading them ahead would block the call. */
         val STREAMING_TYPE_HINTS = listOf("event-stream", "ndjson", "x-mixed-replace", "stream+json")
 
@@ -206,8 +168,7 @@ class OkHttpInterceptor : okhttp3.Interceptor {
                         "length" to part.body.contentLength(),
                     )
                 } else {
-                    // Field name may carry a credential — redact value.
-                    result[name] = capture(part.body).value?.let { redactValue(name, it) }
+                    result[name] = capture(part.body).value
                 }
             }
             if (files.isNotEmpty()) {

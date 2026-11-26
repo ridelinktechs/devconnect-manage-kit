@@ -67,7 +67,7 @@ internal object AppLifecycle {
      * a background thread and Activity.recreate() MUST run on the UI
      * thread or ActivityManager throws CalledFromWrongThreadException.
      */
-    fun handleReloadRequest(messageType: String) {
+    fun handleReloadRequest(messageType: String): Boolean {
         val now = System.currentTimeMillis()
         if (now - lastReloadDispatchMs < reloadDebounceMs) {
             // Drop the request — the previous one is still in flight or
@@ -77,7 +77,7 @@ internal object AppLifecycle {
                 "DevConnect",
                 "Ignored $messageType (debounced — last dispatch $now - $lastReloadDispatchMs ms ago)"
             )
-            return
+            return false
         }
         lastReloadDispatchMs = now
 
@@ -103,5 +103,6 @@ internal object AppLifecycle {
                 }
             }
         }
+        return true
     }
 }

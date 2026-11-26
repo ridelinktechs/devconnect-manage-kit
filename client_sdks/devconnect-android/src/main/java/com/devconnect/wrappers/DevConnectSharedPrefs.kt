@@ -8,22 +8,33 @@ import com.devconnect.DevConnect
  *
  * ```kotlin
  * val prefs = DevConnectSharedPrefs.wrap(
- *     context.getSharedPreferences("my_prefs", Context.MODE_PRIVATE)
+ *     context.getSharedPreferences("my_prefs", Context.MODE_PRIVATE),
+ *     name = "my_prefs",
  * )
  * prefs.edit().putString("token", "abc").apply() // auto-reports write
  * prefs.getString("token", null)                  // auto-reports read
  * ```
+ *
+ * Each [name] is its own store in the desktop's Storage tab
+ * (`shared_preferences:<name>`); an `EncryptedSharedPreferences` is listed as
+ * `secure_storage:<name>` and its values are sent as `***`.
  */
 class DevConnectSharedPrefs private constructor(
-    private val inner: SharedPreferences
+    private val inner: SharedPreferences,
+    private val storageType: String,
 ) : SharedPreferences by inner {
 
     companion object {
-        fun wrap(prefs: SharedPreferences): DevConnectSharedPrefs {
-            val wrapped = DevConnectSharedPrefs(prefs)
+        /** Wraps [prefs]; pass its file [name] when you wrap more than one, or the last one wins the Storage tab. */
+        @JvmStatic
+        @JvmOverloads
+        fun wrap(prefs: SharedPreferences, name: String = "default"): DevConnectSharedPrefs {
+            val encrypted = prefs.javaClass.name.contains("EncryptedSharedPreferences")
+            val storageType = (if (encrypted) "secure_storage:" else "shared_preferences:") + name
+            val wrapped = DevConnectSharedPrefs(prefs, storageType)
             // Lets the desktop's Storage tab list and edit it; edits go
             // through the tracked editor so they're reported like the app's.
-            DevConnect.registerStorage("shared_preferences", object : DevConnect.StorageAdapter {
+            DevConnect.registerStorage(storageType, object : DevConnect.StorageAdapter {
                 override fun getAll(): Map<String, Any?> = prefs.all
 
                 override fun set(key: String, value: Any?) {
@@ -98,7 +109,7 @@ class DevConnectSharedPrefs private constructor(
 
     private fun report(operation: String, key: String, value: Any?) {
         DevConnect.sendStorage(
-            storageType = "shared_preferences",
+            storageType = storageType,
             key = key,
             value = value,
             operation = operation,
