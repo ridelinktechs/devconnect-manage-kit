@@ -2,8 +2,11 @@ package com.devconnect.interceptors
 
 import com.devconnect.DevConnect
 import okhttp3.Response
-import org.json.JSONObject
+import com.devconnect.core.CapturedBody
+import com.devconnect.core.Reports
+import okio.buffer
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * OkHttp Interceptor that auto-captures all HTTP requests for DevConnect.
@@ -52,50 +55,7 @@ class OkHttpInterceptor : okhttp3.Interceptor {
             reqHeaders[name] = redactHeader(name, value)
         }
 
-        // Request body
-        var requestBody: Any? = null
-        try {
-            request.body?.let { body ->
-                if (body is okhttp3.MultipartBody) {
-                    val fields = mutableMapOf<String, Any?>()
-                    val files = mutableListOf<Map<String, Any?>>()
-                    body.parts.forEach { part ->
-                        val contentDisposition = part.headers?.get("Content-Disposition") ?: ""
-                        val nameMatch = Regex("""name="([^"]+)"""").find(contentDisposition)
-                        val filenameMatch = Regex("""filename="([^"]+)"""").find(contentDisposition)
-                        val name = nameMatch?.groupValues?.get(1) ?: "unknown"
-                        if (filenameMatch != null) {
-                            files.add(mapOf(
-                                "key" to name,
-                                "filename" to filenameMatch.groupValues[1],
-                                "contentType" to part.body.contentType()?.toString(),
-                                "length" to part.body.contentLength()
-                            ))
-                        } else {
-                            // Field name may carry a credential — redact value.
-                            fields[name] = bodySummary(part.body) ?: run {
-                                val buffer = okio.Buffer()
-                                part.body.writeTo(buffer)
-                                redactValue(name, buffer.readUtf8())
-                            }
-                        }
-                    }
-                    val result = mutableMapOf<String, Any?>()
-                    result.putAll(fields)
-                    if (files.isNotEmpty()) {
-                        result["_files"] = files
-                        result["_contentType"] = "multipart/form-data"
-                    }
-                    requestBody = result
-                } else {
-                    requestBody = bodySummary(body) ?: run {
-                        val buffer = okio.Buffer()
-                        body.writeTo(buffer)
-                        parseText(buffer.readUtf8())
-                    }
-                }
-            }
-        } catch (_: Exception) {}
+        val requestBody = captureRequestBody(request.body)
 
         // Detect special request types and tag
         val tag = when {
@@ -108,13 +68,14 @@ class OkHttpInterceptor : okhttp3.Interceptor {
             else -> null
         }
 
-        // Report start
-        DevConnect.reportNetworkStart(
+        Reports.reportNetworkStart(
             requestId = requestId,
             method = method,
             url = url,
             headers = reqHeaders,
-            body = requestBody
+            body = requestBody.value,
+            bodyReplayable = requestBody.replayable,
+            bodyTruncated = requestBody.truncated,
         )
 
         // Log special requests
@@ -132,52 +93,47 @@ class OkHttpInterceptor : okhttp3.Interceptor {
                 resHeaders[name] = redactHeader(name, value)
             }
 
-            val responseBody: Any? = try {
-                captureResponseBody(response)
-            } catch (_: Exception) {
-                null
+            captureResponse(response) { body ->
+                Reports.reportNetworkComplete(
+                    requestId = requestId,
+                    method = method,
+                    url = url,
+                    statusCode = response.code,
+                    startTime = startTime,
+                    requestHeaders = reqHeaders,
+                    responseHeaders = resHeaders,
+                    requestBody = requestBody.value,
+                    responseBody = body.value,
+                    error = null,
+                    bodyReplayable = requestBody.replayable,
+                    bodyTruncated = requestBody.truncated || body.truncated,
+                )
             }
-
-            // Report complete
-            DevConnect.reportNetworkComplete(
-                requestId = requestId,
-                method = method,
-                url = url,
-                statusCode = response.code,
-                startTime = startTime,
-                requestHeaders = reqHeaders,
-                responseHeaders = resHeaders,
-                requestBody = requestBody,
-                responseBody = responseBody
-            )
-
-            response
         } catch (e: Exception) {
-            DevConnect.reportNetworkComplete(
+            Reports.reportNetworkComplete(
                 requestId = requestId,
                 method = method,
                 url = url,
                 statusCode = 0,
                 startTime = startTime,
                 requestHeaders = reqHeaders,
-                requestBody = requestBody,
-                error = e.message ?: e.toString()
+                responseHeaders = null,
+                requestBody = requestBody.value,
+                responseBody = null,
+                error = e.message ?: e.toString(),
+                bodyReplayable = requestBody.replayable,
+                bodyTruncated = requestBody.truncated,
             )
             throw e
         }
     }
 
+    /** A captured body: its value for the desktop (text, a placeholder or a multipart map) and the §6 flags. */
+    private class Captured(val value: Any?, val truncated: Boolean, val replayable: Boolean) {
+        constructor(body: CapturedBody) : this(body.value, body.truncated, body.replayable)
+    }
+
     private companion object {
-        // Request bodies that aren't text are summarised past 1 MB, so a
-        // big upload isn't buffered; text is captured whole.
-        const val MAX_CAPTURED_BODY_BYTES = 1_048_576
-
-        /** Images up to this many bytes are sent for the desktop to show; bigger ones by their size. */
-        const val MAX_IMAGE_BYTES = 10 * 1_048_576
-
-        /** Text longer than this is sent unparsed: the desktop parses it, off its UI thread. */
-        const val MAX_PARSE_CHARS = 1_048_576
-
         // Header names that carry credentials. Compared case-insensitively.
         val SENSITIVE_HEADERS = setOf(
             "authorization",
@@ -205,62 +161,164 @@ class OkHttpInterceptor : okhttp3.Interceptor {
             return if (SENSITIVE_KEY_HINTS.any { lower.contains(it) }) "[REDACTED]" else value
         }
 
-        // Content types decoded as text for the report; others are summarised.
-        val TEXT_TYPE_HINTS = listOf(
-            "text/", "json", "xml", "javascript", "x-www-form-urlencoded", "graphql",
-        )
+        /** Content types that stay open (SSE, NDJSON, …): reading them ahead would block the call. */
+        val STREAMING_TYPE_HINTS = listOf("event-stream", "ndjson", "x-mixed-replace", "stream+json")
 
         /**
-         * What to report instead of reading [body], or null when it's safe to
-         * read: one-shot / duplex bodies would be consumed before the real
-         * send, and unknown-length or large ones (file uploads) buffered whole.
+         * [body] as the desktop gets it. One-shot / duplex bodies would be
+         * consumed before the real send and unknown-length ones may never
+         * end, so they're not read; the rest is written through a sink that
+         * keeps only the first bytes the caps need.
          */
-        fun bodySummary(body: okhttp3.RequestBody): String? {
-            val length = body.contentLength()
-            val type = body.contentType()?.toString()?.lowercase() ?: ""
-            return when {
-                body.isOneShot() || body.isDuplex() || length < 0 -> sized("stream", length)
-                length > MAX_CAPTURED_BODY_BYTES && TEXT_TYPE_HINTS.none { type.contains(it) } ->
-                    sized("large", length)
-                else -> null
-            }
-        }
-
-        /** Text bodies whole, images as a `data:` URL; other binary bodies and streams as a summary. */
-        fun captureResponseBody(response: Response): Any {
-            val body = response.body
-            val type = body.contentType()?.toString()?.lowercase() ?: ""
-            val length = body.contentLength()
-            return when {
-                length == 0L -> ""
-                type.startsWith("image/") && !type.contains("svg") && length <= MAX_IMAGE_BYTES -> {
-                    val bytes = response.peekBody(MAX_IMAGE_BYTES + 1L).byteString()
-                    if (bytes.size > MAX_IMAGE_BYTES) {
-                        sized("binary", length)
-                    } else {
-                        "data:${type.substringBefore(';').trim()};base64,${bytes.base64()}"
-                    }
-                }
-                type.isNotEmpty() && TEXT_TYPE_HINTS.none { type.contains(it) } -> sized("binary", length)
-                // SSE / NDJSON stay open: peeking them would block the call.
-                type.contains("stream") || type.contains("ndjson") -> "<stream>"
-                else -> parseText(response.peekBody(Long.MAX_VALUE).string())
-            }
-        }
-
-        /** [text] as a JSONObject when it is one, unless it's longer than [MAX_PARSE_CHARS]. */
-        fun parseText(text: String): Any = if (text.length > MAX_PARSE_CHARS) {
-            text
-        } else {
-            try {
-                JSONObject(text)
+        fun captureRequestBody(body: okhttp3.RequestBody?): Captured {
+            if (body == null) return Captured(CapturedBody.NONE)
+            return try {
+                if (body is okhttp3.MultipartBody) multipart(body) else Captured(capture(body))
             } catch (_: Exception) {
-                text
+                Captured(CapturedBody.placeholder(-1))
             }
         }
 
-        /** "<kind, N bytes>", or "<kind>" when the length is unknown. */
-        fun sized(kind: String, length: Long) = if (length < 0) "<$kind>" else "<$kind, $length bytes>"
+        private fun capture(body: okhttp3.RequestBody): CapturedBody {
+            val length = body.contentLength()
+            val type = body.contentType()?.toString()
+            if (body.isOneShot() || body.isDuplex() || length < 0) return CapturedBody.placeholder(length)
+            val textType = !type.isNullOrEmpty() && CapturedBody.isText(type)
+            if (!textType && length > CapturedBody.MAX_BINARY_BYTES) return CapturedBody.placeholder(length)
+            val sink = PrefixSink(keepFor(type))
+            sink.buffer().use { body.writeTo(it) }
+            return CapturedBody.of(sink.kept.readByteArray(), sink.total, type)
+        }
+
+        /** Form fields as text, files by name and size; never the exact bytes, so not replayable. */
+        private fun multipart(body: okhttp3.MultipartBody): Captured {
+            val result = mutableMapOf<String, Any?>()
+            val files = mutableListOf<Map<String, Any?>>()
+            for (part in body.parts) {
+                val disposition = part.headers?.get("Content-Disposition") ?: ""
+                val name = Regex("""name="([^"]+)"""").find(disposition)?.groupValues?.get(1) ?: "unknown"
+                val filename = Regex("""filename="([^"]+)"""").find(disposition)?.groupValues?.get(1)
+                if (filename != null) {
+                    files += mapOf(
+                        "key" to name,
+                        "filename" to filename,
+                        "contentType" to part.body.contentType()?.toString(),
+                        "length" to part.body.contentLength(),
+                    )
+                } else {
+                    // Field name may carry a credential — redact value.
+                    result[name] = capture(part.body).value?.let { redactValue(name, it) }
+                }
+            }
+            if (files.isNotEmpty()) {
+                result["_files"] = files
+                result["_contentType"] = "multipart/form-data"
+            }
+            return Captured(result, truncated = false, replayable = false)
+        }
+
+        /**
+         * Hands [response] back for the app and reports its body through
+         * [report]: read ahead (bounded) when its length is known, else
+         * copied as the app reads it, so a slow or endless body never
+         * holds the call.
+         */
+        fun captureResponse(response: Response, report: (CapturedBody) -> Unit): Response {
+            val body = response.body
+            val type = body.contentType()?.toString()
+            val length = body.contentLength()
+            val lower = type?.lowercase().orEmpty()
+            val captured = try {
+                when {
+                    length == 0L -> CapturedBody.NONE
+                    STREAMING_TYPE_HINTS.any { lower.contains(it) } -> CapturedBody.placeholder(-1)
+                    length < 0 -> null
+                    lower.isNotEmpty() && !CapturedBody.isText(lower) && length > CapturedBody.MAX_BINARY_BYTES ->
+                        CapturedBody.placeholder(length)
+                    else -> CapturedBody.of(response.peekBody(minOf(length, keepFor(type))).bytes(), length, type)
+                }
+            } catch (_: Exception) {
+                CapturedBody.placeholder(length)
+            }
+            if (captured != null) {
+                report(captured)
+                return response
+            }
+            return response.newBuilder()
+                .body(TeeBody(body) { prefix, total, eof -> report(CapturedBody.of(prefix, total, type, complete = eof)) })
+                .build()
+        }
+
+        /** Bytes worth keeping of a body of [type]: the text cap, or enough to tell (and show) binary. */
+        private fun keepFor(type: String?): Long =
+            if (!type.isNullOrEmpty() && CapturedBody.isText(type)) DevConnect.maxBodyBytes.toLong()
+            else CapturedBody.keepBytes().toLong()
+    }
+}
+
+/** Keeps the first [keep] bytes written to it and counts the rest. */
+private class PrefixSink(private val keep: Long) : okio.Sink {
+    val kept = okio.Buffer()
+    var total = 0L
+        private set
+
+    override fun write(source: okio.Buffer, byteCount: Long) {
+        val take = minOf(byteCount, keep - kept.size).coerceAtLeast(0)
+        kept.write(source, take)
+        source.skip(byteCount - take)
+        total += byteCount
+    }
+
+    override fun flush() = Unit
+    override fun timeout(): okio.Timeout = okio.Timeout.NONE
+    override fun close() = Unit
+}
+
+/**
+ * [body] for the app, every byte as the server sent it, while the first
+ * ones are kept; [done] runs once, at the end of the body or on close.
+ */
+private class TeeBody(
+    private val body: okhttp3.ResponseBody,
+    private val done: (ByteArray, Long, Boolean) -> Unit,
+) : okhttp3.ResponseBody() {
+    private val keep = CapturedBody.keepBytes().toLong()
+    private val copy = okio.Buffer()
+    private var total = 0L
+    private val finished = AtomicBoolean(false)
+    private val source = object : okio.ForwardingSource(body.source()) {
+        override fun read(sink: okio.Buffer, byteCount: Long): Long {
+            val read = try {
+                super.read(sink, byteCount)
+            } catch (e: java.io.IOException) {
+                finish(false)
+                throw e
+            }
+            if (read == -1L) {
+                finish(true)
+            } else {
+                total += read
+                val room = keep - copy.size
+                if (room > 0) sink.copyTo(copy, sink.size - read, minOf(read, room))
+            }
+            return read
+        }
+
+        override fun close() {
+            try {
+                super.close()
+            } finally {
+                finish(false)
+            }
+        }
+    }.buffer()
+
+    override fun contentType() = body.contentType()
+    override fun contentLength() = body.contentLength()
+    override fun source(): okio.BufferedSource = source
+
+    private fun finish(eof: Boolean) {
+        if (finished.compareAndSet(false, true)) done(copy.readByteArray(), total, eof)
     }
 }
 

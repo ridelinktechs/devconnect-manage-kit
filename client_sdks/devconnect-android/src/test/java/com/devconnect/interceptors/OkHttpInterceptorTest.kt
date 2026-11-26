@@ -71,12 +71,12 @@ class OkHttpInterceptorTest {
         val response = call(get()) { respond(it, body) }
 
         assertArrayEquals(video, response.body.bytes())
-        assertEquals("<binary, 2097152 bytes>", reports().single().getString("responseBody"))
+        assertEquals("<2097152 bytes>", reports().single().getString("responseBody"))
     }
 
     @Test
     fun `an image is sent as a data URL and reaches the app byte for byte`() {
-        val image = ByteArray(2 * 1024 * 1024) { it.toByte() }
+        val image = ByteArray(512 * 1024) { it.toByte() }
         val body = ByteArrayInputStream(image).source().buffer()
             .asResponseBody("image/png".toMediaType(), image.size.toLong())
         val huge = ByteArray(11 * 1024 * 1024)
@@ -88,11 +88,11 @@ class OkHttpInterceptorTest {
         val (small, big) = reports().map { it.getString("responseBody") }
         assertTrue(small.startsWith("data:image/png;base64,"))
         assertArrayEquals(image, Base64.getDecoder().decode(small.substringAfter(',')))
-        assertEquals("<binary, 11534336 bytes>", big)
+        assertEquals("<11534336 bytes>", big)
     }
 
     @Test
-    fun `a big json body is reported whole`() {
+    fun `a big json body is cut to the cap, the app still gets all of it`() {
         val json = "[" + List(200_000) { "\"0123456789\"" }.joinToString(",") + "]"
         val type = "application/json".toMediaType()
 
@@ -102,8 +102,23 @@ class OkHttpInterceptorTest {
 
         assertEquals(json, response.body.string())
         val report = reports().single()
-        assertEquals(json, report.getString("responseBody"))
-        assertEquals(json, report.getString("requestBody"))
+        assertEquals(json.take(256 * 1024), report.getString("responseBody"))
+        assertEquals(json.take(256 * 1024), report.getString("requestBody"))
+        assertTrue(report.getBoolean("bodyTruncated"))
+        assertEquals(false, report.getBoolean("bodyReplayable"))
+    }
+
+    @Test
+    fun `a body of unknown length is captured as the app reads it`() {
+        // Like a gzipped response: OkHttp drops its Content-Length.
+        val json = """{"items":[1,2,3]}"""
+        val body = Buffer().writeUtf8(json).asResponseBody("application/json".toMediaType(), -1)
+
+        val response = call(get()) { respond(it, body) }
+
+        assertTrue("reported before the app read the body", reports().isEmpty())
+        assertEquals(json, response.body.string())
+        assertEquals(json, reports().single().getString("responseBody"))
     }
 
     @Test
@@ -140,8 +155,9 @@ class OkHttpInterceptorTest {
 
         assertEquals("""{"ok":true}""", response.body.string())
         val report = reports().single()
-        assertEquals(1, report.getJSONObject("requestBody").getInt("q"))
-        assertTrue(report.getJSONObject("responseBody").getBoolean("ok"))
+        assertEquals("""{"q":1}""", report.getString("requestBody"))
+        assertEquals("""{"ok":true}""", report.getString("responseBody"))
+        assertTrue(report.getBoolean("bodyReplayable"))
     }
 
     @Test
@@ -160,10 +176,10 @@ class OkHttpInterceptorTest {
 
         assertEquals(0, oneShot.writes + unknown.writes + upload.writes + field.writes)
         val (a, b, c, d) = reports().map { it.get("requestBody") }
-        assertEquals("<stream, 3 bytes>", a)
+        assertEquals("<3 bytes>", a)
         assertEquals("<stream>", b)
-        assertEquals("<large, 52428800 bytes>", c)
-        assertEquals("<large, 52428800 bytes>", (d as JSONObject).getString("meta"))
+        assertEquals("<52428800 bytes>", c)
+        assertEquals("<52428800 bytes>", (d as JSONObject).getString("meta"))
     }
 
     @Test
