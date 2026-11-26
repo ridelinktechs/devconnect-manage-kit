@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Simple file-backed preferences store.
@@ -13,23 +14,41 @@ class AppPreferences {
   static final AppPreferences _instance = AppPreferences._internal();
   factory AppPreferences() => _instance;
 
+  /// A store kept in [file] instead of the app support directory.
+  @visibleForTesting
+  AppPreferences.at(File file) : _file = file;
+
   File? _file;
   Map<String, dynamic> _data = {};
   bool _initialized = false;
+  Future<void>? _writing;
+  bool _dirty = false;
 
   Future<void> init() async {
     if (_initialized) return;
     try {
-      final dir = await getApplicationSupportDirectory();
-      _file = File('${dir.path}/preferences.json');
-      if (await _file!.exists()) {
-        final text = await _file!.readAsString();
-        final decoded = jsonDecode(text);
-        if (decoded is Map<String, dynamic>) {
+      final file = _file ??= File(
+        '${(await getApplicationSupportDirectory()).path}/preferences.json',
+      );
+      if (await file.exists()) {
+        try {
+          final decoded = jsonDecode(await file.readAsString());
+          if (decoded is! Map<String, dynamic>) {
+            throw const FormatException('not a JSON object');
+          }
           _data = decoded;
+        } catch (e) {
+          // Set aside, not overwritten by the next set: it holds every
+          // setting, the device history and machineId.
+          final kept =
+              '${file.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}';
+          await file.rename(kept);
+          debugPrint('DevConnect: unreadable preferences kept as $kept ($e)');
         }
       }
     } catch (_) {
+      // Couldn't read the file or set it aside: never overwrite it.
+      _file = null;
       _data = {};
     } finally {
       _initialized = true;
@@ -42,16 +61,32 @@ class AppPreferences {
     return defaultValue;
   }
 
-  Future<void> set(String key, dynamic value) async {
+  Future<void> set(String key, dynamic value) {
     _data[key] = value;
-    await _save();
+    return _save();
   }
 
-  Future<void> _save() async {
-    final file = _file;
-    if (file == null) return;
+  /// One write at a time: sets made while a write runs share the next one,
+  /// which saves the latest data.
+  Future<void> _save() {
+    if (_file == null) return Future.value();
+    _dirty = true;
+    return _writing ??= _flush();
+  }
+
+  Future<void> _flush() async {
     try {
-      await file.writeAsString(jsonEncode(_data));
-    } catch (_) {}
+      while (_dirty) {
+        _dirty = false;
+        final file = _file!;
+        // A crash mid-write leaves the temp file broken, never the real one.
+        final tmp = File('${file.path}.tmp');
+        await tmp.writeAsString(jsonEncode(_data), flush: true);
+        await tmp.rename(file.path);
+      }
+    } catch (_) {
+    } finally {
+      _writing = null;
+    }
   }
 }
