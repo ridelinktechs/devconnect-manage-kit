@@ -21,6 +21,8 @@ android {
             minCompileSdk = 21
         }
         buildConfigField("String", "SDK_VERSION", "\"$sdkVersion\"")
+        // Shipped in the AAR (proguard.txt): apps that shrink with R8 apply them.
+        consumerProguardFiles("consumer-rules.pro")
         // Native crash handler is built per-ABI and shipped inside
         // the AAR. We don't restrict ABIs because the consumer app's
         // APK packaging already merges the right .so files; letting
