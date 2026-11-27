@@ -223,6 +223,55 @@ void main() {
     await _drain(tester);
   });
 
+  testWidgets('a table picked on one device is dropped when another is '
+      'picked, so Run asks the new device\'s own database', (tester) async {
+    final page = await _open(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DatabaseViewerPage)),
+    );
+    page.schema(_schema);
+    await _deliver(tester);
+    await tester.tap(find.text('http_cache'));
+    await tester.pump();
+    expect(
+      page.sent(WsMessageTypes.serverDatabaseQuery).single.payload['database'],
+      'cache.db',
+    );
+
+    page.server.connect(
+      const DeviceInfo(
+        deviceId: 'dev2',
+        deviceName: 'Pixel 8',
+        platform: 'android',
+        osVersion: '15',
+        appName: 'okicom',
+        appVersion: '1.0.0',
+      ),
+    );
+    container.read(selectedDeviceProvider.notifier).select('dev2');
+    await _deliver(tester);
+    page.server.emit(
+      DCMessage(
+        id: 'schema2',
+        type: WsMessageTypes.clientDatabaseSchema,
+        deviceId: 'dev2',
+        timestamp: 1763600002000,
+        payload: {
+          'databases': [
+            {'name': 'pixel.db', 'tables': <Object>[]},
+          ],
+        },
+      ),
+    );
+    await _deliver(tester);
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    final runs = page.sent(WsMessageTypes.serverDatabaseQuery);
+    expect(page.server.sentTo.last, 'dev2');
+    expect(runs.last.payload['database'], 'pixel.db');
+    await _drain(tester);
+  });
+
   testWidgets('⌘↵ and Ctrl+Enter run what the editor holds', (tester) async {
     final page = await _open(tester);
     page.schema(_schema);

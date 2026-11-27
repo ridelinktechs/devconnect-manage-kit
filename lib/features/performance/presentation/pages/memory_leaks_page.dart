@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import '../../../../l10n/generated/app_localizations.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -17,7 +17,18 @@ import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
+import '../../../../components/inputs/focusable_tap.dart';
+import '../../../../components/inputs/search_field.dart';
+import '../../../../components/lists/follow_latest.dart';
+import '../../../../components/misc/jump_to_latest_fab.dart';
+import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../core/theme/theme_provider.dart';
+import '../../../../server/providers/server_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
+import '../../../console/presentation/header/list_actions.dart';
 import '../../../../models/performance/performance_entry.dart';
 import '../../provider/performance_providers.dart';
 
@@ -28,77 +39,194 @@ class MemoryLeaksPage extends ConsumerStatefulWidget {
   ConsumerState<MemoryLeaksPage> createState() => _MemoryLeaksPageState();
 }
 
-class _MemoryLeaksPageState extends ConsumerState<MemoryLeaksPage> {
-  MemoryLeakEntry? _selectedEntry;
-  final _listScrollController = SmoothScrollController();
+class _MemoryLeaksPageState extends ConsumerState<MemoryLeaksPage>
+    with ListenWhileShown, FollowLatest {
+  static const _path = '/memory-leaks';
+
+  /// The picked leak, with the device selected when it was picked: picking
+  /// another device, or Clear, drops it.
+  (String?, MemoryLeakEntry)? _selection;
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    listenWhileShown(filteredMemoryLeakEntriesProvider, (_, _) => showNewest());
+    PageHooks.closeDetail[_path] = () {
+      if (_selection == null) return false;
+      setState(() => _selection = null);
+      return true;
+    };
+  }
 
   @override
   void dispose() {
-    _listScrollController.dispose();
+    PageHooks.closeDetail.remove(_path);
+    _search.dispose();
     super.dispose();
+  }
+
+  bool _matches(MemoryLeakEntry e, String query) =>
+      query.isEmpty ||
+      [
+        e.objectName,
+        e.detail,
+        _leakTypeLabel(context, e.leakType),
+      ].any((text) => text.toLowerCase().contains(query));
+
+  void _clearSearch() {
+    _search.clear();
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final entries = ref.watch(filteredMemoryLeakEntriesProvider);
-    final counts = ref.watch(memoryLeakCountsProvider);
+    final device = ref.watch(selectedDeviceProvider);
+    final severity = ref.watch(memoryLeakFilterProvider);
+    final isTop = ref.watch(scrollDirectionProvider) == ScrollDirection.top;
+    final query = _search.text.trim().toLowerCase();
+    final entries = [
+      for (final e in ref.watch(filteredMemoryLeakEntriesProvider))
+        if (_matches(e, query)) e,
+    ];
+    final mine = [
+      for (final e in ref.watch(memoryLeakEntriesProvider))
+        if (device == allDevicesValue || e.deviceId == device) e,
+    ];
+    final counts = {
+      for (final s in MemoryLeakSeverity.values)
+        s: mine.where((e) => e.severity == s).length,
+    };
+    if (_selection case (final pickedOn, _) when pickedOn != device) {
+      _selection = null;
+    }
+    final selectedEntry = _selection?.$2;
 
     return Column(
       children: [
-        // Toolbar
         _Toolbar(
           isDark: isDark,
           counts: counts,
-          onClear: () =>
-              ref.read(memoryLeakEntriesProvider.notifier).clear(),
+          severity: severity,
+          onSeverity: (s) => ref
+              .read(memoryLeakFilterProvider.notifier)
+              .set(severity == s ? null : s),
+          search: _search,
+          onSearch: (_) => setState(() {}),
+          actions: ListActions(
+            following: following,
+            onToggleFollowing: toggleFollowing,
+            clearTooltip: S.of(context).clear,
+            onClear: () {
+              ref.read(memoryLeakEntriesProvider.notifier).clear();
+              setState(() => _selection = null);
+            },
+          ),
         ),
-        // Content
         Expanded(
           child: entries.isEmpty
-              ? EmptyStateWithPulse(
-                  icon: LucideIcons.bug,
-                  title: S.of(context).noMemoryLeaksDetected,
-                  subtitle:
-                      S.of(context).connectAppToMonitorLeaks,
-                )
-              : Row(
+              ? _empty(mine, severity, query, device)
+              : Stack(
                   children: [
-                    // Leak list
-                    Expanded(
-                      flex: 2,
-                      child: _LeakList(
-                        entries: entries,
-                        selectedEntry: _selectedEntry,
-                        isDark: isDark,
-                        onSelect: (e) => setState(() => _selectedEntry = e),
-                        controller: _listScrollController,
-                      ),
-                    ),
-                    // Detail panel
-                    if (_selectedEntry != null)
-                      Container(
-                        width: 1,
-                        color: theme.dividerColor,
-                      ),
-                    if (_selectedEntry != null)
-                      Expanded(
-                        flex: 3,
-                        child: _LeakDetail(
-                          // Force state recreation on entry change so the
-                          // scroll position resets to the top instead of
-                          // staying wherever the previous leak was
-                          // scrolled to.
-                          key: ValueKey(_selectedEntry!.id),
-                          entry: _selectedEntry!,
-                          isDark: isDark,
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: followingList(
+                            _LeakList(
+                              entries: entries,
+                              selectedEntry: selectedEntry,
+                              isDark: isDark,
+                              reverse: isTop,
+                              onSelect: (e) {
+                                holdStill();
+                                setState(() => _selection = (device, e));
+                              },
+                              controller: listController,
+                            ),
+                          ),
                         ),
-                      ),
+                        if (selectedEntry != null)
+                          Container(width: 1, color: theme.dividerColor),
+                        if (selectedEntry != null)
+                          Expanded(
+                            flex: 3,
+                            child: _LeakDetail(
+                              // Force state recreation on entry change so the
+                              // scroll position resets to the top instead of
+                              // staying wherever the previous leak was
+                              // scrolled to.
+                              key: ValueKey(selectedEntry.id),
+                              entry: selectedEntry,
+                              isDark: isDark,
+                            ),
+                          ),
+                      ],
+                    ),
+                    PositionedJumpToLatestFab(
+                      scrollController: listController,
+                      reversed: isTop,
+                    ),
                   ],
                 ),
         ),
       ],
+    );
+  }
+
+  /// No rows: a filter hides them, no device is picked, or none came.
+  Widget _empty(
+    List<MemoryLeakEntry> mine,
+    MemoryLeakSeverity? severity,
+    String query,
+    String? device,
+  ) {
+    if (mine.isNotEmpty) {
+      void showAll() => ref.read(memoryLeakFilterProvider.notifier).set(null);
+      final withAll = mine.where((e) => _matches(e, query)).length;
+      final withoutSearch = mine
+          .where((e) => severity == null || e.severity == severity)
+          .length;
+      return NoMatchState(
+        title: 'No leaks match',
+        subtitle: 'The filters hide every leak from this device.',
+        fixes: [
+          if (severity != null && withAll > 0)
+            (
+              drops: severity.name.toUpperCase(),
+              label: 'Show every severity',
+              count: withAll,
+              apply: showAll,
+            ),
+          if (query.isNotEmpty && withoutSearch > 0)
+            (
+              drops: '"${_search.text}"',
+              label: S.of(context).consoleClearSearch,
+              count: withoutSearch,
+              apply: _clearSearch,
+            ),
+          if (withAll == 0 && withoutSearch == 0)
+            (
+              drops: S.of(context).consoleResetFilters,
+              label: S.of(context).consoleResetFilters,
+              count: mine.length,
+              apply: () {
+                showAll();
+                _clearSearch();
+              },
+            ),
+        ],
+      );
+    }
+    if (device == null && ref.watch(memoryLeakEntriesProvider).isNotEmpty) {
+      return const NoDeviceHint();
+    }
+    return EmptyStateWithPulse(
+      icon: LucideIcons.bug,
+      title: S.of(context).noMemoryLeaksDetected,
+      subtitle: S.of(context).connectAppToMonitorLeaks,
     );
   }
 }
@@ -108,16 +236,42 @@ class _MemoryLeaksPageState extends ConsumerState<MemoryLeaksPage> {
 class _Toolbar extends StatelessWidget {
   final bool isDark;
   final Map<MemoryLeakSeverity, int> counts;
-  final VoidCallback onClear;
+
+  /// The only severity shown, or null for all of them.
+  final MemoryLeakSeverity? severity;
+  final ValueChanged<MemoryLeakSeverity> onSeverity;
+  final TextEditingController search;
+  final ValueChanged<String> onSearch;
+  final Widget actions;
 
   const _Toolbar({
     required this.isDark,
     required this.counts,
-    required this.onClear,
+    required this.severity,
+    required this.onSeverity,
+    required this.search,
+    required this.onSearch,
+    required this.actions,
   });
 
   @override
   Widget build(BuildContext context) {
+    Widget badge(MemoryLeakSeverity s, String label, Color color) => Tooltip(
+      message: severity == s ? 'Show every severity' : 'Show only $label',
+      child: FocusableTap(
+        onTap: () => onSeverity(s),
+        radius: 10,
+        child: Opacity(
+          opacity: severity == null || severity == s ? 1 : 0.4,
+          child: _SeverityBadge(
+            label: label,
+            count: counts[s] ?? 0,
+            color: color,
+            isDark: isDark,
+          ),
+        ),
+      ),
+    );
     return Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -145,33 +299,39 @@ class _Toolbar extends StatelessWidget {
           ),
           const PageGuideButton(route: '/memory-leaks'),
           const SizedBox(width: 12),
-          _SeverityBadge(
-            label: S.of(context).critical,
-            count: counts[MemoryLeakSeverity.critical] ?? 0,
-            color: ColorTokens.chartRed,
-            isDark: isDark,
+          badge(
+            MemoryLeakSeverity.critical,
+            S.of(context).critical,
+            ColorTokens.chartRed,
           ),
           const SizedBox(width: 6),
-          _SeverityBadge(
-            label: S.of(context).warning,
-            count: counts[MemoryLeakSeverity.warning] ?? 0,
-            color: ColorTokens.chartAmber,
-            isDark: isDark,
+          badge(
+            MemoryLeakSeverity.warning,
+            S.of(context).warning,
+            ColorTokens.chartAmber,
           ),
           const SizedBox(width: 6),
-          _SeverityBadge(
-            label: S.of(context).info,
-            count: counts[MemoryLeakSeverity.info] ?? 0,
-            color: ColorTokens.chartBlue,
-            isDark: isDark,
+          badge(
+            MemoryLeakSeverity.info,
+            S.of(context).info,
+            ColorTokens.chartBlue,
           ),
-          const Spacer(),
-          _MiniButton(
-            icon: LucideIcons.trash2,
-            tooltip: S.of(context).clear,
-            isDark: isDark,
-            onTap: onClear,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: SearchField(
+                  controller: search,
+                  hintText: 'Search leaks',
+                  onChanged: onSearch,
+                ),
+              ),
+            ),
           ),
+          const SizedBox(width: 12),
+          actions,
         ],
       ),
     );
@@ -234,6 +394,9 @@ class _LeakList extends StatelessWidget {
   final List<MemoryLeakEntry> entries;
   final MemoryLeakEntry? selectedEntry;
   final bool isDark;
+
+  /// Newest on top: the axis flips, the order stays oldest first.
+  final bool reverse;
   final ValueChanged<MemoryLeakEntry> onSelect;
   final ScrollController? controller;
 
@@ -241,6 +404,7 @@ class _LeakList extends StatelessWidget {
     required this.entries,
     required this.selectedEntry,
     required this.isDark,
+    required this.reverse,
     required this.onSelect,
     this.controller,
   });
@@ -249,17 +413,18 @@ class _LeakList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.builder(
       controller: controller,
+      reverse: reverse,
       itemCount: entries.length,
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemBuilder: (context, index) {
-        final entry = entries[entries.length - 1 - index]; // newest first
+        final entry = entries[index];
         final isSelected = selectedEntry?.id == entry.id;
 
-        return GestureDetector(
+        return FocusableTap(
+          key: ValueKey(entry.id),
           onTap: () => onSelect(entry),
-          child: MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Container(
+          radius: 0,
+          child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: isSelected
@@ -331,7 +496,6 @@ class _LeakList extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
           ),
         );
       },
@@ -784,58 +948,3 @@ String _leakTypeLabel(BuildContext context, MemoryLeakType type) {
 }
 
 // ---- Mini Button ----
-
-class _MiniButton extends StatefulWidget {
-  final IconData icon;
-  final String tooltip;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _MiniButton({
-    required this.icon,
-    required this.tooltip,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  State<_MiniButton> createState() => _MiniButtonState();
-}
-
-class _MiniButtonState extends State<_MiniButton> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: widget.onTap,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: Tooltip(
-          message: widget.tooltip,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: _hovered
-                  ? (widget.isDark
-                      ? Colors.white.withValues(alpha: 0.08)
-                      : Colors.black.withValues(alpha: 0.05))
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Icon(
-              widget.icon,
-              size: 14,
-              color: _hovered
-                  ? (widget.isDark ? Colors.white70 : Colors.black54)
-                  : Colors.grey[500],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

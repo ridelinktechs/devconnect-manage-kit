@@ -35,8 +35,9 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
     with ListenWhileShown {
   final _sql = TextEditingController();
 
-  /// The picked (database, table).
+  /// The picked (database, table), on device [_pickedOn].
   (String, String)? _picked;
+  String? _pickedOn;
 
   /// Whether the picked table shows its structure rather than its data.
   bool _structure = false;
@@ -75,6 +76,7 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
   ) {
     setState(() {
       _picked = (database, table);
+      _pickedOn = device.deviceId;
       _sql.text = 'SELECT * FROM "${table.replaceAll('"', '""')}" LIMIT 50;';
     });
     _run(device, schemas);
@@ -101,6 +103,11 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
     final target =
         devices.where((d) => d.deviceId == selectedId).firstOrNull ??
         (devices.length == 1 ? devices.single : null);
+    // Another device's tables mean nothing here.
+    if (_picked != null && _pickedOn != target?.deviceId) {
+      _picked = null;
+      _structure = false;
+    }
     final schemas = target == null
         ? const <DatabaseSchema>[]
         : ref.watch(databaseSchemasProvider)[target.deviceId] ?? const [];
