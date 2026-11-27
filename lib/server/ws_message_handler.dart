@@ -44,7 +44,6 @@ class WsMessageHandler {
   final _deviceController = StreamController<DeviceInfo>.broadcast();
   final _disconnectController = StreamController<String>.broadcast();
   final _benchmarkController = StreamController<Map<String, dynamic>>.broadcast();
-  final _stateSnapshotController = StreamController<Map<String, dynamic>>.broadcast();
   final _customResultController = StreamController<Map<String, dynamic>>.broadcast();
   final _customCommandsController = StreamController<Map<String, dynamic>>.broadcast();
   final _databaseSchemaController = StreamController<Map<String, dynamic>>.broadcast();
@@ -94,7 +93,6 @@ class WsMessageHandler {
   /// `client:benchmark` payloads plus `deviceId`; `steps` holds the
   /// `client:benchmark:step`s sent ahead when the payload lists none.
   Stream<Map<String, dynamic>> get onBenchmark => _benchmarkController.stream;
-  Stream<Map<String, dynamic>> get onStateSnapshot => _stateSnapshotController.stream;
   Stream<Map<String, dynamic>> get onCustomResult => _customResultController.stream;
 
   /// `{deviceId, commands}`: the custom commands a device's app registered.
@@ -269,10 +267,6 @@ class WsMessageHandler {
         _handleBenchmark(message);
         break;
       case WsMessageTypes.clientStateSnapshot:
-        _stateSnapshotController.add({
-          'deviceId': message.deviceId,
-          ...message.payload,
-        });
         _handleStateSnapshot(message);
         break;
       case WsMessageTypes.clientPerformanceMetric:
@@ -589,7 +583,6 @@ class WsMessageHandler {
     _deviceController.close();
     _disconnectController.close();
     _benchmarkController.close();
-    _stateSnapshotController.close();
     _customResultController.close();
     _customCommandsController.close();
     _databaseSchemaController.close();
