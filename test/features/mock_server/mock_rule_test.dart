@@ -112,6 +112,19 @@ void main() {
       expect(entry.url, '');
     });
 
+    test('fields of the wrong type are read as absent, not thrown', () {
+      final entry = MockedRequestEntry.fromAuditPayload(
+        {'ruleId': 7, 'matchedRuleId': 'r_9', 'status': '404', 'method': 1,
+          'url': null, 'metadata': 'x'},
+        id: 'm',
+        deviceId: 'dev',
+        timestamp: 0,
+      );
+      expect(entry.matchedRuleId, 'r_9');
+      expect(entry.statusCode, 200);
+      expect((entry.method, entry.url, entry.metadata), ('GET', '', null));
+    });
+
     test('the rule it matched survives a JSON round trip', () {
       final entry = MockedRequestEntry.fromAuditPayload(
         {'ruleId': 'r_3', 'status': 503},

@@ -62,13 +62,22 @@ class MockedRequestEntry {
       MockedRequestEntry(
         id: id,
         deviceId: deviceId,
-        method: p['method'] as String? ?? method,
-        url: p['url'] as String? ?? url,
-        matchedRuleId: p['ruleId'] as String? ?? (p['matchedRuleId'] as String? ?? ''),
+        method: p['method'] is String ? p['method'] as String : method,
+        url: p['url'] is String ? p['url'] as String : url,
+        matchedRuleId: switch ((p['ruleId'], p['matchedRuleId'])) {
+          (final String id, _) || (_, final String id) => id,
+          _ => '',
+        },
         matchedRuleName: matchedRuleName,
-        statusCode: p['status'] as int? ?? (p['statusCode'] as int? ?? 200),
+        statusCode: switch ((p['status'], p['statusCode'])) {
+          (final num code, _) || (_, final num code) => code.toInt(),
+          _ => 200,
+        },
         timestamp: timestamp,
-        metadata: metadata ?? (p['metadata'] as Map?)?.cast<String, dynamic>(),
+        metadata: metadata ??
+            (p['metadata'] is Map
+                ? (p['metadata'] as Map).cast<String, dynamic>()
+                : null),
       );
 
   factory MockedRequestEntry.fromJson(Map<String, dynamic> json) {
