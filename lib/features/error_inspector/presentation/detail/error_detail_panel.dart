@@ -71,7 +71,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
       _symbolicating = true;
       _symbolicateFailed = false;
     });
-    final maps = ref.read(wsMessageHandlerProvider).snapshotSourceMaps().values;
+    final maps = ref.read(wsMessageHandlerProvider).sourceMapsFor(widget.entry);
     final result = await symbolicate(frames, maps);
     if (!mounted) return;
     setState(() {

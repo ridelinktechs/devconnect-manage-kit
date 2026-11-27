@@ -171,12 +171,19 @@ class WsMessageHandler {
   final _pendingGraphql = <String, List<String>>{};
   final _pendingGrpc = <String, List<String>>{};
 
-  /// Source-map cache. Each SDK upload is identified by `mapId`
-  /// (typically `<bundle>:<buildId>`); re-uploads of the same map are
-  /// dropped on the desktop so we only decode once. The decoded map
-  /// is then used by the Error stack panel to symbolicate minified
-  /// frames.
-  final _sourceMaps = <String, Map<String, dynamic>>{}; // mapId -> decoded JSON
+  /// Uploaded source maps by `mapId`, oldest first: the map as sent, the
+  /// devices that sent it and the bundle/build it is for. Used by the
+  /// Error stack panel to symbolicate minified frames.
+  final _sourceMaps =
+      <
+        String,
+        ({
+          Set<String> devices,
+          String? bundleName,
+          String? buildId,
+          Object map,
+        })
+      >{};
 
   /// Mint a unique id for a one-shot entry (log, state, storage, etc.).
   /// Unlike network round-trips these don't have a `start`/`complete`
@@ -555,11 +562,11 @@ class WsMessageHandler {
     'response': ?response,
   });
 
-  /// Read-only snapshot of the cached source maps. Used by the Error
-  /// inspector to symbolicate stack frames; safe to call from any
-  /// isolate.
-  Map<String, Map<String, dynamic>> snapshotSourceMaps() =>
-      Map.unmodifiable(_sourceMaps);
+  /// The uploaded source maps that may symbolicate [error], best first:
+  /// the one it names, else its device's for its bundle and build, newest
+  /// first. Each `map` is as the app sent it (see `symbolicate`).
+  List<({String id, Object map})> sourceMapsFor(ErrorEvent error) =>
+      _sourceMapsFor(error);
 
   void dispose() {
     _messageSub.cancel();

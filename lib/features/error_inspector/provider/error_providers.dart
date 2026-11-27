@@ -108,14 +108,16 @@ final errorCountProvider = Provider<int>((ref) {
   return ref.watch(filteredErrorEntriesProvider).length;
 });
 
+/// Fatal errors and crashes among the errors [errorCountProvider] counts.
 final fatalErrorCountProvider = Provider<int>((ref) {
-  return ref.watch(errorEntriesProvider)
+  return ref.watch(filteredErrorEntriesProvider)
       .where((e) => e.severity == ErrorSeverity.fatal || e.severity == ErrorSeverity.crash)
       .length;
 });
 
+/// Crashes among the errors [errorCountProvider] counts.
 final crashCountProvider = Provider<int>((ref) {
-  return ref.watch(errorEntriesProvider)
+  return ref.watch(filteredErrorEntriesProvider)
       .where((e) => e.severity == ErrorSeverity.crash)
       .length;
 });

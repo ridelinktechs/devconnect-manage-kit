@@ -79,10 +79,43 @@ render@http://localhost:8081/index.bundle?platform=ios:42:8
     final frames = parseJsStack(
       '    at a (address at index.android.bundle:1:13)',
     );
-    expect(await symbolicate(frames, [_map]), const [
+    expect(await symbolicate(frames, [(id: 'object', map: _map)]), const [
       JsFrame('onPress', 'src/App.tsx', 5, 3),
     ]);
     expect(await symbolicate(frames, const []), isNull);
+  });
+
+  test('a map may come as JSON text, or base64 of it as React Native sends '
+      'it; the first map that knows the frames wins', () async {
+    final frames = parseJsStack(
+      '    at a (address at index.android.bundle:1:13)',
+    );
+    final text = jsonEncode(_map);
+    const onPress = [JsFrame('onPress', 'src/App.tsx', 5, 3)];
+    expect(await symbolicate(frames, [(id: 'text', map: text)]), onPress);
+    expect(
+      await symbolicate(frames, [
+        (id: 'garbage', map: 'not a map'),
+        (id: 'other', map: {..._map, 'mappings': ';;AAAA'}),
+        (id: 'base64', map: base64.encode(utf8.encode(text))),
+      ]),
+      onPress,
+    );
+    expect(
+      await symbolicate(frames, [(id: 'garbage', map: 'not a map')]),
+      isNull,
+    );
+  });
+
+  test('a map is parsed once and kept by its id', () async {
+    final frames = parseJsStack(
+      '    at a (address at index.android.bundle:1:13)',
+    );
+    await symbolicate(frames, [(id: 'kept', map: _map)]);
+    expect(
+      await symbolicate(frames, [(id: 'kept', map: 'not parsed again')]),
+      const [JsFrame('onPress', 'src/App.tsx', 5, 3)],
+    );
   });
 
   test('dev frames resolve through Metro', () async {
