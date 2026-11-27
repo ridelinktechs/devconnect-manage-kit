@@ -8,6 +8,7 @@ import '../../../components/feedback/empty_state.dart';
 import '../../../core/utils/ui/toast_utils.dart';
 import '../../../models/round/mock_entry.dart';
 import '../provider/round_providers.dart';
+import 'protocol/shared/search_empty_state.dart';
 
 /// Round 4 — read-only audit log of which requests the SDK actually
 /// matched against mock rules on the device. Wired into the Network
@@ -25,13 +26,17 @@ class _MockAuditPanelState extends ConsumerState<MockAuditPanel> {
   Widget build(BuildContext context) {
     // Every audit event is a request a rule answered: the SDKs send
     // nothing for requests that went to the network.
-    final entries = ref.watch(mockAuditDisplayProvider).items;
+    final page = ref.watch(mockAuditPageProvider);
+    final entries = page.shown;
     return entries.isEmpty
-        ? EmptyState(
-            icon: LucideIcons.scrollText,
-            title: 'No audit entries',
-            subtitle:
-                'Requests the app answered with a Mock Server rule instead of the network appear here.',
+        ? SearchEmptyState(
+            total: page.device.length,
+            empty: EmptyState(
+              icon: LucideIcons.scrollText,
+              title: 'No audit entries',
+              subtitle:
+                  'Requests the app answered with a Mock Server rule instead of the network appear here.',
+            ),
           )
         : ListView.separated(
             itemCount: entries.length,

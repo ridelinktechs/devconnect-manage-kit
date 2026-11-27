@@ -6,6 +6,7 @@ import '../../../core/utils/collections/retention_capped.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../models/round/protocol_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../network_inspector/provider/network_providers.dart';
 
 // =============================================================
 // Round 3 — protocol inspectors (GraphQL, WebSocket, gRPC)
@@ -325,21 +326,87 @@ final selectedMockRuleProvider = Provider<MockRule?>((ref) {
 });
 
 // =============================================================
-// Shared search box for Round 2-5 tabs that need one.
-// Lives here so the State / Network tabs share the same widget.
+// What the Network page's tabs show: the picked device's entries that
+// match the page's search box.
 // =============================================================
 
-final roundSearchProvider =
-    NotifierProvider<_RoundSearchNotifier, String>(
-  _RoundSearchNotifier.new,
-);
+/// Whether an entry from [deviceId] shows while [selected] is picked in
+/// the bottom bar (null: none, [allDevicesValue]: every device).
+bool shownForDevice(String deviceId, String? selected) =>
+    selected != null && (selected == allDevicesValue || deviceId == selected);
 
-class _RoundSearchNotifier extends Notifier<String> {
-  @override
-  String build() => '';
-
-  void set(String v) => state = v;
+/// [items] of the picked device, and those of them [matches] the search
+/// box's lowercase query.
+({List<T> device, List<T> shown}) _forPage<T>(
+  Ref ref,
+  List<T> items,
+  String Function(T) deviceOf,
+  bool Function(T, String) matches,
+) {
+  final selected = ref.watch(selectedDeviceProvider);
+  final query = ref.watch(networkSearchProvider).toLowerCase();
+  final device = [
+    for (final e in items)
+      if (shownForDevice(deviceOf(e), selected)) e,
+  ];
+  return (
+    device: device,
+    shown: query.isEmpty
+        ? device
+        : [
+            for (final e in device)
+              if (matches(e, query)) e,
+          ],
+  );
 }
+
+final graphqlPageProvider =
+    Provider<({List<GraphqlEntry> device, List<GraphqlEntry> shown})>(
+      (ref) => _forPage(
+        ref,
+        ref.watch(graphqlDisplayProvider).items,
+        (e) => e.deviceId,
+        (e, q) => '${e.operation} ${e.type}'.toLowerCase().contains(q),
+      ),
+    );
+
+final websocketPageProvider =
+    Provider<
+      ({List<WebsocketFrameEntry> device, List<WebsocketFrameEntry> shown})
+    >(
+      (ref) => _forPage(
+        ref,
+        ref.watch(websocketDisplayProvider).items,
+        (e) => e.deviceId,
+        (e, q) =>
+            e.url.toLowerCase().contains(q) ||
+            e.payload.toLowerCase().contains(q),
+      ),
+    );
+
+final grpcPageProvider =
+    Provider<({List<GrpcCallEntry> device, List<GrpcCallEntry> shown})>(
+      (ref) => _forPage(
+        ref,
+        ref.watch(grpcDisplayProvider).items,
+        (e) => e.deviceId,
+        (e, q) => '${e.service}/${e.method}'.toLowerCase().contains(q),
+      ),
+    );
+
+final mockAuditPageProvider =
+    Provider<
+      ({List<MockedRequestEntry> device, List<MockedRequestEntry> shown})
+    >(
+      (ref) => _forPage(
+        ref,
+        ref.watch(mockAuditDisplayProvider).items,
+        (e) => e.deviceId,
+        (e, q) => '${e.method} ${e.url} ${e.matchedRuleName}'
+            .toLowerCase()
+            .contains(q),
+      ),
+    );
 
 /// The desktop's view of the currently-selected device, as an
 /// action-target for the round 4 / round 5 Server→Client commands.

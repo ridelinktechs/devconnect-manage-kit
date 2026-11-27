@@ -84,6 +84,8 @@ class GraphqlRow extends StatelessWidget {
                   ),
                   Text(
                     isComplete ? '${entry.latencyMs ?? '?'} ms' : 'pending...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],

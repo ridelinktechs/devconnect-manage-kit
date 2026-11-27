@@ -14,12 +14,16 @@ import '../../../../core/utils/files/save_file.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/providers/retention_provider.dart';
+import '../../../round/provider/round_providers.dart';
 import '../../export/har.dart';
 import '../../provider/network_control.dart';
 import '../../provider/network_providers.dart';
 import 'clear_stale_btn.dart';
 import 'icon_btn.dart';
 import 'segment_group.dart';
+
+/// The Network page's tabs, in order.
+enum NetworkTab { http, protocols, mockAudit }
 
 /// Top toolbar of the Network Inspector page.
 ///
@@ -29,20 +33,41 @@ import 'segment_group.dart';
 ///   3. **Source filter** — App / Library / System chips
 ///   4. **Search + Actions** — search field, auto-scroll, sort, clear-stale,
 ///      clear-all grouped in a rounded container.
+///
+/// Only the conditions menu, [search] and Clear act on the other [tab]s:
+/// the search box filters, and Clear empties, the active tab's lists.
 class Toolbar extends ConsumerWidget {
   final ValueNotifier<int> count;
   final bool autoScroll;
   final VoidCallback onToggleAutoScroll;
+  final NetworkTab tab;
+  final TextEditingController search;
 
   const Toolbar({
     super.key,
     required this.count,
     required this.autoScroll,
     required this.onToggleAutoScroll,
+    required this.tab,
+    required this.search,
   });
+
+  void _clear(WidgetRef ref) {
+    switch (tab) {
+      case NetworkTab.http:
+        ref.read(networkEntriesProvider.notifier).clear();
+      case NetworkTab.protocols:
+        ref.read(graphqlEntriesProvider.notifier).clear();
+        ref.read(websocketEntriesProvider.notifier).clear();
+        ref.read(grpcEntriesProvider.notifier).clear();
+      case NetworkTab.mockAudit:
+        ref.read(mockAuditEntriesProvider.notifier).clear();
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final http = tab == NetworkTab.http;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final methodFilter = ref.watch(networkMethodFilterProvider);
@@ -76,22 +101,23 @@ class Toolbar extends ConsumerWidget {
           Text('Network', style: theme.textTheme.titleMedium),
           const PageGuideButton(route: '/network'),
           const SizedBox(width: 8),
-          ValueListenableBuilder<int>(
-            valueListenable: count,
-            builder: (_, c, _) {
-              return RetentionHint(
-                count: c,
-                total: capped.total,
-                limit: retentionLimit,
-                limitLabel: retentionLabel,
-              );
-            },
-          ),
+          if (http)
+            ValueListenableBuilder<int>(
+              valueListenable: count,
+              builder: (_, c, _) {
+                return RetentionHint(
+                  count: c,
+                  total: capped.total,
+                  limit: retentionLimit,
+                  limitLabel: retentionLabel,
+                );
+              },
+            ),
           const SizedBox(width: 16),
 
           // Filters scroll sideways rather than overflow a narrow window.
           Expanded(
-            child: Align(
+            child: !http ? const SizedBox.shrink() : Align(
               alignment: Alignment.centerLeft,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -199,18 +225,25 @@ class Toolbar extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 4),
-          IconBtn(
-            icon: LucideIcons.fileSearch,
-            tooltip: S.of(context).networkSearchBodies,
-            isActive: searchBodies,
-            onTap: () => ref.read(networkSearchBodiesProvider.notifier).toggle(),
-          ),
-          const SizedBox(width: 4),
+          if (http) ...[
+            IconBtn(
+              icon: LucideIcons.fileSearch,
+              tooltip: S.of(context).networkSearchBodies,
+              isActive: searchBodies,
+              onTap: () => ref.read(networkSearchBodiesProvider.notifier).toggle(),
+            ),
+            const SizedBox(width: 4),
+          ],
           // Search
           SizedBox(
             width: 200,
             child: SearchField(
-              hintText: S.of(context).filterUrls,
+              controller: search,
+              hintText: switch (tab) {
+                NetworkTab.http => S.of(context).filterUrls,
+                NetworkTab.protocols => 'Filter operations, URLs, calls',
+                NetworkTab.mockAudit => 'Filter URLs and rules',
+              },
               onChanged: (v) =>
                   ref.read(networkSearchProvider.notifier).set(v),
             ),
@@ -229,6 +262,7 @@ class Toolbar extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (http) ...[
                 IconBtn(
                   icon: LucideIcons.arrowDownToLine,
                   tooltip: S.of(context).autoScroll,
@@ -299,11 +333,16 @@ class Toolbar extends ConsumerWidget {
                     );
                   },
                 ),
+                ],
                 IconBtn(
                   icon: LucideIcons.trash2,
-                  tooltip: S.of(context).clear,
+                  tooltip: switch (tab) {
+                    NetworkTab.http => S.of(context).clear,
+                    NetworkTab.protocols => 'Clear GraphQL, WebSocket and gRPC',
+                    NetworkTab.mockAudit => 'Clear the mock audit',
+                  },
                   isDanger: true,
-                  onTap: () => ref.read(networkEntriesProvider.notifier).clear(),
+                  onTap: () => _clear(ref),
                 ),
               ],
             ),

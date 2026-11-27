@@ -20,6 +20,7 @@ import '../../features/benchmark/provider/benchmark_providers.dart';
 import '../../features/custom_commands/provider/custom_commands_providers.dart';
 import '../../features/performance/provider/performance_providers.dart';
 import '../../features/last_connected/provider/last_connected_providers.dart';
+import '../../features/round/provider/round_providers.dart';
 import '../../server/providers/server_providers.dart';
 
 /// Breakpoint below which sidebar auto-collapses
@@ -84,6 +85,11 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.watch(memoryLeakEntriesProvider);
     // The app announces its commands right after the handshake.
     ref.watch(customCommandsProvider);
+    // Listened, not watched: frames would rebuild the shell.
+    ref.listen(graphqlEntriesProvider, (_, _) {});
+    ref.listen(websocketEntriesProvider, (_, _) {});
+    ref.listen(grpcEntriesProvider, (_, _) {});
+    ref.listen(mockAuditEntriesProvider, (_, _) {});
     final isCollapsed = ref.watch(sidebarCollapsedProvider);
 
     return Scaffold(

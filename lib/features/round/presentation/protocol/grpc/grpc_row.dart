@@ -69,6 +69,8 @@ class GrpcRow extends StatelessWidget {
                     entry.latencyMs != null
                         ? '${entry.latencyMs} ms · ${entry.status ?? '—'}'
                         : 'pending...',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                       fontFeatures: const [FontFeature.tabularFigures()],

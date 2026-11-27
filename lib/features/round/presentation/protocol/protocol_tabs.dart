@@ -21,23 +21,21 @@ class ProtocolTabs extends ConsumerWidget {
         SegmentedTab(
           icon: LucideIcons.braces,
           label: 'GraphQL',
-          count: ref.watch(
-            graphqlDisplayProvider.select((d) => d.items.length),
-          ),
+          count: ref.watch(graphqlPageProvider.select((d) => d.shown.length)),
           tooltip: loc.protocolGraphqlHint,
         ),
         SegmentedTab(
           icon: LucideIcons.radio,
           label: 'WebSocket',
           count: ref.watch(
-            websocketDisplayProvider.select((d) => d.items.length),
+            websocketPageProvider.select((d) => d.shown.length),
           ),
           tooltip: loc.protocolWebsocketHint,
         ),
         SegmentedTab(
           icon: LucideIcons.server,
           label: 'gRPC',
-          count: ref.watch(grpcDisplayProvider.select((d) => d.items.length)),
+          count: ref.watch(grpcPageProvider.select((d) => d.shown.length)),
           tooltip: loc.protocolGrpcHint,
         ),
       ],

@@ -147,31 +147,54 @@ bool _isSystemUrl(String url) {
   return _systemUrlPatterns.any((p) => lower.contains(p));
 }
 
-final filteredNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
-  final entries = ref.watch(networkDisplayProvider).items;
-  final search = ref.watch(networkSearchProvider).toLowerCase();
-  final methodFilter = ref.watch(networkMethodFilterProvider);
-  final selectedDevice = ref.watch(selectedDeviceProvider);
-  final sourceFilter = ref.watch(networkSourceFilterProvider);
-  final statusFilter = ref.watch(networkStatusFilterProvider);
-  final searchBodies = ref.watch(networkSearchBodiesProvider);
+/// The HTTP tab's filters; the no-match view drops them one at a time to
+/// count what each hides.
+typedef NetworkFilters = ({
+  String? method,
+  Set<String> sources,
+  NetworkStatusFilter? status,
+  String search,
+  bool searchBodies,
+});
 
-  return entries.where((e) {
-    if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
-    if (methodFilter != null && e.method.toUpperCase() != methodFilter) {
-      return false;
-    }
-    if (!sourceFilter.contains(e.source)) return false;
-    if (statusFilter != null && !matchesStatus(e, statusFilter)) return false;
-    // Hide system/connectivity check URLs unless searching for them
-    if (search.isEmpty && _isSystemUrl(e.url)) return false;
-    if (search.isNotEmpty) {
-      return e.url.toLowerCase().contains(search) ||
-          (searchBodies && networkBodyText(e).contains(search));
-    }
-    return true;
-  }).toList();
+final networkFiltersProvider = Provider<NetworkFilters>(
+  (ref) => (
+    method: ref.watch(networkMethodFilterProvider),
+    sources: ref.watch(networkSourceFilterProvider),
+    status: ref.watch(networkStatusFilterProvider),
+    search: ref.watch(networkSearchProvider).toLowerCase(),
+    searchBodies: ref.watch(networkSearchBodiesProvider),
+  ),
+);
+
+/// Whether [e] passes [f]. Connectivity checks show only when searched for.
+bool networkPasses(NetworkEntry e, NetworkFilters f) {
+  if (f.method != null && e.method.toUpperCase() != f.method) return false;
+  if (!f.sources.contains(e.source)) return false;
+  if (f.status != null && !matchesStatus(e, f.status!)) return false;
+  if (f.search.isEmpty) return !_isSystemUrl(e.url);
+  return e.url.toLowerCase().contains(f.search) ||
+      (f.searchBodies && networkBodyText(e).contains(f.search));
+}
+
+/// The picked device's requests, before the HTTP tab's filters.
+final deviceNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
+  final entries = ref.watch(networkDisplayProvider).items;
+  final selectedDevice = ref.watch(selectedDeviceProvider);
+  if (selectedDevice == null) return const [];
+  if (selectedDevice == allDevicesValue) return entries;
+  return [
+    for (final e in entries)
+      if (e.deviceId == selectedDevice) e,
+  ];
+});
+
+final filteredNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
+  final filters = ref.watch(networkFiltersProvider);
+  return [
+    for (final e in ref.watch(deviceNetworkEntriesProvider))
+      if (networkPasses(e, filters)) e,
+  ];
 });
 
 /// Stores the selected entry ID (not the object — object goes stale on update).

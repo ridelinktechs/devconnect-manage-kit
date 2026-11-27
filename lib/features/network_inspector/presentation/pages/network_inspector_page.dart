@@ -16,6 +16,7 @@ import '../../../round/presentation/mock_audit_panel.dart';
 import '../../../round/presentation/protocol_panel.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../provider/network_providers.dart';
+import '../request/http_no_match.dart';
 import '../request/request_card.dart';
 import '../request/request_detail_panel.dart';
 import '../toolbar/toolbar.dart';
@@ -44,6 +45,7 @@ class _NetworkInspectorPageState
     with SingleTickerProviderStateMixin, ListenWhileShown {
   final _scrollController = SmoothScrollController();
   final _entryCount = ValueNotifier<int>(0);
+  final _search = TextEditingController();
   bool _autoScroll = true;
   bool _programmaticScroll = false;
   int _visibleCount = 0;
@@ -75,6 +77,10 @@ class _NetworkInspectorPageState
         if (_autoScroll) _autoScrollIfNeeded();
       },
     );
+    // A no-match view may clear the search: the box follows.
+    listenWhileShown(networkSearchProvider, (_, next) {
+      if (_search.text != next) _search.text = next;
+    });
   }
 
   @override
@@ -83,6 +89,7 @@ class _NetworkInspectorPageState
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _entryCount.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -167,7 +174,11 @@ class _NetworkInspectorPageState
     final theme = Theme.of(context);
     return Column(
       children: [
-        Toolbar(
+        ListenableBuilder(
+          listenable: _outerTab,
+          builder: (context, _) => Toolbar(
+          tab: NetworkTab.values[_outerTab.index],
+          search: _search,
           count: _entryCount,
           autoScroll: _autoScroll,
           onToggleAutoScroll: () {
@@ -184,6 +195,7 @@ class _NetworkInspectorPageState
             }
             setState(() {});
           },
+        ),
         ),
         const Divider(height: 1),
         _TopTabBar(controller: _outerTab),
@@ -205,10 +217,12 @@ class _NetworkInspectorPageState
     final scrollDir = ref.watch(scrollDirectionProvider);
     final isReversed = scrollDir == ScrollDirection.top;
     return _entries.isEmpty
-        ? EmptyStateWithPulse(
-            icon: LucideIcons.globe,
-            title: S.of(context).noNetworkRequests,
-            subtitle: S.of(context).apiCallsAppearHere,
+        ? HttpNoMatch(
+            empty: EmptyStateWithPulse(
+              icon: LucideIcons.globe,
+              title: S.of(context).noNetworkRequests,
+              subtitle: S.of(context).apiCallsAppearHere,
+            ),
           )
         : Stack(
             children: [
@@ -319,12 +333,12 @@ class _TopTabBar extends ConsumerWidget {
     final http =
         ref.watch(filteredNetworkEntriesProvider.select((e) => e.length));
     final graphql =
-        ref.watch(graphqlDisplayProvider.select((d) => d.items.length));
+        ref.watch(graphqlPageProvider.select((d) => d.shown.length));
     final websocket =
-        ref.watch(websocketDisplayProvider.select((d) => d.items.length));
-    final grpc = ref.watch(grpcDisplayProvider.select((d) => d.items.length));
+        ref.watch(websocketPageProvider.select((d) => d.shown.length));
+    final grpc = ref.watch(grpcPageProvider.select((d) => d.shown.length));
     final mocked =
-        ref.watch(mockAuditDisplayProvider.select((d) => d.items.length));
+        ref.watch(mockAuditPageProvider.select((d) => d.shown.length));
     return SegmentedTabBar(
       controller: controller,
       tabs: [
