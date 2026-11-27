@@ -102,21 +102,48 @@ extension _PerformanceMessages on WsMessageHandler {
     );
   }
 
-  /// Per-step benchmark events. The Flutter SDK emits these between
-  /// the `client:benchmark` summary start and end to mark individual
-  /// checkpoints (frame samples, screen transitions). Forward each as
-  /// a standalone event on the benchmark stream so the panel can
-  /// render a chip timeline even before the parent summary arrives.
+  /// A step of a running benchmark, `{benchmarkId, title, timestamp}`
+  /// (plus `delta` from some SDKs), where benchmarkId is the benchmark's
+  /// id (iOS) or title (Flutter). Older Flutter SDKs sent the benchmark's
+  /// title as `title` and the step's as `step`. Kept for the
+  /// `client:benchmark` that ends the run — here, where messages are
+  /// still in the order they came.
   void _handleBenchmarkStep(DCMessage message) {
     final p = message.payload;
-    final payload = {
-      'deviceId': message.deviceId,
-      'benchmarkId': _string(p['benchmarkId']) ?? '',
-      'title': _text(p['title']) ?? '',
+    final legacy = p.containsKey('step');
+    final benchmark = _text(legacy ? p['title'] : p['benchmarkId']);
+    if (benchmark == null) return;
+    final steps = _pendingBenchmarkSteps['${message.deviceId}/$benchmark'] ??=
+        [];
+    steps.add({
+      'title': _text(legacy ? p['step'] : p['title']) ?? '',
       'timestamp': _int(p['timestamp']) ?? message.timestamp,
-      'delta': _int(p['delta']),
-    };
-    _benchmarkStepController.add(payload);
+      'delta': ?_int(p['delta']),
+    });
+    // Steps of runs that never end must not pile up.
+    if (steps.length > 500) steps.removeAt(0);
+    if (_pendingBenchmarkSteps.length > 64) {
+      _pendingBenchmarkSteps.remove(_pendingBenchmarkSteps.keys.first);
+    }
+  }
+
+  /// A finished benchmark, given the steps sent ahead of it (filed under
+  /// its id or its title) when it lists none itself.
+  void _handleBenchmark(DCMessage message) {
+    final p = message.payload;
+    final early = [
+      for (final benchmark in [p['id'], p['title']])
+        if (benchmark != null)
+          _pendingBenchmarkSteps.remove(
+            '${message.deviceId}/${_text(benchmark)}',
+          ),
+    ].nonNulls.firstOrNull;
+    final listed = p['steps'] is List && (p['steps'] as List).isNotEmpty;
+    _benchmarkController.add({
+      ...p,
+      'deviceId': message.deviceId,
+      if (!listed && early != null) 'steps': early,
+    });
   }
 
   MemoryLeakSeverity _parseLeakSeverity(String severity) {

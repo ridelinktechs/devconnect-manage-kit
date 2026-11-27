@@ -44,7 +44,6 @@ class WsMessageHandler {
   final _deviceController = StreamController<DeviceInfo>.broadcast();
   final _disconnectController = StreamController<String>.broadcast();
   final _benchmarkController = StreamController<Map<String, dynamic>>.broadcast();
-  final _benchmarkStepController = StreamController<Map<String, dynamic>>.broadcast();
   final _stateSnapshotController = StreamController<Map<String, dynamic>>.broadcast();
   final _customResultController = StreamController<Map<String, dynamic>>.broadcast();
   final _customCommandsController = StreamController<Map<String, dynamic>>.broadcast();
@@ -91,8 +90,10 @@ class WsMessageHandler {
   Stream<StorageEntry> get onStorage => _storageController.stream;
   Stream<DeviceInfo> get onDeviceConnected => _deviceController.stream;
   Stream<String> get onDeviceDisconnected => _disconnectController.stream;
+
+  /// `client:benchmark` payloads plus `deviceId`; `steps` holds the
+  /// `client:benchmark:step`s sent ahead when the payload lists none.
   Stream<Map<String, dynamic>> get onBenchmark => _benchmarkController.stream;
-  Stream<Map<String, dynamic>> get onBenchmarkStep => _benchmarkStepController.stream;
   Stream<Map<String, dynamic>> get onStateSnapshot => _stateSnapshotController.stream;
   Stream<Map<String, dynamic>> get onCustomResult => _customResultController.stream;
 
@@ -170,6 +171,10 @@ class WsMessageHandler {
   /// `operationId` / `callId`.
   final _pendingGraphql = <String, List<String>>{};
   final _pendingGrpc = <String, List<String>>{};
+
+  /// `client:benchmark:step`s waiting for the `client:benchmark` that ends
+  /// their run, by `deviceId/benchmarkId`.
+  final _pendingBenchmarkSteps = <String, List<Map<String, dynamic>>>{};
 
   /// Uploaded source maps by `mapId`, oldest first: the map as sent, the
   /// devices that sent it and the bundle/build it is for. Used by the
@@ -261,10 +266,7 @@ class WsMessageHandler {
         });
         break;
       case WsMessageTypes.clientBenchmark:
-        _benchmarkController.add({
-          'deviceId': message.deviceId,
-          ...message.payload,
-        });
+        _handleBenchmark(message);
         break;
       case WsMessageTypes.clientStateSnapshot:
         _stateSnapshotController.add({
@@ -587,7 +589,6 @@ class WsMessageHandler {
     _deviceController.close();
     _disconnectController.close();
     _benchmarkController.close();
-    _benchmarkStepController.close();
     _stateSnapshotController.close();
     _customResultController.close();
     _customCommandsController.close();
