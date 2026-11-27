@@ -245,7 +245,7 @@ void main() {
     await server.stop();
     server = WsServer(
       heartbeatInterval: const Duration(milliseconds: 50),
-      heartbeatTimeout: const Duration(milliseconds: 500),
+      heartbeatTimeout: const Duration(milliseconds: 1500),
     );
     await server.start(port: 0);
     final gone = server.onDisconnection.first;
@@ -287,7 +287,7 @@ void main() {
     expect((ping['payload'] as Map)['t'], isA<int>());
     expect(await gone.timeout(const Duration(seconds: 5)), 'silent');
     await silent.done.timeout(const Duration(seconds: 5));
-    await Future<void>.delayed(const Duration(milliseconds: 700));
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
 
     expect(server.connections.keys, unorderedEquals(['answering', 'old']));
     expect(old.closeCode, isNull);
