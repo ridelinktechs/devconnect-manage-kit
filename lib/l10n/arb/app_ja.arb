@@ -680,5 +680,6 @@
   "quickStartNext": "次に — アプリで起動",
   "quickStartEmulator": "エミュレーターは自動接続",
   "quickStartWifi": "Wi‑Fi の実機",
-  "quickStartUsb": "USB の Android"
+  "quickStartUsb": "USB の Android",
+  "expand": "展開"
 }

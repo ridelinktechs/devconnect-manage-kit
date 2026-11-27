@@ -107,7 +107,7 @@ class DetailHeader extends ConsumerWidget {
             style: TextStyle(
               fontFamily: AppConstants.monoFontFamily,
               fontSize: 10,
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
             ),
           ),
           const Spacer(),
@@ -143,7 +143,7 @@ class DetailHeader extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(6),
                 color: Colors.grey.withValues(alpha: 0.1),
               ),
-              child: Icon(LucideIcons.x, size: 14, color: Colors.grey[500]),
+              child: Icon(LucideIcons.x, size: 14, color: ColorTokens.mutedText(context)),
             ),
           ),
         ],

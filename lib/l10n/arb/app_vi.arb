@@ -680,5 +680,6 @@
   "quickStartNext": "Tiếp theo — khởi động trong app",
   "quickStartEmulator": "Máy ảo tự kết nối",
   "quickStartWifi": "Điện thoại qua Wi‑Fi",
-  "quickStartUsb": "Android qua USB"
+  "quickStartUsb": "Android qua USB",
+  "expand": "Mở rộng"
 }

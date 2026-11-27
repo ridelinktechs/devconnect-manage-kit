@@ -428,7 +428,7 @@ class _AsyncOpRow extends StatelessWidget {
                       entry.sagaName!,
                       style: TextStyle(
                         fontSize: 10,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -442,7 +442,7 @@ class _AsyncOpRow extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 140),
                 child: Text(
                   device!,
-                  style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 10, color: ColorTokens.mutedText(context)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -465,7 +465,7 @@ class _AsyncOpRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontFamily: 'monospace',
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
               ),
             ),
           ],
@@ -527,7 +527,7 @@ class _AsyncOpDetail extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontFamily: 'monospace',
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -647,7 +647,7 @@ class _MetaRow extends StatelessWidget {
             width: 80,
             child: Text(
               label,
-              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+              style: TextStyle(fontSize: 11, color: ColorTokens.mutedText(context)),
             ),
           ),
           Expanded(
@@ -731,7 +731,7 @@ class _SagaRow extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontFamily: 'monospace',
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
             ),
           ),
         ],

@@ -17,6 +17,7 @@ import '../../components/layout/sidebar.dart';
 import '../../components/layout/unpaired_device_banner.dart';
 import '../constants/ws_constants.dart';
 import '../providers/tab_visibility_provider.dart';
+import '../theme/color_tokens.dart';
 import '../theme/theme_provider.dart';
 import '../utils/app/reload_apps.dart';
 import '../utils/ui/toast_utils.dart';
@@ -367,7 +368,7 @@ class _LockedTabOverlay extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white54 : Colors.black45,
+                    color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -375,7 +376,7 @@ class _LockedTabOverlay extends StatelessWidget {
                   'Enable this tab in Settings > Tab Visibility',
                   style: TextStyle(
                     fontSize: 12,
-                    color: isDark ? Colors.white30 : Colors.black26,
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ],

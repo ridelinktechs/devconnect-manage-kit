@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/color_tokens.dart';
 import '../buttons/pressable_button.dart';
 
 /// 28×28 round copy icon with the shared [PressableButton] press feedback.
@@ -32,7 +33,7 @@ class CopyButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(6),
               color: Colors.grey.withValues(alpha: 0.08),
             ),
-            child: Icon(icon, size: 13, color: Colors.grey[500]),
+            child: Icon(icon, size: 13, color: ColorTokens.mutedText(context)),
           ),
         ),
       ),

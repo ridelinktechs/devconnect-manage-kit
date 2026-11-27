@@ -107,7 +107,7 @@ class SessionTile extends StatelessWidget {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(LucideIcons.clock, size: 10, color: Colors.grey[500]),
+                  Icon(LucideIcons.clock, size: 10, color: ColorTokens.mutedText(context)),
                   const SizedBox(width: 4),
                   Flexible(
                     flex: 2,
@@ -115,7 +115,7 @@ class SessionTile extends StatelessWidget {
                       '${_originLabel(session.origin)} $time',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                      style: TextStyle(fontSize: 10, color: ColorTokens.mutedText(context)),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -130,7 +130,7 @@ class SessionTile extends StatelessWidget {
                       style: chromeMono(
                         context,
                         size: 9,
-                        color: Colors.grey.shade500,
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -216,7 +216,7 @@ class _TileAction extends StatelessWidget {
           onTap: onTap,
           child: MouseRegion(
             cursor: SystemMouseCursors.click,
-            child: Icon(icon, size: 12, color: Colors.grey[500]),
+            child: Icon(icon, size: 12, color: ColorTokens.mutedText(context)),
           ),
         ),
       ),

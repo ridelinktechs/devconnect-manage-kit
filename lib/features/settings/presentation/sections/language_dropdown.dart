@@ -85,7 +85,7 @@ class LanguageDropdown extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Icon(LucideIcons.languages, size: 15, color: Colors.grey[500]),
+              Icon(LucideIcons.languages, size: 15, color: ColorTokens.mutedText(context)),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -96,7 +96,7 @@ class LanguageDropdown extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(LucideIcons.chevronDown, size: 14, color: Colors.grey[500]),
+              Icon(LucideIcons.chevronDown, size: 14, color: ColorTokens.mutedText(context)),
             ],
           ),
         ),

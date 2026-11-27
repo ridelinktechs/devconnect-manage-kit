@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../models/log/error_event.dart';
@@ -66,7 +67,7 @@ class _ErrorDetailState extends State<ErrorDetail> {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[500],
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
               const Spacer(),
@@ -95,7 +96,7 @@ class _ErrorDetailState extends State<ErrorDetail> {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const Spacer(),
@@ -119,7 +120,7 @@ class _ErrorDetailState extends State<ErrorDetail> {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
             ),
           ),
           const SizedBox(height: 6),
@@ -155,7 +156,7 @@ class _DetailRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
               ),
             ),
           ),

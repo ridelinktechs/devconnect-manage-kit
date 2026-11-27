@@ -147,7 +147,7 @@ class UsbToolsSection extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Colors.grey[400],
+              color: isDark ? Colors.grey[400] : ColorTokens.mutedTextLight,
             )),
         const SizedBox(height: 6),
         Container(

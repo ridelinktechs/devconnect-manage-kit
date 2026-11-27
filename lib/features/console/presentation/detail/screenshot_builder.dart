@@ -55,7 +55,7 @@ Widget buildLogDetailScreenshot({
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 11,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ],
@@ -69,7 +69,7 @@ Widget buildLogDetailScreenshot({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TAG', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.grey[500])),
+                  Text('TAG', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -77,7 +77,7 @@ Widget buildLogDetailScreenshot({
                       color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(entry.tag!, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 10, color: Colors.grey[500])),
+                    child: Text(entry.tag!, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 10, color: ColorTokens.mutedText(context))),
                   ),
                 ],
               ),
@@ -88,7 +88,7 @@ Widget buildLogDetailScreenshot({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MESSAGE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.grey[500])),
+                Text('MESSAGE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                 const SizedBox(height: 6),
                 Container(
                   width: double.infinity,
@@ -120,7 +120,7 @@ Widget buildLogDetailScreenshot({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('METADATA', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.grey[500])),
+                  Text('METADATA', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,
@@ -141,7 +141,7 @@ Widget buildLogDetailScreenshot({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('STACK TRACE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.grey[500])),
+                  Text('STACK TRACE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,

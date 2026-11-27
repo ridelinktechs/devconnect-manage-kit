@@ -4190,6 +4190,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Android over USB'**
   String get quickStartUsb;
+
+  /// No description provided for @expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get expand;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

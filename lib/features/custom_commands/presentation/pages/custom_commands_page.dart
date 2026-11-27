@@ -296,7 +296,7 @@ class _CommandTile extends StatelessWidget {
             Icon(
               LucideIcons.command,
               size: 13,
-              color: selected ? ColorTokens.selectedAccent : Colors.grey[500],
+              color: selected ? ColorTokens.selectedAccent : ColorTokens.mutedText(context),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -413,7 +413,7 @@ class _Editor extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               loc.commandsTarget('${target.appName} · ${target.deviceName}'),
-              style: TextStyle(fontSize: 11.5, color: Colors.grey[500]),
+              style: TextStyle(fontSize: 11.5, color: ColorTokens.mutedText(context)),
             ),
           ],
         ],
@@ -472,7 +472,7 @@ class _RunTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = S.of(context);
-    final muted = TextStyle(fontSize: 11, color: Colors.grey[500]);
+    final muted = TextStyle(fontSize: 11, color: ColorTokens.mutedText(context));
     final (Widget icon, String? body, Color bodyColor) = switch (run.status) {
       CommandRunStatus.pending => (
         const SizedBox.square(
@@ -495,9 +495,9 @@ class _RunTile extends StatelessWidget {
         ColorTokens.error,
       ),
       CommandRunStatus.noResponse => (
-        Icon(LucideIcons.clock, size: 14, color: Colors.grey[500]),
+        Icon(LucideIcons.clock, size: 14, color: ColorTokens.mutedText(context)),
         loc.commandsNoResponse,
-        Colors.grey[500]!,
+        ColorTokens.mutedText(context),
       ),
     };
     return Column(

@@ -236,7 +236,7 @@ class RequestCard extends ConsumerWidget {
                                   style: TextStyle(
                                     fontFamily: AppConstants.monoFontFamily,
                                     fontSize: 10,
-                                    color: Colors.grey[500],
+                                    color: ColorTokens.mutedText(context),
                                     fontStyle: FontStyle.italic,
                                   ),
                                   maxLines: 1,
@@ -331,7 +331,7 @@ class RequestCard extends ConsumerWidget {
                                         host,
                                         style: TextStyle(
                                           fontSize: 10,
-                                          color: Colors.grey[500],
+                                          color: ColorTokens.mutedText(context),
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

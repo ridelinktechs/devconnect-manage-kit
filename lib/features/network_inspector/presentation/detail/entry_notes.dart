@@ -32,7 +32,7 @@ class EntryNotes extends ConsumerWidget {
     final small = TextStyle(
       fontSize: 10.5,
       fontWeight: FontWeight.w600,
-      color: Colors.grey[500],
+      color: ColorTokens.mutedText(context),
     );
     return Row(
       mainAxisSize: MainAxisSize.min,

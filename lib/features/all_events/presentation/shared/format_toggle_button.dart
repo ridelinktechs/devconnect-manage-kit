@@ -40,7 +40,7 @@ class FormatToggleButton extends StatelessWidget {
                 Icon(
                   LucideIcons.braces,
                   size: 12,
-                  color: isFormatted ? ColorTokens.primary : Colors.grey[500],
+                  color: isFormatted ? ColorTokens.primary : ColorTokens.mutedText(context),
                 ),
                 const SizedBox(width: 4),
                 TextComponent(
@@ -49,7 +49,7 @@ class FormatToggleButton extends StatelessWidget {
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
                     color:
-                        isFormatted ? ColorTokens.primary : Colors.grey[500],
+                        isFormatted ? ColorTokens.primary : ColorTokens.mutedText(context),
                   ),
                 ),
               ],

@@ -716,7 +716,7 @@ class _PopupInfoRow extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: ColorTokens.mutedText(context),
             ),
           ),
         ),

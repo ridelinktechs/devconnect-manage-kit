@@ -129,7 +129,7 @@ class ProfilerToolbar extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: isDark ? Colors.white30 : Colors.black26,
+              color: ColorTokens.mutedText(context),
             ),
           ),
           const PageGuideButton(route: '/performance'),

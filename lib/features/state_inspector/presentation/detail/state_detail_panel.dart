@@ -92,7 +92,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: 1,
                   ),
                 ),
@@ -100,7 +100,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                 if (entry.diff.isEmpty)
                   TextComponent(
                     S.of(context).noChanges,
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12),
                   )
                 else
                   ...entry.diff.map(
@@ -132,7 +132,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: 1,
                   ),
                 ),
@@ -154,7 +154,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: 1,
                   ),
                 ),

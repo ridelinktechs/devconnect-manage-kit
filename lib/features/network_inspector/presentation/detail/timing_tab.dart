@@ -297,7 +297,7 @@ class TimingInfoRow extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -321,7 +321,7 @@ class TimingInfoRow extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppConstants.monoFontFamily,
                       fontSize: 10,
-                      color: Colors.grey[500],
+                      color: ColorTokens.mutedText(context),
                     ),
                   ),
               ],

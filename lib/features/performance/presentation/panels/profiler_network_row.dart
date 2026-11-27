@@ -64,7 +64,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white54 : Colors.black45,
+                    color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -158,7 +158,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                               S.of(context).waitingForRequests,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: isDark ? Colors.white30 : Colors.black26,
+                                color: ColorTokens.mutedText(context),
                               ),
                             ),
                           )

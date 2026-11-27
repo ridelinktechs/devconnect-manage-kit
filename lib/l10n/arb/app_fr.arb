@@ -680,5 +680,6 @@
   "quickStartNext": "Ensuite — lancez-le dans l'appli",
   "quickStartEmulator": "Les émulateurs se connectent seuls",
   "quickStartWifi": "Téléphone en Wi‑Fi",
-  "quickStartUsb": "Android en USB"
+  "quickStartUsb": "Android en USB",
+  "expand": "Développer"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide FilterChip;
 
+import '../../../../core/theme/color_tokens.dart';
 import '../buttons/pressable_button.dart';
 
 /// A single filter chip on the All Events filter bar (LOG / API / STATE /
@@ -68,7 +69,7 @@ class FilterChip extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   color: isActive
                       ? color.withValues(alpha: 0.7)
-                      : Colors.grey[500],
+                      : ColorTokens.mutedText(context),
                 ),
               ),
             ],

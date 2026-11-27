@@ -67,7 +67,7 @@ class RetentionHint extends StatelessWidget {
             style: TextStyle(
               fontSize: 9,
               fontFamily: AppConstants.monoFontFamily,
-              color: isDark ? Colors.grey[600] : Colors.grey[500],
+              color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
             ),
           ),
         ],

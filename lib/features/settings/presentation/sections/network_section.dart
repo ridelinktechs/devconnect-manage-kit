@@ -53,7 +53,7 @@ class NetworkSection extends StatelessWidget {
             child: Row(
               children: [
                 Text(S.of(context).hostname,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[500])),
+                    style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context))),
                 const SizedBox(width: 8),
                 Text(
                   hostName,
@@ -68,7 +68,7 @@ class NetworkSection extends StatelessWidget {
           ),
         if (networkInfos.isEmpty)
           Text(S.of(context).noNetworkInterfaces,
-              style: TextStyle(fontSize: 12, color: Colors.grey[500]))
+              style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context)))
         else
           ...networkInfos.map((info) => IpRow(info: info, onCopy: onCopy)),
       ],
@@ -128,12 +128,12 @@ class IpRow extends StatelessWidget {
                   '${info.interfaceName} · ${info.type}',
                   style: TextStyle(
                     fontSize: 10,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     fontFamily: AppConstants.monoFontFamily,
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(LucideIcons.copy, size: 11, color: Colors.grey[500]),
+                Icon(LucideIcons.copy, size: 11, color: ColorTokens.mutedText(context)),
               ],
             ),
           ),

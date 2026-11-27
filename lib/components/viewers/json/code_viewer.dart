@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/color_tokens.dart';
 import '../../../core/utils/code/code_generator.dart';
 import '../../../core/utils/code/code_highlighter.dart';
 import '../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -285,7 +286,7 @@ class _CodePanel extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontFamily: AppConstants.monoFontFamily,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -294,7 +295,7 @@ class _CodePanel extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontFamily: AppConstants.monoFontFamily,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const Spacer(),

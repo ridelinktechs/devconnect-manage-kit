@@ -159,7 +159,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 11,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ),
@@ -179,7 +179,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       child: Icon(
                         LucideIcons.camera,
                         size: 14,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -202,7 +202,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       child: Icon(
                         LucideIcons.scanLine,
                         size: 14,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -224,7 +224,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       child: Icon(
                         LucideIcons.x,
                         size: 16,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -313,7 +313,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Colors.grey[500],
+                              color: ColorTokens.mutedText(context),
                             ),
                           ),
                           const Spacer(),
@@ -358,7 +358,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Colors.grey[500],
+                                    color: ColorTokens.mutedText(context),
                                   ),
                                 ),
                                 const Spacer(),
@@ -411,7 +411,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                                   style: TextStyle(
                                       fontSize: 11.5,
                                       height: 1.45,
-                                      color: Colors.grey[500]),
+                                      color: ColorTokens.mutedText(context)),
                                 ),
                               ),
                             if (_symbolicated case final frames?)
@@ -465,7 +465,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Colors.grey[500],
+                            color: ColorTokens.mutedText(context),
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -561,7 +561,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 11,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ],
@@ -579,7 +579,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -619,7 +619,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[500],
+                      color: ColorTokens.mutedText(context),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -656,7 +656,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -720,7 +720,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 const SizedBox(width: 8),
                 PlatformBadge(platform: entry.platform),
                 const SizedBox(width: 8),
-                TextComponent(time, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 11, color: Colors.grey[500])),
+                TextComponent(time, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 11, color: ColorTokens.mutedText(context))),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -767,7 +767,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
         children: [
           SizedBox(
             width: 70,
-            child: TextComponent(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.grey[500])),
+            child: TextComponent(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
           ),
           Expanded(
             child: TextComponent(value, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 10, color: isDark ? Colors.white70 : Colors.black87)),
@@ -831,7 +831,7 @@ class _SymbolicatedStack extends StatelessWidget {
               child: SelectableText.rich(
                 TextSpan(
                   style: mono.copyWith(
-                    color: f.isLibrary ? Colors.grey[500] : mono.color,
+                    color: f.isLibrary ? ColorTokens.mutedText(context) : mono.color,
                   ),
                   children: [
                     TextSpan(
@@ -843,7 +843,7 @@ class _SymbolicatedStack extends StatelessWidget {
                     TextSpan(
                       text: '  ${f.file}:${f.line}:${f.column}',
                       style: TextStyle(
-                        color: f.isLibrary ? null : Colors.grey[500],
+                        color: f.isLibrary ? null : ColorTokens.mutedText(context),
                       ),
                     ),
                   ],

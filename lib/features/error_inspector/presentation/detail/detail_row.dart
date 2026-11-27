@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/color_tokens.dart';
 
 /// Two-column "label / value" row used in the Error Inspector's
 /// Details tab. Label sits in a fixed 80-px gutter (muted grey, w600,
@@ -29,7 +30,7 @@ class DetailRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
               ),
             ),
           ),

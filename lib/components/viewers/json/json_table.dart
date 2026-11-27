@@ -68,7 +68,7 @@ class _JsonTableState extends State<JsonTable> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted = TextStyle(fontSize: 10.5, color: Colors.grey[500]);
+    final muted = TextStyle(fontSize: 10.5, color: ColorTokens.mutedText(context));
     final cellStyle = chromeMono(
       context,
       size: 11,
@@ -95,7 +95,7 @@ class _JsonTableState extends State<JsonTable> {
         for (final i in widget.hits.take(JsonTable.maxRows))
           DataRow(
             cells: [
-              DataCell(Text('$i', style: TextStyle(color: Colors.grey[500]))),
+              DataCell(Text('$i', style: TextStyle(color: ColorTokens.mutedText(context)))),
               for (final c in widget.columns)
                 DataCell(
                   ConstrainedBox(

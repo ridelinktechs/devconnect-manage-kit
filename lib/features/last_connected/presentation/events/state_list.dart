@@ -52,7 +52,7 @@ class StateList extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 9,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ),
@@ -87,7 +87,7 @@ class StateList extends StatelessWidget {
               if (e.diff.isNotEmpty)
                 Text(
                   '${e.diff.length} changes',
-                  style: TextStyle(fontSize: 9, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 9, color: ColorTokens.mutedText(context)),
                 ),
             ],
           ),

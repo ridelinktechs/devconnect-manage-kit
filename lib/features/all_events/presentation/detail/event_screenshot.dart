@@ -125,7 +125,7 @@ class EventScreenshot extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 10,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ],

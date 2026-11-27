@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/color_tokens.dart';
 import '../../../../models/log/error_event.dart';
 import '../../provider/error_providers.dart';
 import '../shared/count_up.dart';
@@ -34,7 +35,7 @@ class InfoBar extends ConsumerWidget {
           icon: LucideIcons.activity,
           label: 'TOTAL',
           value: total,
-          color: Colors.grey,
+          color: ColorTokens.mutedText(context),
           isDark: isDark,
         ),
         _Divider(isDark: isDark),

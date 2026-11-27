@@ -64,7 +64,7 @@ class StorageList extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 9,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ),
@@ -98,7 +98,7 @@ class StorageList extends StatelessWidget {
               ),
               Text(
                 e.storageType.name,
-                style: TextStyle(fontSize: 9, color: Colors.grey[500]),
+                style: TextStyle(fontSize: 9, color: ColorTokens.mutedText(context)),
               ),
             ],
           ),

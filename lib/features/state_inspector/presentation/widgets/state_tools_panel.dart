@@ -91,7 +91,7 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
     final muted = TextStyle(
       fontSize: 11.5,
       height: 1.45,
-      color: Colors.grey[500],
+      color: ColorTokens.mutedText(context),
     );
     final mono = chromeMono(
       context,
@@ -251,7 +251,7 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
                         a,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: mono.copyWith(color: Colors.grey[500]),
+                        style: mono.copyWith(color: ColorTokens.mutedText(context)),
                       ),
                     ),
                   ),
@@ -319,7 +319,7 @@ class _Section extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             height: 1.45,
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
           ),
         ),
         const SizedBox(height: 14),
@@ -367,7 +367,7 @@ class _PinnedPath extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(LucideIcons.x, size: 13),
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
                 tooltip: S.of(context).stateRemove,
                 visualDensity: VisualDensity.compact,
                 onPressed: onRemove,
@@ -390,7 +390,7 @@ class _PinnedPath extends StatelessWidget {
                 context,
                 size: 11.5,
                 color: missing
-                    ? Colors.grey[500]!
+                    ? ColorTokens.mutedText(context)
                     : (isDark ? Colors.white70 : Colors.black87),
               ),
             ),
@@ -451,7 +451,7 @@ class _SnapshotTile extends StatelessWidget {
                     ?source?.appName,
                     loc.stateKeys(snapshot.state.length),
                   ].join(' · '),
-                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 11, color: ColorTokens.mutedText(context)),
                 ),
               ],
             ),
@@ -470,7 +470,7 @@ class _SnapshotTile extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(LucideIcons.trash2, size: 13),
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
             tooltip: loc.stateRemove,
             visualDensity: VisualDensity.compact,
             onPressed: onDelete,

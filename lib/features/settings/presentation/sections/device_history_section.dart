@@ -31,7 +31,7 @@ class DeviceHistorySection extends ConsumerWidget {
           S.of(context).deviceHistoryDesc,
           style: TextStyle(
             fontSize: 11,
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
             height: 1.4,
           ),
         ),
@@ -41,11 +41,11 @@ class DeviceHistorySection extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
-                Icon(LucideIcons.inbox, size: 14, color: Colors.grey[500]),
+                Icon(LucideIcons.inbox, size: 14, color: ColorTokens.mutedText(context)),
                 const SizedBox(width: 8),
                 Text(
                   S.of(context).noDeviceHistory,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context)),
                 ),
               ],
             ),
@@ -170,7 +170,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
             '● ${entry.isOnline ? S.of(context).online : S.of(context).offline}',
             style: TextStyle(
               fontSize: 10,
-              color: entry.isOnline ? ColorTokens.success : Colors.grey[500],
+              color: entry.isOnline ? ColorTokens.success : ColorTokens.mutedText(context),
             ),
           ),
           const SizedBox(width: 6),
@@ -180,7 +180,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
             tooltip: entry.isOnline
                 ? S.of(context).markOffline
                 : S.of(context).markOnline,
-            color: entry.isOnline ? Colors.grey[500]! : ColorTokens.success,
+            color: entry.isOnline ? ColorTokens.mutedText(context) : ColorTokens.success,
             onTap: _toggleOnline,
           ),
           const SizedBox(width: 2),
@@ -188,7 +188,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
           IconAction(
             icon: LucideIcons.x,
             tooltip: S.of(context).forgetDevice,
-            color: Colors.grey[500]!,
+            color: ColorTokens.mutedText(context),
             onTap: _forget,
           ),
         ],

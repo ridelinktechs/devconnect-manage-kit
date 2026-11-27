@@ -162,7 +162,7 @@ class Toolbar extends ConsumerWidget {
                         SegmentChip(
                           label: 'System',
                           isActive: sourceFilter.contains('system'),
-                          color: Colors.grey,
+                          color: ColorTokens.mutedText(context),
                           onTap: () => _toggleSource(ref, 'system'),
                         ),
                       ],

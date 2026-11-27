@@ -469,7 +469,7 @@ class _LeakList extends StatelessWidget {
                           entry.detail,
                           style: TextStyle(
                             fontSize: 11,
-                            color: isDark ? Colors.white54 : Colors.black45,
+                            color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -489,7 +489,7 @@ class _LeakList extends StatelessWidget {
                         ),
                         style: TextStyle(
                           fontSize: 10,
-                          color: isDark ? Colors.white30 : Colors.black26,
+                          color: ColorTokens.mutedText(context),
                         ),
                       ),
                     ],
@@ -535,7 +535,7 @@ class _LeakList extends StatelessWidget {
         style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w600,
-          color: isDark ? Colors.white54 : Colors.black45,
+          color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
         ),
       ),
     );
@@ -684,7 +684,7 @@ class _LeakDetailState extends State<_LeakDetail> {
                               _leakTypeLabel(context, entry.leakType),
                               style: TextStyle(
                                 fontSize: 11,
-                                color: isDark ? Colors.white54 : Colors.black45,
+                                color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                               ),
                             ),
                           ],
@@ -730,7 +730,7 @@ class _LeakDetailState extends State<_LeakDetail> {
               title: S.of(context).stackTrace,
               icon: LucideIcons.layers,
               isDark: isDark,
-              trailing: GestureDetector(
+              trailing: Tooltip(message: S.of(context).copy, child: GestureDetector(
                 onTap: () {
                   Clipboard.setData(
                       ClipboardData(text: entry.stackTrace ?? ''));
@@ -744,7 +744,7 @@ class _LeakDetailState extends State<_LeakDetail> {
                     color: isDark ? Colors.white38 : Colors.black26,
                   ),
                 ),
-              ),
+              )),
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
@@ -785,7 +785,7 @@ class _LeakDetailState extends State<_LeakDetail> {
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color:
-                                isDark ? Colors.white54 : Colors.black45,
+                                isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -898,7 +898,7 @@ class _DetailSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                 ),
               ),
               if (trailing != null) ...[

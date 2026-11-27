@@ -37,11 +37,11 @@ class DevicesSection extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Icon(LucideIcons.monitorOff, size: 16, color: Colors.grey[500]),
+                Icon(LucideIcons.monitorOff, size: 16, color: ColorTokens.mutedText(context)),
                 const SizedBox(width: 10),
                 Text(
                   S.of(context).noDevicesConnected,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context)),
                 ),
               ],
             ),
@@ -82,7 +82,7 @@ class DevicesSection extends ConsumerWidget {
                                 : d.osVersion,
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.grey[500],
+                              color: ColorTokens.mutedText(context),
                             ),
                           ),
                         ],

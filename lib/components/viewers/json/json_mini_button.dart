@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/color_tokens.dart';
+
 class JsonMiniButton extends StatefulWidget {
   final IconData icon;
   final String tooltip;
@@ -62,7 +64,7 @@ class _JsonMiniButtonState extends State<JsonMiniButton> {
                     size: 13,
                     color: _hovered
                         ? (widget.isDark ? Colors.white70 : Colors.black54)
-                        : Colors.grey[500],
+                        : ColorTokens.mutedText(context),
                   ),
           ),
         ),

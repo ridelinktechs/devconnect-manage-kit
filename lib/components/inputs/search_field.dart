@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/routes/page_hooks.dart';
+import '../../core/theme/color_tokens.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 /// The search box of a page's toolbar; ⌘F focuses the page's first one.
 class SearchField extends StatefulWidget {
@@ -66,23 +68,23 @@ class _SearchFieldState extends State<SearchField> {
           hintText: widget.hintText,
           hintStyle: TextStyle(
             fontSize: 13,
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
           ),
           prefixIcon: Icon(
             LucideIcons.search,
             size: 14,
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 36),
           suffixIcon: widget.onClear != null
-              ? GestureDetector(
+              ? Tooltip(message: S.of(context).clear, child: GestureDetector(
                   onTap: widget.onClear,
                   child: Icon(
                     LucideIcons.x,
                     size: 14,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
-                )
+                ))
               : null,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
           filled: true,

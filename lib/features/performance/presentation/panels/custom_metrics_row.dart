@@ -41,7 +41,7 @@ class CustomMetricsRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white54 : Colors.black45,
+                  color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                   letterSpacing: 0.5,
                 ),
               ),

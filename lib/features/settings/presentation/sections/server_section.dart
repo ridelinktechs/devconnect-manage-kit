@@ -220,7 +220,7 @@ class ServerSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                GestureDetector(
+                Tooltip(message: S.of(context).close, child: GestureDetector(
                   onTap: () => ref
                       .read(serverStartErrorProvider.notifier)
                       .set(null),
@@ -232,7 +232,7 @@ class ServerSection extends ConsumerWidget {
                       color: ColorTokens.error.withValues(alpha: 0.6),
                     ),
                   ),
-                ),
+                )),
               ],
             ),
           ),

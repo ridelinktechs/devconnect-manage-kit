@@ -36,8 +36,8 @@ class RequestScreenshot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (tabIndex) {
-    final index? => _buildTabScreenshotWidget(isDark, index),
-    null => _buildFullScreenshotWidget(isDark),
+    final index? => _buildTabScreenshotWidget(context, isDark, index),
+    null => _buildFullScreenshotWidget(context, isDark),
   };
 
   /// Decode percent-encoded characters so users see `,` instead of
@@ -50,7 +50,7 @@ class RequestScreenshot extends StatelessWidget {
     }
   }
 
-  Widget _buildFullScreenshotWidget(bool isDark) {
+  Widget _buildFullScreenshotWidget(BuildContext context, bool isDark) {
     final time = DateFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     ).format(DateTime.fromMillisecondsSinceEpoch(entry.startTime));
@@ -95,7 +95,7 @@ class RequestScreenshot extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontFamily: AppConstants.monoFontFamily,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ],
@@ -127,23 +127,23 @@ class RequestScreenshot extends StatelessWidget {
           ),
           const Divider(height: 1),
           // Headers section
-          _screenshotSection('Request Headers', isDark),
+          _screenshotSection(context, 'Request Headers', isDark),
           ...entry.requestHeaders.entries.map(
-            (e) => _screenshotHeaderRow(e.key, e.value, isDark),
+            (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
           ),
           if (entry.responseHeaders.isNotEmpty) ...[
-            _screenshotSection('Response Headers', isDark),
+            _screenshotSection(context, 'Response Headers', isDark),
             ...entry.responseHeaders.entries.map(
-              (e) => _screenshotHeaderRow(e.key, e.value, isDark),
+              (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
             ),
           ],
           // Request body
           if (parsedReqBody != null) ...[
-            _screenshotSection('Request Body', isDark),
+            _screenshotSection(context, 'Request Body', isDark),
             Padding(
               padding: const EdgeInsets.all(12),
               child: reqIsBlob.$1 != null
-                  ? _screenshotBlobNote(reqIsBlob, isDark)
+                  ? _screenshotBlobNote(context, reqIsBlob, isDark)
                   : parsedReqBody is Map || parsedReqBody is List
                   ? JsonViewer(data: parsedReqBody, initiallyExpanded: true)
                   : JsonPrettyViewer(data: parsedReqBody),
@@ -151,11 +151,11 @@ class RequestScreenshot extends StatelessWidget {
           ],
           // Response body
           if (parsedResBody != null) ...[
-            _screenshotSection('Response Body', isDark),
+            _screenshotSection(context, 'Response Body', isDark),
             Padding(
               padding: const EdgeInsets.all(12),
               child: resIsBlob.$1 != null
-                  ? _screenshotBlobNote(resIsBlob, isDark)
+                  ? _screenshotBlobNote(context, resIsBlob, isDark)
                   : parsedResBody is Map || parsedResBody is List
                   ? JsonViewer(data: parsedResBody, initiallyExpanded: true)
                   : JsonPrettyViewer(data: parsedResBody),
@@ -166,7 +166,7 @@ class RequestScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _buildTabScreenshotWidget(bool isDark, int tabIndex) {
+  Widget _buildTabScreenshotWidget(BuildContext context, bool isDark, int tabIndex) {
     const tabNames = ['Headers', 'Request', 'Response', 'Timing'];
 
     Widget tabContent;
@@ -176,28 +176,28 @@ class RequestScreenshot extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _screenshotSection('Request Headers', isDark),
+            _screenshotSection(context, 'Request Headers', isDark),
             ...entry.requestHeaders.entries.map(
-              (e) => _screenshotHeaderRow(e.key, e.value, isDark),
+              (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
             ),
             if (entry.responseHeaders.isNotEmpty) ...[
-              _screenshotSection('Response Headers', isDark),
+              _screenshotSection(context, 'Response Headers', isDark),
               ...entry.responseHeaders.entries.map(
-                (e) => _screenshotHeaderRow(e.key, e.value, isDark),
+                (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
               ),
             ],
           ],
         );
         break;
       case 1: // Request body
-        tabContent = _buildBodyScreenshot(
+        tabContent = _buildBodyScreenshot(context, 
           entry.requestBody,
           'Request Body',
           isDark,
         );
         break;
       case 2: // Response body
-        tabContent = _buildBodyScreenshot(
+        tabContent = _buildBodyScreenshot(context, 
           entry.responseBody,
           'Response Body',
           isDark,
@@ -230,7 +230,7 @@ class RequestScreenshot extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppConstants.monoFontFamily,
                   fontSize: 11,
-                  color: Colors.grey[500],
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
               if (entry.endTime != null)
@@ -239,7 +239,7 @@ class RequestScreenshot extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 11,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
             ],
@@ -308,13 +308,13 @@ class RequestScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _buildBodyScreenshot(dynamic body, String label, bool isDark) {
+  Widget _buildBodyScreenshot(BuildContext context, dynamic body, String label, bool isDark) {
     if (body == null) {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: TextComponent(
           'No $label',
-          style: TextStyle(color: Colors.grey[500], fontSize: 12),
+          style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12),
         ),
       );
     }
@@ -360,7 +360,7 @@ class RequestScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _screenshotSection(String title, bool isDark) {
+  Widget _screenshotSection(BuildContext context, String title, bool isDark) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -376,7 +376,7 @@ class RequestScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _screenshotHeaderRow(String key, String value, bool isDark) {
+  Widget _screenshotHeaderRow(BuildContext context, String key, String value, bool isDark) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Row(
@@ -413,7 +413,7 @@ class RequestScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _screenshotBlobNote((String?, int?) blob, bool isDark) {
+  Widget _screenshotBlobNote(BuildContext context, (String?, int?) blob, bool isDark) {
     final type = blob.$1 ?? 'blob';
     final bytes = blob.$2 ?? 0;
     return Padding(

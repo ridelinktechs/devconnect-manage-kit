@@ -494,7 +494,7 @@ class _CollapseExpandButtonState extends State<_CollapseExpandButton> {
               size: 14,
               color: _hovered
                   ? (widget.isDark ? Colors.white70 : Colors.black54)
-                  : Colors.grey[500],
+                  : ColorTokens.mutedText(context),
             ),
           ),
         ),
@@ -596,7 +596,7 @@ class _SidebarButtonState extends State<_SidebarButton> {
                         child: Icon(
                           LucideIcons.lock,
                           size: 9,
-                          color: Colors.grey[500],
+                          color: ColorTokens.mutedText(context),
                         ),
                       ),
                   ],

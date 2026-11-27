@@ -180,7 +180,7 @@ Widget buildStorageScreenshot({
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
-            color: Colors.grey[500])),
+            color: ColorTokens.mutedText(context))),
     const SizedBox(height: 4),
     SelectableText(
       entry.key,
@@ -202,7 +202,7 @@ Widget buildStorageScreenshot({
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
-            color: Colors.grey[500])),
+            color: ColorTokens.mutedText(context))),
     const SizedBox(height: 8),
     valueWidget,
   ];

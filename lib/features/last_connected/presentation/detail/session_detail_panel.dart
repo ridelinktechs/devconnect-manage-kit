@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/disconnected_session.dart';
 import '../events/all_events_list.dart';
 import '../events/log_list.dart';
@@ -72,12 +73,12 @@ class SessionDetailPanel extends StatelessWidget {
                   '${session.totalEvents} events',
                   style: TextStyle(
                     fontSize: 10,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     fontFamily: AppConstants.monoFontFamily,
                   ),
                 ),
                 const SizedBox(width: 10),
-                GestureDetector(
+                Tooltip(message: S.of(context).close, child: GestureDetector(
                   onTap: onClose,
                   child: MouseRegion(
                     cursor: SystemMouseCursors.click,
@@ -91,11 +92,11 @@ class SessionDetailPanel extends StatelessWidget {
                       child: Icon(
                         LucideIcons.x,
                         size: 14,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
-                ),
+                )),
               ],
             ),
           ),

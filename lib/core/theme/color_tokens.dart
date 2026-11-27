@@ -89,6 +89,16 @@ class ColorTokens {
     return (isDark ? Colors.white : Colors.black).withValues(alpha: 0.08);
   }
 
+  /// Secondary text and icons. Grey 500 reads well on the dark surfaces
+  /// but is 2.7:1 on white, so light mode uses [mutedTextLight].
+  static Color mutedText(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+          ? const Color(0xFF9E9E9E)
+          : mutedTextLight;
+
+  /// The chrome's light muted text: ≥ 4.5:1 on every light surface.
+  static const Color mutedTextLight = Color(0xFF59636E);
+
   /// Stable color per Flutter widget kind — hash-based palette picker
   /// so the same widget name always maps to the same chip color.
   static Color widgetKindColor(String name) {

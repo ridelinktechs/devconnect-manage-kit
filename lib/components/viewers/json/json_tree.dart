@@ -180,8 +180,8 @@ class _JsonNodeState extends State<JsonNode> {
         ? value.substring(0, _maxChars)
         : null;
     final (String text, Color color) = switch (value) {
-      Map() => ('{${value.length}}', Colors.grey[500]!),
-      List() => ('[${value.length}]', Colors.grey[500]!),
+      Map() => ('{${value.length}}', ColorTokens.mutedText(context)),
+      List() => ('[${value.length}]', ColorTokens.mutedText(context)),
       String() => (
         cut == null ? '"$value"' : '"$cut…"',
         isDark ? const Color(0xFF98C379) : const Color(0xFF50A14F),
@@ -347,7 +347,7 @@ class _JsonRowState extends State<_JsonRow> {
             SelectionContainer.disabled(
               child: widget.expanded == null
                   ? const SizedBox(width: 16)
-                  : GestureDetector(
+                  : Semantics(button: true, label: widget.expanded! ? S.of(context).collapse : S.of(context).expand, child: GestureDetector(
                       onTap: widget.onToggle,
                       behavior: HitTestBehavior.opaque,
                       child: MouseRegion(
@@ -360,7 +360,7 @@ class _JsonRowState extends State<_JsonRow> {
                           color: Colors.grey,
                         ),
                       ),
-                    ),
+                    )),
             ),
             Flexible(
               child: Text.rich(
@@ -481,7 +481,7 @@ class _RowAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-          child: Icon(icon, size: 12, color: Colors.grey[500]),
+          child: Icon(icon, size: 12, color: ColorTokens.mutedText(context)),
         ),
       ),
     );

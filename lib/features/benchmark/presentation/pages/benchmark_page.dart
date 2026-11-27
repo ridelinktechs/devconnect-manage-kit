@@ -306,7 +306,7 @@ class _StatsBar extends StatelessWidget {
       child: Row(
         children: [
           _StatChip(
-              label: S.of(context).total, value: '${stats.total}', color: Colors.grey),
+              label: S.of(context).total, value: '${stats.total}', color: ColorTokens.mutedText(context)),
           const SizedBox(width: 16),
           _StatChip(
             label: S.of(context).avg,
@@ -356,7 +356,7 @@ class _StatChip extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+          style: TextStyle(fontSize: 10, color: ColorTokens.mutedText(context)),
         ),
         const SizedBox(width: 4),
         Text(
@@ -456,7 +456,7 @@ class _BenchmarkRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 10,
                       fontFamily: AppConstants.monoFontFamily,
-                      color: Colors.grey[500],
+                      color: ColorTokens.mutedText(context),
                     ),
                   ),
                 ],

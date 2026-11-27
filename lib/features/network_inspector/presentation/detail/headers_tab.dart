@@ -152,7 +152,7 @@ class HeaderSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(16),
               child: TextComponent(S.of(context).noHeaders,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+                  style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12)),
             )
           else
             ...headers.entries.toList().asMap().entries.map((entry) {
@@ -304,7 +304,7 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
             opacity: _rowHovered ? 1.0 : 0.0,
             child: IgnorePointer(
               ignoring: !_rowHovered,
-              child: GestureDetector(
+              child: Tooltip(message: S.of(context).copy, child: GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: '${widget.headerKey}: ${widget.headerValue}'));
                   setState(() => _copied = true);
@@ -323,7 +323,7 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           ),
         ],

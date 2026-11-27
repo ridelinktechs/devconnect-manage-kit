@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/preferences/app_preferences.dart';
 import '../../core/theme/chrome_palette.dart';
+import '../../core/theme/color_tokens.dart';
 import '../../core/utils/ui/toast_utils.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../models/device_info.dart';
@@ -117,7 +118,7 @@ class _DeepLinkDialogState extends State<_DeepLinkDialog> {
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
-                  color: Colors.grey[500],
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
               for (final link in widget.recent)
@@ -129,7 +130,7 @@ class _DeepLinkDialogState extends State<_DeepLinkDialog> {
                       link,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: mono.copyWith(color: Colors.grey[500]),
+                      style: mono.copyWith(color: ColorTokens.mutedText(context)),
                     ),
                   ),
                 ),

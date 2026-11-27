@@ -8,10 +8,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
+import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../shared/detect_blob_payload.dart';
 import 'blob_info.dart';
@@ -149,7 +151,7 @@ class _BodyTabState extends ConsumerState<BodyTab> {
                   ],
                   const SizedBox(width: 8),
                   // Copy body button
-                  GestureDetector(
+                  Tooltip(message: S.of(context).copy, child: GestureDetector(
                     onTap: () {
                       final text = parsedBody is String
                           ? parsedBody
@@ -161,9 +163,9 @@ class _BodyTabState extends ConsumerState<BodyTab> {
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: Icon(LucideIcons.copy,
-                          size: 14, color: Colors.grey[500]),
+                          size: 14, color: ColorTokens.mutedText(context)),
                     ),
-                  ),
+                  )),
                 ],
               ),
             ),

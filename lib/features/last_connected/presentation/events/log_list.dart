@@ -53,7 +53,7 @@ class LogList extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 9,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ),
@@ -64,7 +64,7 @@ class LogList extends StatelessWidget {
                   e.tag!,
                   style: TextStyle(
                     fontSize: 9,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     fontFamily: AppConstants.monoFontFamily,
                   ),
                 ),

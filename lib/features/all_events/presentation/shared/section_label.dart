@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
+import '../../../../core/theme/color_tokens.dart';
 
 /// Small uppercase section label rendered via [TextComponent] so it
 /// participates in the global text style. Used in the right-hand detail
@@ -17,7 +18,7 @@ class SectionLabel extends StatelessWidget {
       style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w600,
-        color: Colors.grey[500],
+        color: ColorTokens.mutedText(context),
         letterSpacing: 0.5,
       ),
     );

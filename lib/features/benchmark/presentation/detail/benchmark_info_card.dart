@@ -54,7 +54,7 @@ class BenchmarkInfoRow extends StatelessWidget {
             width: 70,
             child: TextComponent(
               label,
-              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+              style: TextStyle(fontSize: 11, color: ColorTokens.mutedText(context)),
             ),
           ),
           Expanded(

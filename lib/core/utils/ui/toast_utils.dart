@@ -203,7 +203,7 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                         ),
                         const SizedBox(width: 4),
                         // Close button
-                        GestureDetector(
+                        Tooltip(message: S.of(context).close, child: GestureDetector(
                           onTap: () => entry.remove(),
                           child: MouseRegion(
                             cursor: SystemMouseCursors.click,
@@ -220,10 +220,10 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                                   size: 13,
                                   color: isDark
                                       ? Colors.grey[600]
-                                      : Colors.grey[400]),
+                                      : ColorTokens.mutedTextLight),
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),

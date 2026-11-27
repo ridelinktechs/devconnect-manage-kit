@@ -65,7 +65,7 @@ class ViewModeSegment extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: active ? ColorTokens.primary : Colors.grey[500],
+              color: active ? ColorTokens.primary : ColorTokens.mutedText(context),
             ),
           ),
         ),

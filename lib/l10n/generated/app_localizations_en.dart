@@ -2421,4 +2421,7 @@ class SEn extends S {
 
   @override
   String get quickStartUsb => 'Android over USB';
+
+  @override
+  String get expand => 'Expand';
 }

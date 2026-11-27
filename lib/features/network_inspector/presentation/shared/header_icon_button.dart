@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// Compact 28×28 icon button with a static neutral background, used in
 /// the Network Inspector's detail header for screenshot / close actions.
 ///
@@ -41,7 +43,7 @@ class HeaderIconButton extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 color: Colors.grey.withValues(alpha: 0.1),
               ),
-              child: Icon(icon, size: 14, color: Colors.grey[500]),
+              child: Icon(icon, size: 14, color: ColorTokens.mutedText(context)),
             ),
           ),
         ),

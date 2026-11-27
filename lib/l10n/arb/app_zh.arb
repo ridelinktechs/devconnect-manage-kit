@@ -680,5 +680,6 @@
   "quickStartNext": "下一步 — 在应用中启动",
   "quickStartEmulator": "模拟器自动连接",
   "quickStartWifi": "Wi‑Fi 真机",
-  "quickStartUsb": "USB 连接 Android"
+  "quickStartUsb": "USB 连接 Android",
+  "expand": "展开"
 }

@@ -44,7 +44,7 @@ class TabButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                    color: isActive ? ColorTokens.primary : Colors.grey[500],
+                    color: isActive ? ColorTokens.primary : ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(width: 4),

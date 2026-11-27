@@ -111,7 +111,7 @@ class EventRow extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: AppConstants.monoFontFamily,
                     fontSize: 10,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -218,7 +218,7 @@ class EventRow extends StatelessWidget {
                             (event.rawData as NetworkEntry).duration!),
                         style: TextStyle(
                           fontSize: 10,
-                          color: Colors.grey[500],
+                          color: ColorTokens.mutedText(context),
                           fontFamily: AppConstants.monoFontFamily,
                         ),
                       ),
@@ -228,7 +228,7 @@ class EventRow extends StatelessWidget {
                     event.subtitle,
                     style: TextStyle(
                       fontSize: 10,
-                      color: Colors.grey[500],
+                      color: ColorTokens.mutedText(context),
                       fontFamily: AppConstants.monoFontFamily,
                     ),
                   ),

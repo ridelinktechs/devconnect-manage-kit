@@ -322,7 +322,7 @@ class _DisplayRow extends StatelessWidget {
     final hasImage = image != null && image.isNotEmpty;
     final preview = entry.preview;
     final hasPreview = preview != null && preview.isNotEmpty;
-    final muted = TextStyle(fontSize: 10, color: Colors.grey[500]);
+    final muted = TextStyle(fontSize: 10, color: ColorTokens.mutedText(context));
 
     return FocusableTap(
       onTap: onTap,
@@ -354,7 +354,7 @@ class _DisplayRow extends StatelessWidget {
                   ? LucideIcons.image
                   : (hasPreview ? LucideIcons.scanLine : LucideIcons.box),
               size: 14,
-              color: isSelected ? ColorTokens.primary : Colors.grey[500],
+              color: isSelected ? ColorTokens.primary : ColorTokens.mutedText(context),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -399,7 +399,7 @@ class _DisplayRow extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               time,
-              style: chromeMono(context, size: 10, color: Colors.grey.shade500),
+              style: chromeMono(context, size: 10, color: ColorTokens.mutedText(context)),
             ),
           ],
         ),
@@ -464,7 +464,7 @@ class _DisplayDetail extends StatelessWidget {
                   style: chromeMono(
                     context,
                     size: 11,
-                    color: Colors.grey.shade500,
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -523,7 +523,7 @@ class _DisplayDetail extends StatelessWidget {
                       style: chromeMono(
                         context,
                         size: 12,
-                        color: Colors.grey.shade400,
+                        color: isDark ? Colors.grey.shade400 : ColorTokens.mutedTextLight,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -588,7 +588,7 @@ class _DisplayImageState extends State<_DisplayImage> {
     final bytes = _bytes;
     Widget note(String text) => Text(
       text,
-      style: chromeMono(context, size: 11, color: Colors.grey.shade500),
+      style: chromeMono(context, size: 11, color: ColorTokens.mutedText(context)),
     );
     if (bytes == null || bytes.isEmpty) {
       return note('<image: ${widget.base64.length} chars, not base64>');

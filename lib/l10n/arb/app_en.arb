@@ -715,5 +715,6 @@
   "quickStartNext": "Next — start it in your app",
   "quickStartEmulator": "Emulators connect on their own",
   "quickStartWifi": "Phone on Wi‑Fi",
-  "quickStartUsb": "Android over USB"
+  "quickStartUsb": "Android over USB",
+  "expand": "Expand"
 }

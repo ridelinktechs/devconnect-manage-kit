@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// 24×24 neutral square icon button. Used inside dense detail-panel
 /// sections where the 28×28 [IconBtn] would feel too large.
 class MiniIconButton extends StatelessWidget {
@@ -29,7 +31,7 @@ class MiniIconButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               color: Colors.grey.withValues(alpha: 0.06),
             ),
-            child: Icon(icon, size: 11, color: Colors.grey[500]),
+            child: Icon(icon, size: 11, color: ColorTokens.mutedText(context)),
           ),
         ),
       ),

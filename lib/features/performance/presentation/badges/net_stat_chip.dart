@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// Compact muted "label value" chip used inside the network row header
 /// (req/s, avg, err, ↓, ↑). Tinted at 4% so it stays subordinate to
 /// the [MetricPill]s in the toolbar.
@@ -32,7 +34,7 @@ class NetStatChip extends StatelessWidget {
             '$label ',
             style: TextStyle(
               fontSize: 9,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: ColorTokens.mutedText(context),
             ),
           ),
           Text(

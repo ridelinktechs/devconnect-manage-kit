@@ -243,7 +243,7 @@ class _BenchmarkDetailState extends State<BenchmarkDetail> {
                           S.of(context).noIntermediateSteps,
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[500],
+                            color: ColorTokens.mutedText(context),
                           ),
                         ),
                       ),

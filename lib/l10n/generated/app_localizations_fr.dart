@@ -2431,4 +2431,7 @@ class SFr extends S {
 
   @override
   String get quickStartUsb => 'Android en USB';
+
+  @override
+  String get expand => 'Développer';
 }

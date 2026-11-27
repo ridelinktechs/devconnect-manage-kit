@@ -8,6 +8,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 
 /// Query-parameter tab used inside the all-events detail view. Same
 /// shape as the inspector variant: one bordered card with a title bar
@@ -269,7 +270,7 @@ class _ParamRowState extends State<ParamRow> {
             opacity: _rowHovered ? 1.0 : 0.0,
             child: IgnorePointer(
               ignoring: !_rowHovered,
-              child: GestureDetector(
+              child: Tooltip(message: S.of(context).copy, child: GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: copyPayload));
                   setState(() => _copied = true);
@@ -288,7 +289,7 @@ class _ParamRowState extends State<ParamRow> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           ),
         ],

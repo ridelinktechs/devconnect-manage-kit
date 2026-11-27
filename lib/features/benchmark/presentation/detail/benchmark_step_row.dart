@@ -83,7 +83,7 @@ class BenchmarkStepRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontFamily: AppConstants.monoFontFamily,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
               ],
@@ -108,7 +108,7 @@ class BenchmarkStepRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontFamily: AppConstants.monoFontFamily,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
               ),
               textAlign: TextAlign.right,
             ),

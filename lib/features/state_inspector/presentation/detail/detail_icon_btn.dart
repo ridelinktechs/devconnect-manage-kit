@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// 28×28 tinted icon button in the state detail panel header.
 class DetailIconBtn extends StatelessWidget {
   final IconData icon;
@@ -32,7 +34,7 @@ class DetailIconBtn extends StatelessWidget {
                   ? Colors.white.withValues(alpha: 0.06)
                   : Colors.black.withValues(alpha: 0.06),
             ),
-            child: Icon(icon, size: 13, color: Colors.grey[500]),
+            child: Icon(icon, size: 13, color: ColorTokens.mutedText(context)),
           ),
         ),
       ),

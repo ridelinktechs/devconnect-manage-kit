@@ -365,7 +365,7 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
                                   size: 13,
                                   color: isDark
                                       ? Colors.grey[600]
-                                      : Colors.grey[400]),
+                                      : ColorTokens.mutedTextLight),
                             ),
                           ),
                         ],

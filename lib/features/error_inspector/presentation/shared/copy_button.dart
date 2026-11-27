@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// 30×30 round copy icon with hover fill + press feedback. Local copy of
 /// `all_events/presentation/shared/copy_button.dart` (which uses an
 /// internal `PressableButton`) — kept local to avoid a cross-feature
@@ -47,7 +49,7 @@ class _CopyButtonState extends State<CopyButton> {
             child: Icon(
               widget.icon,
               size: 14,
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
             ),
           ),
         ),

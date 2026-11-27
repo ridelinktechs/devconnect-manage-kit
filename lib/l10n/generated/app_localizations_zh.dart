@@ -2364,6 +2364,9 @@ class SZh extends S {
 
   @override
   String get quickStartUsb => 'USB 连接 Android';
+
+  @override
+  String get expand => '展开';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -4726,6 +4729,9 @@ class SZhCn extends SZh {
 
   @override
   String get quickStartUsb => 'USB 连接 Android';
+
+  @override
+  String get expand => '展开';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7092,4 +7098,7 @@ class SZhTw extends SZh {
 
   @override
   String get quickStartUsb => 'USB 連接 Android';
+
+  @override
+  String get expand => '展開';
 }

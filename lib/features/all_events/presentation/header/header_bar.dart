@@ -137,7 +137,7 @@ class Header extends ConsumerWidget {
                         'Showing $count of $untrimmed',
                         style: TextStyle(
                           fontSize: 9,
-                          color: isDark ? Colors.grey[600] : Colors.grey[500],
+                          color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
                           fontFamily: AppConstants.monoFontFamily,
                         ),
                       ),

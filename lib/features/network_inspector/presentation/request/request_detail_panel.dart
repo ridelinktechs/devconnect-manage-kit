@@ -776,7 +776,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                             ),
                           ),
                           const SizedBox(width: 4),
-                          GestureDetector(
+                          Tooltip(message: S.of(context).close, child: GestureDetector(
                             onTap: () => entry.remove(),
                             child: MouseRegion(
                               cursor: SystemMouseCursors.click,
@@ -793,10 +793,10 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                                     size: 13,
                                     color: isDark
                                         ? Colors.grey[600]
-                                        : Colors.grey[400]),
+                                        : ColorTokens.mutedTextLight),
                               ),
                             ),
-                          ),
+                          )),
                         ],
                       ),
                     ),

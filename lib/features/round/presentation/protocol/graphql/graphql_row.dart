@@ -68,7 +68,7 @@ class GraphqlRow extends StatelessWidget {
             ),
             if (entry.cacheHit) ...[
               const SizedBox(width: 4),
-              Icon(LucideIcons.database, size: 12, color: Colors.grey[500]),
+              Icon(LucideIcons.database, size: 12, color: ColorTokens.mutedText(context)),
             ],
             const SizedBox(width: 8),
             Expanded(

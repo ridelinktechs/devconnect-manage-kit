@@ -2419,4 +2419,7 @@ class SVi extends S {
 
   @override
   String get quickStartUsb => 'Android qua USB';
+
+  @override
+  String get expand => 'Mở rộng';
 }

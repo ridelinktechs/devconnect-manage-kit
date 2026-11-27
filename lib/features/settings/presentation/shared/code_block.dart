@@ -44,7 +44,7 @@ class CodeBlock extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(LucideIcons.copy, size: 12, color: Colors.grey[500]),
+              Icon(LucideIcons.copy, size: 12, color: ColorTokens.mutedText(context)),
             ],
           ),
         ),

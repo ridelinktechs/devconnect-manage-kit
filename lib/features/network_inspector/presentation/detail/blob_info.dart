@@ -73,7 +73,7 @@ class BlobInfo extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 11,
-                  color: isDark ? Colors.white38 : Colors.black45,
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
           ],

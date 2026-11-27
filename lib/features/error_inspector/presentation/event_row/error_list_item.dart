@@ -101,7 +101,7 @@ class ErrorListItem extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         fontFamily: AppConstants.monoFontFamily,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -119,7 +119,7 @@ class ErrorListItem extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontFamily: AppConstants.monoFontFamily,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(height: 4),

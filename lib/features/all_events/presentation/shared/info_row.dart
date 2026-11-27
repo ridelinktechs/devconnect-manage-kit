@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/color_tokens.dart';
 
 /// Two-column "label : value" row with the label in a fixed 100px gutter.
 /// Used for displaying key/value metadata when the value fits on a single
@@ -24,7 +25,7 @@ class InfoRow extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
                 fontWeight: FontWeight.w500,
               ),
             ),

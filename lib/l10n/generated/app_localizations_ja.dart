@@ -2388,4 +2388,7 @@ class SJa extends S {
 
   @override
   String get quickStartUsb => 'USB の Android';
+
+  @override
+  String get expand => '展開';
 }

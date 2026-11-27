@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/color_tokens.dart';
 import '../../../core/utils/collections/lru_cache.dart';
 import '../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../core/utils/ui/toast_utils.dart';
@@ -569,7 +570,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
       if (cut)
         TextSpan(
           text: '  ${S.of(context).jsonLongValue(whole.length)}',
-          style: TextStyle(color: Colors.grey[500]),
+          style: TextStyle(color: ColorTokens.mutedText(context)),
         ),
     ];
   }
@@ -599,7 +600,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
             softWrap: false,
             textAlign: TextAlign.right,
             style: _textStyle.copyWith(
-              color: isDark ? Colors.grey[600] : Colors.grey[500],
+              color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
             ),
           ),
         ),
@@ -688,7 +689,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   S.of(context).jsonPrettyCut(shown, formatted.lineCount),
-                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 11, color: ColorTokens.mutedText(context)),
                 ),
               ),
           ],
@@ -861,7 +862,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                         style: TextStyle(
                           fontSize: 10,
                           fontFamily: AppConstants.monoFontFamily,
-                          color: Colors.grey[500],
+                          color: ColorTokens.mutedText(context),
                         ),
                       ),
                       const SizedBox(width: 8),
