@@ -4,12 +4,13 @@
 
 ### A modern, cross-platform manage and debug tool — alternative to Reactotron and Flipper
 
-**Debug Flutter, React Native & Android apps — network, state, logs, storage, database — all in one beautiful desktop tool.**
+**Debug Flutter, React Native, Android & iOS apps — network, state, logs, storage, database — all in one beautiful desktop tool.**
 
-[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows-blue)](https://github.com/ridelinktechs/devconnect-manage-kit/releases)
+[![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue)](https://github.com/ridelinktechs/devconnect-manage-kit/releases)
 [![Flutter](https://img.shields.io/badge/Flutter-SDK-02569B?logo=flutter)](client_sdks/devconnect_flutter/README.md)
 [![React Native](https://img.shields.io/badge/React%20Native-SDK-61DAFB?logo=react)](client_sdks/devconnect-react-native/README.md)
 [![Android](https://img.shields.io/badge/Android-SDK-3DDC84?logo=android)](client_sdks/devconnect-android/README.md)
+[![iOS](https://img.shields.io/badge/iOS-SDK-000000?logo=apple)](client_sdks/devconnect-ios/README.md)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 [Demo](#demo) · [Features](#features) · [Download](#download) · [Quick Start](#quick-start) · [Desktop Guide](#using-the-desktop-app) · [Mock Server](#mock-server) · [SDKs](#sdks) · [Support](#support-devconnect-manage-kit)
@@ -32,59 +33,62 @@
 
 ## Why DevConnect Manage Kit?
 
-If you've used **Reactotron**, **Flipper**, or **Flutter DevTools**, you know the trade-off: Reactotron is for React Native, Flutter DevTools is for Flutter, and Flipper, which covered several platforms, is now archived. DevConnect Manage Kit is a **single desktop app** for Flutter, React Native and native Android apps.
+If you've used **Reactotron**, **Flipper**, **Flutter DevTools** or **React Native DevTools**, you know the trade-off: Reactotron and React Native DevTools are for React Native, Flutter DevTools is for Flutter, and Flipper, which covered several platforms, is now archived. DevConnect Manage Kit is a **single desktop app** for Flutter, React Native, native Android and native iOS apps.
 
-|                             |          DevConnect Manage Kit          |  Reactotron  |        Flipper        |  Flutter DevTools  |
-| --------------------------- | :-------------------------------------: | :----------: | :-------------------: | :----------------: |
-| Flutter support             |                    ✅                    |      ❌       |       ⚠️ plugin       |         ✅          |
-| React Native support        |                    ✅                    |      ✅       | ⚠️ dropped in RN 0.74 |         ❌          |
-| Android Native support      |                    ✅                    |      ❌       |           ✅           |         ❌          |
-| iOS Native support          |                    ❌                    |      ❌       |           ✅           |         ❌          |
-| Network inspector           |                    ✅                    |      ✅       |           ✅           |         ✅          |
-| API mocking                 |                    ✅                    |      ❌       |       ⚠️ Android      |         ❌          |
-| Network throttling & replay |                    ✅                    |      ❌       |           ❌           |         ❌          |
-| State debugging             | ✅ Redux/MobX/Zustand/BLoC/Riverpod/GetX | ✅ Redux/MobX |           ✅           |   ⚠️ extensions    |
-| State snapshot / restore    |                    ✅                    |      ✅       |           ❌           |         ❌          |
-| Log viewer                  |                    ✅                    |      ✅       |           ✅           |         ✅          |
-| Error & crash reports       |        ✅ JS + native, source maps       | ⚠️ JS errors |    ⚠️ crash plugin    |    ⚠️ logs only    |
-| Storage viewer              |              ✅ view + edit              |      ✅       |           ✅           |    ⚠️ extension    |
-| Database browser            |              ✅ + SQL editor             |      ❌       |           ✅           | ⚠️ drift extension |
-| Layout inspector            |                    ✅                    |      ❌       |           ✅           |         ✅          |
-| Performance profiling       |          ✅ FPS/CPU/Memory/Jank          |      ❌       |           ❌           |         ✅          |
-| Memory leak detection       |                    ✅                    |      ❌       |  ⚠️ LeakCanary plugin |         ✅          |
-| Benchmark timing            |                    ✅                    |      ✅       |           ❌           |         ✅          |
-| Custom commands             |                    ✅                    |      ✅       |           ❌           |         ❌          |
-| Multi-device                |                    ✅                    |      ✅       |           ✅           |         ❌          |
-| Zero-config setup           |              ✅ auto-detect              |   ❌ manual   |           ⚠️          |         ⚠️         |
-| macOS + Windows             |                    ✅                    |      ✅       |      ⚠️ archived      |         ✅          |
-| Dark + Light theme          |                    ✅                    |      ✅       |           ✅           |         ✅          |
-| Active maintenance          |                    ✅                    |      ✅       |       ❌ archived      |         ✅          |
+|                                    |          DevConnect Manage Kit          |  Reactotron  |        Flipper        |  Flutter DevTools  | React Native DevTools |
+| ---------------------------------- | :-------------------------------------: | :----------: | :-------------------: | :----------------: | :-------------------: |
+| Flutter support                    |                    ✅                    |      ❌       |       ⚠️ plugin       |         ✅          |           ❌           |
+| React Native support               |                    ✅                    |      ✅       | ⚠️ dropped in RN 0.74 |         ❌          |           ✅           |
+| Android Native support             |                    ✅                    |      ❌       |           ✅           |         ❌          |           ❌           |
+| iOS Native support                 |                    ✅                    |      ❌       |           ✅           |         ❌          |           ❌           |
+| Network inspector                  |                    ✅                    |      ✅       |           ✅           |         ✅          |      ✅ RN 0.83+       |
+| API mocking                        |                    ✅                    |      ❌       |       ⚠️ Android      |         ❌          |           ❌           |
+| Network throttling & replay        |                    ✅                    |      ❌       |           ❌           |         ❌          |           ❌           |
+| Request breakpoints, edit & resend |                    ✅                    |      ❌       |           ❌           |         ❌          |           ❌           |
+| State debugging                    | ✅ Redux/MobX/Zustand/BLoC/Riverpod/GetX | ✅ Redux/MobX |           ✅           |   ⚠️ extensions    |  ⚠️ React components  |
+| State snapshot / restore           |                    ✅                    |      ✅       |           ❌           |         ❌          |           ❌           |
+| Log viewer                         |                    ✅                    |      ✅       |           ✅           |         ✅          |           ✅           |
+| Error & crash reports              |        ✅ JS + native, source maps       | ⚠️ JS errors |    ⚠️ crash plugin    |    ⚠️ logs only    |      ⚠️ JS errors      |
+| Storage viewer                     |              ✅ view + edit              |      ✅       |           ✅           |    ⚠️ extension    |           ❌           |
+| Database browser                   |              ✅ + SQL editor             |      ❌       |           ✅           | ⚠️ drift extension |           ❌           |
+| Layout inspector                   |                    ✅                    |      ❌       |           ✅           |         ✅          |           ✅           |
+| Performance profiling              |          ✅ FPS/CPU/Memory/Jank          |      ❌       |           ❌           |         ✅          |      ✅ RN 0.83+       |
+| Memory leak detection              |                    ✅                    |      ❌       |  ⚠️ LeakCanary plugin |         ✅          |   ⚠️ heap snapshots    |
+| Benchmark timing                   |                    ✅                    |      ✅       |           ❌           |         ✅          |    ⚠️ user timings     |
+| Custom commands                    |                    ✅                    |      ✅       |           ❌           |         ❌          |           ❌           |
+| Multi-device                       |                    ✅                    |      ✅       |           ✅           |         ❌          |           ⚠️           |
+| Zero-config setup                  |              ✅ auto-detect              |   ❌ manual   |           ⚠️          |         ⚠️         |    ✅ via Metro        |
+| macOS, Windows, Linux              |                    ✅                    |      ✅       |      ⚠️ archived      |         ✅          |           ✅           |
+| Dark + Light theme                 |                    ✅                    |      ✅       |           ✅           |         ✅          |           ✅           |
+| Active maintenance                 |                    ✅                    |      ✅       |       ❌ archived      |         ✅          |           ✅           |
 
-> **TL;DR** — One tool to replace Reactotron + Flipper + DevTools. Works with Flutter, React Native, and Android Native. Auto-detects everything.
+> **TL;DR** — One tool to replace Reactotron + Flipper + DevTools. Works with Flutter, React Native, Android Native and iOS Native. Auto-detects everything.
 
 ---
 
 ## Features
 
-- **Network Inspector** — HTTP request/response viewer with headers, body (tree + JSON), timing bar, copy as cURL, status badges
+- **Network Inspector** — HTTP request/response viewer with headers, body (tree + JSON), timing bar, copy as cURL, status badges, HAR export; replay a request or edit and resend it
+- **Breakpoints** — Pause matching requests or responses on the device, edit them on the desktop, then continue or abort
 - **State Inspector** — Real-time state change timeline with before/after diff for Redux, MobX, Zustand, Jotai, Valtio, XState, BLoC, Riverpod, GetX, Provider, ViewModel, StateFlow, LiveData; snapshot, restore and dispatch actions from the desktop
 - **Console / Logs** — Log viewer with level filters (debug/info/warn/error), search, tags, metadata, stack traces
 - **Storage Viewer** — Browse and monitor SharedPreferences, AsyncStorage, Hive, MMKV, SecureStorage, DataStore; edit the live key-value store
 - **Database Browser** — SQLite, Drift, Room, Isar table viewer with SQL query editor and table structure
 - **Layout Inspector** — Capture the app's screen and element tree; inspect each element's bounds, box model and props
-- **Error Inspector** — JS and native errors and crashes with stack traces
+- **Error Inspector** — JS, Dart and native errors and crashes with stack traces (native crashes arrive on the next launch), JS stacks symbolicated with source maps
 - **Display & Async Operations** — Watch values your app sends, and sagas, thunks and background jobs with their timing
-- **History** — Sessions of devices that disconnected, with everything they sent
+- **History** — Sessions of apps that disconnected or reloaded, with everything they sent, kept across restarts; export and import them as `.devconnect.json` files
 - **Performance Profiling** — Real-time FPS, CPU, memory usage charts with jank frame detection
 - **Memory Leak Detection** — Detect undisposed controllers, streams, timers, growing collections with severity levels and stack traces
 - **Benchmark** — Performance timing with step markers
 - **Custom Commands** — Send commands from desktop to app and get results
 - **Multi-Device** — Connect multiple apps simultaneously, per-device filtering
 - **All Events** — Unified timeline of all events across features
-- **Mock Server** — Push mock HTTP responses down to devices, audit every intercepted request with full URL/method/status/rule-name
+- **Mock Server** — Push mock HTTP responses down to devices, audit every intercepted request with full URL/method/status/rule-name; rules are saved, can be imported/exported, and can be created from any captured response
 - **Screenshot** — Full-content screenshot capture of any detail panel
 - **ADB Reverse** — One-click USB connection for Android devices
-- **Auto-detect** — SDK auto-discovers desktop IP, zero configuration needed
+- **Auto-detect** — SDK auto-discovers the desktop (beacon, cached host, emulator addresses, verified LAN scan), zero configuration needed
+- **Pairing** — Physical devices on Wi-Fi check a pairing code before trusting the desktop; without one, credentials are masked and desktop commands are refused
 - **Dual Theme** — Dark and light mode
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-♥-ea4aaa?logo=github-sponsors)](https://github.com/sponsors/ridelinktechs)
@@ -115,8 +119,13 @@ If you've used **Reactotron**, **Flipper**, or **Flutter DevTools**, you know th
 | -------- | ------------------------------------------------- | -------------- |
 | macOS    | `DevConnectManageTool-macOS-v1.1.0-universal.dmg` | arm64 + x86_64 |
 | Windows  | `DevConnectManageTool-Windows-v1.1.0.zip`         | x64            |
+| Linux    | `DevConnectManageTool-Linux-v<version>-x64.tar.gz` (from the next release) | x64 |
 
 Download from [Releases](https://github.com/ridelinktechs/devconnect-manage-kit/releases).
+
+- **macOS:** the app isn't notarized yet, so macOS blocks it the first time. Open **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/DevConnect.app`.
+- **Windows:** the MSIX is signed with a self-signed test certificate; trust it once before installing (right-click the `.msix` → Properties → Digital Signatures → Details → View Certificate → Install Certificate → Local Machine → Trusted People), or use the zip.
+- **Linux:** unpack the archive and run `./devconnect_manage_tool`; it needs GTK 3 (`libgtk-3-0`).
 
 ---
 
@@ -156,7 +165,17 @@ DevConnect.installForApp(
 )
 ```
 
-That's it. Open DevConnect Manage Tool desktop, run your app, and everything appears.
+### iOS Native — 2 lines
+
+```swift
+import DevConnect
+
+// AppDelegate.application(_:didFinishLaunchingWithOptions:) or your SwiftUI App's init()
+DevConnect.start(appName: "MyApp")
+DevConnect.enableNetworkCapture()
+```
+
+That's it. Open DevConnect Manage Tool desktop, run your app, and everything appears. On a physical device over Wi-Fi, add the desktop's pairing code — see [Pairing over Wi-Fi](#pairing-over-wi-fi).
 
 ---
 
@@ -171,13 +190,15 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 flutter build macos --release   # macOS
 flutter build windows --release # Windows
-# Output: build/macos/Build/Products/Release/DevConnectManageTool.app
+flutter build linux --release   # Linux (needs clang cmake ninja-build pkg-config libgtk-3-dev)
+# Output: build/macos/Build/Products/Release/DevConnect.app
 ```
 
 ### Features
 
 - Console/Logs - real-time log viewer, level filters, search, clear
-- Network Inspector - request/response, headers, body, timing, copy cURL, copy response
+- Network Inspector - request/response, headers, body, timing, copy cURL, copy response, replay, edit & resend, HAR export
+- Breakpoints - pause matching requests/responses on the device and edit them
 - State Inspector - state change timeline, before/after diff, snapshot + restore
 - Storage Viewer - SharedPreferences, AsyncStorage, Hive, MMKV, SecureStorage
 - Database Viewer - SQLite, Drift, Room, Isar with query editor
@@ -188,9 +209,10 @@ flutter build windows --release # Windows
 - Layout Inspector - screen capture, element tree, bounds and props
 - Error Inspector - JS and native errors with stack traces
 - Display & Async - values your app sends, sagas and jobs with timing
-- Mock Server - mock HTTP responses pushed to the device, with an audit
-- History - sessions of devices that disconnected
-- Device Panel - connected devices with platform badge, OS version
+- Mock Server - mock HTTP responses pushed to the device, with an audit; saved rules, import/export
+- History - sessions of apps that disconnected or reloaded, kept on disk; export/import `.devconnect.json`
+- Device Panel - connected devices with platform, device name, OS version and pairing state
+- Pairing Code - in Settings, for physical devices on Wi-Fi
 - ADB Reverse - one-click for Android USB
 - Port Config - change WebSocket port in Settings
 - Auto-detect Host - SDK auto-finds desktop IP
@@ -241,6 +263,14 @@ dependencies {
 
 📖 **[Full Android SDK guide →](client_sdks/devconnect-android/README.md)**
 
+### iOS — Swift Package `DevConnect`
+
+In Xcode: **File › Add Package Dependencies…** → `https://github.com/ridelinktechs/devconnect-manage-kit` → add the **DevConnect** library to your app target. iOS 14+, Swift 5.9+, no third-party dependencies.
+
+- Network (URLSession via URLProtocol) · Logs (+ optional stdout/stderr capture) · State, display, async, benchmarks, custom commands · Storage (UserDefaults, Keychain with masked values) · Database (SQLite) · Crash reports (uncaught exceptions and signals, sent on the next launch) · Performance + leaks · Layout inspector · Mock server, replay, breakpoints
+
+📖 **[Full iOS SDK guide →](client_sdks/devconnect-ios/README.md)**
+
 See [Architecture](#architecture) for protocol details.
 
 ---
@@ -249,12 +279,14 @@ See [Architecture](#architecture) for protocol details.
 
 ### Auto-detect (default)
 
-SDK tries these addresses in order:
+The SDK looks for the desktop in this order:
 
-1. `localhost` (iOS simulator, macOS)
-2. `10.0.2.2` (Android emulator)
-3. `10.0.3.2` (Genymotion)
-4. Scan local network subnet
+1. The host it connected to last time, if it is still the same desktop (checked by machine id)
+2. The desktop's UDP beacon on the local network (a beacon from the cached desktop wins)
+3. `localhost` (iOS simulator, macOS, Android over `adb reverse`), `10.0.2.2` (Android emulator), `10.0.3.2` (Genymotion)
+4. A scan of the device's own Wi-Fi subnet; a host counts only if it answers as DevConnect
+
+When the desktop goes away, the SDK retries with backoff (1 s up to 30 s) and runs a full discovery at most once a minute, never while the app is in the background.
 
 ### Manual IP
 
@@ -264,11 +296,35 @@ Check your desktop IP in **Settings** page (click to copy), then:
 await DevConnect.init(appName: 'MyApp', host: '192.168.1.5');
 ```
 
+An explicit host is never replaced by discovery.
+
 ### Android USB
 
 In desktop **Settings > Android Device (USB)**, click **"Run ADB Reverse"**.
 
 Or manually: `adb reverse tcp:9090 tcp:9090`
+
+### Pairing over Wi-Fi
+
+Simulators, emulators and USB (`adb reverse`) talk to the desktop over loopback and are trusted. A physical device on Wi-Fi could reach any machine that answers on port 9090, so it should prove it found *your* desktop: copy the **pairing code** from **Settings → Server** and pass it to the SDK.
+
+```dart
+await DevConnect.initAndRunApp(appName: 'MyApp', pairingCode: 'K7QM-2PXA', runApp: () => runApp(const MyApp()));   // Flutter
+```
+
+```typescript
+await DevConnect.init({ appName: "MyApp", pairingCode: "K7QM-2PXA" }); // React Native
+```
+
+```kotlin
+DevConnect.installForApp(context = this, appName = "MyApp", enabled = BuildConfig.DEBUG, pairingCode = "K7QM-2PXA") // Android
+```
+
+```swift
+DevConnect.start(appName: "MyApp", pairingCode: "K7QM-2PXA") // iOS
+```
+
+The desktop answers the app's random challenge with an HMAC of the code; the app sends nothing until the answer checks out. Without a code, a Wi-Fi session still shows logs and requests, but Authorization/Cookie headers are masked, desktop commands (SQL, storage edits, mocks, replay, breakpoints, deep links…) are refused, and the desktop shows a banner with the code to add. **Regenerate** in Settings invalidates the old code.
 
 ---
 
@@ -286,7 +342,7 @@ Every page in the sidebar, top to bottom:
 | ------------ | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | **All**      | One live timeline of every event: logs, requests, state, storage, display, async | Filter by type with the chips, search, click any event for its detail                                          |
 | **Console**  | Logs with their level and tag                                                   | Filter by level (debug/info/warn/error), search, click a log to expand it                                      |
-| **Network**  | HTTP requests and responses, other protocols, and the Mock Audit                | Filter by method, source (App/Library/System) or status; click a request for headers, params, body and timing |
+| **Network**  | HTTP requests and responses, other protocols, the Mock Audit and **Breakpoints** | Filter by method, source (App/Library/System) or status; click a request for headers, params, body and timing; replay, edit & resend, or make a mock from it |
 | **State**    | Timeline of state changes, with **Controls**                                    | Click a change for its diff and previous/next state; snapshot, restore and dispatch from Controls             |
 | **Storage**  | Every read, write and delete, and the live **Key-Value** store                  | Filter by operation and store; view a value as tree, JSON or TypeScript; edit keys in Key-Value               |
 | **Database** | The app's SQLite databases and their tables                                     | Pick a table to preview it, run SQL, see the table's structure                                                 |
@@ -298,8 +354,8 @@ Every page in the sidebar, top to bottom:
 | **Async**    | Sagas, thunks and background jobs                                               | See each start, resolve or reject with its duration; click one for details                                     |
 | **Layout**   | The app's screen and element tree                                               | Capture, hover or click an element, inspect its bounds and props                                               |
 | **Commands** | Commands your app registered                                                    | Pick one, add JSON arguments, **Run**, read the answer                                                         |
-| **Mock**     | Mock HTTP rules                                                                 | **Add rule**, **Save changes**, **Push all** to the device                                                     |
-| **History**  | Sessions of devices that disconnected                                           | Click a session to browse what it sent                                                                         |
+| **Mock**     | Mock HTTP rules, saved across restarts                                          | **Add rule**, **Save changes**, **Push all** to the device, import or export rules                            |
+| **History**  | Sessions of apps that disconnected or reloaded, kept on disk                    | Click a session to browse what it sent; export, import or remove sessions                                      |
 | **Settings** | Server, devices, appearance, data, guides                                       | Change the port, theme, language and which tabs show                                                           |
 
 ### Pages keep their place
@@ -314,38 +370,40 @@ Switching pages doesn't reset them. Each page keeps its selection, open detail p
 - **Snapshots** — **Take snapshot** saves the whole state; **Restore** sends it back to the app, e.g. to replay a bug.
 - **Dispatch action** — send an action as JSON, such as `{"type": "cart/CLEAR"}`; the change it makes shows up in the timeline.
 
-The app opts in with a few lines: [Flutter](client_sdks/devconnect_flutter/README.md#controls-from-the-desktop) · [React Native](client_sdks/devconnect-react-native/README.md#controls-from-the-desktop) · [Android](client_sdks/devconnect-android/README.md#controls-from-the-desktop)
+The desktop says whether the app applied a command, refused it (for example an unpaired Wi-Fi device), or didn't answer (an older SDK).
+
+The app opts in with a few lines: [Flutter](client_sdks/devconnect_flutter/README.md#controls-from-the-desktop) · [React Native](client_sdks/devconnect-react-native/README.md#controls-from-the-desktop) · [Android](client_sdks/devconnect-android/README.md#controls-from-the-desktop) · [iOS](client_sdks/devconnect-ios/README.md#state)
 
 ### Storage: history and live store
 
 - **History** lists every read, write and delete. Click one to see its value as a tree, as JSON or as a TypeScript type.
 - **Key-Value** shows each registered store as it is now. Add, edit or delete a key, or clear the whole store; the app answers with the store's new contents.
 
-Setup: [Flutter](client_sdks/devconnect_flutter/README.md#storage-editing) · [React Native](client_sdks/devconnect-react-native/README.md#storage-editing) · [Android](client_sdks/devconnect-android/README.md#storage-editing)
+Setup: [Flutter](client_sdks/devconnect_flutter/README.md#storage-editing) · [React Native](client_sdks/devconnect-react-native/README.md#storage-editing) · [Android](client_sdks/devconnect-android/README.md#storage-editing) · [iOS](client_sdks/devconnect-ios/README.md#storage)
 
 ### Database
 
 1. Pick a table on the left. It opens with its first 50 rows; filter the list to find a table fast.
-2. Write SQL in the editor and click **Run**, or press <kbd>⌘</kbd> <kbd>↵</kbd> (<kbd>Ctrl</kbd> <kbd>Enter</kbd> on Windows).
+2. Write SQL in the editor and click **Run**, or press <kbd>⌘</kbd> <kbd>↵</kbd> (<kbd>Ctrl</kbd> <kbd>Enter</kbd> on Windows and Linux).
 3. Read the result in the grid: each column's type, the primary key, `NULL` values set apart. The status bar shows the row count, the time taken and the database. Double-click a cell to copy it.
 4. Switch to **Structure** for the table's columns, types, primary key and nullability.
 
-Queries run in the app on the device, and a result stops at 1,000 rows. Setup: [Flutter](client_sdks/devconnect_flutter/README.md#database-browser) · [React Native](client_sdks/devconnect-react-native/README.md#database-browser) · [Android](client_sdks/devconnect-android/README.md#database-browser)
+Queries run in the app on the device, and a result stops at 1,000 rows. Setup: [Flutter](client_sdks/devconnect_flutter/README.md#database-browser) · [React Native](client_sdks/devconnect-react-native/README.md#database-browser) · [Android](client_sdks/devconnect-android/README.md#database-browser) · [iOS](client_sdks/devconnect-ios/README.md#database)
 
 ### Layout Inspector
 
 1. Open **Layout** and click **Capture**. The app sends its current screen and element tree.
 2. Hover the screenshot to outline an element, click it to select it, or pick it in the **Element tree** (search it by name or value).
 3. **Properties** shows the element's box (margin, padding, content), its position and size, and its props.
-4. Zoom with the toolbar or the keyboard: <kbd>⌘</kbd> <kbd>+</kbd> and <kbd>⌘</kbd> <kbd>−</kbd>, <kbd>⌘</kbd> <kbd>0</kbd> actual size, <kbd>⌘</kbd> <kbd>1</kbd> fit, <kbd>⌘</kbd> <kbd>2</kbd> zoom to the selection (<kbd>Ctrl</kbd> instead of <kbd>⌘</kbd> on Windows). Hold <kbd>⌥</kbd> (<kbd>Alt</kbd>) while hovering to measure distances.
+4. Zoom with the toolbar or the keyboard: <kbd>⌘</kbd> <kbd>+</kbd> and <kbd>⌘</kbd> <kbd>−</kbd>, <kbd>⌘</kbd> <kbd>0</kbd> actual size, <kbd>⌘</kbd> <kbd>1</kbd> fit, <kbd>⌘</kbd> <kbd>2</kbd> zoom to the selection (<kbd>Ctrl</kbd> instead of <kbd>⌘</kbd> on Windows and Linux). Hold <kbd>⌥</kbd> (<kbd>Alt</kbd>) while hovering to measure distances.
 
-React Native needs a screenshot provider (`DevConnect.registerScreenshot`). Setup: [Flutter](client_sdks/devconnect_flutter/README.md#layout-inspector) · [React Native](client_sdks/devconnect-react-native/README.md#layout-inspector) · [Android](client_sdks/devconnect-android/README.md#layout-inspector)
+Password and secure-entry fields never leave the device as text. React Native needs a screenshot provider (`DevConnect.registerScreenshot`). Setup: [Flutter](client_sdks/devconnect_flutter/README.md#layout-inspector) · [React Native](client_sdks/devconnect-react-native/README.md#layout-inspector) · [Android](client_sdks/devconnect-android/README.md#layout-inspector) · [iOS](client_sdks/devconnect-ios/README.md#layout-inspector)
 
 ### Custom commands
 
 Your app registers commands with `DevConnect.registerCommand(name, handler)`. Open **Commands**, pick one, add arguments as a JSON object if it takes any, and click **Run**. The app's answer appears below, with the commands you ran before it.
 
-Setup: [Flutter](client_sdks/devconnect_flutter/README.md#custom-commands) · [React Native](client_sdks/devconnect-react-native/README.md#custom-commands) · [Android](client_sdks/devconnect-android/README.md#custom-commands)
+Setup: [Flutter](client_sdks/devconnect_flutter/README.md#custom-commands) · [React Native](client_sdks/devconnect-react-native/README.md#custom-commands) · [Android](client_sdks/devconnect-android/README.md#custom-commands) · [iOS](client_sdks/devconnect-ios/README.md#custom-commands)
 
 ### Display, Async, Leaks and Errors
 
@@ -360,7 +418,11 @@ These pages fill in from the SDK:
 
 ### History
 
-When a device disconnects and doesn't come back within 15 seconds, its session moves to **History** with the logs, requests, state changes and storage writes it sent. Click a session to browse them. A device that reconnects within 15 seconds counts as a reload, and once a device connects again (the same device, or from the same IP address) its old session leaves History.
+When a device disconnects and doesn't come back within 15 seconds, its session moves to **History** with everything it sent: logs, requests, state changes, storage, errors, display values, async operations, benchmarks, performance samples, leaks, GraphQL/WebSocket/gRPC traffic and mock audits. Click a session to browse it.
+
+- **Reloads.** A device that reconnects within 15 seconds counts as a reload. By default its data stays and Console and All Events show an `── App reloaded ──` marker. Turn on **Settings → Display & data → Clear data when an app reloads** to move the reloading app's data into History first and then clear only that device.
+- **Kept on disk.** History survives restarts (up to 50 sessions / 200 MB, oldest dropped first) and is never pruned when a device reconnects — you remove sessions yourself.
+- **Export and import.** Export a session (or the selected live device, from the bottom bar) as a `.devconnect.json` file and import it on another machine to browse the same events.
 
 ### Mock Server
 
@@ -381,7 +443,12 @@ Replace real network responses with mock data for testing edge cases without tou
 4. Optional **Limits**:
    - **Only on device IDs** — comma-separated; empty means every device the rules are pushed to
    - **Expires at** — ISO-8601 timestamp; the rule is ignored past this time
-5. Click **Save changes**, then **Push all** to send the rules to the device. The device pill in the toolbar says whether it has them (`live`) or not (`not pushed`); **Clear device** takes them off again. To delete a rule, press and hold **Hold to delete**.
+5. Click **Save changes** (rules are kept across restarts), then **Push all** to send the rules to the device. The device pill in the toolbar shows `sending…`, then `live` once the app confirms it has them, the app's reason if it refused them (e.g. an unpaired Wi-Fi device), or `no answer` for an older SDK; **Clear device** takes them off again. To delete a rule, press and hold **Hold to delete**.
+
+**Import, export and mocks from real responses**
+
+- **Import / Export** in the toolbar saves all rules to a JSON file or loads them back (merge with or replace the current rules).
+- In **Network**, a request's detail has **Create a mock from this response**: it copies the method, a URL pattern for that path, the status, headers and body into a new rule (switched off until you enable it).
 
 **On the device**
 
@@ -411,6 +478,18 @@ Click any row for the full entry detail.
 
 In the app, calling `GET /api/users/999` returns 404 instantly with the mock body — the desktop audit row appears the moment the SDK intercepts it.
 
+### Replay, edit & resend
+
+In a request's detail, **Replay** has the app send the request again exactly as it was (the SDK keeps the last 100 raw requests); it is disabled when the captured body is only a summary. **Edit & resend** opens the method, URL, headers and body for editing first. The resent request shows up in the list with a "Replay of …" link back to the original.
+
+### Breakpoints
+
+**Network → Breakpoints** pauses matching traffic on the device:
+
+1. Add a rule: method (or any), a URL regex, and whether to stop at the **request**, the **response** or both. Rules are saved and pushed to every paired or local device.
+2. When a request matches, it waits on the device and appears under **Paused**. Edit the method, URL, headers and body (or the response's status, headers and body), then **Continue**, **Continue with edits** or **Abort**.
+3. A paused request continues unchanged after 60 seconds if you don't answer it.
+
 ### Toolbar Controls
 
 Every list page has these controls in the toolbar:
@@ -427,10 +506,10 @@ When multiple apps are connected, use the device selector in the bottom bar to f
 
 ### Settings
 
-- **Connection** — Start, stop or restart the WebSocket server and change its port (default: 9090); your desktop's IP addresses (click to copy); one-click ADB reverse for Android over USB
+- **Connection** — Start, stop or restart the WebSocket server and change its port (default: 9090); the **pairing code** for physical devices on Wi-Fi (copy or regenerate); your desktop's IP addresses (click to copy); one-click ADB reverse for Android over USB
 - **Devices** — Connected devices, and every device that has connected before
 - **Appearance** — Dark/light theme, language, auto-scroll, smooth scrolling, and **Tab Visibility** to hide tabs you don't need
-- **Display & data** — Detail view defaults, how much data to keep, what All Events shows
+- **Display & data** — Detail view defaults, how much data to keep, whether a reload clears an app's data, what All Events shows
 - **Guides** — Setup snippets for each platform, with this desktop's address filled in, and tips
 
 ---
@@ -441,9 +520,10 @@ All SDKs are **disabled by default in production builds** — zero runtime overh
 
 | SDK          | Guard               | Behavior in production                             |
 | ------------ | ------------------- | -------------------------------------------------- |
-| Flutter      | `kDebugMode`        | Returns immediately, no WebSocket, no interceptors |
+| Flutter      | `kDebugMode`        | Returns immediately, no WebSocket, no interceptors (only `allowInRelease: true` overrides it) |
 | React Native | `__DEV__`           | Creates dummy instance, all methods are no-ops     |
-| Android      | `BuildConfig.DEBUG` | Returns immediately, nothing initialized           |
+| Android      | `BuildConfig.DEBUG` | Returns immediately, nothing initialized; interceptors pass traffic straight through |
+| iOS          | `DEBUG`             | `start` returns immediately: no socket, no swizzling, no handlers |
 
 You can also manually disable:
 
@@ -459,15 +539,19 @@ DevConnect.init({ appName: "MyApp", enabled: false }); // React Native
 DevConnect.init(context = this, appName = "MyApp", enabled = false)  // Android
 ```
 
+```swift
+DevConnect.start(appName: "MyApp", enabled: false)  // iOS
+```
+
 **No need to remove SDK code for release builds.** The compiler strips dead code paths automatically.
 
 ---
 
 ## Architecture
 
-- **Desktop**: Flutter Desktop (macOS/Windows) + Riverpod + go_router + Freezed
-- **Protocol**: JSON over WebSocket (default port 9090)
-- **SDKs**: Flutter (pub.dev), React Native (npm), Android (Maven Central — AAR)
+- **Desktop**: Flutter Desktop (macOS/Windows/Linux) + Riverpod + go_router + Freezed
+- **Protocol**: JSON over WebSocket (default port 9090). Version 2 adds capabilities in the hello/handshake, an HMAC pairing proof, a heartbeat (`server:ping` / `client:pong`), acked chunks for large messages, and command acknowledgements correlated by id; old SDKs and desktops keep working
+- **SDKs**: Flutter (pub.dev), React Native (npm), Android (Maven Central — AAR), iOS (Swift Package Manager, from this repository)
 
 ## Contributing
 
