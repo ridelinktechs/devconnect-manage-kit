@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../models/network/network_entry.dart';
 import '../../../../models/round/mock_entry.dart';
+import '../../../network_inspector/presentation/shared/detect_blob_payload.dart';
 
 /// Ready-made rules the empty Mock Server page offers to start from.
 enum RuleTemplate {
@@ -57,5 +61,51 @@ MockRule newMockRule([RuleTemplate? template]) {
     hitCount: 0,
     updatedAt: now,
     metadata: delayMs == null ? null : {'delayMs': delayMs},
+  );
+}
+
+/// Headers that describe the bytes on the wire, not the body a rule sends.
+const _wireHeaders = {
+  'content-length',
+  'content-encoding',
+  'transfer-encoding',
+  'connection',
+};
+
+/// The URL pattern for [url]'s request: its host and path exactly, http
+/// or https, any query.
+String mockPatternFor(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || !uri.hasAuthority) return '^${RegExp.escape(url)}\$';
+  return '^https?://${RegExp.escape(uri.authority)}'
+      '${RegExp.escape(uri.path)}(\\?.*)?\$';
+}
+
+/// A rule answering [entry]'s request the way the server did; a binary
+/// body, which the desktop only has a placeholder for, is left empty. It
+/// starts switched off: it matches real traffic.
+MockRule mockRuleFromResponse(NetworkEntry entry) {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final method = entry.method.toUpperCase();
+  final path = Uri.tryParse(entry.url)?.path ?? '';
+  return MockRule(
+    id: 'r_${now}_${_sequence++}',
+    name: '$method ${path.isEmpty ? entry.url : path}',
+    method: method,
+    urlPattern: mockPatternFor(entry.url),
+    statusCode: entry.statusCode,
+    headers: {
+      for (final MapEntry(:key, :value) in entry.responseHeaders.entries)
+        if (!_wireHeaders.contains(key.toLowerCase())) key: value,
+    },
+    body: switch (entry.responseBody) {
+      null => '',
+      final String text when detectBlobPayload(text).$1 != null => '',
+      final String text => text,
+      final json => const JsonEncoder.withIndent('  ').convert(json),
+    },
+    enabled: false,
+    hitCount: 0,
+    updatedAt: now,
   );
 }

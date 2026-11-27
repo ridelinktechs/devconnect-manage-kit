@@ -32,8 +32,7 @@ class MockServerPage extends ConsumerStatefulWidget {
 }
 
 class _MockServerPageState extends ConsumerState<MockServerPage> {
-  /// Whether the open editor holds unsaved changes.
-  final _dirty = ValueNotifier(false);
+  ValueNotifier<bool> get _dirty => ref.read(mockEditorDirtyProvider);
 
   /// Fired to make the editor's unsaved bar refuse a move away.
   final _nudge = ValueNotifier(0);
@@ -43,7 +42,6 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
 
   @override
   void dispose() {
-    _dirty.dispose();
     _nudge.dispose();
     super.dispose();
   }

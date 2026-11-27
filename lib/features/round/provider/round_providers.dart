@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/preferences/app_preferences.dart';
@@ -355,6 +356,14 @@ class MockRulesSyncNotifier extends Notifier<Map<String, CommandResult?>> {
     return ref.read(wsMessageHandlerProvider).clearMockRules(deviceId);
   }
 }
+
+/// Whether the Mock Server's open editor holds unsaved changes: picking
+/// another rule from elsewhere would drop them.
+final mockEditorDirtyProvider = Provider<ValueNotifier<bool>>((ref) {
+  final dirty = ValueNotifier(false);
+  ref.onDispose(dirty.dispose);
+  return dirty;
+});
 
 final selectedMockRuleIdProvider =
     NotifierProvider<_SelectedMockRuleIdNotifier, String?>(

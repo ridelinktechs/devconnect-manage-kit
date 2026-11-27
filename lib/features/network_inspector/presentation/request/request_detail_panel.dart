@@ -7,8 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../mock_server/presentation/shared/rule_templates.dart';
+import '../../../round/provider/round_providers.dart';
 import '../../provider/network_control.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
@@ -29,6 +32,7 @@ import '../detail/headers_tab.dart';
 import '../detail/timing_tab.dart';
 import '../shared/copy_action_chip.dart';
 import '../shared/detail_tab_bar.dart';
+import '../shared/detect_blob_payload.dart';
 import '../shared/header_icon_button.dart';
 import '../shared/params_tab.dart';
 import 'edit_resend_dialog.dart';
@@ -183,6 +187,16 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                       icon: LucideIcons.squarePen,
                       tooltip: 'Edit & resend',
                       onPressed: _editAndResend,
+                    ),
+                    const SizedBox(width: 2),
+                    HeaderIconButton(
+                      icon: LucideIcons.serverCog,
+                      tooltip: entry.isComplete && entry.statusCode > 0
+                          ? 'Create a mock from this response'
+                          : 'No response to make a mock from',
+                      onPressed: entry.isComplete && entry.statusCode > 0
+                          ? _createMock
+                          : null,
                     ),
                     const SizedBox(width: 2),
                     // Screenshot buttons
@@ -433,6 +447,29 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
         ),
       ],
     );
+  }
+
+  /// Adds a switched-off rule answering like this response and opens it on
+  /// the Mock Server page, unless an edit is open there.
+  void _createMock() {
+    final entry = widget.entry;
+    final rule = mockRuleFromResponse(entry);
+    ref.read(mockRulesProvider.notifier).add(rule);
+    final editing = ref.read(mockEditorDirtyProvider).value;
+    if (!editing) ref.read(selectedMockRuleIdProvider.notifier).set(rule.id);
+    showSuccessToast(
+      context,
+      message: 'Mock rule "${rule.name}" added, switched off',
+      subtitle: [
+        if (detectBlobPayload(entry.responseBody).$1 != null)
+          'Its binary body was left empty.',
+        if (entry.bodyTruncated) 'The app cut the body: check its end.',
+        editing
+            ? 'Save or discard the rule you are editing, then open it.'
+            : 'Check it, then switch it on.',
+      ].join(' '),
+    );
+    if (!editing) context.go('/mock-server');
   }
 
   Future<void> _editAndResend() async {
