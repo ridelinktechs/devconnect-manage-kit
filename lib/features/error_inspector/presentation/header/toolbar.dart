@@ -199,6 +199,8 @@ class Toolbar extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const _SeverityMenu(),
+                    const SizedBox(width: 2),
                     IconBtn(
                       icon: LucideIcons.arrowDownToLine,
                       tooltip: autoScroll
@@ -269,6 +271,37 @@ class Toolbar extends ConsumerWidget {
           child: const InfoBar(),
         ),
       ],
+    );
+  }
+}
+
+/// Picks the severities the list shows (errorSeverityFilterProvider).
+class _SeverityMenu extends ConsumerWidget {
+  const _SeverityMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(errorSeverityFilterProvider);
+    final all = ErrorSeverity.values.length;
+    return MenuAnchor(
+      menuChildren: [
+        for (final s in ErrorSeverity.values)
+          CheckboxMenuButton(
+            value: shown.contains(s),
+            closeOnActivate: false,
+            onChanged: (_) =>
+                ref.read(errorSeverityFilterProvider.notifier).toggle(s),
+            child: Text(s.name),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: LucideIcons.listFilter,
+        tooltip: shown.length == all
+            ? 'Severity: all'
+            : 'Severity: ${shown.length} of $all',
+        isActive: shown.length < all,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
     );
   }
 }

@@ -43,8 +43,12 @@ class Header extends ConsumerWidget {
   final VoidCallback onReloadApp;
   final VoidCallback onHotRestart;
 
+  /// The search box's text, owned by the page so it can clear it.
+  final TextEditingController? searchController;
+
   const Header({
     super.key,
+    this.searchController,
     required this.eventCount,
     required this.untrimmedCount,
     required this.serverRunning,
@@ -170,6 +174,7 @@ class Header extends ConsumerWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 200),
                 child: SearchField(
+                  controller: searchController,
                   hintText: S.of(context).searchEvents,
                   onChanged: (v) =>
                       ref.read(allEventsSearchProvider.notifier).set(v),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
@@ -281,6 +282,11 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
               ? Consumer(
                   builder: (context, ref, _) {
                     final logs = ref.watch(consoleDeviceEntriesProvider);
+                    if (logs.isEmpty &&
+                        ref.watch(selectedDeviceProvider) == null &&
+                        ref.watch(consoleEntriesProvider).isNotEmpty) {
+                      return const NoDeviceHint();
+                    }
                     if (logs.isEmpty) {
                       return EmptyStateWithPulse(
                         icon: LucideIcons.terminal,

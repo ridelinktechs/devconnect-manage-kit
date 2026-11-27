@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
@@ -11,7 +12,10 @@ import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
+import '../../../../server/providers/server_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
 import '../../provider/error_providers.dart';
 import '../detail/error_detail_panel.dart';
 import '../event_row/error_list_item.dart';
@@ -193,13 +197,7 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
         ),
         Expanded(
           child: _entries.isEmpty
-              ? const EmptyStateWithPulse(
-                  icon: LucideIcons.shieldCheck,
-                  color: ColorTokens.logError,
-                  title: 'No errors recorded',
-                  subtitle:
-                      "When the connected app reports an error, it'll show up here.",
-                )
+              ? _empty()
               : Stack(
                   children: [
                     Row(
@@ -302,6 +300,103 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
                   ],
                 ),
         ),
+      ],
+    );
+  }
+
+  /// No rows: the filters hide them, no device is picked, or none came.
+  Widget _empty() {
+    final device = ref.watch(selectedDeviceProvider);
+    final all = ref.watch(errorEntriesProvider);
+    final mine = [
+      for (final e in all)
+        if (device == allDevicesValue || e.deviceId == device) e,
+    ];
+    if (mine.isEmpty) {
+      if (device == null && all.isNotEmpty) return const NoDeviceHint();
+      return const EmptyStateWithPulse(
+        icon: LucideIcons.shieldCheck,
+        color: ColorTokens.logError,
+        title: 'No errors recorded',
+        subtitle:
+            "When the connected app reports an error, it'll show up here.",
+      );
+    }
+    final loc = S.of(context);
+    final platforms = ref.watch(errorFilterProvider);
+    final severities = ref.watch(errorSeverityFilterProvider);
+    final query = ref.watch(errorSearchProvider).toLowerCase();
+    bool platformOk(ErrorEvent e) => platforms.contains(e.platform);
+    bool severityOk(ErrorEvent e) => severities.contains(e.severity);
+    bool searchOk(ErrorEvent e) =>
+        query.isEmpty ||
+        e.message.toLowerCase().contains(query) ||
+        (e.source?.toLowerCase().contains(query) ?? false) ||
+        (e.stackTrace?.toLowerCase().contains(query) ?? false);
+    final withAllPlatforms =
+        mine.where((e) => severityOk(e) && searchOk(e)).length;
+    final withAllSeverities =
+        mine.where((e) => platformOk(e) && searchOk(e)).length;
+    final withoutSearch =
+        mine.where((e) => platformOk(e) && severityOk(e)).length;
+    void showAllPlatforms() => ref
+        .read(errorFilterProvider.notifier)
+        .set(ErrorPlatform.values.toSet());
+    void showAllSeverities() => ref
+        .read(errorSeverityFilterProvider.notifier)
+        .set(ErrorSeverity.values.toSet());
+    void clearSearch() {
+      _searchController.clear();
+      ref.read(errorSearchProvider.notifier).set('');
+    }
+
+    String drops(Iterable<String> names) => names.length <= 2
+        ? names.join(' · ')
+        : '${names.first} +${names.length - 1}';
+    final hiddenPlatforms = [
+      for (final p in ErrorPlatform.values)
+        if (!platforms.contains(p)) p.name.toUpperCase(),
+    ];
+    final hiddenSeverities = [
+      for (final s in ErrorSeverity.values)
+        if (!severities.contains(s)) s.name.toUpperCase(),
+    ];
+    return NoMatchState(
+      title: 'No errors match',
+      subtitle: 'The filters hide every error from this device.',
+      fixes: [
+        if (hiddenPlatforms.isNotEmpty && withAllPlatforms > 0)
+          (
+            drops: drops(hiddenPlatforms),
+            label: 'Show every platform',
+            count: withAllPlatforms,
+            apply: showAllPlatforms,
+          ),
+        if (hiddenSeverities.isNotEmpty && withAllSeverities > 0)
+          (
+            drops: drops(hiddenSeverities),
+            label: 'Show every severity',
+            count: withAllSeverities,
+            apply: showAllSeverities,
+          ),
+        if (query.isNotEmpty && withoutSearch > 0)
+          (
+            drops: '"${_searchController.text}"',
+            label: loc.consoleClearSearch,
+            count: withoutSearch,
+            apply: clearSearch,
+          ),
+        if (withAllPlatforms == 0 && withAllSeverities == 0 && withoutSearch == 0)
+          (
+            drops: loc.consoleResetFilters,
+            label: loc.consoleResetFilters,
+            count: mine.length,
+            apply: () {
+              showAllPlatforms();
+              showAllSeverities();
+              clearSearch();
+            },
+          ),
       ],
     );
   }

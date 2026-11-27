@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -13,6 +14,8 @@ import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../server/providers/server_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
 import '../../provider/state_providers.dart';
 import '../../provider/state_tools_providers.dart';
 import '../detail/state_detail_panel.dart';
@@ -133,6 +136,79 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     });
   }
 
+  /// No rows: the filters hide them, no device is picked, or none came.
+  Widget _empty() {
+    final loc = S.of(context);
+    final device = ref.watch(selectedDeviceProvider);
+    final all = ref.watch(stateChangesDisplayProvider).items;
+    final mine = [
+      for (final e in all)
+        if (device == allDevicesValue || e.deviceId == device) e,
+    ];
+    if (mine.isEmpty) {
+      if (device == null && all.isNotEmpty) return const NoDeviceHint();
+      return EmptyStateWithPulse(
+        icon: LucideIcons.layers,
+        title: loc.noStateChanges,
+        subtitle: loc.stateChangesAppearHere,
+      );
+    }
+    final hidden = ref.watch(stateHiddenManagersProvider);
+    final query = ref.watch(stateSearchProvider).toLowerCase();
+    bool managerOk(StateChange e) =>
+        !hidden.contains(stateManagerKey(e.stateManagerType));
+    bool searchOk(StateChange e) =>
+        query.isEmpty ||
+        e.actionName.toLowerCase().contains(query) ||
+        e.stateManagerType.toLowerCase().contains(query);
+    final withAllManagers = mine.where(searchOk).length;
+    final withoutSearch = mine.where(managerOk).length;
+    void showAllManagers() {
+      final managers = ref.read(stateHiddenManagersProvider.notifier);
+      for (final key in hidden) {
+        managers.toggle(key);
+      }
+    }
+
+    void clearSearch() {
+      _search.clear();
+      ref.read(stateSearchProvider.notifier).set('');
+    }
+
+    return NoMatchState(
+      title: 'No changes match',
+      subtitle: 'The filters hide every change from this device.',
+      fixes: [
+        if (hidden.isNotEmpty && withAllManagers > 0)
+          (
+            drops: hidden.length <= 2
+                ? hidden.join(' · ')
+                : '${hidden.first} +${hidden.length - 1}',
+            label: 'Show every library',
+            count: withAllManagers,
+            apply: showAllManagers,
+          ),
+        if (query.isNotEmpty && withoutSearch > 0)
+          (
+            drops: '"${_search.text}"',
+            label: loc.consoleClearSearch,
+            count: withoutSearch,
+            apply: clearSearch,
+          ),
+        if (withAllManagers == 0 && withoutSearch == 0)
+          (
+            drops: loc.consoleResetFilters,
+            label: loc.consoleResetFilters,
+            count: mine.length,
+            apply: () {
+              showAllManagers();
+              clearSearch();
+            },
+          ),
+      ],
+    );
+  }
+
   @override
   void dispose() {
     _scrollController.removeListener(_onScroll);
@@ -193,19 +269,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
       children: [
         Expanded(
           child: _entries.isEmpty
-              ? ref.watch(stateManagerCountsProvider).isEmpty &&
-                      ref.watch(stateSearchProvider).isEmpty
-                  ? EmptyStateWithPulse(
-                      icon: LucideIcons.layers,
-                      title: S.of(context).noStateChanges,
-                      subtitle: S.of(context).stateChangesAppearHere,
-                    )
-                  : const EmptyStateWithPulse(
-                      icon: LucideIcons.listFilter,
-                      title: 'No changes match',
-                      subtitle:
-                          'Turn a state library back on, or clear the filter.',
-                    )
+              ? _empty()
               : Stack(
                   children: [
                     Row(

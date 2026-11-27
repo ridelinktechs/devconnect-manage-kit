@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -14,6 +15,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../../benchmark/provider/benchmark_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
 import '../../../console/provider/console_providers.dart';
 import '../../../display/provider/display_providers.dart';
 import '../../../error_inspector/provider/error_providers.dart';
@@ -51,6 +53,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   final _selectedEventId = ValueNotifier<String?>(null);
   final _eventCount = ValueNotifier<int>(0);
   final _untrimmedCount = ValueNotifier<int>(0);
+  final _search = TextEditingController();
   bool _autoScroll = true;
   bool _programmaticScroll = false;
   int _visibleCount = 0;
@@ -106,6 +109,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     _selectedEventId.dispose();
     _eventCount.dispose();
     _untrimmedCount.dispose();
+    _search.dispose();
     super.dispose();
   }
 
@@ -357,6 +361,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
             Header(
               eventCount: _eventCount,
               untrimmedCount: _untrimmedCount,
+              searchController: _search,
               serverRunning: server.isRunning,
               port: server.isRunning ? server.port : 9090,
               deviceCount: devices.length,
@@ -375,15 +380,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
             // ── Content ──
             Expanded(
               child: _events.isEmpty
-                  ? EmptyStateWithPulse(
-                      icon: LucideIcons.layoutDashboard,
-                      title: devices.isEmpty
-                          ? S.of(context).noDevicesConnected
-                          : S.of(context).noEventsYet,
-                      subtitle: devices.isEmpty
-                          ? S.of(context).startAppToSeeEvents
-                          : S.of(context).eventsAppearHere,
-                    )
+                  ? _empty(devices.isEmpty)
                   : Stack(
                       children: [
                         Row(
@@ -508,6 +505,90 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           onReload: _reloadApp,
           onHotRestart: _hotRestartApp,
         ),
+      ],
+    );
+  }
+
+  /// No rows: the filters hide them, no device is picked, or none came.
+  Widget _empty(bool noDevices) {
+    final loc = S.of(context);
+    final device = ref.watch(selectedDeviceProvider);
+    final all = ref.watch(allEventsProvider);
+    final mine = [
+      for (final e in all)
+        if (device == allDevicesValue || e.deviceId == device) e,
+    ];
+    if (mine.isEmpty) {
+      if (device == null && all.isNotEmpty) return const NoDeviceHint();
+      return EmptyStateWithPulse(
+        icon: LucideIcons.layoutDashboard,
+        title: noDevices ? loc.noDevicesConnected : loc.noEventsYet,
+        subtitle: noDevices ? loc.startAppToSeeEvents : loc.eventsAppearHere,
+      );
+    }
+    final types = ref.watch(allEventsFilterProvider);
+    final errorsOnly = ref.watch(allEventsErrorsOnlyProvider);
+    final query = ref.watch(allEventsSearchProvider).toLowerCase();
+    bool typeOk(UnifiedEvent e) => types.contains(e.type);
+    bool levelOk(UnifiedEvent e) => !errorsOnly || e.level == 'error';
+    bool searchOk(UnifiedEvent e) =>
+        query.isEmpty ||
+        e.title.toLowerCase().contains(query) ||
+        e.subtitle.toLowerCase().contains(query);
+    final withAllTypes = mine.where((e) => levelOk(e) && searchOk(e)).length;
+    final withAllLevels = mine.where((e) => typeOk(e) && searchOk(e)).length;
+    final withoutSearch = mine.where((e) => typeOk(e) && levelOk(e)).length;
+    void showAllTypes() =>
+        ref.read(allEventsFilterProvider.notifier).set(EventType.values.toSet());
+    void showAllLevels() =>
+        ref.read(allEventsErrorsOnlyProvider.notifier).set(false);
+    void clearSearch() {
+      _search.clear();
+      ref.read(allEventsSearchProvider.notifier).set('');
+    }
+
+    final hidden = [
+      for (final t in EventType.values)
+        if (!types.contains(t)) t.name.toUpperCase(),
+    ];
+    return NoMatchState(
+      title: 'No events match',
+      subtitle: 'The filters hide every event from this device.',
+      fixes: [
+        if (hidden.isNotEmpty && withAllTypes > 0)
+          (
+            drops: hidden.length <= 2
+                ? hidden.join(' · ')
+                : '${hidden.first} +${hidden.length - 1}',
+            label: 'Show every type',
+            count: withAllTypes,
+            apply: showAllTypes,
+          ),
+        if (errorsOnly && withAllLevels > 0)
+          (
+            drops: 'ERRORS ONLY',
+            label: 'Show every level',
+            count: withAllLevels,
+            apply: showAllLevels,
+          ),
+        if (query.isNotEmpty && withoutSearch > 0)
+          (
+            drops: '"${_search.text}"',
+            label: loc.consoleClearSearch,
+            count: withoutSearch,
+            apply: clearSearch,
+          ),
+        if (withAllTypes == 0 && withAllLevels == 0 && withoutSearch == 0)
+          (
+            drops: loc.consoleResetFilters,
+            label: loc.consoleResetFilters,
+            count: mine.length,
+            apply: () {
+              showAllTypes();
+              showAllLevels();
+              clearSearch();
+            },
+          ),
       ],
     );
   }

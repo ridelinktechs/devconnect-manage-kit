@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
@@ -292,6 +293,9 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                       subtitle: S.of(context).storageNoMatchSubtitle,
                       fixes: _fixes(),
                     )
+                  : device == null &&
+                        ref.watch(storageDisplayProvider).items.isNotEmpty
+                  ? const NoDeviceHint()
                   : EmptyStateWithPulse(
                       icon: LucideIcons.database,
                       title: S.of(context).noStorageData,

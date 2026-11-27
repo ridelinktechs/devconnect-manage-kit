@@ -1,0 +1,104 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:devconnect_manage_tool/features/error_inspector/presentation/pages/error_inspector_page.dart';
+import 'package:devconnect_manage_tool/features/error_inspector/provider/error_providers.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
+import 'package:devconnect_manage_tool/models/log/error_event.dart';
+import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
+
+class _Errors extends ErrorNotifier {
+  @override
+  List<ErrorEvent> build() => const [
+    ErrorEvent(
+      id: 'e1',
+      deviceId: 'a',
+      platform: ErrorPlatform.js,
+      severity: ErrorSeverity.error,
+      message: 'TypeError: x is undefined',
+      timestamp: 1000,
+    ),
+    ErrorEvent(
+      id: 'e2',
+      deviceId: 'a',
+      platform: ErrorPlatform.android,
+      severity: ErrorSeverity.warning,
+      message: 'Slow frame',
+      timestamp: 2000,
+    ),
+  ];
+}
+
+class _Selected extends SelectedDeviceNotifier {
+  @override
+  String? build() => 'a';
+}
+
+Future<ProviderContainer> _open(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1440, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: [
+      errorEntriesProvider.overrideWith(_Errors.new),
+      selectedDeviceProvider.overrideWith(_Selected.new),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: const MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: Scaffold(body: ErrorInspectorPage()),
+      ),
+    ),
+  );
+  await tester.pump();
+  return container;
+}
+
+/// Rows are laid out for desktop, where icon buttons don't pad to 48 px.
+final _desktop = TargetPlatformVariant.only(TargetPlatform.macOS);
+
+void main() {
+  testWidgets(
+    'filters that hide every error offer to show them again, '
+    'instead of "No errors recorded"',
+    variant: _desktop,
+    (tester) async {
+      final container = await _open(tester);
+      container.read(errorFilterProvider.notifier).set({ErrorPlatform.ios});
+      await tester.pump();
+      expect(find.text('No errors recorded'), findsNothing);
+      expect(find.text('No errors match'), findsOneWidget);
+
+      await tester.tap(find.text('Show every platform'));
+      await tester.pump();
+      expect(find.text('TypeError: x is undefined'), findsWidgets);
+      expect(find.text('Slow frame'), findsWidgets);
+    },
+  );
+
+  testWidgets('the severity menu hides a severity', variant: _desktop, (
+    tester,
+  ) async {
+    final container = await _open(tester);
+    // The pulsing error dot never settles: pump the menu's frames instead.
+    await tester.tap(find.byTooltip('Severity: all'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(CheckboxMenuButton, 'warning'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      container.read(errorSeverityFilterProvider),
+      isNot(contains(ErrorSeverity.warning)),
+    );
+    expect(find.byTooltip('Severity: 4 of 5'), findsOneWidget);
+    expect(find.text('Slow frame'), findsNothing);
+  });
+}
