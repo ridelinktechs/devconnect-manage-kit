@@ -53,12 +53,21 @@ class CustomMetricsRow extends StatelessWidget {
             runSpacing: 8,
             children: [
               for (final MapEntry(key: label, value: entry) in metrics.entries)
-                SystemChip(
-                  icon: LucideIcons.gauge,
-                  label: label,
-                  value: _format(entry.value),
-                  color: ColorTokens.chartBlue,
-                  isDark: isDark,
+                Tooltip(
+                  message:
+                      '${label.isEmpty ? '(unnamed)' : label}: '
+                      '${_format(entry.value)}',
+                  child: ConstrainedBox(
+                    // A long label ellipsizes instead of overflowing.
+                    constraints: const BoxConstraints(maxWidth: 240),
+                    child: SystemChip(
+                      icon: LucideIcons.gauge,
+                      label: label.isEmpty ? '(unnamed)' : label,
+                      value: _format(entry.value),
+                      color: ColorTokens.chartBlue,
+                      isDark: isDark,
+                    ),
+                  ),
                 ),
             ],
           ),

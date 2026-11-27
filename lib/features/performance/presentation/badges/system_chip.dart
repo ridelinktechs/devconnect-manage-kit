@@ -36,12 +36,15 @@ class SystemChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 6),
-          Column(
+          Flexible(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 9,
                   color: isDark ? Colors.white38 : Colors.black38,
@@ -71,6 +74,7 @@ class SystemChip extends StatelessWidget {
                 ],
               ),
             ],
+          ),
           ),
         ],
       ),

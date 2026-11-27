@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../components/misc/service_tag.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../core/constants/app_constants.dart';
@@ -123,8 +124,10 @@ class RequestCard extends ConsumerWidget {
         break;
     }
 
-    return GestureDetector(
+    return FocusableTap(
       onTap: onTap,
+      radius: 8,
+      child: GestureDetector(
       // Right-click: send the request again from the app.
       onSecondaryTapUp: (details) async {
         final position = details.globalPosition;
@@ -386,6 +389,7 @@ class RequestCard extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
