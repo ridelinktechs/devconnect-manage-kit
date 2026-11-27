@@ -31,13 +31,18 @@ Map<String, dynamic> _entry(NetworkEntry e) {
       'httpVersion': 'HTTP/1.1',
       'headers': _headers(e.requestHeaders),
       'queryString': [
-        for (final MapEntry(:key, :value)
-            in (Uri.tryParse(e.url)?.queryParametersAll ?? const {}).entries)
-          for (final v in value) {'name': key, 'value': v},
+        for (final pair in (Uri.tryParse(e.url)?.query ?? '').split('&'))
+          if (pair.isNotEmpty)
+            {
+              'name': _decode(pair.split('=').first),
+              'value': _decode(
+                pair.contains('=') ? pair.substring(pair.indexOf('=') + 1) : '',
+              ),
+            },
       ],
       'cookies': const [],
       'headersSize': -1,
-      'bodySize': requestText?.length ?? 0,
+      'bodySize': _bytes(requestText) ?? 0,
       if (requestText != null)
         'postData': {
           'mimeType': _contentType(e.requestHeaders) ?? 'application/json',
@@ -51,13 +56,13 @@ Map<String, dynamic> _entry(NetworkEntry e) {
       'headers': _headers(e.responseHeaders),
       'cookies': const [],
       'content': {
-        'size': responseText?.length ?? 0,
+        'size': _bytes(responseText) ?? 0,
         'mimeType': _contentType(e.responseHeaders) ?? '',
         'text': ?responseText,
       },
       'redirectURL': '',
       'headersSize': -1,
-      'bodySize': responseText?.length ?? -1,
+      'bodySize': _bytes(responseText) ?? -1,
     },
     'cache': const {},
     'timings': {'send': 0, 'wait': time, 'receive': 0},
@@ -74,6 +79,18 @@ String? _contentType(Map<String, String> headers) => headers.entries
     .where((h) => h.key.toLowerCase() == 'content-type')
     .firstOrNull
     ?.value;
+
+/// HAR sizes are bytes, not UTF-16 units.
+int? _bytes(String? text) => text == null ? null : utf8.encode(text).length;
+
+/// [s] percent-decoded, or as sent when it isn't valid UTF-8 (`caf%E9`).
+String _decode(String s) {
+  try {
+    return Uri.decodeQueryComponent(s);
+  } catch (_) {
+    return s;
+  }
+}
 
 String? _text(Object? body) {
   if (body == null) return null;

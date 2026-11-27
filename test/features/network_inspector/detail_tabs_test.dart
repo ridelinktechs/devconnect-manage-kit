@@ -77,6 +77,21 @@ void main() {
     expect(find.text('Timing'), findsOneWidget);
   });
 
+  testWidgets('a query that isn\'t UTF-8 opens without a Params tab', (
+    tester,
+  ) async {
+    await _show(
+      tester,
+      RequestDetailPanel(
+        entry: _request('https://api.example.com/s?q=caf%E9'),
+        onClose: () {},
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('Params'), findsNothing);
+    expect(find.text('Timing'), findsOneWidget);
+  });
+
   testWidgets('a detail panel open on any tab keeps working when the tab '
       'animation setting changes', (tester) async {
     final panels = <(String, Widget, String)>[

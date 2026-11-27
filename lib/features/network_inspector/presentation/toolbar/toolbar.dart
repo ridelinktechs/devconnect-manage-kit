@@ -360,16 +360,24 @@ Future<void> _exportHar(BuildContext context, WidgetRef ref) async {
     showInfoToast(context, message: S.of(context).networkNothingToExport);
     return;
   }
-  final har = buildHar(
-    entries,
-    creatorVersion: ref.read(appUpdateProvider).currentVersion ?? '',
-  );
+  final String content;
+  try {
+    content = const JsonEncoder.withIndent('  ').convert(
+      buildHar(
+        entries,
+        creatorVersion: ref.read(appUpdateProvider).currentVersion ?? '',
+      ),
+    );
+  } catch (e) {
+    showErrorToast(context, message: 'HAR export failed', error: '$e');
+    return;
+  }
   await saveTextFile(
     context,
     suggestedName: exportFileName('network', 'har'),
     typeLabel: 'HTTP Archive',
     extension: 'har',
-    content: const JsonEncoder.withIndent('  ').convert(har),
+    content: content,
   );
 }
 

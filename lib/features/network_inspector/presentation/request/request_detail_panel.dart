@@ -59,11 +59,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length:
-          (Uri.tryParse(widget.entry.url)?.queryParametersAll.isNotEmpty ??
-              false)
-          ? 5
-          : 4,
+      length: _hasParams(widget.entry.url) ? 5 : 4,
       vsync: this,
       animationDuration: ref.read(tabAnimationProvider),
     );
@@ -96,7 +92,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
     // Decide whether to surface the "Params" tab. The tab only exists
     // when the URL has at least one `?key=value` segment — Postman-style
     // gating so the tab list never shows a useless empty tab.
-    final hasParams = (Uri.tryParse(entry.url)?.queryParametersAll.isNotEmpty) ?? false;
+    final hasParams = _hasParams(entry.url);
     final tabLabels = hasParams
         ? const ['Headers', 'Params', 'Request', 'Response', 'Timing']
         : const ['Headers', 'Request', 'Response', 'Timing'];
@@ -421,6 +417,16 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
         ),
       ],
     );
+  }
+
+  /// Whether [url] has query params the Params tab can list; one that
+  /// isn't UTF-8 (`?q=caf%E9`) can't be decoded, so the tab is left out.
+  bool _hasParams(String url) {
+    try {
+      return Uri.tryParse(url)?.queryParametersAll.isNotEmpty ?? false;
+    } on FormatException {
+      return false;
+    }
   }
 
   // ---- Screenshot ----
