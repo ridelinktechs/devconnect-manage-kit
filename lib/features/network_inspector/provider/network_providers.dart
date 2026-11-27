@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -330,10 +331,25 @@ class NetworkNotifier extends Notifier<List<NetworkEntry>> {
 
 /// Live count of stale (unanswered > 10min) network entries. Drives the
 /// "Clear stale (N)" button visibility on the network toolbar.
-final staleNetworkCountProvider = Provider<int>((ref) {
+final staleNetworkCountProvider = Provider.autoDispose<int>((ref) {
   final entries = ref.watch(networkEntriesProvider);
-  final cutoff = DateTime.now()
-      .subtract(kStaleRequestThreshold)
-      .millisecondsSinceEpoch;
-  return entries.where((e) => !e.isComplete && e.startTime < cutoff).length;
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final threshold = kStaleRequestThreshold.inMilliseconds;
+  var stale = 0;
+  int? next;
+  for (final e in entries) {
+    if (e.isComplete) continue;
+    final at = e.startTime + threshold;
+    if (at < now) {
+      stale++;
+    } else if (next == null || at < next) {
+      next = at;
+    }
+  }
+  // Requests turn stale without new traffic: count again when the next does.
+  if (next != null) {
+    final timer = Timer(Duration(milliseconds: next - now + 1), ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+  }
+  return stale;
 });
