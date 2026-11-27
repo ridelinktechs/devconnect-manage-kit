@@ -552,10 +552,24 @@ class _DisplayDetail extends StatelessWidget {
 
 /// The picture `display(image:)` sent, from base64 (a `data:` URI too); a
 /// note instead when it isn't one.
-class _DisplayImage extends StatelessWidget {
+class _DisplayImage extends StatefulWidget {
   final String base64;
 
   const _DisplayImage({required this.base64});
+
+  @override
+  State<_DisplayImage> createState() => _DisplayImageState();
+}
+
+/// Decodes once per picture: the page rebuilds on every new entry.
+class _DisplayImageState extends State<_DisplayImage> {
+  late Uint8List? _bytes = _decode(widget.base64);
+
+  @override
+  void didUpdateWidget(_DisplayImage old) {
+    super.didUpdateWidget(old);
+    if (old.base64 != widget.base64) _bytes = _decode(widget.base64);
+  }
 
   static Uint8List? _decode(String raw) {
     final comma = raw.indexOf(',');
@@ -571,13 +585,13 @@ class _DisplayImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bytes = _decode(base64);
+    final bytes = _bytes;
     Widget note(String text) => Text(
       text,
       style: chromeMono(context, size: 11, color: Colors.grey.shade500),
     );
     if (bytes == null || bytes.isEmpty) {
-      return note('<image: ${base64.length} chars, not base64>');
+      return note('<image: ${widget.base64.length} chars, not base64>');
     }
     return Image.memory(
       bytes,
