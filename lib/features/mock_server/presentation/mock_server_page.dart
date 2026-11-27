@@ -8,7 +8,7 @@ import '../../../core/utils/files/save_file.dart';
 import '../../../core/utils/ui/toast_utils.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../server/providers/server_providers.dart';
-import '../../network_inspector/presentation/shared/command_feedback.dart';
+import '../../../components/feedback/command_feedback.dart';
 import '../../round/provider/round_providers.dart';
 import '../export/mock_rules_file.dart';
 import 'editor/rule_editor.dart';

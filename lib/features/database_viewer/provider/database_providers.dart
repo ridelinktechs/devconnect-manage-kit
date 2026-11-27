@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/feedback/command_feedback.dart';
 import '../../../models/storage/storage_entry.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../../server/ws_message_handler.dart';
@@ -119,7 +120,11 @@ class DatabaseQueryNotifier extends Notifier<Map<String, DatabaseQuery>> {
             CommandResult(status: CommandStatus.result, :final payload?) =>
               QueryResult.fromPayload(payload),
             CommandResult(status: CommandStatus.rejected, :final reason) =>
-              QueryResult(columns: const [], rows: const [], error: reason),
+              QueryResult(
+                columns: const [],
+                rows: const [],
+                error: rejectionText(reason),
+              ),
             _ => QueryResult(
               columns: const [],
               rows: const [],

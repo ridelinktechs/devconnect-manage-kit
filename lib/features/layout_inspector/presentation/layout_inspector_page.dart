@@ -237,8 +237,12 @@ class _LayoutInspectorPageState extends ConsumerState<LayoutInspectorPage> {
     final snapshot = target == null ? null : snapshots[target.deviceId];
     final capturing =
         target != null && notifier.pending.contains(target.deviceId);
-    final unanswered =
-        target != null && notifier.unanswered.contains(target.deviceId);
+    final refusal = target == null ? null : notifier.refused[target.deviceId];
+    final problem = refusal != null
+        ? 'The app refused the capture: $refusal'
+        : target != null && notifier.unanswered.contains(target.deviceId)
+        ? loc.layoutNoAnswer
+        : null;
     final root = snapshot?.root;
     if (!identical(snapshot, _seen)) {
       final sameDevice = target?.deviceId == _seenDevice;
@@ -317,13 +321,13 @@ class _LayoutInspectorPageState extends ConsumerState<LayoutInspectorPage> {
               ? EmptyStateWithPulse(
                   icon: LucideIcons.scanSearch,
                   title: loc.layoutTitle,
-                  subtitle: unanswered
-                      ? loc.layoutNoAnswer
-                      : snapshot?.error != null
-                      ? '${loc.layoutTreeError}: ${snapshot!.error}'
-                      : loc.layoutHint,
+                  subtitle:
+                      problem ??
+                      (snapshot?.error != null
+                          ? '${loc.layoutTreeError}: ${snapshot!.error}'
+                          : loc.layoutHint),
                 )
-              : _inspector(context, snapshot, shown, unanswered),
+              : _inspector(context, snapshot, shown, problem),
         ),
       ],
     );
@@ -335,7 +339,7 @@ class _LayoutInspectorPageState extends ConsumerState<LayoutInspectorPage> {
     BuildContext context,
     LayoutSnapshot snapshot,
     LayoutNode shown,
-    bool unanswered,
+    String? problem,
   ) {
     final loc = S.of(context);
     final path = _selectedId == null
@@ -365,9 +369,9 @@ class _LayoutInspectorPageState extends ConsumerState<LayoutInspectorPage> {
                       notices: [
                         if (snapshot.screenshot == null)
                           Notice(text: loc.layoutNoScreenshot),
-                        if (unanswered)
+                        if (problem != null)
                           Notice(
-                            text: loc.layoutNoAnswer,
+                            text: problem,
                             icon: LucideIcons.alertTriangle,
                             color: LayoutColors.warning,
                           ),

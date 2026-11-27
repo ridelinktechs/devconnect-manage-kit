@@ -7,7 +7,7 @@ import '../../../core/theme/chrome_palette.dart';
 import '../../../models/network/breakpoint.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../../server/ws_message_handler.dart';
-import '../../network_inspector/presentation/shared/command_feedback.dart';
+import '../../../components/feedback/command_feedback.dart';
 import '../provider/breakpoint_providers.dart';
 import 'hits/breakpoint_hit_editor.dart';
 import 'hits/breakpoint_hit_row.dart';

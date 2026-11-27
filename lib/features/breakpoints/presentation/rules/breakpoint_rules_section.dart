@@ -7,7 +7,7 @@ import '../../../../core/theme/color_tokens.dart';
 import '../../../../models/device_info.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../../../server/ws_message_handler.dart';
-import '../../../network_inspector/presentation/shared/command_feedback.dart';
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../settings/presentation/shared/status_chip.dart';
 import '../../provider/breakpoint_providers.dart';
 import 'breakpoint_rule_row.dart';

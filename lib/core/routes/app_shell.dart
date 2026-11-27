@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:ui';
 
@@ -9,13 +10,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../components/feedback/app_update_pill.dart';
+import '../../components/feedback/command_feedback.dart';
 import '../../components/feedback/lib_update_tips.dart';
 import '../../components/layout/device_bottom_bar.dart';
 import '../../components/layout/sidebar.dart';
 import '../../components/layout/unpaired_device_banner.dart';
+import '../constants/ws_constants.dart';
 import '../providers/tab_visibility_provider.dart';
 import '../theme/theme_provider.dart';
 import '../utils/app/reload_apps.dart';
+import '../utils/ui/toast_utils.dart';
 import '../../features/benchmark/provider/benchmark_providers.dart';
 import '../../features/custom_commands/provider/custom_commands_providers.dart';
 import '../../features/performance/provider/performance_providers.dart';
@@ -23,9 +27,27 @@ import '../../features/breakpoints/provider/breakpoint_providers.dart';
 import '../../features/last_connected/provider/last_connected_providers.dart';
 import '../../features/round/provider/round_providers.dart';
 import '../../server/providers/server_providers.dart';
+import '../../server/ws_message_handler.dart';
 
 /// Breakpoint below which sidebar auto-collapses
 const _collapseBreakpoint = 920.0;
+
+/// Commands whose page shows the app's answer itself, so a refusal of one
+/// isn't toasted twice.
+const _answeredOnPage = {
+  WsMessageTypes.serverMockRulesInstall,
+  WsMessageTypes.serverBreakpointsUpdate,
+  WsMessageTypes.serverBreakpointResume,
+  WsMessageTypes.serverNetworkReplay,
+  WsMessageTypes.serverDatabaseQuery,
+  WsMessageTypes.serverLayoutCapture,
+  WsMessageTypes.serverCustomCommand,
+  WsMessageTypes.serverReduxDispatch,
+  WsMessageTypes.serverStateRestore,
+  WsMessageTypes.serverStorageWrite,
+  WsMessageTypes.serverStorageDelete,
+  WsMessageTypes.serverStorageClear,
+};
 
 class AppShell extends ConsumerStatefulWidget {
   final String currentPath;
@@ -51,16 +73,45 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   // ⌘R / ⇧⌘R reload the app(s) — through HardwareKeyboard rather than
   // Shortcuts so they fire whatever has focus, even when nothing does.
+  StreamSubscription<CommandRejection>? _rejections;
+
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    _rejections = ref
+        .read(wsMessageHandlerProvider)
+        .onCommandRejected
+        .listen(_onRejected);
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    _rejections?.cancel();
     super.dispose();
+  }
+
+  /// Toasts a refusal no page shows, e.g. of a reload or a deep link.
+  void _onRejected(CommandRejection r) {
+    if (!mounted || _answeredOnPage.contains(r.command)) return;
+    // The iOS SDK answers this when no store matches: nothing failed.
+    if (r.command == WsMessageTypes.serverStorageRequestAll &&
+        r.reason == 'no_handler') {
+      return;
+    }
+    final device = ref
+        .read(connectedDevicesProvider)
+        .where((d) => d.deviceId == r.deviceId)
+        .firstOrNull;
+    final what = r.command.startsWith('server:')
+        ? r.command.substring(7).replaceAll(RegExp('[:_]'), ' ')
+        : 'a command';
+    showErrorToast(
+      context,
+      message: '${device?.deviceName ?? r.deviceId} refused $what',
+      error: rejectionText(r.reason),
+    );
   }
 
   bool _onKey(KeyEvent event) {

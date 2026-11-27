@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/feedback/command_feedback.dart';
+import '../../../core/constants/ws_constants.dart';
 import '../../../server/providers/server_providers.dart';
 
 /// The custom commands each connected device's app registered, by device id.
@@ -90,11 +92,30 @@ class CommandRunsNotifier extends Notifier<List<CommandRun>> {
 
   @override
   List<CommandRun> build() {
-    final sub = ref
-        .watch(wsMessageHandlerProvider)
-        .onCustomResult
-        .listen(_onResult);
-    ref.onDispose(sub.cancel);
+    final handler = ref.watch(wsMessageHandlerProvider);
+    final subs = [
+      handler.onCustomResult.listen(_onResult),
+      // A refusal names no run: it settles the device's oldest pending one.
+      handler.onCommandRejected.listen((r) {
+        if (r.command != WsMessageTypes.serverCustomCommand) return;
+        final i = state.lastIndexWhere(
+          (run) =>
+              run.status == CommandRunStatus.pending &&
+              run.deviceId == r.deviceId,
+        );
+        if (i < 0) return;
+        state = [...state]
+          ..[i] = state[i].settle(
+            CommandRunStatus.error,
+            error: 'Refused: ${rejectionText(r.reason)}',
+          );
+      }),
+    ];
+    ref.onDispose(() {
+      for (final s in subs) {
+        s.cancel();
+      }
+    });
     return const [];
   }
 

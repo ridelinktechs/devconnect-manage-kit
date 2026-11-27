@@ -105,6 +105,30 @@ void main() {
     expect(_collapsed(container), isTrue);
   });
 
+  testWidgets('a refusal no page shows is toasted once; the ones a page '
+      'shows, and iOS finding no store, are not', (tester) async {
+    await _launch(tester);
+    void refuse(String command, String reason) => _server.emit(
+      deviceMessage(WsMessageTypes.clientCommandRejected, {
+        'command': command,
+        'reason': reason,
+      }),
+    );
+
+    refuse(WsMessageTypes.serverReduxDispatch, 'not_paired');
+    refuse(WsMessageTypes.serverStorageRequestAll, 'no_handler');
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('refused'), findsNothing);
+
+    refuse(WsMessageTypes.serverReload, 'not_paired');
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('iPhone 15 refused reload'), findsOneWidget);
+    expect(find.textContaining('Not paired'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('the Network item counts the requests a breakpoint holds', (
     tester,
   ) async {

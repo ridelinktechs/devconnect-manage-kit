@@ -454,6 +454,8 @@ void main() {
       'storageType': 'async_storage',
     });
     await letCommandsTimeOut(tester);
+    expect(find.text('Sent, no answer from the app'), findsWidgets);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('Add key writes a new key, a JSON object as an object', (
@@ -474,11 +476,19 @@ void main() {
     await tester.enterText(fields.last, '{"beta": true}');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    expect(page.sent(WsMessageTypes.serverStorageWrite).single.payload, {
+    final write = page.sent(WsMessageTypes.serverStorageWrite).single;
+    expect(write.payload, {
       'storageType': 'async_storage',
       'key': 'flags',
       'value': {'beta': true},
     });
+    page.server.emit(
+      deviceMessage(WsMessageTypes.clientCommandAck, {
+        'command': WsMessageTypes.serverStorageWrite,
+      }, correlationId: write.id),
+    );
+    await _deliver(tester);
+    expect(find.text('Saved "flags"'), findsOneWidget);
     await letCommandsTimeOut(tester);
   });
 

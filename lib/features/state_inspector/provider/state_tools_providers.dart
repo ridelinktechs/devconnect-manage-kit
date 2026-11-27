@@ -3,9 +3,8 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/feedback/command_feedback.dart';
 import '../../../core/preferences/app_preferences.dart';
-import '../../../core/utils/ui/toast_utils.dart';
-import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/state/state_change.dart';
 import '../../../server/providers/server_providers.dart';
 import 'state_providers.dart';
@@ -147,13 +146,15 @@ class DispatchHistoryNotifier extends Notifier<List<String>> {
 }
 
 /// Sends [state] to [deviceId]'s app to replace its own (the app wires it
-/// with `onStateRestore`), and toasts.
-void restoreAppState(
+/// with `onStateRestore`), and toasts how the app answered.
+Future<void> restoreAppState(
   BuildContext context,
   WidgetRef ref,
   String deviceId,
   Map<String, dynamic> state,
-) {
-  ref.read(wsMessageHandlerProvider).restoreState(deviceId, state);
-  showSuccessToast(context, message: S.of(context).stateRestoreSent);
+) async {
+  final result = await ref
+      .read(wsMessageHandlerProvider)
+      .restoreState(deviceId, state);
+  if (context.mounted) showCommandResult(context, result, done: 'State restored');
 }

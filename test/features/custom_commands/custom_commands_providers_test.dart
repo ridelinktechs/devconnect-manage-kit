@@ -76,6 +76,20 @@ void main() {
     expect(byName['setUser']!.error, 'boom');
   });
 
+  test('a refused run fails with the reason', () async {
+    container.read(commandRunsProvider.notifier).run('dev', 'wipe', null);
+    server.emit(
+      deviceMessage(WsMessageTypes.clientCommandRejected, {
+        'command': WsMessageTypes.serverCustomCommand,
+        'reason': 'no_handler',
+      }, correlationId: server.sent.single.id),
+    );
+    await Future<void>.delayed(Duration.zero);
+    final run = container.read(commandRunsProvider).single;
+    expect(run.status, CommandRunStatus.error);
+    expect(run.error, 'Refused: The app has nothing set up to handle it');
+  });
+
   // testWidgets for its fake clock.
   testWidgets('a run nobody answers times out', (tester) async {
     container.read(commandRunsProvider.notifier).run('dev', 'nope', null);

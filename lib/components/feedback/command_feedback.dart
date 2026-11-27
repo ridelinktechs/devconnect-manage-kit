@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../../core/utils/ui/toast_utils.dart';
-import '../../../../server/ws_message_handler.dart';
+import '../../core/utils/ui/toast_utils.dart';
+import '../../server/ws_message_handler.dart';
 
 /// Why an app refused a command, in words; `reason` as the SDK sent it.
 String rejectionText(String? reason) => switch (reason) {

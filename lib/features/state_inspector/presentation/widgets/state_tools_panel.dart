@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
-import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../server/providers/server_providers.dart';
@@ -42,7 +42,7 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
     _path.clear();
   }
 
-  void _dispatch(DeviceInfo target) {
+  Future<void> _dispatch(DeviceInfo target) async {
     final loc = S.of(context);
     final action = _tryDecode(_action.text.trim());
     if (action is! Map<String, dynamic>) {
@@ -50,11 +50,14 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
       return;
     }
     setState(() => _actionError = null);
-    ref
+    final sent = ref
         .read(wsMessageHandlerProvider)
         .dispatchReduxAction(target.deviceId, action);
     ref.read(dispatchHistoryProvider.notifier).add(jsonEncode(action));
-    showSuccessToast(context, message: loc.stateDispatchSent);
+    final result = await sent;
+    if (mounted) {
+      showCommandResult(context, result, done: loc.stateDispatchSent);
+    }
   }
 
   static Object? _tryDecode(String raw) {

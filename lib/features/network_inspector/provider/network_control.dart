@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/network/network_entry.dart';
 import '../../../server/providers/server_providers.dart';
-import '../presentation/shared/command_feedback.dart';
+import '../../../components/feedback/command_feedback.dart';
 
 /// Network conditions the desktop can impose on the apps' HTTP traffic.
 enum NetworkPreset {

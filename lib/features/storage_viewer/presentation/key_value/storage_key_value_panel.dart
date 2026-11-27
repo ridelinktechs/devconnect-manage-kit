@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/inputs/search_field.dart';
 import '../../../../components/layout/segmented_tab_bar.dart';
@@ -56,6 +57,13 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
   void _request(String deviceId) =>
       ref.read(wsMessageHandlerProvider).requestStorage(deviceId);
 
+  /// Toasts how the app answered an edit, which comes back as the store's
+  /// new contents.
+  Future<void> _report(Future<CommandResult> sent, String done) async {
+    final result = await sent;
+    if (mounted) showCommandResult(context, result, done: done);
+  }
+
   Future<void> _edit(
     DeviceInfo device,
     String storageType, {
@@ -70,14 +78,17 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
       ),
     );
     if (result == null || result.$1.isEmpty) return;
-    ref
-        .read(wsMessageHandlerProvider)
-        .writeStorage(
-          device.deviceId,
-          storageType,
-          result.$1,
-          parseStorageEdit(result.$2, original),
-        );
+    await _report(
+      ref
+          .read(wsMessageHandlerProvider)
+          .writeStorage(
+            device.deviceId,
+            storageType,
+            result.$1,
+            parseStorageEdit(result.$2, original),
+          ),
+      'Saved "${result.$1}"',
+    );
   }
 
   Future<void> _clear(DeviceInfo device, String storageType) async {
@@ -101,9 +112,12 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
       ),
     );
     if (ok == true) {
-      ref
-          .read(wsMessageHandlerProvider)
-          .clearStorage(device.deviceId, storageType);
+      await _report(
+        ref
+            .read(wsMessageHandlerProvider)
+            .clearStorage(device.deviceId, storageType),
+        'Cleared ${_storeName(storageType)}',
+      );
     }
   }
 
@@ -320,13 +334,16 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                                     key: key,
                                     original: value,
                                   ),
-                                  onDelete: () => ref
-                                      .read(wsMessageHandlerProvider)
-                                      .deleteStorage(
-                                        target.deviceId,
-                                        storageType,
-                                        key,
-                                      ),
+                                  onDelete: () => _report(
+                                    ref
+                                        .read(wsMessageHandlerProvider)
+                                        .deleteStorage(
+                                          target.deviceId,
+                                          storageType,
+                                          key,
+                                        ),
+                                    'Deleted "$key"',
+                                  ),
                                 );
                               },
                             ),

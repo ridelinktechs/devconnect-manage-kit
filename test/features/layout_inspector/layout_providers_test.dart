@@ -329,6 +329,24 @@ void main() {
       expect(notifier.unanswered, {'dev'}); // its own timeout still counts
     });
 
+    test('a capture the app refuses stops waiting and says why', () async {
+      final notifier = container.read(layoutSnapshotsProvider.notifier)
+        ..capture('dev');
+      server.emit(
+        deviceMessage(WsMessageTypes.clientCommandRejected, {
+          'command': WsMessageTypes.serverLayoutCapture,
+          'reason': 'not_paired',
+        }, correlationId: server.sent.single.id),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(notifier.pending, isEmpty);
+      expect(notifier.unanswered, isEmpty);
+      expect(notifier.refused['dev'], startsWith('Not paired'));
+
+      notifier.capture('dev');
+      expect(notifier.refused, isEmpty, reason: 'a new capture starts over');
+    });
+
     // testWidgets for its fake clock.
     testWidgets('a capture nobody answers stops waiting', (tester) async {
       final notifier = container.read(layoutSnapshotsProvider.notifier)

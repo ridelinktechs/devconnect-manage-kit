@@ -5,7 +5,9 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../components/feedback/command_feedback.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../../server/ws_message_handler.dart';
 
 /// One element on the app's screen: widget, React component or Android view.
 class LayoutNode {
@@ -345,6 +347,9 @@ class LayoutSnapshotsNotifier extends Notifier<Map<String, LayoutSnapshot?>> {
   /// without layout support, or a release build.
   final unanswered = <String>{};
 
+  /// Why the app refused each device's last capture, in words.
+  final refused = <String, String>{};
+
   /// The pending capture's timeout, per device. The answer cancels it, so
   /// it can't run out on a later capture.
   final _timeouts = <String, Timer>{};
@@ -399,13 +404,24 @@ class LayoutSnapshotsNotifier extends Notifier<Map<String, LayoutSnapshot?>> {
   /// Drops [deviceId]'s capture: the page goes back to its hint.
   void clear(String deviceId) {
     unanswered.remove(deviceId);
+    refused.remove(deviceId);
     state = {...state}..remove(deviceId);
   }
 
   void capture(String deviceId) {
     pending.add(deviceId);
     unanswered.remove(deviceId);
-    ref.read(wsMessageHandlerProvider).captureLayout(deviceId);
+    refused.remove(deviceId);
+    ref.read(wsMessageHandlerProvider).captureLayout(deviceId).then((answer) {
+      if (!ref.mounted ||
+          answer.status != CommandStatus.rejected ||
+          !pending.remove(deviceId)) {
+        return;
+      }
+      _timeouts.remove(deviceId)?.cancel();
+      refused[deviceId] = rejectionText(answer.reason);
+      state = {...state};
+    });
     state = {...state}; // show the spinner
     _timeouts[deviceId]?.cancel();
     _timeouts[deviceId] = Timer(timeout, () {
