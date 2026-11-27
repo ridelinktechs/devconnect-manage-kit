@@ -4,17 +4,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/providers/tab_visibility_provider.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../server/providers/server_providers.dart';
 import '../../provider/all_events_provider.dart';
 import 'filter_chip.dart';
 
 /// Horizontal row of type-filter chips for the All Events page. Each chip
-/// reflects the current count for its type and toggles the corresponding
-/// filter set. Visibility of each chip is gated by the per-tab visibility
-/// provider so the bar never shows chips for disabled source tabs.
+/// counts the selected device's events of its type, whatever the filters
+/// hide, and toggles the corresponding filter set. Visibility of each chip
+/// is gated by the per-tab visibility provider so the bar never shows chips
+/// for disabled source tabs.
 class FilterBar extends ConsumerWidget {
-  final List<UnifiedEvent> events;
-
-  const FilterBar({super.key, required this.events});
+  const FilterBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,6 +22,11 @@ class FilterBar extends ConsumerWidget {
     final activeFilters = ref.watch(allEventsFilterProvider);
     final enabledTabs = ref.watch(tabVisibilityProvider);
     final errorsOnly = ref.watch(allEventsErrorsOnlyProvider);
+    final device = ref.watch(selectedDeviceProvider);
+    final events = [
+      for (final e in ref.watch(allEventsProvider))
+        if (device == allDevicesValue || e.deviceId == device) e,
+    ];
 
     final logCount = events.where((e) => e.type == EventType.log).length;
     final netCount = events.where((e) => e.type == EventType.network).length;
@@ -76,30 +81,26 @@ class FilterBar extends ConsumerWidget {
         onTap: () => _toggle(ref, EventType.storage),
       ));
     }
-    // Display events (always visible — no dedicated tab)
-    if (displayCount > 0 || activeFilters.contains(EventType.display)) {
-      if (chips.isNotEmpty) chips.add(const SizedBox(width: 8));
-      chips.add(FilterChip(
-        label: 'DISPLAY',
-        count: displayCount,
-        icon: LucideIcons.monitor,
-        color: const Color(0xFF9B59B6),
-        isActive: activeFilters.contains(EventType.display),
-        onTap: () => _toggle(ref, EventType.display),
-      ));
-    }
-    // Async operation events (always visible — no dedicated tab)
-    if (asyncCount > 0 || activeFilters.contains(EventType.asyncOp)) {
-      if (chips.isNotEmpty) chips.add(const SizedBox(width: 8));
-      chips.add(FilterChip(
-        label: 'ASYNC',
-        count: asyncCount,
-        icon: LucideIcons.zap,
-        color: const Color(0xFFE67E22),
-        isActive: activeFilters.contains(EventType.asyncOp),
-        onTap: () => _toggle(ref, EventType.asyncOp),
-      ));
-    }
+    // Display and async events are always listed, so are their chips.
+    if (chips.isNotEmpty) chips.add(const SizedBox(width: 8));
+    chips.add(FilterChip(
+      label: 'DISPLAY',
+      count: displayCount,
+      icon: LucideIcons.monitor,
+      color: const Color(0xFF9B59B6),
+      isActive: activeFilters.contains(EventType.display),
+      onTap: () => _toggle(ref, EventType.display),
+    ));
+    chips.add(const SizedBox(width: 8));
+    chips.add(FilterChip(
+      label: 'ASYNC',
+      count: asyncCount,
+      icon: LucideIcons.zap,
+      color: const Color(0xFFE67E22),
+      isActive: activeFilters.contains(EventType.asyncOp),
+      onTap: () => _toggle(ref, EventType.asyncOp),
+    ));
+
 
     return Container(
       height: 44,
@@ -117,7 +118,7 @@ class FilterBar extends ConsumerWidget {
       child: Row(
         children: [
           ...chips,
-          if (errorCount > 0) ...[
+          if (errorCount > 0 || errorsOnly) ...[
             const SizedBox(width: 10),
             Container(
               width: 1,

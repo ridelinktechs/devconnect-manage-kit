@@ -371,11 +371,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
               onReloadApp: _reloadApp,
               onHotRestart: _hotRestartApp,
             ),
-            // ── Stats + Filters ── (rebuilds via _eventCount, not setState)
-            ValueListenableBuilder<int>(
-              valueListenable: _eventCount,
-              builder: (_, count, __) => FilterBar(events: _events),
-            ),
+            const FilterBar(),
             // ── Content ──
             Expanded(
               child: _events.isEmpty
