@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
@@ -77,14 +78,10 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
     // short-circuits shouldRebuild when generation is unchanged, which
     // would otherwise leave tile decorations (selected bg, accent border)
     // stuck on the previously-selected item.
-    ref.listenManual<String?>(
-      selectedStorageIdProvider,
-      (_, _) {
-        _generation++;
-        setState(() {});
-      },
-      fireImmediately: false,
-    );
+    listenWhileShown<String?>(selectedStorageIdProvider, (_, _) {
+      _generation++;
+      setState(() {});
+    });
   }
 
   void _onScroll() {
@@ -196,8 +193,8 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
             child: TabBarView(
               physics: const NeverScrollableScrollPhysics(),
               children: [
-                _history(theme, isReversed),
-                const StorageKeyValuePanel(),
+                KeepAlivePage(child: _history(theme, isReversed)),
+                const KeepAlivePage(child: StorageKeyValuePanel()),
               ],
             ),
           ),

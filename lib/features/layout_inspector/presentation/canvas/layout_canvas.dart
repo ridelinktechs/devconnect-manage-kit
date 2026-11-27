@@ -112,6 +112,7 @@ class _LayoutCanvasState extends State<LayoutCanvas> {
   }
 
   bool _onKey(KeyEvent event) {
+    if (!TickerMode.getValuesNotifier(context).value.enabled) return false;
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isAltPressed != _measuring) {
       setState(() => _measuring = keyboard.isAltPressed);
@@ -119,10 +120,7 @@ class _LayoutCanvasState extends State<LayoutCanvas> {
     final command = Platform.isMacOS
         ? keyboard.isMetaPressed
         : keyboard.isControlPressed;
-    if (event is KeyUpEvent ||
-        !command ||
-        keyboard.isAltPressed ||
-        !TickerMode.getValuesNotifier(context).value.enabled) {
+    if (event is KeyUpEvent || !command || keyboard.isAltPressed) {
       return false;
     }
     switch (event.logicalKey) {

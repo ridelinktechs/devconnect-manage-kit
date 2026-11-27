@@ -380,6 +380,25 @@ void main() {
     });
   }
 
+  testWidgets('a draft action and a typed path survive a visit to the '
+      'Timeline', (tester) async {
+    await _open(tester, state: _state);
+    await tester.enterText(_pathField, 'auth.user');
+    await tester.enterText(_actionField, '{"type": "draft"}');
+    await tester.tap(find.text('Timeline'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Controls'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.widget<TextField>(_pathField).controller!.text, 'auth.user');
+    expect(
+      tester.widget<TextField>(_actionField).controller!.text,
+      '{"type": "draft"}',
+    );
+  });
+
   testWidgets('a platform with no such code shows no setup', (tester) async {
     await _open(tester, state: _state, platform: 'web');
     expect(find.textContaining('Set up in your'), findsNothing);

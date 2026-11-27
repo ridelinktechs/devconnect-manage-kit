@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../models/state/state_change.dart';
@@ -177,8 +178,8 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
           Expanded(
             child: TabBarView(
               children: [
-                _buildReduxTab(selected, theme, isReversed),
-                const StateToolsPanel(),
+                KeepAlivePage(child: _buildReduxTab(selected, theme, isReversed)),
+                const KeepAlivePage(child: StateToolsPanel()),
               ],
             ),
           ),
