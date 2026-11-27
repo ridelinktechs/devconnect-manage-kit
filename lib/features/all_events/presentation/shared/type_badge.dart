@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// Neutral pill with a thin border — used for storage types ("ASYNC",
 /// "SECURE") where the operation badge ([OpBadge]) already carries the
@@ -24,13 +24,12 @@ class TypeBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+        style: chromeMono(
+          context,
+          size: 11,
           color: fg,
-          letterSpacing: 0.3,
-        ),
+          weight: FontWeight.w600,
+        ).copyWith(letterSpacing: 0.3),
       ),
     );
   }

@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
@@ -68,11 +68,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                 Expanded(
                   child: TextComponent(
                     entry.actionName,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                    style: chromeMono(
+                      context,
+                      size: 13,
                       color: isDark ? Colors.white : Colors.black87,
+                      weight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -108,10 +108,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: TextComponent(
                         '${d.operation} ${d.path}: ${d.oldValue} → ${d.newValue}',
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
+                        style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark ? Colors.white70 : Colors.black87,
+                          weight: FontWeight.w400,
                         ),
                       ),
                     ),
@@ -196,11 +197,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                       Expanded(
                         child: TextComponent(
                           entry.actionName,
-                          style: TextStyle(
-                            fontFamily: AppConstants.monoFontFamily,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          style: chromeMono(
+                            context,
+                            size: 13,
                             color: isDark ? Colors.white : Colors.black87,
+                            weight: FontWeight.w600,
                           ),
                         ),
                       ),

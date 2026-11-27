@@ -1,3 +1,4 @@
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/utils/format/duration_format.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/inputs/focusable_tap.dart';
@@ -361,11 +361,11 @@ class _StatChip extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           value,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            fontFamily: AppConstants.monoFontFamily,
+          style: chromeMono(
+            context,
+            size: 11,
             color: isDark ? color.withValues(alpha: 0.9) : color,
+            weight: FontWeight.w600,
           ),
         ),
       ],
@@ -453,10 +453,11 @@ class _BenchmarkRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '$time  •  ${entry.steps.length} steps',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontFamily: AppConstants.monoFontFamily,
+                    style: chromeMono(
+                      context,
+                      size: 10,
                       color: ColorTokens.mutedText(context),
+                      weight: FontWeight.w400,
                     ),
                   ),
                 ],
@@ -473,11 +474,11 @@ class _BenchmarkRow extends StatelessWidget {
                 ),
                 child: Text(
                   formatDuration(duration),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: AppConstants.monoFontFamily,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: durationColor,
+                    weight: FontWeight.w600,
                   ),
                 ),
               ),

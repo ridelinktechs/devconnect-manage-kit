@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// Small mono-font tag chip (e.g. log tag, error source). Tinted by the
 /// caller-supplied [color]; uses a 10% alpha fill so it never fights the
@@ -22,11 +22,11 @@ class TagChip extends StatelessWidget {
       ),
       child: TextComponent(
         label,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+        style: chromeMono(
+          context,
+          size: 11,
           color: color,
+          weight: FontWeight.w600,
         ),
       ),
     );

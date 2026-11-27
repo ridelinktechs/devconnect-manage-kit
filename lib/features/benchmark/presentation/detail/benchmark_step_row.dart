@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../models/log/benchmark_entry.dart';
@@ -80,10 +80,11 @@ class BenchmarkStepRow extends StatelessWidget {
                 ),
                 TextComponent(
                   time,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontFamily: AppConstants.monoFontFamily,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -92,11 +93,11 @@ class BenchmarkStepRow extends StatelessWidget {
           // Delta
           TextComponent(
             '+${formatDuration(delta)}',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppConstants.monoFontFamily,
+            style: chromeMono(
+              context,
+              size: 11,
               color: benchmarkDurationColor(delta.toDouble()),
+              weight: FontWeight.w600,
             ),
           ),
           const SizedBox(width: 8),
@@ -105,10 +106,11 @@ class BenchmarkStepRow extends StatelessWidget {
             width: 44,
             child: TextComponent(
               '$pct%',
-              style: TextStyle(
-                fontSize: 10,
-                fontFamily: AppConstants.monoFontFamily,
+              style: chromeMono(
+                context,
+                size: 10,
                 color: ColorTokens.mutedText(context),
+                weight: FontWeight.w400,
               ),
               textAlign: TextAlign.right,
             ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../header/section_title.dart';
@@ -57,10 +57,11 @@ class NetworkSection extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   hostName,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  style: chromeMono(
+                    context,
+                    size: 12,
+                    color: ChromePalette.of(context).text,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -116,20 +117,21 @@ class IpRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   info.ip,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 13,
                     color: ColorTokens.primary,
+                    weight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   '${info.interfaceName} · ${info.type}',
-                  style: TextStyle(
-                    fontSize: 10,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
-                    fontFamily: AppConstants.monoFontFamily,
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),

@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
@@ -153,18 +154,18 @@ class _StorageDetailState
     final codeLang = CodeGenerator.langForPlatform(platform);
     final codeLabel = CodeGenerator.labelFor(codeLang);
 
-    final monoPrimary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 13,
-      height: 1.5,
+    final monoPrimary = chromeMono(
+      context,
+      size: 13,
       color: _textPrimary(isDark),
-    );
-    final monoSecondary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 11,
-      height: 1.5,
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
+    final monoSecondary = chromeMono(
+      context,
+      size: 11,
       color: _textSecondary(isDark),
-    );
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
 
     return SingleChildScrollView(
       controller: _scrollController,
@@ -234,14 +235,12 @@ class _StorageDetailState
                 const SizedBox(height: 8),
                 SelectableText(
                   widget.entry.key,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: -0.2,
+                  style: chromeMono(
+                    context,
+                    size: 15,
                     color: _textPrimary(isDark),
-                    height: 1.4,
-                  ),
+                    weight: FontWeight.w600,
+                  ).copyWith(letterSpacing: -0.2, height: 1.4),
                 ),
               ],
             ),
@@ -373,12 +372,12 @@ class _StorageDetailState
                 ),
                 child: SelectableText(
                   widget.entry.value.toString(),
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    height: 1.6,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: _textPrimary(isDark),
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.6),
                 ),
               ),
             ),
@@ -442,13 +441,12 @@ class _StorageDetailState
     String codeLabel,
   ) {
     final value = _displayValue();
-    final monoKey = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 14,
-      fontWeight: FontWeight.w600,
-      letterSpacing: -0.2,
+    final monoKey = chromeMono(
+      context,
+      size: 14,
       color: _textPrimary(isDark),
-    );
+      weight: FontWeight.w600,
+    ).copyWith(letterSpacing: -0.2);
     final labelStyle = TextStyle(
       fontSize: 10,
       fontWeight: FontWeight.w700,
@@ -486,12 +484,12 @@ class _StorageDetailState
         ),
         child: SelectableText(
           widget.entry.value.toString(),
-          style: TextStyle(
-            fontFamily: AppConstants.monoFontFamily,
-            fontSize: 12,
-            height: 1.6,
+          style: chromeMono(
+            context,
+            size: 12,
             color: _textPrimary(isDark),
-          ),
+            weight: FontWeight.w400,
+          ).copyWith(height: 1.6),
         ),
       );
     }

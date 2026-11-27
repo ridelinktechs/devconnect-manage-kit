@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/chrome_palette.dart';
+
 class CodeBlock extends StatelessWidget {
   final String text;
   const CodeBlock({super.key, required this.text});
@@ -22,7 +24,7 @@ class CodeBlock extends StatelessWidget {
       child: SingleChildScrollView(
         child: SelectableText(
           pretty,
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+          style: chromeMono(context, size: 12, color: ChromePalette.of(context).text, weight: FontWeight.w400),
         ),
       ),
     );

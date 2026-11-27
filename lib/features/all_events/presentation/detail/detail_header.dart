@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
@@ -104,10 +104,11 @@ class DetailHeader extends ConsumerWidget {
           ],
           TextComponent(
             time,
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 10,
+            style: chromeMono(
+              context,
+              size: 10,
               color: ColorTokens.mutedText(context),
+              weight: FontWeight.w400,
             ),
           ),
           const Spacer(),

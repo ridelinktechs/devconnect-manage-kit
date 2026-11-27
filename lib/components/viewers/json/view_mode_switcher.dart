@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/chrome_palette.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/theme_provider.dart';
 
@@ -234,13 +234,12 @@ class _SegmentState extends State<_Segment> {
                   const SizedBox(width: 5),
                   Text(
                     widget.label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    style: chromeMono(
+                      context,
+                      size: 11,
                       color: color,
-                      fontFamily: AppConstants.monoFontFamily,
-                      letterSpacing: 0.2,
-                    ),
+                      weight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    ).copyWith(letterSpacing: 0.2),
                   ),
                 ],
               ),

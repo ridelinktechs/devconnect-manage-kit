@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// Neutral rounded pill that displays a single number in a mono font.
 /// Used in the Error Inspector header next to a label like "Errors" or
@@ -25,11 +25,11 @@ class CountPill extends StatelessWidget {
       ),
       child: Text(
         '$count',
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          fontFamily: AppConstants.monoFontFamily,
-          color: isDark ? Colors.grey[400] : Colors.grey[600],
+        style: chromeMono(
+          context,
+          size: 11,
+          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+          weight: FontWeight.w600,
         ),
       ),
     );

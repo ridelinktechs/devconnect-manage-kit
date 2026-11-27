@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../models/log/benchmark_entry.dart';
@@ -87,11 +87,11 @@ class BenchmarkWaterfall extends StatelessWidget {
                 child: seg.fraction > 0.08
                     ? TextComponent(
                         formatDuration(seg.duration),
-                        style: const TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: AppConstants.monoFontFamily,
+                        style: chromeMono(
+                          context,
+                          size: 9,
                           color: Colors.white,
+                          weight: FontWeight.w600,
                         ),
                         overflow: TextOverflow.clip,
                         maxLines: 1,

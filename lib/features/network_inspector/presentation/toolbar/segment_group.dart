@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// 28px-tall rounded pill container that hosts a row of [SegmentChip]s.
 /// Used in the toolbar's source / filter groups.
@@ -69,6 +69,12 @@ class _SegmentChipState extends State<SegmentChip> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final weight = widget.isActive ? FontWeight.w700 : FontWeight.w500;
+    final color = widget.isActive
+        ? widget.color
+        : isDark
+            ? Colors.grey.shade500
+            : Colors.grey.shade600;
     return GestureDetector(
       onTap: widget.onTap,
       child: MouseRegion(
@@ -100,17 +106,10 @@ class _SegmentChipState extends State<SegmentChip> {
           child: Center(
             child: Text(
               widget.label,
-              style: TextStyle(
-                fontFamily: widget.isMono ? AppConstants.monoFontFamily : null,
-                fontSize: 10,
-                fontWeight: widget.isActive ? FontWeight.w700 : FontWeight.w500,
-                color: widget.isActive
-                    ? widget.color
-                    : isDark
-                        ? Colors.grey[500]
-                        : Colors.grey[600],
-                letterSpacing: widget.isMono ? 0.3 : 0,
-              ),
+              style: widget.isMono
+                  ? chromeMono(context, size: 10, color: color, weight: weight)
+                      .copyWith(letterSpacing: 0.3)
+                  : TextStyle(fontSize: 10, fontWeight: weight, color: color),
             ),
           ),
         ),

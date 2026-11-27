@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -102,10 +102,11 @@ class _StateDetailState extends ConsumerState<StateDetail>
               Expanded(
                 child: TextComponent(
                   entry.actionName,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 12,
+                    color: ChromePalette.of(context).text,
+                    weight: FontWeight.w600,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),

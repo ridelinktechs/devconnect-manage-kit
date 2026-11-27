@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/files/screenshot_utils.dart';
@@ -52,10 +52,11 @@ Widget buildLogDetailScreenshot({
                 const SizedBox(width: 10),
                 Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -77,7 +78,7 @@ Widget buildLogDetailScreenshot({
                       color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: Text(entry.tag!, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 10, color: ColorTokens.mutedText(context))),
+                    child: Text(entry.tag!, style: chromeMono(context, size: 10, color: ColorTokens.mutedText(context), weight: FontWeight.w400)),
                   ),
                 ],
               ),
@@ -102,12 +103,12 @@ Widget buildLogDetailScreenshot({
                   ),
                   child: Text(
                     entry.message,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 12,
-                      height: 1.6,
+                    style: chromeMono(
+                      context,
+                      size: 12,
                       color: isDark ? ColorTokens.lightBackground : ColorTokens.darkNeutral,
-                    ),
+                      weight: FontWeight.w400,
+                    ).copyWith(height: 1.6),
                   ),
                 ),
               ],
@@ -153,12 +154,12 @@ Widget buildLogDetailScreenshot({
                     ),
                     child: Text(
                       entry.stackTrace!,
-                      style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
+                      style: chromeMono(
+                        context,
+                        size: 11,
                         color: color.withValues(alpha: 0.9),
-                        height: 1.5,
-                      ),
+                        weight: FontWeight.w400,
+                      ).copyWith(height: 1.5),
                     ),
                   ),
                 ],

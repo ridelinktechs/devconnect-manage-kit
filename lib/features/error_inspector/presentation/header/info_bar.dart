@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../models/log/error_event.dart';
 import '../../provider/error_providers.dart';
@@ -91,15 +91,14 @@ class _Cell extends StatelessWidget {
           const SizedBox(width: 8),
           CountUp(
             value: value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppConstants.monoFontFamily,
-              letterSpacing: -0.3,
+            style: chromeMono(
+              context,
+              size: 14,
               color: value > 0
-                  ? (isDark ? Colors.grey[200] : Colors.grey[800])
-                  : (isDark ? Colors.grey[500] : Colors.grey[600]),
-            ),
+                  ? (isDark ? Colors.grey.shade200 : Colors.grey.shade800)
+                  : (isDark ? Colors.grey.shade500 : Colors.grey.shade600),
+              weight: FontWeight.w600,
+            ).copyWith(letterSpacing: -0.3),
           ),
         ],
       ),
@@ -149,15 +148,14 @@ class _PlatformCountCell extends StatelessWidget {
           const SizedBox(width: 8),
           CountUp(
             value: count,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              fontFamily: AppConstants.monoFontFamily,
-              letterSpacing: -0.3,
+            style: chromeMono(
+              context,
+              size: 14,
               color: count > 0
-                  ? (isDark ? Colors.grey[200] : Colors.grey[800])
-                  : (isDark ? Colors.grey[500] : Colors.grey[600]),
-            ),
+                  ? (isDark ? Colors.grey.shade200 : Colors.grey.shade800)
+                  : (isDark ? Colors.grey.shade500 : Colors.grey.shade600),
+              weight: FontWeight.w600,
+            ).copyWith(letterSpacing: -0.3),
           ),
         ],
       ),

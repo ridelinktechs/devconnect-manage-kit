@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import 'timeline_event.dart';
 
@@ -35,10 +35,11 @@ class EventRow extends StatelessWidget {
             width: 80,
             child: Text(
               time,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 9,
+              style: chromeMono(
+                context,
+                size: 9,
                 color: ColorTokens.mutedText(context),
+                weight: FontWeight.w400,
               ),
             ),
           ),
@@ -72,10 +73,11 @@ class EventRow extends StatelessWidget {
           Expanded(
             child: Text(
               event.title,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: isDark ? ColorTokens.lightBackground : Colors.black87,
+                weight: FontWeight.w400,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -84,10 +86,11 @@ class EventRow extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             event.subtitle,
-            style: TextStyle(
-              fontSize: 9,
+            style: chromeMono(
+              context,
+              size: 9,
               color: ColorTokens.mutedText(context),
-              fontFamily: AppConstants.monoFontFamily,
+              weight: FontWeight.w400,
             ),
           ),
         ],

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
@@ -37,10 +37,11 @@ class CodeBlock extends StatelessWidget {
               Expanded(
                 child: Text(
                   code,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: ColorTokens.secondary,
+                    weight: FontWeight.w400,
                   ),
                 ),
               ),

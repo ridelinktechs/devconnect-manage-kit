@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../../core/theme/chrome_palette.dart';
 import '../../../../../core/utils/ui/toast_utils.dart';
 import '../../../../../models/round/protocol_entry.dart';
 import '../shared/meta_chip.dart';
@@ -94,7 +95,7 @@ class WsDetail extends StatelessWidget {
                         ? entry.closeReason ?? ''
                         : entry.payload,
                   ),
-                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  style: chromeMono(context, size: 12, color: ChromePalette.of(context).text, weight: FontWeight.w400),
                 ),
               ),
             ),

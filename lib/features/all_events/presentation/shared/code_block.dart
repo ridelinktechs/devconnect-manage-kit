@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 
 /// Monospaced block of text in a tinted box — used to render raw JSON keys,
@@ -29,12 +29,12 @@ class CodeBlock extends StatelessWidget {
       ),
       child: TextComponent(
         text,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 12,
+        style: chromeMono(
+          context,
+          size: 12,
           color: isDark ? ColorTokens.lightBackground : Colors.black87,
-          height: 1.6,
-        ),
+          weight: FontWeight.w400,
+        ).copyWith(height: 1.6),
       ),
     );
   }

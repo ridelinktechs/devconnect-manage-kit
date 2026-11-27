@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/chrome_palette.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/utils/collections/lru_cache.dart';
 import '../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -777,11 +777,12 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final style = DefaultTextStyle.of(context).style.merge(
-      const TextStyle(
-        fontFamily: AppConstants.monoFontFamily,
-        fontSize: 12,
-        height: 1.5,
-      ),
+      chromeMono(
+        context,
+        size: 12,
+        color: ChromePalette.of(context).text,
+        weight: FontWeight.w400,
+      ).copyWith(height: 1.5),
     );
     final scaler = MediaQuery.textScalerOf(context);
     if (style != _textStyle || scaler != _textScaler) {
@@ -848,21 +849,22 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                     const SizedBox(width: 6),
                     Text(
                       'JSON',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: AppConstants.monoFontFamily,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      style: chromeMono(
+                        context,
+                        size: 10,
+                        color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                        weight: FontWeight.w600,
                       ),
                     ),
                     if (!_loading) ...[
                       const SizedBox(width: 8),
                       Text(
                         '$lineCount lines',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontFamily: AppConstants.monoFontFamily,
+                        style: chromeMono(
+                          context,
+                          size: 10,
                           color: ColorTokens.mutedText(context),
+                          weight: FontWeight.w400,
                         ),
                       ),
                       const SizedBox(width: 8),

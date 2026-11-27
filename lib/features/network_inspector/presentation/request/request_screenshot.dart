@@ -6,7 +6,7 @@ import 'package:intl/intl.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
@@ -92,10 +92,11 @@ class RequestScreenshot extends StatelessWidget {
                     const Spacer(),
                     TextComponent(
                       time,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontFamily: AppConstants.monoFontFamily,
+                      style: chromeMono(
+                        context,
+                        size: 10,
                         color: ColorTokens.mutedText(context),
+                        weight: FontWeight.w400,
                       ),
                     ),
                   ],
@@ -103,18 +104,17 @@ class RequestScreenshot extends StatelessWidget {
                 const SizedBox(height: 6),
                 TextComponent(
                   _decoded(entry.url),
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
-                    height: 1.35,
-                    color:
-                        (entry.isComplete &&
+                  style: chromeMono(
+                    context,
+                    size: 11,
+                    color: (entry.isComplete &&
                             (entry.statusCode <= 0 || entry.statusCode >= 400))
                         ? ColorTokens.error
                         : isDark
                         ? ColorTokens.lightBackground
                         : ColorTokens.darkNeutral,
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.35),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -214,11 +214,11 @@ class RequestScreenshot extends StatelessWidget {
               if (entry.duration != null) ...[
                 TextComponent(
                   'Duration: ${formatDuration(entry.duration!)}',
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: isDark ? Colors.white : Colors.black87,
+                    weight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -227,19 +227,21 @@ class RequestScreenshot extends StatelessWidget {
               const SizedBox(height: 8),
               TextComponent(
                 'Start: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.startTime))}',
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
+                style: chromeMono(
+                  context,
+                  size: 11,
                   color: ColorTokens.mutedText(context),
+                  weight: FontWeight.w400,
                 ),
               ),
               if (entry.endTime != null)
                 TextComponent(
                   'End: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.endTime!))}',
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
             ],
@@ -267,14 +269,14 @@ class RequestScreenshot extends StatelessWidget {
                 Expanded(
                   child: TextComponent(
                     _decoded(entry.url),
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      height: 1.35,
-                      fontSize: 11,
+                    style: chromeMono(
+                      context,
+                      size: 11,
                       color: isDark
                           ? ColorTokens.lightBackground
                           : ColorTokens.darkNeutral,
-                    ),
+                      weight: FontWeight.w400,
+                    ).copyWith(height: 1.35),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -386,25 +388,26 @@ class RequestScreenshot extends StatelessWidget {
             width: 180,
             child: TextComponent(
               key,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: isDark
                     ? const Color(0xFF9CDCFE)
                     : const Color(0xFF0451A5),
+                weight: FontWeight.w600,
               ),
             ),
           ),
           Expanded(
             child: TextComponent(
               value,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: isDark
                     ? const Color(0xFFCE9178)
                     : const Color(0xFFA31515),
+                weight: FontWeight.w400,
               ),
             ),
           ),
@@ -420,10 +423,11 @@ class RequestScreenshot extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextComponent(
         '$type payload ($bytes bytes) — binary, cannot be inspected.\nIdentify the action via the X-Amz-Target header.',
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 11,
+        style: chromeMono(
+          context,
+          size: 11,
           color: isDark ? Colors.white60 : Colors.black54,
+          weight: FontWeight.w400,
         ),
       ),
     );

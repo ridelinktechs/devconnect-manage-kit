@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -151,13 +151,12 @@ class _TimingViewState extends State<TimingView> {
                     children: [
                       TextComponent(
                         formatDuration(duration),
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                        style: chromeMono(
+                          context,
+                          size: 24,
                           color: durationColor,
-                          height: 1.1,
-                        ),
+                          weight: FontWeight.w700,
+                        ).copyWith(height: 1.1),
                       ),
                       const SizedBox(height: 2),
                       TextComponent(
@@ -331,20 +330,21 @@ class TimingInfoRow extends StatelessWidget {
               children: [
                 TextComponent(
                   value,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: isDark ? Colors.white : Colors.black87,
+                    weight: FontWeight.w600,
                   ),
                 ),
                 if (subtitle != null)
                   TextComponent(
                     subtitle!,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 10,
+                    style: chromeMono(
+                      context,
+                      size: 10,
                       color: ColorTokens.mutedText(context),
+                      weight: FontWeight.w400,
                     ),
                   ),
               ],

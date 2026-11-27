@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
@@ -90,12 +91,12 @@ Widget buildStorageScreenshot({
       ),
       child: SelectableText(
         value?.toString() ?? 'null',
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 12,
-          height: 1.6,
+        style: chromeMono(
+          context,
+          size: 12,
           color: isDark ? const Color(0xFFD4D4D4) : const Color(0xFF1F2328),
-        ),
+          weight: FontWeight.w400,
+        ).copyWith(height: 1.6),
       ),
     );
   }
@@ -135,13 +136,12 @@ Widget buildStorageScreenshot({
               const SizedBox(width: 6),
               TextComponent(
                 opUpper,
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: chromeMono(
+                  context,
+                  size: 11,
                   color: opColor,
-                  letterSpacing: 0.6,
-                ),
+                  weight: FontWeight.w700,
+                ).copyWith(letterSpacing: 0.6),
               ),
             ],
           ),
@@ -160,15 +160,14 @@ Widget buildStorageScreenshot({
           ),
           child: TextComponent(
             entry.storageType.name,
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            style: chromeMono(
+              context,
+              size: 11,
               color: isDark
                   ? const Color(0xFFB0B0B0)
                   : const Color(0xFF4A4A4A),
-              letterSpacing: 0.3,
-            ),
+              weight: FontWeight.w600,
+            ).copyWith(letterSpacing: 0.3),
           ),
         ),
       ],
@@ -184,14 +183,12 @@ Widget buildStorageScreenshot({
     const SizedBox(height: 4),
     SelectableText(
       entry.key,
-      style: TextStyle(
-        fontFamily: AppConstants.monoFontFamily,
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.2,
+      style: chromeMono(
+        context,
+        size: 14,
         color: isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
-        height: 1.4,
-      ),
+        weight: FontWeight.w600,
+      ).copyWith(letterSpacing: -0.2, height: 1.4),
     ),
     const SizedBox(height: 18),
     Container(height: 1, color: divider),
@@ -213,19 +210,18 @@ Widget buildStorageScreenshot({
     final capturedAt = DateFormat('HH:mm:ss.SSS').format(
       DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
     );
-    final monoPrimary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 13,
-      height: 1.5,
-      color:
-          isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
-    );
-    final monoSecondary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 11,
-      height: 1.5,
-      color: isDark ? Colors.grey[500] : Colors.grey[600],
-    );
+    final monoPrimary = chromeMono(
+      context,
+      size: 13,
+      color: isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
+    final monoSecondary = chromeMono(
+      context,
+      size: 11,
+      color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
     final metaLabelStyle = TextStyle(
       fontSize: 10,
       fontWeight: FontWeight.w700,
@@ -233,20 +229,13 @@ Widget buildStorageScreenshot({
       color: isDark ? Colors.grey[500] : Colors.grey[600],
     );
 
-    Widget metaCell(String label, String value, TextStyle valueStyle,
-            {bool monospace = false}) =>
+    Widget metaCell(String label, String value, TextStyle valueStyle) =>
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextComponent(label, style: metaLabelStyle),
             const SizedBox(height: 4),
-            TextComponent(
-              value,
-              style: monospace
-                  ? valueStyle
-                  : valueStyle.copyWith(
-                      fontFamily: AppConstants.monoFontFamily),
-            ),
+            TextComponent(value, style: valueStyle),
           ],
         );
 

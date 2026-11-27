@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -122,15 +122,15 @@ class Toolbar extends ConsumerWidget {
                               formatter: (n) => retentionLimit == null
                                   ? '$n'
                                   : '$n / $retentionLabel',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: AppConstants.monoFontFamily,
+                              style: chromeMono(
+                                context,
+                                size: 11,
                                 color: count > 0
                                     ? ColorTokens.logError
                                     : (isDark
-                                        ? Colors.grey[400]
-                                        : Colors.grey[600]),
+                                        ? Colors.grey.shade400
+                                        : Colors.grey.shade600),
+                                weight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -140,10 +140,11 @@ class Toolbar extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(
                           'Showing $count of ${capped.total}',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontFamily: AppConstants.monoFontFamily,
-                            color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
+                          style: chromeMono(
+                            context,
+                            size: 9,
+                            color: isDark ? Colors.grey.shade600 : ColorTokens.mutedTextLight,
+                            weight: FontWeight.w400,
                           ),
                         ),
                       ],

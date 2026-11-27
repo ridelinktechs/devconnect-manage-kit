@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_constants.dart';
+import '../../core/theme/chrome_palette.dart';
 import '../../core/theme/color_tokens.dart';
 
 /// Count pill + optional "Showing N of M" hint used by per-feature
@@ -64,10 +64,11 @@ class RetentionHint extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             'Showing $count of $total',
-            style: TextStyle(
-              fontSize: 9,
-              fontFamily: AppConstants.monoFontFamily,
-              color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
+            style: chromeMono(
+              context,
+              size: 9,
+              color: isDark ? Colors.grey.shade600 : ColorTokens.mutedTextLight,
+              weight: FontWeight.w400,
             ),
           ),
         ],

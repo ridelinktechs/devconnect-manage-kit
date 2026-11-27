@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
@@ -49,10 +49,11 @@ class StateList extends StatelessWidget {
                 width: 80,
                 child: Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 9,
+                  style: chromeMono(
+                    context,
+                    size: 9,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -75,10 +76,11 @@ class StateList extends StatelessWidget {
               Expanded(
                 child: Text(
                   e.actionName,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: isDark ? Colors.white : Colors.black87,
+                    weight: FontWeight.w400,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

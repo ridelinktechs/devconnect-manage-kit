@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
@@ -80,10 +80,11 @@ class _ErrorDetailState extends State<ErrorDetail> {
           const SizedBox(height: 6),
           TextComponent(
             entry.message,
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 12,
+            style: chromeMono(
+              context,
+              size: 12,
               color: isDark ? Colors.white : Colors.black87,
+              weight: FontWeight.w400,
             ),
           ),
           // Stack trace
@@ -163,12 +164,13 @@ class _DetailRow extends StatelessWidget {
           Expanded(
             child: TextComponent(
               value,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: Theme.of(context).brightness == Brightness.dark
                     ? Colors.white70
                     : Colors.black87,
+                weight: FontWeight.w400,
               ),
             ),
           ),

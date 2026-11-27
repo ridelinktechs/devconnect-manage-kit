@@ -1,3 +1,4 @@
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -756,12 +757,12 @@ class _LeakDetailState extends State<_LeakDetail> {
                 ),
                 child: TextComponent(
                   entry.stackTrace!,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontFamily: 'monospace',
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: isDark ? Colors.white60 : Colors.black54,
-                    height: 1.6,
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.6),
                 ),
               ),
             ),

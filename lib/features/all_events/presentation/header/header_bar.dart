@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers/retention_provider.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
@@ -119,11 +119,11 @@ class Header extends ConsumerWidget {
                         displayLimit == null
                             ? '$count'
                             : '$count / $displayLabel',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: AppConstants.monoFontFamily,
-                          color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        style: chromeMono(
+                          context,
+                          size: 11,
+                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                          weight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -135,10 +135,11 @@ class Header extends ConsumerWidget {
                         // count` is exactly the number of oldest
                         // entries being hidden by the cap.
                         'Showing $count of $untrimmed',
-                        style: TextStyle(
-                          fontSize: 9,
-                          color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
-                          fontFamily: AppConstants.monoFontFamily,
+                        style: chromeMono(
+                          context,
+                          size: 9,
+                          color: isDark ? Colors.grey.shade600 : ColorTokens.mutedTextLight,
+                          weight: FontWeight.w400,
                         ),
                       ),
                     ],

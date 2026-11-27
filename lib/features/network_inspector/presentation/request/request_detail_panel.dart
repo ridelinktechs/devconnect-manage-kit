@@ -10,13 +10,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../mock_server/presentation/shared/rule_templates.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../provider/network_control.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
@@ -238,12 +238,12 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                     const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: SelectableText(
                   _decoded(entry.url),
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: isDark ? Colors.white : Colors.black87,
-                    height: 1.4,
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.4),
                   maxLines: 2,
                 ),
               ),
@@ -286,13 +286,12 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           ),
                           child: Text(
                             entry.via.toUpperCase(),
-                            style: TextStyle(
-                              fontFamily: AppConstants.monoFontFamily,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
+                            style: chromeMono(
+                              context,
+                              size: 9,
                               color: viaColor,
-                            ),
+                              weight: FontWeight.w700,
+                            ).copyWith(letterSpacing: 0.3),
                           ),
                         );
                       }),
@@ -705,12 +704,13 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                                 const SizedBox(height: 2),
                                 TextComponent(
                                   path.split('/').last,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontFamily: AppConstants.monoFontFamily,
+                                  style: chromeMono(
+                                    context,
+                                    size: 11,
                                     color: isDark
-                                        ? Colors.grey[500]
-                                        : Colors.grey[600],
+                                        ? Colors.grey.shade500
+                                        : Colors.grey.shade600,
+                                    weight: FontWeight.w400,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),

@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/log_entry.dart';
@@ -50,10 +50,11 @@ class LogList extends StatelessWidget {
                 width: 80,
                 child: Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 9,
+                  style: chromeMono(
+                    context,
+                    size: 9,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -62,10 +63,11 @@ class LogList extends StatelessWidget {
               if (e.tag != null) ...[
                 Text(
                   e.tag!,
-                  style: TextStyle(
-                    fontSize: 9,
+                  style: chromeMono(
+                    context,
+                    size: 9,
                     color: ColorTokens.mutedText(context),
-                    fontFamily: AppConstants.monoFontFamily,
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -73,14 +75,15 @@ class LogList extends StatelessWidget {
               Expanded(
                 child: Text(
                   e.message,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: e.level == LogLevel.error
                         ? ColorTokens.error
                         : isDark
                         ? Colors.white
                         : Colors.black87,
+                    weight: FontWeight.w400,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

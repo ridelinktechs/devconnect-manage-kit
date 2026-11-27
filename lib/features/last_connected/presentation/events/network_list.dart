@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -51,10 +51,11 @@ class NetworkList extends StatelessWidget {
                 width: 80,
                 child: Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 9,
+                  style: chromeMono(
+                    context,
+                    size: 9,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -81,10 +82,11 @@ class NetworkList extends StatelessWidget {
               Expanded(
                 child: Text(
                   e.url,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: isDark ? Colors.white : Colors.black87,
+                    weight: FontWeight.w400,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -94,15 +96,15 @@ class NetworkList extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   formatDuration(e.duration!),
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 10,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: e.duration! < 200
                         ? ColorTokens.success
                         : e.duration! < 500
                         ? ColorTokens.warning
                         : ColorTokens.error,
-                    fontWeight: FontWeight.w600,
+                    weight: FontWeight.w600,
                   ),
                 ),
               ],

@@ -8,7 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/network/network_url_formatter.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -205,14 +205,14 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                       waitDuration: const Duration(milliseconds: 300),
                       child: TextComponent(
                         formatUrlPretty(entry.url),
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
-                          height: 1.35,
+                        style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark
                               ? ColorTokens.lightBackground
                               : Colors.black87,
-                        ),
+                          weight: FontWeight.w400,
+                        ).copyWith(height: 1.35),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -405,11 +405,11 @@ class TimingBar extends StatelessWidget {
         const SizedBox(width: 8),
         TextComponent(
           formatDuration(duration),
-          style: TextStyle(
-            fontFamily: AppConstants.monoFontFamily,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
+          style: chromeMono(
+            context,
+            size: 11,
             color: barColor,
+            weight: FontWeight.w700,
           ),
         ),
       ],
@@ -459,13 +459,12 @@ class _ViaTag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
+        style: chromeMono(
+          context,
+          size: 9,
           color: color.withValues(alpha: 0.9),
-          letterSpacing: 0.3,
-        ),
+          weight: FontWeight.w700,
+        ).copyWith(letterSpacing: 0.3),
       ),
     );
   }

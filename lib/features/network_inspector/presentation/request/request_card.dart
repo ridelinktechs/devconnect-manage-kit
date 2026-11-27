@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../components/misc/service_tag.dart';
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/network/network_url_formatter.dart';
@@ -216,15 +216,15 @@ class RequestCard extends ConsumerWidget {
                             children: [
                               Text(
                                 titleText,
-                                style: TextStyle(
-                                  fontFamily: AppConstants.monoFontFamily,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
+                                style: chromeMono(
+                                  context,
+                                  size: 12,
                                   color: (entry.isComplete && (entry.statusCode <= 0 || entry.statusCode >= 400))
                                       ? ColorTokens.error
                                       : isDark
                                           ? ColorTokens.lightBackground
                                           : ColorTokens.darkNeutral,
+                                  weight: FontWeight.w500,
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -233,12 +233,12 @@ class RequestCard extends ConsumerWidget {
                                 const SizedBox(height: 4),
                                 Text(
                                   '? $queryHint',
-                                  style: TextStyle(
-                                    fontFamily: AppConstants.monoFontFamily,
-                                    fontSize: 10,
+                                  style: chromeMono(
+                                    context,
+                                    size: 10,
                                     color: ColorTokens.mutedText(context),
-                                    fontStyle: FontStyle.italic,
-                                  ),
+                                    weight: FontWeight.w400,
+                                  ).copyWith(fontStyle: FontStyle.italic),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -264,13 +264,12 @@ class RequestCard extends ConsumerWidget {
                                     ),
                                     child: Text(
                                       sourceLabel,
-                                      style: TextStyle(
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w700,
+                                      style: chromeMono(
+                                        context,
+                                        size: 9,
                                         color: sourceColor,
-                                        letterSpacing: 0.3,
-                                        fontFamily: AppConstants.monoFontFamily,
-                                      ),
+                                        weight: FontWeight.w700,
+                                      ).copyWith(letterSpacing: 0.3),
                                     ),
                                   ),
                                   // Via badge (fetch / xhr path) — same
@@ -291,13 +290,12 @@ class RequestCard extends ConsumerWidget {
                                       ),
                                       child: Text(
                                         viaLabel,
-                                        style: TextStyle(
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.w700,
+                                        style: chromeMono(
+                                          context,
+                                          size: 9,
                                           color: viaColor,
-                                          letterSpacing: 0.3,
-                                          fontFamily: AppConstants.monoFontFamily,
-                                        ),
+                                          weight: FontWeight.w700,
+                                        ).copyWith(letterSpacing: 0.3),
                                       ),
                                     ),
                                   ],
@@ -316,11 +314,11 @@ class RequestCard extends ConsumerWidget {
                                     const SizedBox(width: 4),
                                     Text(
                                       S.of(context).inProgress,
-                                      style: TextStyle(
-                                        fontSize: 9,
+                                      style: chromeMono(
+                                        context,
+                                        size: 9,
                                         color: ColorTokens.warning,
-                                        fontFamily: AppConstants.monoFontFamily,
-                                        fontWeight: FontWeight.w600,
+                                        weight: FontWeight.w600,
                                       ),
                                     ),
                                   ],
@@ -362,21 +360,22 @@ class RequestCard extends ConsumerWidget {
                                 ),
                                 child: Text(
                                   formatDuration(entry.duration!),
-                                  style: TextStyle(
-                                    fontFamily: AppConstants.monoFontFamily,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
+                                  style: chromeMono(
+                                    context,
+                                    size: 11,
                                     color: _durationColor(entry.duration!),
+                                    weight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             const SizedBox(height: 4),
                             Text(
                               time,
-                              style: TextStyle(
-                                fontFamily: AppConstants.monoFontFamily,
-                                fontSize: 10,
-                                color: Colors.grey[600],
+                              style: chromeMono(
+                                context,
+                                size: 10,
+                                color: Colors.grey.shade600,
+                                weight: FontWeight.w400,
                               ),
                             ),
                           ],

@@ -5,7 +5,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/text/text_component.dart';
-import '../../constants/app_constants.dart';
+import '../../theme/chrome_palette.dart';
 import '../../theme/color_tokens.dart';
 
 /// Show a screenshot saved toast with "Reveal in Finder" button.
@@ -130,12 +130,13 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                               const SizedBox(height: 2),
                               TextComponent(
                                 filePath.split('/').last,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontFamily: AppConstants.monoFontFamily,
+                                style: chromeMono(
+                                  context,
+                                  size: 11,
                                   color: isDark
-                                      ? Colors.grey[500]
-                                      : Colors.grey[600],
+                                      ? Colors.grey.shade500
+                                      : Colors.grey.shade600,
+                                  weight: FontWeight.w400,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -512,12 +513,13 @@ class _ToastWidgetState extends State<_ToastWidget>
                                   const SizedBox(height: 2),
                                   Text(
                                     widget.subtitle!,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontFamily: AppConstants.monoFontFamily,
+                                    style: chromeMono(
+                                      context,
+                                      size: 11,
                                       color: isDark
-                                          ? Colors.grey[400]
-                                          : Colors.grey[600],
+                                          ? Colors.grey.shade400
+                                          : Colors.grey.shade600,
+                                      weight: FontWeight.w400,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 2,

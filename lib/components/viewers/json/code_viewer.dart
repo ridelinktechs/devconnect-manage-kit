@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/chrome_palette.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/utils/code/code_generator.dart';
 import '../../../core/utils/code/code_highlighter.dart';
@@ -273,29 +273,31 @@ class _CodePanel extends StatelessWidget {
                 const SizedBox(width: 6),
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    fontFamily: AppConstants.monoFontFamily,
-                    color: isDark ? Colors.grey[300] : Colors.grey[700],
+                  style: chromeMono(
+                    context,
+                    size: 10,
+                    color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                    weight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '· $subtitle',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontFamily: AppConstants.monoFontFamily,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '$lineCount lines',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontFamily: AppConstants.monoFontFamily,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const Spacer(),
@@ -318,11 +320,12 @@ class _CodePanel extends StatelessWidget {
               child: Text.rich(
                 key: textKey,
                 TextSpan(
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
+                  style: chromeMono(
+                    context,
+                    size: 12,
+                    color: ChromePalette.of(context).text,
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.5),
                   children: spans,
                 ),
               ),

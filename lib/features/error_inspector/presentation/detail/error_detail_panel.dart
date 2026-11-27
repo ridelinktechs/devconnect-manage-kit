@@ -6,7 +6,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -156,10 +155,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -330,10 +330,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       const SizedBox(height: 6),
                       TextComponent(
                         entry.message,
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 13,
+                        style: chromeMono(
+                          context,
+                          size: 13,
                           color: isDark ? Colors.white : Colors.black87,
+                          weight: FontWeight.w400,
                         ),
                       ),
                     ],
@@ -427,10 +428,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                             const SizedBox(height: 6),
                             TextComponent(
                               entry.stackTrace!,
-                              style: TextStyle(
-                                fontFamily: AppConstants.monoFontFamily,
-                                fontSize: 11,
+                              style: chromeMono(
+                                context,
+                                size: 11,
                                 color: isDark ? Colors.white70 : Colors.black87,
+                                weight: FontWeight.w400,
                               ),
                             ),
                           ],
@@ -478,10 +480,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                           ),
                           child: TextComponent(
                             entry.metadata.toString(),
-                            style: TextStyle(
-                              fontFamily: AppConstants.monoFontFamily,
-                              fontSize: 11,
+                            style: chromeMono(
+                              context,
+                              size: 11,
                               color: isDark ? Colors.white70 : Colors.black87,
+                              weight: FontWeight.w400,
                             ),
                           ),
                         ),
@@ -558,10 +561,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 const SizedBox(width: 8),
                 TextComponent(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -597,10 +601,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   ),
                   child: TextComponent(
                     entry.message,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 12,
+                    style: chromeMono(
+                      context,
+                      size: 12,
                       color: isDark ? Colors.white : Colors.black87,
+                      weight: FontWeight.w400,
                     ),
                   ),
                 ),
@@ -635,10 +640,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                     ),
                     child: TextComponent(
                       entry.stackTrace!,
-                      style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
+                      style: chromeMono(
+                        context,
+                        size: 11,
                         color: isDark ? Colors.white70 : Colors.black87,
+                        weight: FontWeight.w400,
                       ),
                     ),
                   ),
@@ -720,7 +726,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 const SizedBox(width: 8),
                 PlatformBadge(platform: entry.platform),
                 const SizedBox(width: 8),
-                TextComponent(time, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 11, color: ColorTokens.mutedText(context))),
+                TextComponent(time, style: chromeMono(context, size: 11, color: ColorTokens.mutedText(context), weight: FontWeight.w400)),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -738,10 +744,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
           Padding(
             padding: const EdgeInsets.all(16),
             child: tabIndex == 0
-                ? TextComponent(entry.message, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 12, color: isDark ? Colors.white : Colors.black87))
+                ? TextComponent(entry.message, style: chromeMono(context, size: 12, color: isDark ? Colors.white : Colors.black87, weight: FontWeight.w400))
                 : tabIndex == 1
                     ? (entry.stackTrace != null
-                        ? TextComponent(entry.stackTrace!, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 11, color: isDark ? Colors.white70 : Colors.black87))
+                        ? TextComponent(entry.stackTrace!, style: chromeMono(context, size: 11, color: isDark ? Colors.white70 : Colors.black87, weight: FontWeight.w400))
                         : const TextComponent('No stack trace available'))
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -770,7 +776,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
             child: TextComponent(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
           ),
           Expanded(
-            child: TextComponent(value, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 10, color: isDark ? Colors.white70 : Colors.black87)),
+            child: TextComponent(value, style: chromeMono(context, size: 10, color: isDark ? Colors.white70 : Colors.black87, weight: FontWeight.w400)),
           ),
         ],
       ),

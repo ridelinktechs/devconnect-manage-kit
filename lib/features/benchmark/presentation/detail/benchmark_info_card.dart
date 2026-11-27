@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 
 class BenchmarkInfoCard extends StatelessWidget {
@@ -60,13 +60,12 @@ class BenchmarkInfoRow extends StatelessWidget {
           Expanded(
             child: TextComponent(
               value,
-              style: TextStyle(
-                fontSize: 11,
-                fontFamily: AppConstants.monoFontFamily,
-                fontWeight: FontWeight.w500,
-                color:
-                    valueColor ??
+              style: chromeMono(
+                context,
+                size: 11,
+                color: valueColor ??
                     (isDark ? ColorTokens.lightBackground : Colors.black87),
+                weight: FontWeight.w500,
               ),
             ),
           ),

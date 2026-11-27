@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
@@ -210,22 +210,25 @@ class HeaderTable extends StatelessWidget {
                 SizedBox(
                   width: 170,
                   child: TextComponent(e.key,
-                      style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                      style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark
                               ? const Color(0xFF9CDCFE)
-                              : const Color(0xFF0451A5))),
+                              : const Color(0xFF0451A5),
+                          weight: FontWeight.w600,
+                              )),
                 ),
                 Expanded(
                   child: TextComponent(e.value,
-                      style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
+                      style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark
                               ? const Color(0xFFCE9178)
-                              : const Color(0xFFA31515))),
+                              : const Color(0xFFA31515),
+                          weight: FontWeight.w400,
+                              )),
                 ),
               ],
             ),
@@ -276,12 +279,13 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 11,
+    final valueStyle = chromeMono(
+      context,
+      size: 11,
       color: widget.isDark
           ? const Color(0xFFCE9178)
           : const Color(0xFFA31515),
+      weight: FontWeight.w400,
     );
 
     final bg = widget.isDark ? ColorTokens.darkBackground : Colors.white;
@@ -299,13 +303,13 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
             width: 170,
             child: TextComponent(
               widget.headerKey,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: widget.isDark
                     ? const Color(0xFF9CDCFE)
                     : const Color(0xFF0451A5),
+                weight: FontWeight.w600,
               ),
             ),
           ),

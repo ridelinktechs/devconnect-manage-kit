@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/service_tag.dart';
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -108,12 +108,12 @@ class EventRow extends StatelessWidget {
                 width: 84,
                 child: Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 10,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
-                    letterSpacing: -0.3,
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(letterSpacing: -0.3),
                 ),
               ),
               // Type badge
@@ -162,14 +162,15 @@ class EventRow extends StatelessWidget {
                   waitDuration: const Duration(milliseconds: 300),
                   child: Text(
                     event.title,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 12,
+                    style: chromeMono(
+                      context,
+                      size: 12,
                       color: event.level == 'error'
                           ? ColorTokens.error
                           : isDark
                               ? ColorTokens.lightBackground
                               : ColorTokens.darkNeutral,
+                      weight: FontWeight.w400,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -200,11 +201,11 @@ class EventRow extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       S.of(context).inProgress,
-                      style: TextStyle(
-                        fontSize: 10,
+                      style: chromeMono(
+                        context,
+                        size: 10,
                         color: ColorTokens.warning,
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontWeight: FontWeight.w600,
+                        weight: FontWeight.w600,
                       ),
                     ),
                   ] else ...[
@@ -216,20 +217,22 @@ class EventRow extends StatelessWidget {
                       Text(
                         formatDuration(
                             (event.rawData as NetworkEntry).duration!),
-                        style: TextStyle(
-                          fontSize: 10,
+                        style: chromeMono(
+                          context,
+                          size: 10,
                           color: ColorTokens.mutedText(context),
-                          fontFamily: AppConstants.monoFontFamily,
+                          weight: FontWeight.w400,
                         ),
                       ),
                   ],
                 ] else
                   Text(
                     event.subtitle,
-                    style: TextStyle(
-                      fontSize: 10,
+                    style: chromeMono(
+                      context,
+                      size: 10,
                       color: ColorTokens.mutedText(context),
-                      fontFamily: AppConstants.monoFontFamily,
+                      weight: FontWeight.w400,
                     ),
                   ),
               ],
@@ -370,13 +373,12 @@ class _ViaBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
+        style: chromeMono(
+          context,
+          size: 9,
           color: color,
-          letterSpacing: 0.3,
-        ),
+          weight: FontWeight.w800,
+        ).copyWith(letterSpacing: 0.3),
       ),
     );
   }

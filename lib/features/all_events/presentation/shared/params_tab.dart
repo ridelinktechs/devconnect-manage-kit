@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
@@ -213,14 +213,14 @@ class _ParamRowState extends State<ParamRow> {
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 12,
+    final valueStyle = chromeMono(
+      context,
+      size: 12,
       color: widget.isDark
           ? const Color(0xFFCE9178)
           : const Color(0xFFA31515),
-      height: 1.4,
-    );
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.4);
 
     final single = widget.values.length == 1;
     final autoSplit =
@@ -244,13 +244,13 @@ class _ParamRowState extends State<ParamRow> {
               padding: const EdgeInsets.only(top: 1),
               child: Text(
                 widget.keyName,
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: chromeMono(
+                  context,
+                  size: 11,
                   color: widget.isDark
                       ? const Color(0xFF9CDCFE)
                       : const Color(0xFF0451A5),
+                  weight: FontWeight.w600,
                 ),
               ),
             ),
@@ -348,11 +348,11 @@ class _ChipsList extends StatelessWidget {
                 ),
                 child: Text(
                   '#${i + 1}',
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 9,
                     color: ColorTokens.primary,
+                    weight: FontWeight.w600,
                   ),
                 ),
               ),

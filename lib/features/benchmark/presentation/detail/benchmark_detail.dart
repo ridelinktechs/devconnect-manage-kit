@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -129,13 +129,13 @@ class _BenchmarkDetailState extends State<BenchmarkDetail> {
                     ),
                     child: TextComponent(
                       formatDuration(entry.duration!),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        fontFamily: AppConstants.monoFontFamily,
+                      style: chromeMono(
+                        context,
+                        size: 12,
                         color: benchmarkDurationColor(
                           entry.duration!.toDouble(),
                         ),
+                        weight: FontWeight.w700,
                       ),
                     ),
                   ),

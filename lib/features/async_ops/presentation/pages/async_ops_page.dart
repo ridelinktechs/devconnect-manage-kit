@@ -12,6 +12,7 @@ import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/routes/page_hooks.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -395,11 +396,11 @@ class _AsyncOpRow extends StatelessWidget {
               ),
               child: Text(
                 _typeLabel(),
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
+                style: chromeMono(
+                  context,
+                  size: 9,
                   color: statusColor,
-                  fontFamily: 'monospace',
+                  weight: FontWeight.w700,
                 ),
               ),
             ),
@@ -452,20 +453,21 @@ class _AsyncOpRow extends StatelessWidget {
             if (entry.duration != null)
               Text(
                 '${entry.duration}ms',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontFamily: 'monospace',
+                style: chromeMono(
+                  context,
+                  size: 10,
                   color: statusColor,
-                  fontWeight: FontWeight.w600,
+                  weight: FontWeight.w600,
                 ),
               ),
             const SizedBox(width: 8),
             Text(
               time,
-              style: TextStyle(
-                fontSize: 10,
-                fontFamily: 'monospace',
+              style: chromeMono(
+                context,
+                size: 10,
                 color: ColorTokens.mutedText(context),
+                weight: FontWeight.w400,
               ),
             ),
           ],
@@ -524,10 +526,11 @@ class _AsyncOpDetail extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   time,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontFamily: 'monospace',
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -653,14 +656,14 @@ class _MetaRow extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(
-                fontSize: 11,
-                fontFamily: 'monospace',
-                fontWeight: FontWeight.w500,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: valueColor ??
                     (isDark
                         ? ColorTokens.lightBackground
                         : Colors.black87),
+                weight: FontWeight.w500,
               ),
             ),
           ),
@@ -699,15 +702,15 @@ class _SagaRow extends StatelessWidget {
         children: [
           Text(
             entry.status.name,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'monospace',
+            style: chromeMono(
+              context,
+              size: 10,
               color: entry.status == AsyncOperationStatus.resolve
                   ? const Color(0xFF10B981)
                   : entry.status == AsyncOperationStatus.reject
                       ? const Color(0xFFEF4444)
                       : const Color(0xFFFDAA5E),
+              weight: FontWeight.w600,
             ),
           ),
           const SizedBox(width: 8),
@@ -728,10 +731,11 @@ class _SagaRow extends StatelessWidget {
           ),
           Text(
             t,
-            style: TextStyle(
-              fontSize: 10,
-              fontFamily: 'monospace',
+            style: chromeMono(
+              context,
+              size: 10,
               color: ColorTokens.mutedText(context),
+              weight: FontWeight.w400,
             ),
           ),
         ],

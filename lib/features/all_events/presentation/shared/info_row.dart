@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 
 /// Two-column "label : value" row with the label in a fixed 100px gutter.
@@ -32,10 +32,11 @@ class InfoRow extends StatelessWidget {
           ),
           TextComponent(
             value,
-            style: const TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+            style: chromeMono(
+              context,
+              size: 12,
+              color: ChromePalette.of(context).text,
+              weight: FontWeight.w500,
             ),
           ),
         ],

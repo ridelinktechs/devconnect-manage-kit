@@ -9,6 +9,7 @@ import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
@@ -122,10 +123,11 @@ class EventScreenshot extends StatelessWidget {
                 const Spacer(),
                 TextComponent(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 10,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -144,19 +146,19 @@ class EventScreenshot extends StatelessWidget {
     switch (event.type) {
       case EventType.log:
         if (event.rawData is LogEntry) {
-          return _logScreenshot(event.rawData as LogEntry, isDark);
+          return _logScreenshot(context, event.rawData as LogEntry, isDark);
         }
-        return _fallbackScreenshot(event, isDark);
+        return _fallbackScreenshot(context, event, isDark);
       case EventType.network:
         if (event.rawData is NetworkEntry) {
-          return _networkScreenshot(event.rawData as NetworkEntry, isDark);
+          return _networkScreenshot(context, event.rawData as NetworkEntry, isDark);
         }
-        return _fallbackScreenshot(event, isDark);
+        return _fallbackScreenshot(context, event, isDark);
       case EventType.state:
         if (event.rawData is StateChange) {
-          return _stateScreenshot(event.rawData as StateChange, isDark);
+          return _stateScreenshot(context, event.rawData as StateChange, isDark);
         }
-        return _fallbackScreenshot(event, isDark);
+        return _fallbackScreenshot(context, event, isDark);
       case EventType.storage:
         if (event.rawData is StorageEntry) {
           return _storageScreenshot(
@@ -165,15 +167,15 @@ class EventScreenshot extends StatelessWidget {
             isDark,
           );
         }
-        return _fallbackScreenshot(event, isDark);
+        return _fallbackScreenshot(context, event, isDark);
       case EventType.display:
       case EventType.asyncOp:
       case EventType.error:
-        return _fallbackScreenshot(event, isDark);
+        return _fallbackScreenshot(context, event, isDark);
     }
   }
 
-  Widget _logScreenshot(LogEntry entry, bool isDark) {
+  Widget _logScreenshot(BuildContext context, LogEntry entry, bool isDark) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -210,7 +212,7 @@ class EventScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _networkScreenshot(NetworkEntry entry, bool isDark) {
+  Widget _networkScreenshot(BuildContext context, NetworkEntry entry, bool isDark) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,14 +240,14 @@ class EventScreenshot extends StatelessWidget {
               Expanded(
                 child: TextComponent(
                   formatUrlPretty(entry.url),
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
-                    height: 1.35,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: isDark
                         ? ColorTokens.lightBackground
                         : Colors.black87,
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.35),
                 ),
               ),
             ],
@@ -346,7 +348,7 @@ class EventScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _stateScreenshot(StateChange entry, bool isDark) {
+  Widget _stateScreenshot(BuildContext context, StateChange entry, bool isDark) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,10 +362,11 @@ class EventScreenshot extends StatelessWidget {
               Expanded(
                 child: TextComponent(
                   entry.actionName,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 12,
+                    color: ChromePalette.of(context).text,
+                    weight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -453,7 +456,7 @@ class EventScreenshot extends StatelessWidget {
       listen: false,
     ).read(bodyViewModeProvider);
 
-    final labelColor = isDark ? Colors.grey[500] : Colors.grey[600];
+    final labelColor = isDark ? Colors.grey.shade500 : Colors.grey.shade600;
     final dividerColor = isDark
         ? Colors.white.withValues(alpha: 0.06)
         : Colors.black.withValues(alpha: 0.06);
@@ -524,18 +527,18 @@ class EventScreenshot extends StatelessWidget {
       };
     }
 
-    final monoPrimary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 13,
-      height: 1.5,
+    final monoPrimary = chromeMono(
+      context,
+      size: 13,
       color: isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
-    );
-    final monoSecondary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 11,
-      height: 1.5,
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
+    final monoSecondary = chromeMono(
+      context,
+      size: 11,
       color: labelColor,
-    );
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
     final metaLabelStyle = TextStyle(
       fontSize: 10,
       fontWeight: FontWeight.w700,
@@ -543,24 +546,15 @@ class EventScreenshot extends StatelessWidget {
       color: labelColor,
     );
 
-    Widget metaCell(
-      String label,
-      String value,
-      TextStyle valueStyle, {
-      bool monospace = false,
-    }) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextComponent(label, style: metaLabelStyle),
-        const SizedBox(height: 4),
-        TextComponent(
-          value,
-          style: monospace
-              ? valueStyle.copyWith(fontFamily: AppConstants.monoFontFamily)
-              : valueStyle,
-        ),
-      ],
-    );
+    Widget metaCell(String label, String value, TextStyle valueStyle) =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextComponent(label, style: metaLabelStyle),
+            const SizedBox(height: 4),
+            TextComponent(value, style: valueStyle),
+          ],
+        );
 
     return Container(
       color: isDark ? ColorTokens.darkSurface : ColorTokens.lightSurface,
@@ -607,7 +601,6 @@ class EventScreenshot extends StatelessWidget {
                         'DEVICE',
                         entry.deviceId,
                         monoSecondary,
-                        monospace: true,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -659,7 +652,7 @@ class EventScreenshot extends StatelessWidget {
     );
   }
 
-  Widget _fallbackScreenshot(UnifiedEvent event, bool isDark) {
+  Widget _fallbackScreenshot(BuildContext context, UnifiedEvent event, bool isDark) {
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(

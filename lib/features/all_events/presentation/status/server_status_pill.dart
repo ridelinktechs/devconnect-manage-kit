@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
@@ -137,13 +137,12 @@ class _ServerStatusPillState extends State<ServerStatusPill>
             const SizedBox(width: 4),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 11,
-                fontFamily: AppConstants.monoFontFamily,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: accent.withValues(alpha: 0.92),
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.1,
-              ),
+                weight: FontWeight.w600,
+              ).copyWith(letterSpacing: 0.1),
             ),
             if (widget.deviceCount > 0) ...[
               Container(
@@ -154,11 +153,11 @@ class _ServerStatusPillState extends State<ServerStatusPill>
               ),
               Text(
                 '${widget.deviceCount}',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontFamily: AppConstants.monoFontFamily,
-                  color: isDark ? Colors.grey[300] : Colors.grey[700],
-                  fontWeight: FontWeight.w700,
+                style: chromeMono(
+                  context,
+                  size: 11,
+                  color: isDark ? Colors.grey.shade300 : Colors.grey.shade700,
+                  weight: FontWeight.w700,
                 ),
               ),
               const SizedBox(width: 3),

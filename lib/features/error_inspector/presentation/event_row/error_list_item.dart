@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../models/log/error_event.dart';
 import '../shared/error_tokens.dart' show severityColor;
@@ -86,10 +86,11 @@ class ErrorListItem extends StatelessWidget {
                 children: [
                   Text(
                     entry.message,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontFamily: AppConstants.monoFontFamily,
+                    style: chromeMono(
+                      context,
+                      size: 13,
                       color: isDark ? Colors.white.withValues(alpha: 0.87) : Colors.black87,
+                      weight: FontWeight.w400,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -98,10 +99,11 @@ class ErrorListItem extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       entry.stackTrace!.split('\n').first,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontFamily: AppConstants.monoFontFamily,
+                      style: chromeMono(
+                        context,
+                        size: 11,
                         color: ColorTokens.mutedText(context),
+                        weight: FontWeight.w400,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -116,10 +118,11 @@ class ErrorListItem extends StatelessWidget {
               children: [
                 Text(
                   time,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontFamily: AppConstants.monoFontFamily,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(height: 4),

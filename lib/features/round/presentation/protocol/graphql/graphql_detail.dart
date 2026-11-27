@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../../components/viewers/json_viewer.dart';
+import '../../../../../core/theme/chrome_palette.dart';
 import '../../../../../core/theme/color_tokens.dart';
 import '../../../../../models/round/protocol_entry.dart';
 import '../shared/code_block.dart';
@@ -148,9 +149,11 @@ class _GraphqlDetailState extends State<GraphqlDetail> {
                               padding: const EdgeInsets.only(top: 4),
                               child: Text(
                                 'path: ${err['path']}',
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11,
+                                style: chromeMono(
+                                  context,
+                                  size: 11,
+                                  color: ChromePalette.of(context).text,
+                                  weight: FontWeight.w400,
                                 ),
                               ),
                             ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/disconnected_session.dart';
@@ -71,10 +71,11 @@ class SessionDetailPanel extends StatelessWidget {
                 const Spacer(),
                 Text(
                   '${session.totalEvents} events',
-                  style: TextStyle(
-                    fontSize: 10,
+                  style: chromeMono(
+                    context,
+                    size: 10,
                     color: ColorTokens.mutedText(context),
-                    fontFamily: AppConstants.monoFontFamily,
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 10),
