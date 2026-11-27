@@ -5,8 +5,8 @@ import android.app.Application
 import android.os.Bundle
 import android.os.Looper
 import com.devconnect.DevConnect
+import com.devconnect.core.CrashStore
 import java.lang.Thread.UncaughtExceptionHandler
-import kotlin.system.exitProcess
 
 /**
  * DevConnect Error Monitor Plugin
@@ -85,25 +85,19 @@ object ErrorMonitor {
 
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                val message = throwable.message ?: "Uncaught exception"
-                val stackTrace = throwable.stackTraceToString()
-
-                val deviceInfo = getDeviceInfo()
-
-                sendError(
-                    platform = "android",
-                    severity = "fatal",
-                    message = message,
-                    stackTrace = stackTrace,
-                    source = "uncaught_exception",
-                    metadata = mapOf(
-                        "threadName" to thread.name,
-                        "deviceInfo" to deviceInfo,
-                        "isNativeCrash" to "true"
-                    )
-                )
+                // On disk first: the process dies right after this handler.
+                val record = CrashStore.writeException(thread, throwable)
+                val client = DevConnect.client
+                if (record != null && client != null && client.isConnected) {
+                    val payload = org.json.JSONObject(record.readText())
+                    DevConnect.send("client:crash", payload)
+                    // Sent in time: done. Else the next connection sends the record.
+                    if (client.awaitSent(LIVE_CRASH_SEND_MS)) record.delete()
+                }
+            } catch (_: Throwable) {
+                // Reporting must never stop the app's own handler.
             } finally {
-                // Call previous handler (usually logs to logcat and exits)
+                // Call previous handler (Crashlytics, Sentry, the system one that ends the process)
                 previousHandler?.uncaughtException(thread, throwable)
             }
         }
@@ -182,8 +176,9 @@ object ErrorMonitor {
             stackTrace = stackTrace,
             source = "native.crash",
             metadata = mapOf(
-                "signal" to signal.toString(),
-                "deviceInfo" to getDeviceInfo()
+                "signal" to signal,
+                "deviceInfo" to getDeviceInfo(),
+                "isNativeCrash" to true,
             )
         )
     }
@@ -194,13 +189,13 @@ object ErrorMonitor {
         message: String,
         stackTrace: String? = null,
         source: String,
-        metadata: Map<String, String> = emptyMap()
+        metadata: Map<String, Any> = emptyMap()
     ) {
         // Skip internal DevConnect errors
         if (message.contains("DevConnect") || message.contains("[DC_")) return
 
         try {
-            val payload = mutableMapOf(
+            val payload = mutableMapOf<String, Any?>(
                 "platform" to platform,
                 "severity" to severity,
                 "message" to message,
@@ -212,9 +207,7 @@ object ErrorMonitor {
                 payload["stackTrace"] = stackTrace
             }
 
-            if (metadata.isNotEmpty()) {
-                payload["metadata"] = metadata.entries.joinToString("; ") { "${it.key}=${it.value}" }
-            }
+            if (metadata.isNotEmpty()) payload["metadata"] = metadata
 
             DevConnect.safeSend("client:error", payload)
         } catch (_: Exception) {
@@ -232,6 +225,8 @@ object ErrorMonitor {
             "Android unknown"
         }
     }
+
+    private const val LIVE_CRASH_SEND_MS = 1_500L
 
     fun stop() {
         running = false

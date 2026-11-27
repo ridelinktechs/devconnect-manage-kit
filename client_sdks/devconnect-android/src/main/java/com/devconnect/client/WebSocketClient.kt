@@ -135,6 +135,19 @@ class WebSocketClient(
         }
     }
 
+    /** Waits up to [timeoutMs] for everything queued to go out on the current session; true if it did. */
+    internal fun awaitSent(timeoutMs: Long): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        synchronized(lock) {
+            while (outbox.size > 0 && isConnected) {
+                val left = deadline - System.currentTimeMillis()
+                if (left <= 0) return false
+                lock.wait(left)
+            }
+            return outbox.size == 0
+        }
+    }
+
     fun disconnect() {
         closed = true
         isConnected = false
@@ -424,7 +437,10 @@ class WebSocketClient(
     private fun deliver(s: Session, item: Outbox.Item) {
         val data = if (s.trusted) item.data else Masking.mask(item.data)
         if (data.size > CHUNK_BYTES && "chunk" in s.capabilities) sendChunked(s, data) else writeFrame(s, 0x1, data)
-        synchronized(lock) { outbox.removeFirst(item.seq) }
+        synchronized(lock) {
+            outbox.removeFirst(item.seq)
+            lock.notifyAll()
+        }
     }
 
     /**

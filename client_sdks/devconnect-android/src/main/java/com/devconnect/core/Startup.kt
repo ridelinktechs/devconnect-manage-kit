@@ -89,6 +89,12 @@ internal object Startup {
         // Disconnect old client to prevent orphaned connections
         DevConnect.client?.disconnect()
 
+        // Crash handlers first: a crash from here on is kept and reported.
+        if (context is android.content.Context) CrashStore.init(context)
+        if (autoAnrWatchdog && context is android.content.Context) {
+            com.devconnect.plugins.ErrorMonitor.start(context)
+        }
+
         val client = WebSocketClient(
             host = host,
             port = port,
@@ -103,6 +109,7 @@ internal object Startup {
             // The next launch tries this desktop first, if it still answers with this machineId.
             if (host == null && machineId != null) HostDiscovery.saveHostCache(connectedHost, port, machineId)
             DesktopCommands.announceCommands()
+            CrashStore.sendPending()
         }
         client.onDisconnected = {
             DevConnect.networkLatencyMs = 0
@@ -135,9 +142,6 @@ internal object Startup {
         }
         if (autoBenchmark) {
             com.devconnect.plugins.setupAppBenchmark(context)
-        }
-        if (autoAnrWatchdog && context is android.content.Context) {
-            com.devconnect.plugins.ErrorMonitor.start(context)
         }
         if (autoViewModelDiscovery) {
             com.devconnect.plugins.ViewModelAutoDiscoverer.start(context)

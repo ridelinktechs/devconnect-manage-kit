@@ -1,50 +1,45 @@
 // DevConnect native crash handler.
 //
 // Installs `sigaction` handlers for SIGSEGV, SIGABRT, SIGBUS, SIGILL,
-// SIGFPE, SIGSYS, SIGTRAP. The handler captures raw program
-// counters via `_Unwind_Backtrace()` (<unwind.h> — available on every
-// Android API level, unlike <execinfo.h>'s `backtrace()` which Bionic
-// only exposes from API 33). Only pre-allocated buffers are written,
-// so it is async-signal-safe: no malloc, no locks, no JNI calls.
+// SIGFPE, SIGSYS, SIGTRAP. The handler captures raw program counters via
+// `_Unwind_Backtrace()` (<unwind.h> — available on every Android API
+// level, unlike <execinfo.h>'s `backtrace()` which Bionic only exposes
+// from API 33) and writes them, with a copy of /proc/self/maps, to the
+// file path Kotlin prepared at install time. Only open/read/write/close
+// and stack buffers are used, so it is async-signal-safe: no malloc, no
+// stdio, no locks, no JNI.
 //
-// Symbolication happens later on the Kotlin polling thread inside
-// `nativeTakeCrash()` using `dladdr()` — that thread is not in signal
-// context, so formatting/symbol lookup is safe there.
+// The process is about to die, so nothing in it can send the record: the
+// next launch reads the file (CrashStore.kt), turns each PC into
+// "<library> + offset" with the saved maps, and reports it as
+// `client:crash` once a desktop is connected.
 //
-// After capturing, the handler chains to the handler installed before
-// it, or restores the default disposition and re-raises when there was
-// none, so the process still dies normally (tombstone + system crash
-// dialog) instead of hanging in a crash loop.
-//
-// A Kotlin coroutine polls the buffer via JNI on a normal thread
-// (`NativeCrashHandler.kt`) and forwards captured crashes to
-// `ErrorMonitor.reportNativeCrash(...)`.
+// After writing, the handler chains to the handler installed before it
+// (debuggerd, Crashlytics, Sentry...), or restores the default
+// disposition and re-raises when there was none, so the process still
+// dies normally (tombstone + system crash dialog).
 
 #include <jni.h>
 #include <signal.h>
 #include <unwind.h>
-#include <dlfcn.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <cstdint>
 #include <cstring>
-#include <cstdio>
-#include <cstdlib>
 
 #define DC_NATIVE_STACK_DEPTH 32
 #define DC_NATIVE_SIGNAL_COUNT 7
+#define DC_MAX_MAPS_BYTES (2 * 1024 * 1024)
 
-// Pre-allocated crash record. Volatile + sig_atomic_t = async-signal-safe.
-struct DcCrashRecord {
-    volatile sig_atomic_t pending;       // 1 when a crash was captured
-    volatile sig_atomic_t signal;        // the signal number
-    int frame_count;                     // number of valid PCs
-    void *pcs[DC_NATIVE_STACK_DEPTH];    // raw program counters
-};
-
-static DcCrashRecord g_crash;
 static struct sigaction g_old_actions[DC_NATIVE_SIGNAL_COUNT];
 static const int g_signals[DC_NATIVE_SIGNAL_COUNT] = {
     SIGSEGV, SIGABRT, SIGBUS, SIGILL, SIGFPE, SIGSYS, SIGTRAP
 };
+static bool g_installed = false;
+
+// The record's path, copied at install time: the handler can't touch the JVM.
+static char g_path[1024];
 
 // Re-entry guard. If a second signal fires while the handler is already
 // running (e.g. SIGSEGV inside libunwind), drop the nested event and
@@ -52,7 +47,7 @@ static const int g_signals[DC_NATIVE_SIGNAL_COUNT] = {
 static volatile sig_atomic_t g_in_handler = 0;
 
 struct DcUnwindState {
-    void **pcs;
+    uintptr_t *pcs;
     int count;
     int max;
 };
@@ -63,9 +58,87 @@ static _Unwind_Reason_Code dc_unwind_callback(
     if (s->count >= s->max) {
         return _URC_END_OF_STACK;
     }
-    s->pcs[s->count++] =
-        reinterpret_cast<void *>(_Unwind_GetIP(ctx));
+    s->pcs[s->count++] = static_cast<uintptr_t>(_Unwind_GetIP(ctx));
     return _URC_NO_REASON;
+}
+
+static void dc_write_all(int fd, const char *buf, size_t len) {
+    while (len > 0) {
+        ssize_t written = write(fd, buf, len);
+        if (written < 0 && errno == EINTR) continue;
+        if (written <= 0) return;
+        buf += written;
+        len -= static_cast<size_t>(written);
+    }
+}
+
+static void dc_write_str(int fd, const char *s) {
+    dc_write_all(fd, s, strlen(s));
+}
+
+static void dc_write_hex(int fd, uintptr_t value) {
+    char buf[2 + sizeof(uintptr_t) * 2];
+    int i = sizeof(buf);
+    do {
+        buf[--i] = "0123456789abcdef"[value & 0xF];
+        value >>= 4;
+    } while (value != 0 && i > 2);
+    buf[--i] = 'x';
+    buf[--i] = '0';
+    dc_write_all(fd, buf + i, sizeof(buf) - i);
+}
+
+static void dc_write_dec(int fd, long value) {
+    char buf[24];
+    int i = sizeof(buf);
+    bool negative = value < 0;
+    unsigned long v = negative ? -static_cast<unsigned long>(value) : static_cast<unsigned long>(value);
+    do {
+        buf[--i] = static_cast<char>('0' + v % 10);
+        v /= 10;
+    } while (v != 0);
+    if (negative) buf[--i] = '-';
+    dc_write_all(fd, buf + i, sizeof(buf) - i);
+}
+
+// `signal=`, `code=`, `addr=`, one `pc=` per frame, then `maps` and the
+// process's memory map, so the next launch can place each PC.
+static void dc_write_record(int sig, siginfo_t *info, const uintptr_t *pcs, int frames) {
+    if (g_path[0] == '\0') return;
+    int fd = open(g_path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (fd < 0) return;
+    dc_write_str(fd, "signal=");
+    dc_write_dec(fd, sig);
+    dc_write_str(fd, "\n");
+    if (info != nullptr) {
+        dc_write_str(fd, "code=");
+        dc_write_dec(fd, info->si_code);
+        dc_write_str(fd, "\naddr=");
+        dc_write_hex(fd, reinterpret_cast<uintptr_t>(info->si_addr));
+        dc_write_str(fd, "\n");
+    }
+    for (int i = 0; i < frames; i++) {
+        dc_write_str(fd, "pc=");
+        dc_write_hex(fd, pcs[i]);
+        dc_write_str(fd, "\n");
+    }
+    dc_write_str(fd, "maps\n");
+    int maps = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
+    if (maps >= 0) {
+        char chunk[1024]; // small: the handler may be on the 16 KB alternate stack
+        size_t total = 0;
+        ssize_t n;
+        while (total < DC_MAX_MAPS_BYTES && (n = read(maps, chunk, sizeof(chunk))) != 0) {
+            if (n < 0) {
+                if (errno == EINTR) continue;
+                break;
+            }
+            dc_write_all(fd, chunk, static_cast<size_t>(n));
+            total += static_cast<size_t>(n);
+        }
+        close(maps);
+    }
+    close(fd);
 }
 
 // Hands the signal to what was installed before us (debuggerd, Crashlytics, Sentry...).
@@ -100,127 +173,50 @@ static void dc_crash_handler(int sig, siginfo_t *info, void *ucontext) {
         return;
     }
     g_in_handler = 1;
+    int saved_errno = errno;
 
-    g_crash.signal = sig;
-
-    // Collect raw PCs only — `_Unwind_Backtrace` walks the DWARF/EHABI
-    // unwind tables without allocating, so it is safe from signal
-    // context. Symbolication is deferred to `nativeTakeCrash`.
-    DcUnwindState state{g_crash.pcs, 0, DC_NATIVE_STACK_DEPTH};
+    // `_Unwind_Backtrace` walks the DWARF/EHABI unwind tables without
+    // allocating, so it is usable from signal context.
+    uintptr_t pcs[DC_NATIVE_STACK_DEPTH];
+    DcUnwindState state{pcs, 0, DC_NATIVE_STACK_DEPTH};
     _Unwind_Backtrace(dc_unwind_callback, &state);
-    g_crash.frame_count = state.count;
-    g_crash.pending = 1;
+    dc_write_record(sig, info, pcs, state.count);
 
+    errno = saved_errno;
     dc_chain_old_action(sig, info, ucontext);
-}
-
-// Format one PC as "<lib> (<symbol>+<off>) [pc 0x...]" or a bare hex
-// fallback when dladdr can't resolve it. Runs on the polling thread —
-// NOT in signal context — so snprintf/dladdr are fine here.
-static void dc_format_pc(void *pc, char *out, size_t outSize) {
-    Dl_info info{};
-    if (dladdr(pc, &info) && info.dli_fname) {
-        const char *sym = info.dli_sname ? info.dli_sname : "?";
-        long off = info.dli_saddr
-            ? static_cast<long>(
-                  reinterpret_cast<char *>(pc) -
-                  reinterpret_cast<char *>(info.dli_saddr))
-            : 0L;
-        snprintf(out, outSize, "%s (%s+%ld) [pc %p]",
-                 info.dli_fname, sym, off, pc);
-    } else {
-        snprintf(out, outSize, "pc %p", pc);
-    }
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_devconnect_plugins_NativeCrashHandler_nativeInstall(
-        JNIEnv * /*env*/, jclass /*clazz*/) {
+        JNIEnv *env, jclass /*clazz*/, jstring path) {
+    const char *chars = env->GetStringUTFChars(path, nullptr);
+    if (chars == nullptr) return;
+    strncpy(g_path, chars, sizeof(g_path) - 1);
+    g_path[sizeof(g_path) - 1] = '\0';
+    env->ReleaseStringUTFChars(path, chars);
+    if (g_installed) return;
+
     struct sigaction sa;
     memset(&sa, 0, sizeof(sa));
     sa.sa_sigaction = dc_crash_handler;
-    // SA_NODEFER lets the handler run for nested signals (e.g. SIGABRT
-    // raised inside libunwind). The re-entry guard in dc_crash_handler
-    // drops the nested event so we still only emit one crash record.
-    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
+    // SA_ONSTACK: a stack overflow still gets a stack to run on (bionic
+    // gives every thread an alternate one). SA_NODEFER lets the handler
+    // run for nested signals; the re-entry guard drops their records.
+    sa.sa_flags = SA_SIGINFO | SA_ONSTACK | SA_NODEFER;
     sigemptyset(&sa.sa_mask);
 
     for (int i = 0; i < DC_NATIVE_SIGNAL_COUNT; i++) {
         sigaction(g_signals[i], &sa, &g_old_actions[i]);
     }
+    g_installed = true;
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_devconnect_plugins_NativeCrashHandler_nativeUninstall(
         JNIEnv * /*env*/, jclass /*clazz*/) {
+    if (!g_installed) return;
     for (int i = 0; i < DC_NATIVE_SIGNAL_COUNT; i++) {
         sigaction(g_signals[i], &g_old_actions[i], nullptr);
     }
-}
-
-extern "C" JNIEXPORT jboolean JNICALL
-Java_com_devconnect_plugins_NativeCrashHandler_nativeTakeCrash(
-        JNIEnv *env,
-        jclass /*clazz*/,
-        jintArray signalBuf,
-        jobjectArray stackBuf) {
-    if (!g_crash.pending) {
-        return JNI_FALSE;
-    }
-
-    int n = g_crash.frame_count;
-    if (n > DC_NATIVE_STACK_DEPTH) n = DC_NATIVE_STACK_DEPTH;
-
-    // Symbolicate + fill the JVM-allocated String[]. We are on the
-    // Kotlin polling thread here, NOT in signal context, so dladdr and
-    // snprintf are safe.
-    for (int i = 0; i < n; i++) {
-        char line[256];
-        dc_format_pc(g_crash.pcs[i], line, sizeof(line));
-        jstring s = env->NewStringUTF(line);
-        env->SetObjectArrayElement(stackBuf, i, s);
-        // Delete the local ref so we don't leak slots — JNI local
-        // refs are per-frame and the default capacity is 16.
-        env->DeleteLocalRef(s);
-    }
-    // Null out unused slots so the Kotlin side can `filterNotNull`.
-    for (int i = n; i < DC_NATIVE_STACK_DEPTH; i++) {
-        env->SetObjectArrayElement(stackBuf, i, nullptr);
-    }
-
-    jint *sig = env->GetIntArrayElements(signalBuf, nullptr);
-    if (sig) {
-        sig[0] = static_cast<jint>(g_crash.signal);
-        env->ReleaseIntArrayElements(signalBuf, sig, 0);
-    }
-
-    // Clear so we don't re-report on the next poll.
-    g_crash.pending = 0;
-    g_crash.frame_count = 0;
-
-    return JNI_TRUE;
-}
-
-extern "C" JNIEXPORT jint JNICALL
-JNI_OnLoad(JavaVM *vm, void * /*reserved*/) {
-    JNIEnv *env;
-    if (vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        return -1;
-    }
-
-    // Install handlers at library load time. The Kotlin wrapper still
-    // gates *reporting* on `enabled`, but the handlers always run so
-    // the safety net is in place even if reporting is off. To turn the
-    // handlers off entirely, set `autoNativeCrashHandler = false`
-    // (which calls `nativeUninstall()` from the Kotlin side).
-    struct sigaction sa;
-    memset(&sa, 0, sizeof(sa));
-    sa.sa_sigaction = dc_crash_handler;
-    sa.sa_flags = SA_SIGINFO | SA_NODEFER;
-    sigemptyset(&sa.sa_mask);
-
-    for (int i = 0; i < DC_NATIVE_SIGNAL_COUNT; i++) {
-        sigaction(g_signals[i], &sa, &g_old_actions[i]);
-    }
-    return JNI_VERSION_1_6;
+    g_installed = false;
 }
