@@ -1,23 +1,62 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/preferences/app_preferences.dart';
 import '../../../models/device_info.dart';
 import '../../../models/disconnected_session.dart';
+import '../../../models/log/log_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../benchmark/provider/benchmark_providers.dart';
 import '../../console/provider/console_providers.dart';
+import '../../display/provider/display_providers.dart';
+import '../../error_inspector/provider/error_providers.dart';
 import '../../network_inspector/provider/network_providers.dart';
+import '../../performance/provider/performance_providers.dart';
+import '../../round/provider/round_providers.dart';
 import '../../state_inspector/provider/state_providers.dart';
 import '../../storage_viewer/provider/storage_providers.dart';
+import 'history_store.dart';
 
-/// Timeout before considering a device permanently disconnected.
-/// If device reconnects within this window, it's treated as a reload.
+/// A device back within this long after leaving reloaded; one that stays
+/// away longer has its session saved to History.
 const _disconnectTimeout = Duration(seconds: 15);
+
+/// History keeps at most this many sessions and bytes on disk, dropping
+/// the oldest first.
+const historyMaxSessions = 50;
+const historyMaxBytes = 200 * 1024 * 1024;
+
+/// What an app's live data shows where it reloaded, when it's kept.
+const reloadMarkerMessage = '── App reloaded ──';
+
+/// "Clear data when an app reloads" (Settings → Display & data). Off: the
+/// app's data stays, with a [reloadMarkerMessage] log where it reloaded.
+/// On: the data moves to History first.
+final clearOnReloadProvider = NotifierProvider<ClearOnReloadNotifier, bool>(
+  ClearOnReloadNotifier.new,
+);
+
+class ClearOnReloadNotifier extends Notifier<bool> {
+  static const _key = 'clearOnReload';
+
+  @override
+  bool build() => AppPreferences().get<bool>(_key) ?? false;
+
+  void set(bool value) {
+    state = value;
+    AppPreferences().set(_key, value);
+  }
+}
 
 final lastConnectedProvider =
     NotifierProvider<LastConnectedNotifier, List<DisconnectedSession>>(
         LastConnectedNotifier.new);
 
+/// History, oldest first: sessions of devices that left or reloaded, and
+/// imported ones. Saved by [historyStoreProvider]; only the user removes
+/// them. Also applies [clearOnReloadProvider] when an app comes back.
 class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
   final Map<String, Timer> _pendingTimers = {};
   final Map<String, DeviceInfo> _pendingDevices = {};
@@ -26,11 +65,20 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
   /// connected list may already have dropped the device.
   final Map<String, DeviceInfo> _seen = {};
 
+  /// Sizes of the saved files, by session id.
+  final _sizes = <String, int>{};
+
+  /// Counts [clearAll]s, so a load that started before one is dropped.
+  int _clears = 0;
+
+  late HistoryStore _store;
+
   @override
   List<DisconnectedSession> build() {
     for (final d in ref.read(connectedDevicesProvider)) {
       _seen[d.deviceId] = d;
     }
+    _store = ref.watch(historyStoreProvider);
     final handler = ref.watch(wsMessageHandlerProvider);
     final connectSub = handler.onDeviceConnected.listen(_onDeviceConnected);
     final disconnectSub =
@@ -43,31 +91,51 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
       }
       _pendingTimers.clear();
     });
+    _load();
     return [];
   }
 
-  void _onDeviceConnected(DeviceInfo device) {
-    _seen[device.deviceId] = device;
-    // Device reconnected within timeout window → cancel pending save (it's a reload)
-    final timer = _pendingTimers.remove(device.deviceId);
-    if (timer != null) {
-      timer.cancel();
-      _pendingDevices.remove(device.deviceId);
+  Future<void> _load() async {
+    final clears = _clears;
+    final List<(DisconnectedSession, int)> saved;
+    try {
+      saved = await _store.load();
+    } catch (e) {
+      developer.log('History could not load', name: 'DevConnect', error: e);
+      return;
     }
+    if (!ref.mounted || clears != _clears || saved.isEmpty) return;
+    for (final (session, size) in saved) {
+      _sizes[session.id] = size;
+    }
+    state = [for (final (session, _) in saved) session, ...state]
+      ..sort((a, b) => a.savedAt.compareTo(b.savedAt));
+    _cap();
+  }
 
-    // Remove from saved sessions if same deviceId reconnects
-    // OR same clientIp reconnects (cross-platform: exit Flutter → back to RN)
-    state = state.where((s) {
-      if (s.deviceInfo.deviceId == device.deviceId) {
-        return false;
-      }
-      if (device.clientIp != null &&
-          s.clientIp != null &&
-          s.clientIp == device.clientIp) {
-        return false;
-      }
-      return true;
-    }).toList();
+  void _onDeviceConnected(DeviceInfo device) {
+    final id = device.deviceId;
+    _pendingTimers.remove(id)?.cancel();
+    // Still connected (its socket was replaced) or back within the timeout.
+    final reloaded = _seen[id] ?? _pendingDevices.remove(id);
+    _seen[id] = device;
+    final current = snapshot(reloaded ?? device, origin: SessionOrigin.reload);
+    if (current.totalEvents == 0) return;
+    if (ref.read(clearOnReloadProvider)) {
+      // One that stayed away comes back to data History already has.
+      if (reloaded != null) add(current);
+      _clearDevice(id);
+    } else {
+      final now = DateTime.now();
+      ref.read(consoleEntriesProvider.notifier).addDesktopLog(LogEntry(
+        id: 'reload-$id-${now.microsecondsSinceEpoch}',
+        deviceId: id,
+        level: LogLevel.info,
+        message: reloadMarkerMessage,
+        timestamp: now.millisecondsSinceEpoch,
+        tag: 'devconnect',
+      ));
+    }
   }
 
   void _onDeviceDisconnected(String deviceId) {
@@ -77,58 +145,122 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
             .where((d) => d.deviceId == deviceId)
             .firstOrNull;
     if (device == null) return;
-
+    final leftAt = DateTime.now();
     _pendingDevices[deviceId] = device;
-
-    // Start timer — if device doesn't reconnect within timeout, save session
     _pendingTimers[deviceId]?.cancel();
     _pendingTimers[deviceId] = Timer(_disconnectTimeout, () {
-      _saveSession(deviceId);
       _pendingTimers.remove(deviceId);
       _pendingDevices.remove(deviceId);
+      final session = snapshot(device, savedAt: leftAt);
+      if (session.totalEvents > 0) add(session);
     });
   }
 
-  void _saveSession(String deviceId) {
-    final device = _pendingDevices[deviceId];
-    if (device == null) return;
+  void _clearDevice(String deviceId) {
+    ref.read(consoleEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(networkEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(stateChangesProvider.notifier).clearDevice(deviceId);
+    ref.read(storageEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(errorEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(displayEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(asyncOperationEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(benchmarkEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(performanceEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(memoryLeakEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(stateRoundEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(graphqlEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(websocketEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(grpcEntriesProvider.notifier).clearDevice(deviceId);
+    ref.read(mockAuditEntriesProvider.notifier).clearDevice(deviceId);
+  }
 
-    // Snapshot all events for this device
-    final logs = ref.read(consoleEntriesProvider);
-    final network = ref.read(networkEntriesProvider);
-    final stateChanges = ref.read(stateChangesProvider);
-    final storage = ref.read(storageEntriesProvider);
-
-    final session = DisconnectedSession(
+  /// [device]'s events in every list, as a session saved at [savedAt]
+  /// (now by default).
+  DisconnectedSession snapshot(
+    DeviceInfo device, {
+    SessionOrigin origin = SessionOrigin.disconnect,
+    DateTime? savedAt,
+  }) {
+    // Every entry type has a deviceId, but they share no type.
+    List<T> of<T>(List<T> all) => [
+      for (final e in all)
+        if ((e as dynamic).deviceId == device.deviceId) e,
+    ];
+    return DisconnectedSession(
+      origin: origin,
       deviceInfo: device,
-      disconnectedAt: DateTime.now(),
-      logs: logs.where((e) => e.deviceId == deviceId).toList(),
-      networkEntries: network.where((e) => e.deviceId == deviceId).toList(),
-      stateChanges:
-          stateChanges.where((e) => e.deviceId == deviceId).toList(),
-      storageEntries:
-          storage.where((e) => e.deviceId == deviceId).toList(),
-      clientIp: device.clientIp,
+      savedAt: savedAt ?? DateTime.now(),
+      logs: of(ref.read(consoleEntriesProvider)),
+      networkEntries: of(ref.read(networkEntriesProvider)),
+      stateChanges: of(ref.read(stateChangesProvider)),
+      storageEntries: of(ref.read(storageEntriesProvider)),
+      errors: of(ref.read(errorEntriesProvider)),
+      display: of(ref.read(displayEntriesProvider)),
+      asyncOps: of(ref.read(asyncOperationEntriesProvider)),
+      benchmarks: of(ref.read(benchmarkEntriesProvider)),
+      performance: of(ref.read(performanceEntriesProvider)),
+      leaks: of(ref.read(memoryLeakEntriesProvider)),
+      graphql: of(ref.read(graphqlEntriesProvider)),
+      websocket: of(ref.read(websocketEntriesProvider)),
+      grpc: of(ref.read(grpcEntriesProvider)),
+      mockAudit: of(ref.read(mockAuditEntriesProvider)),
     );
+  }
 
-    // Only save if there was actual data
-    if (session.totalEvents > 0) {
-      state = [...state, session];
+  /// Adds [session] to History and saves it.
+  void add(DisconnectedSession session) {
+    state = [...state, session];
+    _cap();
+    _save(session);
+  }
+
+  Future<void> _save(DisconnectedSession session) async {
+    try {
+      final size = await _store.save(session);
+      if (size == null || !ref.mounted) return;
+      if (state.any((s) => s.id == session.id)) {
+        _sizes[session.id] = size;
+        _cap();
+      } else {
+        // Removed while it was being written.
+        await _store.delete(session.id);
+      }
+    } catch (e) {
+      developer.log(
+        'History could not save session ${session.id}',
+        name: 'DevConnect',
+        error: e,
+      );
+    }
+  }
+
+  /// Drops the oldest sessions past [historyMaxSessions] or
+  /// [historyMaxBytes].
+  void _cap() {
+    var bytes = state.fold(0, (sum, s) => sum + (_sizes[s.id] ?? 0));
+    var count = state.length;
+    final drop = <String>{};
+    for (final s in state) {
+      if (count <= historyMaxSessions && bytes <= historyMaxBytes) break;
+      drop.add(s.id);
+      count--;
+      bytes -= _sizes[s.id] ?? 0;
+    }
+    if (drop.isNotEmpty) _removeAll(drop);
+  }
+
+  void _removeAll(Set<String> ids) {
+    state = state.where((s) => !ids.contains(s.id)).toList();
+    for (final id in ids) {
+      _sizes.remove(id);
+      _store.delete(id);
     }
   }
 
   void clearAll() {
-    for (final timer in _pendingTimers.values) {
-      timer.cancel();
-    }
-    _pendingTimers.clear();
-    _pendingDevices.clear();
-    state = [];
+    _clears++;
+    _removeAll({for (final s in state) s.id});
   }
 
-  void removeSession(String deviceId) {
-    state = state
-        .where((s) => s.deviceInfo.deviceId != deviceId)
-        .toList();
-  }
+  void removeSession(String id) => _removeAll({id});
 }

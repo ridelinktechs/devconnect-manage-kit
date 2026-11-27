@@ -49,20 +49,23 @@ class EventRow extends StatelessWidget {
               color: event.color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(3),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(event.icon, size: 9, color: event.color),
-                const SizedBox(width: 3),
-                Text(
-                  event.type,
-                  style: TextStyle(
-                    fontSize: 8,
-                    fontWeight: FontWeight.w800,
-                    color: event.color,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(event.icon, size: 9, color: event.color),
+                  const SizedBox(width: 3),
+                  Text(
+                    event.type,
+                    style: TextStyle(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w800,
+                      color: event.color,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 8),

@@ -22,6 +22,7 @@ class SessionDetailPanel extends StatelessWidget {
   final ScrollController networkScrollController;
   final ScrollController stateScrollController;
   final ScrollController storageScrollController;
+  final ScrollController performanceScrollController;
 
   const SessionDetailPanel({
     super.key,
@@ -34,6 +35,7 @@ class SessionDetailPanel extends StatelessWidget {
     required this.networkScrollController,
     required this.stateScrollController,
     required this.storageScrollController,
+    required this.performanceScrollController,
   });
 
   @override
@@ -108,7 +110,7 @@ class SessionDetailPanel extends StatelessWidget {
                   0,
                   selectedTab,
                   onTabChanged,
-                  session.totalEvents,
+                  session.totalEvents - session.performance.length,
                 ),
                 TabButton(
                   'Logs',
@@ -138,6 +140,14 @@ class SessionDetailPanel extends StatelessWidget {
                   onTabChanged,
                   session.storageEntries.length,
                 ),
+                if (session.performance.isNotEmpty)
+                  TabButton(
+                    'Perf',
+                    5,
+                    selectedTab,
+                    onTabChanged,
+                    session.performance.length,
+                  ),
               ],
             ),
           ),
@@ -167,6 +177,12 @@ class SessionDetailPanel extends StatelessWidget {
         return StorageList(
           entries: session.storageEntries,
           controller: storageScrollController,
+        );
+      case 5:
+        return AllEventsList(
+          session: session,
+          performance: true,
+          controller: performanceScrollController,
         );
       default:
         return AllEventsList(
