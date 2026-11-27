@@ -38,7 +38,7 @@ class DevConnectMMKV private constructor(
                     wrapped.encode(
                         key,
                         if (value is Collection<*> || value is Map<*, *>) {
-                            org.json.JSONObject.wrap(value).toString()
+                            com.devconnect.core.jsonValue(value).toString()
                         } else value,
                     )
                 }

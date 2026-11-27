@@ -1,6 +1,7 @@
 package com.devconnect.reporters
 
 import com.devconnect.DevConnect
+import com.devconnect.core.jsonValue
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -195,30 +196,7 @@ class RoomReporter {
         }
     }
 
-    private fun toJsonValue(value: Any?): Any {
-        return when (value) {
-            null -> JSONObject.NULL
-            is String, is Number, is Boolean -> value
-            is Map<*, *> -> JSONObject(value)
-            is List<*> -> JSONArray(value)
-            else -> {
-                // Try to convert to map via reflection (for data classes)
-                try {
-                    val fields = value.javaClass.declaredFields
-                    val map = mutableMapOf<String, Any?>()
-                    for (field in fields) {
-                        try {
-                            field.isAccessible = true
-                            map[field.name] = field.get(value)
-                        } catch (_: Exception) {}
-                    }
-                    if (map.isNotEmpty()) JSONObject(map as Map<*, *>) else value.toString()
-                } catch (_: Exception) {
-                    value.toString()
-                }
-            }
-        }
-    }
+    private fun toJsonValue(value: Any?): Any = jsonValue(value)
 
     private fun extractTableName(query: String): String? {
         val normalized = query.trim().uppercase()

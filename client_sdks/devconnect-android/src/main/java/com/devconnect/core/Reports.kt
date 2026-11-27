@@ -15,7 +15,7 @@ internal object Reports {
             put("metricType", metricType)
             put("value", value)
             label?.let { put("label", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -35,7 +35,7 @@ internal object Reports {
             detail?.let { put("detail", it) }
             retainedSizeBytes?.let { put("retainedSizeBytes", it) }
             stackTrace?.let { put("stackTrace", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -135,7 +135,7 @@ internal object Reports {
     fun sendStateSnapshot(stateManager: String, state: Map<String, Any>) {
         DevConnect.send("client:state:snapshot", buildPayload {
             put("stateManager", stateManager)
-            put("state", JSONObject(state))
+            put("state", jsonValue(state))
         })
     }
 
@@ -151,7 +151,7 @@ internal object Reports {
             value?.let { put("value", jsonValue(it)) }
             preview?.let { put("preview", it) }
             image?.let { put("image", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -173,7 +173,7 @@ internal object Reports {
             sagaName?.let { put("sagaName", it) }
             error?.let { put("error", it) }
             result?.let { put("result", jsonValue(it)) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 }

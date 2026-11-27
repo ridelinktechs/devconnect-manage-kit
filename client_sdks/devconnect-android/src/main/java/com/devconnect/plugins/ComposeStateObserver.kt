@@ -8,23 +8,26 @@ import java.util.Collections
 import java.util.Optional
 import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Observes Compose `MutableState<T>` writes via the public `Snapshot`
- * API and emits `client:state_change` events on each write.
+ * Observes Compose `MutableState<T>` writes via the public
+ * `Snapshot.registerApplyObserver` API (stable since Compose 1.0) and
+ * reports them as `client:state:change` events.
  *
- * Spec: "Hook `androidx.compose.runtime.snapshots.Snapshot.registerApplyObserver`
- * (a public, stable API since Compose 1.0). Every state write goes through
- * the apply observer — we filter for `MutableState` instances referenced
- * by the apply block and emit a state-change event with the value's
- * `toString()`."
+ * Opt-in: call `DevConnect.startComposeStateObserver(context)`. The apply
+ * observer only notes which states changed; at most every 250 ms a
+ * background thread reads each one's latest value and reports it if it
+ * changed, so an infinite animation costs a few events a second, not one
+ * per frame, and nothing is serialized on the main thread.
  *
- * Trade-offs vs the spec's "ideal" Compose instrumentation:
- *  - We don't get a label per state. We label by `runtimeType` of the
- *    captured state instance (e.g. `MutableState<String>`).
+ * Trade-offs vs ideal Compose instrumentation:
+ *  - No variable names: a state is labelled by its value's type and its
+ *    identity (`Compose::String@1a2b3c`).
  *  - We do NOT walk the slot table — that requires private APIs.
- *  - State values larger than 4 KB are truncated per spec.
+ *  - State values larger than 4 KB are truncated.
  *
  * Lifecycle: [start] is idempotent and installs an apply observer.
  * [stop] unregisters it.
@@ -39,6 +42,17 @@ object ComposeStateObserver {
      * when the value actually changes (not on every apply tick).
      */
     private val lastValues: MutableMap<Any, String> = Collections.synchronizedMap(WeakHashMap())
+
+    /** States written since the last flush; weak, so a state the app drops isn't kept. */
+    private val dirty: MutableMap<Any, Boolean> = Collections.synchronizedMap(WeakHashMap())
+
+    /** Each state's label, fixed the first time it's reported. */
+    private val labels: MutableMap<Any, String> = Collections.synchronizedMap(WeakHashMap())
+
+    private val flushScheduled = AtomicBoolean(false)
+    private val flusher by lazy {
+        Executors.newSingleThreadScheduledExecutor { Thread(it, "DevConnect-compose-state").apply { isDaemon = true } }
+    }
 
     /**
      * Cache of resolved `getValue()` [Method] per state class. `cls.methods`
@@ -61,46 +75,59 @@ object ComposeStateObserver {
      */
     private const val MAX_VALUE_BYTES = 4096
     private const val MAX_DESCRIBED_ITEMS = 100
+    private const val COALESCE_MS = 250L
 
     fun isRunning(): Boolean = running.get()
 
     fun start(@Suppress("UNUSED_PARAMETER") context: Any? = null) {
         if (!DevConnect.isActive || !running.compareAndSet(false, true)) return
         try {
-            val handle = Snapshot.registerApplyObserver { changedStates, _ ->
+            observerHandle = Snapshot.registerApplyObserver { changedStates, _ ->
+                // On the thread that applied the snapshot, usually the main one: just note the states.
                 try {
-                    val iter = changedStates.iterator()
-                    while (iter.hasNext()) {
-                        val state = iter.next()
-                        try {
-                            val raw = safeStringify(state)
-                            if (raw == null) continue
-                            val truncated = raw.take(MAX_VALUE_BYTES)
-                            val key = state
-                            val prev = lastValues.put(key, truncated)
-                            if (prev == truncated) continue
-
-                            val typeLabel = state::class.simpleName ?: "MutableState"
-                            DevConnect.reportStateChange(
-                                stateManager = "Compose::$typeLabel",
-                                action = "set",
-                                previousState = if (prev != null) mapOf("value" to prev) else null,
-                                nextState = mapOf("value" to truncated),
-                            )
-                        } catch (_: Throwable) {
-                            // never throw out of an apply observer
-                        }
+                    for (state in changedStates) dirty[state] = true
+                    if (flushScheduled.compareAndSet(false, true)) {
+                        flusher.schedule(::flush, COALESCE_MS, TimeUnit.MILLISECONDS)
                     }
                 } catch (_: Throwable) {
                     // observer must never throw
                 }
             }
-            observerHandle = handle
         } catch (_: Throwable) {
             // Snapshot API not available (running on the JVM unit-test runtime)
             // — gracefully no-op.
             observerHandle = null
             running.set(false)
+        }
+    }
+
+    /** The latest value of each state written since the last flush, reported when it changed. */
+    private fun flush() {
+        flushScheduled.set(false)
+        val states = synchronized(dirty) { dirty.keys.toList().also { dirty.clear() } }
+        for (state in states) {
+            try {
+                val raw = safeStringify(state) ?: continue
+                val truncated = raw.take(MAX_VALUE_BYTES)
+                val prev = lastValues.put(state, truncated)
+                if (prev == truncated) continue
+                DevConnect.reportStateChange(
+                    stateManager = "Compose::${labelOf(state)}",
+                    action = "set",
+                    previousState = if (prev != null) mapOf("value" to prev) else null,
+                    nextState = mapOf("value" to truncated),
+                )
+            } catch (_: Throwable) {
+                // one bad state must not stop the others
+            }
+        }
+    }
+
+    private fun labelOf(state: Any): String = synchronized(labels) {
+        labels.getOrPut(state) {
+            val valueType = runCatching { getValueMethod(state.javaClass)?.invoke(state)?.javaClass?.simpleName }
+                .getOrNull()?.ifEmpty { null } ?: "State"
+            "$valueType@${Integer.toHexString(System.identityHashCode(state))}"
         }
     }
 
@@ -121,6 +148,8 @@ object ComposeStateObserver {
             }
         }
         lastValues.clear()
+        dirty.clear()
+        labels.clear()
         getValueMethodCache.clear()
     }
 
@@ -133,20 +162,21 @@ object ComposeStateObserver {
         // because we don't import compose.runtime.State to keep this file
         // minimal — the consumer's app module already pulls in Compose.
         return try {
-            val cls = state.javaClass
-            // Cache lookup avoids re-walking `cls.methods` for every state write.
-            // `Optional` wraps both the positive (method found) and negative
-            // (no method on this class) results so ConcurrentHashMap can
-            // store both without null-value restrictions.
-            val getValueMethod = getValueMethodCache
-                .getOrPut(cls) { Optional.ofNullable(cls.methods.firstOrNull { it.name == "getValue" && it.parameterCount == 0 }) }
-                .orElse(null) ?: return null
+            val getValueMethod = getValueMethod(state.javaClass) ?: return null
             val value = getValueMethod.invoke(state)
             value?.let { describe(it) }
         } catch (_: Throwable) {
             null
         }
     }
+
+    /**
+     * The no-arg `getValue()` of [cls], looked up once: `Optional` stores
+     * both a found method and a miss, which ConcurrentHashMap can't as null.
+     */
+    private fun getValueMethod(cls: Class<*>): Method? = getValueMethodCache
+        .getOrPut(cls) { Optional.ofNullable(cls.methods.firstOrNull { it.name == "getValue" && it.parameterCount == 0 }) }
+        .orElse(null)
 
     /** Big collections and maps, and arrays, as [preview]; anything else as its toString(). */
     private fun describe(value: Any): String = when {

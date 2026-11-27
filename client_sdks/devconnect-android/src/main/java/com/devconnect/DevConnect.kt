@@ -302,7 +302,7 @@ object DevConnect {
             put("level", "info")
             put("message", message)
             tag?.let { put("tag", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -311,7 +311,7 @@ object DevConnect {
             put("level", "debug")
             put("message", message)
             tag?.let { put("tag", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -320,7 +320,7 @@ object DevConnect {
             put("level", "warn")
             put("message", message)
             tag?.let { put("tag", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -335,7 +335,7 @@ object DevConnect {
             put("message", message)
             tag?.let { put("tag", it) }
             stackTrace?.let { put("stackTrace", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -363,8 +363,8 @@ object DevConnect {
         send("client:state:change", buildPayload {
             put("stateManager", stateManager)
             put("action", action)
-            previousState?.let { put("previousState", JSONObject(it)) }
-            nextState?.let { put("nextState", JSONObject(it)) }
+            previousState?.let { put("previousState", jsonValue(it)) }
+            nextState?.let { put("nextState", jsonValue(it)) }
         })
     }
 
@@ -789,7 +789,7 @@ object DevConnect {
             put("message", message)
             tag?.let { put("tag", it) }
             stackTrace?.let { put("stackTrace", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
