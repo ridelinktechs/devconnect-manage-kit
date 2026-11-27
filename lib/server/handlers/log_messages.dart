@@ -33,9 +33,8 @@ extension _LogMessages on WsMessageHandler {
   void _handleError(DCMessage message) {
     final p = message.payload;
     final metadata = switch (p['metadata']) {
-      final Map m => m.cast<String, dynamic>(),
-      final String s when s.isNotEmpty => {'metadata': s},
-      _ => null,
+      final String s => s.isEmpty ? null : {'metadata': s},
+      final other => _object(other),
     };
     final runtime = _string(p['runtime']);
     // A crash is reported on the next launch: date it when it happened.

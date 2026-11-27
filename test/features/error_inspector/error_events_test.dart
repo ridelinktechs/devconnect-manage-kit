@@ -98,6 +98,15 @@ void main() {
       final crash = await flutter;
       expect(crash.timestamp, 1690000000000);
       expect(crash.metadata?['runtime'], 'native');
+
+      final listed = handler.onError.first;
+      send('a', WsMessageTypes.clientError, {
+        'message': 'boom',
+        'metadata': ['retry', 3],
+      });
+      expect((await listed).metadata, {
+        'value': ['retry', 3],
+      });
     },
   );
 
