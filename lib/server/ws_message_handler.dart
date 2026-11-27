@@ -125,15 +125,11 @@ class WsMessageHandler {
   late final StreamSubscription<DeviceInfo> _connectionSub;
   late final StreamSubscription<String> _disconnectionSub;
 
-  /// State for an open round-trip (start seen, complete still pending).
-  /// All messages — start, complete, success, error — of a single
-  /// logical request share the same canonical id.
-  ///
-  /// Key = canonical id (which we mint once per round-trip).
-  /// Value = the bare `requestId` so we can look up "is this requestId
-  /// currently busy with another open round-trip?" when a new message
-  /// arrives.
-  final _openTrips = <String, String>{}; // canonicalId -> base requestId
+  /// Network round-trips by row id, oldest first, each as
+  /// `<deviceId>|<requestId>`: still waiting for their complete, and
+  /// finished ones, whose `requestId` a later request may reuse.
+  final _openTrips = <String, String>{};
+  final _closedTrips = <String, String>{};
   int _networkSeq = 0;
   final _uuid = const Uuid();
 

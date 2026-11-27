@@ -1,72 +1,45 @@
 part of '../ws_message_handler.dart';
 
 extension _NetworkMessages on WsMessageHandler {
-  /// Build a unique id for one logical network request.
-  ///
-  /// One round-trip = one start + one complete (whether success or
-  /// error) sharing a `requestId`. All messages of that round-trip
-  /// must emit the SAME id so the provider can merge them into a
-  /// single row.
-  ///
-  /// When two genuinely concurrent requests arrive with the same
-  /// `requestId`, the first start mints `base` as the canonical id and
-  /// marks it open; the second start sees the open trip and mints a
-  /// fresh disambiguated id (also marked open). Each round-trip's
-  /// complete then finds its own canonical id via the open-trips map.
+  /// The row id of one logical request: its start and complete share it,
+  /// and no two requests get the same one, even when an app reuses a
+  /// `requestId` (React Native reuses XHR objects) or two devices pick
+  /// the same one. Same-id requests still open pair up oldest first.
   String _uniqueNetworkId(DCMessage message, Map<String, dynamic> payload) {
-    final raw = payload['requestId'] as String?;
-    final base = (raw != null && raw.isNotEmpty) ? raw : message.id;
-    final isComplete =
-        message.type == WsMessageTypes.clientNetworkRequestComplete;
-    final canonical = _mintOrReuseCanonical(base, isComplete);
-    if (!isComplete) {
-      // Start — register the round-trip as open so the matching
-      // complete can find it. Also remember the base for dedup.
-      _openTrips[canonical] = base;
-    } else {
-      // Complete — drop the open-trip entry. If no open trip existed
-      // (orphan complete or disambiguated start whose complete we
-      // also disambiguated), nothing to remove.
-      _openTrips.remove(canonical);
+    final raw = _string(payload['requestId']);
+    final base = raw != null && raw.isNotEmpty ? raw : message.id;
+    final trip = '${message.deviceId}|$base';
+    String issue() =>
+        _openTrips.containsKey(base) || _closedTrips.containsKey(base)
+        ? _disambiguate(base)
+        : base;
+    if (message.type != WsMessageTypes.clientNetworkRequestComplete) {
+      final id = issue();
+      _openTrips[id] = trip;
+      _trimTrips(_openTrips, 2048);
+      return id;
     }
-    _trimOpenTrips();
-    return canonical;
+    final open = _openTrips.entries
+        .where((e) => e.value == trip)
+        .firstOrNull
+        ?.key;
+    if (open != null) {
+      _openTrips.remove(open);
+      _closedTrips[open] = trip;
+      _trimTrips(_closedTrips, 20000);
+      return open;
+    }
+    // A repeated complete joins its request's row.
+    final closed = _closedTrips.entries
+        .where((e) => e.value == trip)
+        .lastOrNull
+        ?.key;
+    if (closed != null) return closed;
+    final id = issue();
+    _closedTrips[id] = trip;
+    _trimTrips(_closedTrips, 20000);
+    return id;
   }
-
-  /// For a start: if no round-trip is currently open for this base,
-  /// mint a fresh canonical id and remember it as open. If another
-  /// round-trip is already open for the same base, disambiguate and
-  /// remember a fresh id.
-  ///
-  /// For a complete: locate the open round-trip for this base and
-  /// reuse its canonical id (this is the start→complete round-trip
-  /// case). If no open trip exists (orphan complete), mint a fresh
-  /// canonical id and don't open a trip (it'll just stand alone).
-  String _mintOrReuseCanonical(String base, bool isComplete) {
-    if (!isComplete) {
-      // Find any existing open trip for this base.
-      final existing = _existingOpenCanonicalForBase(base);
-      if (existing != null && _isOpenFor(existing)) {
-        return _disambiguate(base);
-      }
-      return base;
-    }
-    // Complete: find the open round-trip for this base.
-    final existing = _existingOpenCanonicalForBase(base);
-    if (existing != null) {
-      return existing;
-    }
-    return base;
-  }
-
-  String? _existingOpenCanonicalForBase(String base) {
-    for (final entry in _openTrips.entries) {
-      if (entry.value == base) return entry.key;
-    }
-    return null;
-  }
-
-  bool _isOpenFor(String canonical) => _openTrips.containsKey(canonical);
 
   String _disambiguate(String base) {
     final seq = (++_networkSeq).toRadixString(36);
@@ -75,13 +48,11 @@ extension _NetworkMessages on WsMessageHandler {
     return '$base-$micros-$seq-$rand';
   }
 
-  void _trimOpenTrips() {
-    if (_openTrips.length <= 2048) return;
-    final drop = _openTrips.length - 1024;
-    final keys = _openTrips.keys.toList(growable: false);
-    for (var i = 0; i < drop; i++) {
-      _openTrips.remove(keys[i]);
-    }
+  /// Forgets the older half of [trips] once it holds more than [max];
+  /// finished ones are kept for more rows than a list holds (10K).
+  void _trimTrips(Map<String, String> trips, int max) {
+    if (trips.length <= max) return;
+    trips.keys.take(trips.length - max ~/ 2).toList().forEach(trips.remove);
   }
 
   void _handleNetwork(DCMessage message) {
@@ -90,7 +61,7 @@ extension _NetworkMessages on WsMessageHandler {
     final resHeaders = _castStringMap(p['responseHeaders']);
     final reqBody = p['requestBody'];
     final resBody = p['responseBody'];
-    final url = normalizeNetworkUrl(p['url'] as String?);
+    final url = normalizeNetworkUrl(_string(p['url']));
     final detected = detectService(
       url,
       headers: {...reqHeaders, ...resHeaders},
@@ -99,22 +70,22 @@ extension _NetworkMessages on WsMessageHandler {
     final entry = NetworkEntry(
       id: _uniqueNetworkId(message, p),
       deviceId: message.deviceId,
-      method: p['method'] as String? ?? 'GET',
+      method: _string(p['method']) ?? 'GET',
       url: url,
-      statusCode: p['statusCode'] as int? ?? 0,
+      statusCode: _int(p['statusCode']) ?? 0,
       requestHeaders: reqHeaders,
       responseHeaders: resHeaders,
       requestBody: reqBody,
       responseBody: resBody,
-      startTime: p['startTime'] as int? ?? message.timestamp,
-      endTime: p['endTime'] as int?,
-      duration: p['duration'] as int?,
-      error: p['error'] as String?,
+      startTime: _int(p['startTime']) ?? message.timestamp,
+      endTime: _int(p['endTime']),
+      duration: _int(p['duration']),
+      error: _text(p['error']),
       isComplete: message.type == WsMessageTypes.clientNetworkRequestComplete,
-      source: p['source'] as String? ?? 'app',
+      source: _string(p['source']) ?? 'app',
       serviceName: detected?.name,
       serviceAction: detected?.action,
-      via: p['via'] as String? ?? NetworkVia.unknown,
+      via: _string(p['via']) ?? NetworkVia.unknown,
     );
     _networkController.add(entry);
   }
