@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:devconnect_manage_tool/app.dart';
+import 'package:devconnect_manage_tool/components/layout/sidebar.dart';
+import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
+import 'package:devconnect_manage_tool/core/routes/app_router.dart';
+import 'package:devconnect_manage_tool/core/theme/theme_provider.dart';
+import 'package:devconnect_manage_tool/features/console/presentation/pages/console_page.dart';
+import 'package:devconnect_manage_tool/models/device_info.dart';
+import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
+
+import '../../helpers/fake_ws_server.dart';
+
+/// A server already running, so the app doesn't start a real one.
+class _Server extends FakeWsServer {
+  @override
+  bool get isRunning => true;
+
+  @override
+  int get port => 9090;
+}
+
+late _Server _server;
+
+/// The whole app, [width] wide, on All with `dev` connected.
+Future<ProviderContainer> _launch(
+  WidgetTester tester, {
+  double width = 1440,
+}) async {
+  tester.view.physicalSize = Size(width, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final server = _server = _Server();
+  appRouter.go('/all');
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [wsServerProvider.overrideWithValue(server)],
+      child: const DevConnectApp(),
+    ),
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(DevConnectApp)),
+  );
+  server.connect(
+    const DeviceInfo(
+      deviceId: 'dev',
+      deviceName: 'iPhone 15',
+      platform: 'react_native',
+      osVersion: 'iOS 18.0',
+      appName: 'okicom',
+      appVersion: '1.0.0',
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+  return container;
+}
+
+bool _collapsed(ProviderContainer c) => c.read(sidebarCollapsedProvider);
+
+void main() {
+  testWidgets('at the minimum width the sidebar folds once into a rail '
+      'that still reaches every page, and stays open when expanded by '
+      'hand', (tester) async {
+    final container = await _launch(tester, width: 900);
+    await tester.pump();
+    expect(_collapsed(container), isTrue);
+
+    await tester.tap(find.byTooltip(RegExp(r'^Console ')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(ConsolePage), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Expand sidebar'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isFalse);
+    expect(find.byType(Sidebar), findsOneWidget);
+    expect(find.text('Network'), findsOneWidget);
+  });
+
+  testWidgets('narrowing past the breakpoint folds the sidebar and widening '
+      'unfolds it; a fold by hand is kept', (tester) async {
+    final container = await _launch(tester);
+    expect(_collapsed(container), isFalse);
+
+    tester.view.physicalSize = const Size(900, 900);
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isTrue);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isFalse);
+
+    container.read(sidebarCollapsedProvider.notifier).set(true);
+    tester.view.physicalSize = const Size(900, 900);
+    await tester.pump();
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isTrue);
+  });
+
+  testWidgets('the Network item counts the requests a breakpoint holds', (
+    tester,
+  ) async {
+    final container = await _launch(tester);
+    Finder badge(String n) => find.descendant(
+      of: find.byTooltip(RegExp(r'^Network ')),
+      matching: find.text(n),
+    );
+    expect(badge('1'), findsNothing);
+
+    for (final id in ['h1', 'h2']) {
+      _server.emit(
+        deviceMessage(WsMessageTypes.clientBreakpointHit, {
+          'hitId': id,
+          'request': {'method': 'GET', 'url': 'https://api.test/$id'},
+        }),
+      );
+    }
+    await tester.pump();
+    await tester.pump();
+    expect(badge('2'), findsOneWidget);
+
+    container.read(sidebarCollapsedProvider.notifier).set(true);
+    await tester.pump();
+    expect(badge('2'), findsOneWidget, reason: 'on the rail too');
+  });
+}

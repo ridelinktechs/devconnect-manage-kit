@@ -163,14 +163,18 @@ class Header extends ConsumerWidget {
             onTap: restarting ? () {} : onReload,
           ),
 
-          const Spacer(),
-
-          SizedBox(
-            width: 200,
-            child: SearchField(
-              hintText: S.of(context).searchEvents,
-              onChanged: (v) =>
-                  ref.read(allEventsSearchProvider.notifier).set(v),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 200),
+                child: SearchField(
+                  hintText: S.of(context).searchEvents,
+                  onChanged: (v) =>
+                      ref.read(allEventsSearchProvider.notifier).set(v),
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),

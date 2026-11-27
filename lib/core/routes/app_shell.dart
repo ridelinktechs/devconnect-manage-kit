@@ -42,6 +42,13 @@ class AppShell extends ConsumerStatefulWidget {
 }
 
 class _AppShellState extends ConsumerState<AppShell> {
+  /// Whether the window was narrower than [_collapseBreakpoint] at the last
+  /// layout, and whether the sidebar folded itself then: it folds once when
+  /// the window narrows past the breakpoint and unfolds when it widens
+  /// again, never undoing a fold or unfold done by hand.
+  bool? _narrow;
+  bool _autoCollapsed = false;
+
   // ⌘R / ⇧⌘R reload the app(s) — through HardwareKeyboard rather than
   // Shortcuts so they fire whatever has focus, even when nothing does.
   @override
@@ -98,13 +105,18 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
-          // Auto-collapse sidebar at narrow widths
-          if (constraints.maxWidth < _collapseBreakpoint && !isCollapsed) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                ref.read(sidebarCollapsedProvider.notifier).set(true);
-              }
-            });
+          final narrow = constraints.maxWidth < _collapseBreakpoint;
+          if (narrow != _narrow) {
+            _narrow = narrow;
+            final fold = narrow && !isCollapsed;
+            if (fold || (!narrow && _autoCollapsed && isCollapsed)) {
+              _autoCollapsed = fold;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  ref.read(sidebarCollapsedProvider.notifier).set(fold);
+                }
+              });
+            }
           }
 
           final enabledTabs = ref.watch(tabVisibilityProvider);
