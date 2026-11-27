@@ -79,16 +79,16 @@ extension _StorageMessages on WsMessageHandler {
   void _handleStorage(DCMessage message) {
     final p = message.payload;
     final parsed = parseStorageTypeAndStoreId(
-      p['storageType'] as String? ?? '',
+      _string(p['storageType']) ?? '',
     );
     final entry = StorageEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
       storageType: parsed.storageType,
       storeId: parsed.storeId,
-      key: p['key'] as String? ?? '',
+      key: _text(p['key']) ?? '',
       value: p['value'],
-      operation: p['operation'] as String? ?? 'read',
+      operation: _string(p['operation']) ?? 'read',
       timestamp: message.timestamp,
     );
     _storageController.add(entry);

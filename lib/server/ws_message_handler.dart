@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import '../core/constants/ws_constants.dart';
 import '../core/utils/network/network_service_detector.dart';
 import '../core/utils/network/network_url_utils.dart';
@@ -26,6 +28,7 @@ export 'command_tracker.dart'
 part 'handlers/display_messages.dart';
 part 'handlers/log_messages.dart';
 part 'handlers/network_messages.dart';
+part 'handlers/payload_fields.dart';
 part 'handlers/performance_messages.dart';
 part 'handlers/round_messages.dart';
 part 'handlers/state_messages.dart';
@@ -203,9 +206,21 @@ class WsMessageHandler {
   }
 
   WsMessageHandler({required this.server}) {
-    _messageSub = server.onMessage.listen(_handleMessage);
+    _messageSub = server.onMessage.listen(_handleGuarded);
     _connectionSub = server.onConnection.listen((device) => _deviceController.add(device));
     _disconnectionSub = server.onDisconnection.listen((id) => _disconnectController.add(id));
+  }
+
+  /// [_handleMessage], with a message it can't read dropped and noted
+  /// rather than thrown into the zone.
+  void _handleGuarded(DCMessage message) {
+    try {
+      _handleMessage(message);
+    } catch (e) {
+      debugPrint(
+        'DevConnect: dropped ${message.type} from ${message.deviceId} ($e)',
+      );
+    }
   }
 
   void _handleMessage(DCMessage message) {

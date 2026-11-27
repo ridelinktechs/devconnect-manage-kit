@@ -6,12 +6,12 @@ extension _DisplayMessages on WsMessageHandler {
     final entry = DisplayEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      name: p['name'] as String? ?? 'Display',
+      name: _text(p['name']) ?? 'Display',
       timestamp: message.timestamp,
       value: p['value'],
-      preview: p['preview'] as String?,
-      image: p['image'] as String?,
-      metadata: p['metadata'] as Map<String, dynamic>?,
+      preview: _text(p['preview']),
+      image: _string(p['image']),
+      metadata: _object(p['metadata']),
     );
     _displayController.add(entry);
   }
@@ -22,16 +22,16 @@ extension _DisplayMessages on WsMessageHandler {
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
       operationType: _parseAsyncOpType(
-        p['operationType'] as String? ?? 'custom',
+        _string(p['operationType']) ?? 'custom',
       ),
-      description: p['description'] as String? ?? '',
-      status: _parseAsyncOpStatus(p['status'] as String? ?? 'start'),
+      description: _text(p['description']) ?? '',
+      status: _parseAsyncOpStatus(_string(p['status']) ?? 'start'),
       timestamp: message.timestamp,
-      duration: p['duration'] as int?,
-      sagaName: p['sagaName'] as String?,
-      error: p['error'] as String?,
+      duration: _int(p['duration']),
+      sagaName: _text(p['sagaName']),
+      error: _text(p['error']),
       result: p['result'],
-      metadata: p['metadata'] as Map<String, dynamic>?,
+      metadata: _object(p['metadata']),
     );
     _asyncOpController.add(entry);
   }

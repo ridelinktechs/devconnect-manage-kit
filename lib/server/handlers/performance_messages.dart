@@ -6,10 +6,13 @@ extension _PerformanceMessages on WsMessageHandler {
     final entry = PerformanceEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      metricType: _parseMetricType(p['metricType'] as String? ?? 'fps'),
-      value: (p['value'] as num?)?.toDouble() ?? 0.0,
+      metricType: _parseMetricType(_string(p['metricType']) ?? 'fps'),
+      value: switch (p['value']) {
+        final num v => v.toDouble(),
+        _ => 0.0,
+      },
       timestamp: message.timestamp,
-      metadata: p['metadata'] as Map<String, dynamic>?,
+      metadata: _object(p['metadata']),
     );
     _performanceController.add(entry);
   }
@@ -19,14 +22,14 @@ extension _PerformanceMessages on WsMessageHandler {
     final entry = MemoryLeakEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      leakType: _parseLeakType(p['leakType'] as String? ?? 'custom'),
-      objectName: p['objectName'] as String? ?? '',
-      detail: p['detail'] as String? ?? '',
-      severity: _parseLeakSeverity(p['severity'] as String? ?? 'warning'),
+      leakType: _parseLeakType(_string(p['leakType']) ?? 'custom'),
+      objectName: _text(p['objectName']) ?? '',
+      detail: _text(p['detail']) ?? '',
+      severity: _parseLeakSeverity(_string(p['severity']) ?? 'warning'),
       timestamp: message.timestamp,
-      stackTrace: p['stackTrace'] as String?,
-      retainedSizeBytes: p['retainedSizeBytes'] as int?,
-      metadata: p['metadata'] as Map<String, dynamic>?,
+      stackTrace: _text(p['stackTrace']),
+      retainedSizeBytes: _int(p['retainedSizeBytes']),
+      metadata: _object(p['metadata']),
     );
     _memoryLeakController.add(entry);
   }
@@ -112,10 +115,10 @@ extension _PerformanceMessages on WsMessageHandler {
     final p = message.payload;
     final payload = {
       'deviceId': message.deviceId,
-      'benchmarkId': p['benchmarkId'] as String? ?? '',
-      'title': p['title'] as String? ?? '',
-      'timestamp': p['timestamp'] as int? ?? message.timestamp,
-      'delta': p['delta'] as int?,
+      'benchmarkId': _string(p['benchmarkId']) ?? '',
+      'title': _text(p['title']) ?? '',
+      'timestamp': _int(p['timestamp']) ?? message.timestamp,
+      'delta': _int(p['delta']),
     };
     _benchmarkStepController.add(payload);
   }

@@ -2,15 +2,16 @@ part of '../ws_message_handler.dart';
 
 extension _LogMessages on WsMessageHandler {
   void _handleLog(DCMessage message) {
+    final p = message.payload;
     final entry = LogEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      level: _parseLogLevel(message.payload['level'] as String? ?? 'info'),
-      message: message.payload['message'] as String? ?? '',
+      level: _parseLogLevel(_string(p['level']) ?? 'info'),
+      message: _text(p['message']) ?? '',
       timestamp: message.timestamp,
-      metadata: message.payload['metadata'] as Map<String, dynamic>?,
-      stackTrace: message.payload['stackTrace'] as String?,
-      tag: message.payload['tag'] as String?,
+      metadata: _object(p['metadata']),
+      stackTrace: _text(p['stackTrace']),
+      tag: _text(p['tag']),
     );
     _logController.add(entry);
   }
@@ -34,13 +35,13 @@ extension _LogMessages on WsMessageHandler {
     final entry = ErrorEvent(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      platform: _parseErrorPlatform(p['platform'] as String? ?? 'js'),
-      severity: _parseErrorSeverity(p['severity'] as String? ?? 'error'),
-      message: p['message'] as String? ?? '',
+      platform: _parseErrorPlatform(_string(p['platform']) ?? 'js'),
+      severity: _parseErrorSeverity(_string(p['severity']) ?? 'error'),
+      message: _text(p['message']) ?? '',
       timestamp: message.timestamp,
-      stackTrace: p['stackTrace'] as String?,
-      source: p['source'] as String?,
-      deviceInfo: p['deviceInfo'] as String?,
+      stackTrace: _text(p['stackTrace']),
+      source: _text(p['source']),
+      deviceInfo: _text(p['deviceInfo']),
       metadata: switch (p['metadata']) {
         final Map m => m.cast<String, dynamic>(),
         final String s when s.isNotEmpty => {'metadata': s},
