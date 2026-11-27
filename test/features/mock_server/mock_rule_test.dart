@@ -111,5 +111,26 @@ void main() {
       expect(entry.method, 'GET');
       expect(entry.url, '');
     });
+
+    test('the rule it matched survives a JSON round trip', () {
+      final entry = MockedRequestEntry.fromAuditPayload(
+        {'ruleId': 'r_3', 'status': 503},
+        id: 'msg_3',
+        deviceId: 'dev',
+        timestamp: 7000,
+      ).withRule(
+        name: 'Down',
+        method: 'POST',
+        pattern: r'/orders$',
+        delayMs: 1500,
+      );
+      expect((entry.method, entry.url), ('POST', r'/orders$'));
+
+      final back = MockedRequestEntry.fromJson(entry.toJson());
+      expect(back.matchedRuleName, 'Down');
+      expect(back.matchedPattern, r'/orders$');
+      expect(back.delayMs, 1500);
+      expect(back.statusCode, 503);
+    });
   });
 }

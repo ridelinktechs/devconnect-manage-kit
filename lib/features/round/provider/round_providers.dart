@@ -209,18 +209,26 @@ class MockAuditEntriesNotifier extends Notifier<List<MockedRequestEntry>> {
         .where((r) => r.id == entry.matchedRuleId)
         .firstOrNull;
     if (rule == null) return entry;
-    return MockedRequestEntry(
-      id: entry.id,
-      deviceId: entry.deviceId,
-      method: entry.url.isNotEmpty ? entry.method : rule.method,
-      url: entry.url.isNotEmpty ? entry.url : rule.urlPattern,
-      matchedRuleId: entry.matchedRuleId,
-      matchedRuleName: rule.name,
-      statusCode: entry.statusCode,
-      timestamp: entry.timestamp,
-      metadata: entry.metadata,
+    final delay = rule.metadata?['delayMs'];
+    return entry.withRule(
+      name: rule.name,
+      method: rule.method,
+      pattern: rule.urlPattern,
+      delayMs: delay is num ? delay.toInt() : null,
     );
   }
+}
+
+final selectedMockAuditIdProvider =
+    NotifierProvider<_SelectedMockAuditIdNotifier, String?>(
+      _SelectedMockAuditIdNotifier.new,
+    );
+
+class _SelectedMockAuditIdNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? v) => state = v;
 }
 
 // =============================================================

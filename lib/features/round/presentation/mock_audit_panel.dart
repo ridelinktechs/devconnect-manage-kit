@@ -8,6 +8,7 @@ import '../../../components/feedback/empty_state.dart';
 import '../../../core/utils/ui/toast_utils.dart';
 import '../../../models/round/mock_entry.dart';
 import '../provider/round_providers.dart';
+import 'mock_audit_detail.dart';
 import 'protocol/shared/search_empty_state.dart';
 
 /// Round 4 — read-only audit log of which requests the SDK actually
@@ -28,6 +29,10 @@ class _MockAuditPanelState extends ConsumerState<MockAuditPanel> {
     // nothing for requests that went to the network.
     final page = ref.watch(mockAuditPageProvider);
     final entries = page.shown;
+    final selectedId = ref.watch(selectedMockAuditIdProvider);
+    final selected = entries.where((e) => e.id == selectedId).firstOrNull;
+    void select(String? id) =>
+        ref.read(selectedMockAuditIdProvider.notifier).set(id);
     return entries.isEmpty
         ? SearchEmptyState(
             total: page.device.length,
@@ -38,17 +43,47 @@ class _MockAuditPanelState extends ConsumerState<MockAuditPanel> {
                   'Requests the app answered with a Mock Server rule instead of the network appear here.',
             ),
           )
-        : ListView.separated(
-            itemCount: entries.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) => _AuditRow(entry: entries[i]),
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ListView.separated(
+                  itemCount: entries.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, i) => _AuditRow(
+                    entry: entries[i],
+                    selected: entries[i].id == selected?.id,
+                    onTap: () => select(
+                      entries[i].id == selected?.id ? null : entries[i].id,
+                    ),
+                  ),
+                ),
+              ),
+              if (selected != null) ...[
+                const VerticalDivider(width: 1),
+                SizedBox(
+                  width: 380,
+                  child: MockAuditDetail(
+                    key: ValueKey(selected.id),
+                    entry: selected,
+                    onClose: () => select(null),
+                  ),
+                ),
+              ],
+            ],
           );
   }
 }
 
 class _AuditRow extends ConsumerWidget {
   final MockedRequestEntry entry;
-  const _AuditRow({required this.entry});
+  final bool selected;
+  final VoidCallback onTap;
+  const _AuditRow({
+    required this.entry,
+    required this.selected,
+    required this.onTap,
+  });
 
   static final _time = DateFormat('HH:mm:ss.SSS');
 
@@ -65,7 +100,11 @@ class _AuditRow extends ConsumerWidget {
         : null;
 
     return InkWell(
+      onTap: onTap,
       child: Container(
+        color: selected
+            ? theme.colorScheme.primary.withValues(alpha: 0.10)
+            : null,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

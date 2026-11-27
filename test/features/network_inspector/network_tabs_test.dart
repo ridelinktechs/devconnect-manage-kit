@@ -7,8 +7,10 @@ import 'package:devconnect_manage_tool/features/network_inspector/presentation/p
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/request/request_card.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/toolbar/segment_group.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/provider/network_providers.dart';
+import 'package:devconnect_manage_tool/features/round/presentation/mock_audit_detail.dart';
 import 'package:devconnect_manage_tool/features/round/provider/round_providers.dart';
 import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
+import 'package:devconnect_manage_tool/models/round/mock_entry.dart';
 import 'package:devconnect_manage_tool/server/protocol/dc_message.dart';
 import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
 import 'package:devconnect_manage_tool/server/ws_message_handler.dart';
@@ -135,8 +137,8 @@ void main() {
   });
 
   group('the page', () {
-    Future<void> open(WidgetTester tester) async {
-      start();
+    Future<void> open(WidgetTester tester, {bool fresh = true}) async {
+      if (fresh) start();
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -213,6 +215,45 @@ void main() {
       await tester.pump();
       expect(container.read(networkMethodFilterProvider), isNull);
       expect(find.byType(RequestCard), findsOneWidget);
+    });
+
+    testWidgets('a mocked request opens with its rule, pattern, status, '
+        'delay and device', (tester) async {
+      start();
+      container
+          .read(mockRulesProvider.notifier)
+          .add(
+            const MockRule(
+              id: 'r',
+              name: 'Mocked users',
+              method: 'GET',
+              urlPattern: r'/mocked$',
+              statusCode: 200,
+              headers: {},
+              body: '',
+              enabled: true,
+              hitCount: 0,
+              updatedAt: 0,
+              metadata: {'delayMs': 300},
+            ),
+          );
+      await open(tester, fresh: false);
+      await tab(tester, 'Mock Audit');
+      await tester.tap(find.text('https://a.dev/mocked'));
+      await tester.pump();
+
+      final detail = find.byType(MockAuditDetail);
+      Finder shows(String text) =>
+          find.descendant(of: detail, matching: find.text(text));
+      expect(shows('Mocked users'), findsOneWidget);
+      expect(shows(r'/mocked$'), findsOneWidget);
+      expect(shows('200 OK'), findsOneWidget);
+      expect(shows('300 ms'), findsOneWidget);
+      expect(shows('a'), findsOneWidget, reason: 'the device, by id');
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pump();
+      expect(detail, findsNothing);
     });
   });
 }
