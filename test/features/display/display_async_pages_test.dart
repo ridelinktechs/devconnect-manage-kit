@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/components/viewers/json_viewer.dart';
+import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
 import 'package:devconnect_manage_tool/core/theme/theme_provider.dart';
 import 'package:devconnect_manage_tool/features/async_ops/presentation/pages/async_ops_page.dart';
 import 'package:devconnect_manage_tool/features/display/presentation/pages/display_page.dart';
@@ -121,6 +122,8 @@ Future<ProviderContainer> _pump(
 }
 
 void main() {
+  tearDown(() => AppPreferences().set('scrollDirection', null));
+
   testWidgets('Display lists the picked device\'s snapshots, names the '
       'device under All, and its search can be cleared', (tester) async {
     final container = await _pump(

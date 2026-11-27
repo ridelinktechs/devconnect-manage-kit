@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -42,7 +43,8 @@ class SettingsPage extends ConsumerStatefulWidget {
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends ConsumerState<SettingsPage> {
+class _SettingsPageState extends ConsumerState<SettingsPage>
+    with ListenWhileShown {
   late TextEditingController _portController;
   final _scrollController = SmoothScrollController();
   int _group = 0;
@@ -58,6 +60,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     _portController = TextEditingController(text: '$actualPort');
     _loadNetworkInfo();
   }
+
+  /// The addresses may have changed (Wi-Fi, VPN) while another page showed.
+  @override
+  void onShownAgain() => _loadNetworkInfo();
 
   Future<void> _loadNetworkInfo() async {
     try {
@@ -178,6 +184,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               hostName: _hostName,
               networkInfos: _networkInfos,
               onCopy: _copy,
+              onRefresh: _loadNetworkInfo,
             ),
           ),
           card(UsbToolsSection(port: port, onCopy: _copy)),

@@ -87,9 +87,10 @@ Future<ProviderContainer> _mount(
     ],
   );
   addTearDown(container.dispose);
-  if (newestOnTop) {
-    container.read(scrollDirectionProvider.notifier).set(ScrollDirection.top);
-  }
+  container
+      .read(scrollDirectionProvider.notifier)
+      .set(newestOnTop ? ScrollDirection.top : ScrollDirection.bottom);
+  addTearDown(() => AppPreferences().set('scrollDirection', null));
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

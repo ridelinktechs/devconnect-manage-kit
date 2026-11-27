@@ -14,11 +14,15 @@ class NetworkSection extends StatelessWidget {
   final List<NetworkInfo> networkInfos;
   final void Function(String, [String?]) onCopy;
 
+  /// Reads the machine's addresses again.
+  final VoidCallback onRefresh;
+
   const NetworkSection({
     super.key,
     required this.hostName,
     required this.networkInfos,
     required this.onCopy,
+    required this.onRefresh,
   });
 
   @override
@@ -26,7 +30,23 @@ class NetworkSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(icon: LucideIcons.wifi, title: S.of(context).network),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: SectionTitle(
+                icon: LucideIcons.wifi,
+                title: S.of(context).network,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(LucideIcons.refreshCw, size: 14),
+              tooltip: 'Read the addresses again',
+              visualDensity: VisualDensity.compact,
+              onPressed: onRefresh,
+            ),
+          ],
+        ),
         if (hostName.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),

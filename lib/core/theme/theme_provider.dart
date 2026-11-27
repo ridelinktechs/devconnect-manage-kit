@@ -45,10 +45,17 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 enum ScrollDirection { bottom, top }
 
 class _ScrollDirectionNotifier extends Notifier<ScrollDirection> {
-  @override
-  ScrollDirection build() => ScrollDirection.bottom;
+  static const _key = 'scrollDirection';
 
-  void set(ScrollDirection v) => state = v;
+  @override
+  ScrollDirection build() => AppPreferences().get<String>(_key) == 'top'
+      ? ScrollDirection.top
+      : ScrollDirection.bottom;
+
+  void set(ScrollDirection v) {
+    state = v;
+    AppPreferences().set(_key, v.name);
+  }
 }
 
 final scrollDirectionProvider =
