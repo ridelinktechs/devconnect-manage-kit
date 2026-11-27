@@ -4,18 +4,30 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
+import '../../../../components/inputs/focusable_tap.dart';
+import '../../../../components/inputs/search_field.dart';
+import '../../../../components/lists/follow_latest.dart';
+import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../components/viewers/json_viewer.dart';
+import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/color_tokens.dart';
-import '../../../display/provider/display_providers.dart' as dp show asyncOperationEntriesProvider, asyncOpDisplayProvider, asyncOpTotalSeenProvider;
+import '../../../../core/theme/theme_provider.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/display/display_entry.dart';
+import '../../../../server/providers/server_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
+import '../../../console/presentation/header/list_actions.dart';
+import '../../../display/provider/display_providers.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 
 /// Async Ops Inspector.
 ///
 /// Surfaces the `client:async:operation` events the SDK emits — saga
 /// hops, async tasks, background jobs. Groups them by `sagaName` so
-/// the user can see the full timeline of a single saga in one view.
-/// Standalone (no saga) operations get their own group.
+/// the user can see the full timeline of a single saga in one view;
+/// operations outside a saga have no timeline.
 class AsyncOpsPage extends ConsumerStatefulWidget {
   const AsyncOpsPage({super.key});
 
@@ -23,13 +35,42 @@ class AsyncOpsPage extends ConsumerStatefulWidget {
   ConsumerState<AsyncOpsPage> createState() => _AsyncOpsPageState();
 }
 
-class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage> {
+class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage>
+    with ListenWhileShown, FollowLatest {
+  static const _path = '/async';
   String? _selectedId;
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    listenWhileShown(filteredAsyncOpEntriesProvider, (_, _) => showNewest());
+    PageHooks.closeDetail[_path] = () {
+      if (_selectedId == null) return false;
+      setState(() => _selectedId = null);
+      return true;
+    };
+  }
+
+  @override
+  void dispose() {
+    PageHooks.closeDetail.remove(_path);
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _setSearch(String query) =>
+      ref.read(asyncOpSearchProvider.notifier).set(query);
 
   @override
   Widget build(BuildContext context) {
-    final entries = ref.watch(dp.asyncOpDisplayProvider).items;
-    final total = ref.watch(dp.asyncOpTotalSeenProvider);
+    final entries = ref.watch(filteredAsyncOpEntriesProvider);
+    final total = ref.watch(asyncOpTotalSeenProvider);
+    final isTop = ref.watch(scrollDirectionProvider) == ScrollDirection.top;
+    final selectedDevice = ref.watch(selectedDeviceProvider);
+    final devices = {
+      for (final d in ref.watch(connectedDevicesProvider)) d.deviceId: d,
+    };
     final selected = _selectedId != null
         ? entries.where((e) => e.id == _selectedId).firstOrNull
         : null;
@@ -41,11 +82,7 @@ class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage> {
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    // Group by sagaName. Entries with the same saga land in the same
-    // group so the panel can render the saga timeline. Standalone
-    // entries (no saga) get a synthetic '(standalone)' bucket.
-    final groups = _groupBySaga(entries);
+    final saga = selected?.sagaName;
 
     return Column(
       children: [
@@ -53,59 +90,92 @@ class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage> {
           count: entries.length,
           total: total,
           isDark: isDark,
-          onClear: () {
-            ref.read(dp.asyncOperationEntriesProvider.notifier).clear();
-            setState(() => _selectedId = null);
-          },
+          search: _search,
+          onSearch: _setSearch,
+          actions: ListActions(
+            following: following,
+            onToggleFollowing: toggleFollowing,
+            clearTooltip: S.of(context).clearAll,
+            onClear: () {
+              ref.read(asyncOperationEntriesProvider.notifier).clear();
+              setState(() => _selectedId = null);
+            },
+          ),
         ),
         Expanded(
           child: entries.isEmpty
-              ? EmptyStateWithPulse(
-                  icon: LucideIcons.workflow,
-                  title: 'No async operations',
-                  subtitle:
-                      'client:async:operation events appear here — saga hops, '
-                      'async tasks, and background jobs from the SDK.',
-                )
-              : Row(
+              ? _empty(selectedDevice)
+              : Stack(
                   children: [
-                    Expanded(
-                      flex: selected != null ? 4 : 1,
-                      child: ListView.builder(
-                        itemCount: entries.length,
-                        itemExtent: 52,
-                        itemBuilder: (context, index) {
-                          final entry = entries[entries.length - 1 - index];
-                          final isSel = _selectedId == entry.id;
-                          return _AsyncOpRow(
-                            entry: entry,
-                            isSelected: isSel,
-                            isDark: isDark,
-                            onTap: () => setState(() => _selectedId =
-                                isSel ? null : entry.id),
-                          );
-                        },
-                      ),
-                    ),
-                    if (selected != null) ...[
-                      VerticalDivider(
-                        width: 1,
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.06)
-                            : Colors.black.withValues(alpha: 0.08),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: _AsyncOpDetail(
-                          key: ValueKey(selected.id),
-                          entry: selected,
-                          sagaGroup: groups[selected.sagaName ?? '']
-                              ?? const <AsyncOperationEntry>[],
-                          isDark: isDark,
-                          onClose: () => setState(() => _selectedId = null),
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: selected != null ? 4 : 1,
+                          child: followingList(
+                            ListView.builder(
+                              controller: listController,
+                              reverse: isTop,
+                              itemCount: entries.length,
+                              itemExtent: 52,
+                              itemBuilder: (context, index) {
+                                final entry = entries[index];
+                                final isSel = _selectedId == entry.id;
+                                final device = devices[entry.deviceId];
+                                return _AsyncOpRow(
+                                  key: ValueKey(entry.id),
+                                  entry: entry,
+                                  isSelected: isSel,
+                                  isDark: isDark,
+                                  device: selectedDevice == allDevicesValue
+                                      ? device?.deviceName ?? entry.deviceId
+                                      : null,
+                                  onTap: () {
+                                    if (!isSel) holdStill();
+                                    setState(
+                                      () => _selectedId = isSel
+                                          ? null
+                                          : entry.id,
+                                    );
+                                  },
+                                );
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        if (selected != null) ...[
+                          VerticalDivider(
+                            width: 1,
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.06)
+                                : Colors.black.withValues(alpha: 0.08),
+                          ),
+                          Expanded(
+                            flex: 6,
+                            child: _AsyncOpDetail(
+                              key: ValueKey(selected.id),
+                              entry: selected,
+                              sagaGroup: saga == null || saga.isEmpty
+                                  ? const <AsyncOperationEntry>[]
+                                  : [
+                                      for (final e in ref.watch(
+                                        deviceAsyncOpEntriesProvider,
+                                      ))
+                                        if (e.deviceId == selected.deviceId &&
+                                            e.sagaName == saga)
+                                          e,
+                                    ],
+                              isDark: isDark,
+                              onClose: () =>
+                                  setState(() => _selectedId = null),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    PositionedJumpToLatestFab(
+                      scrollController: listController,
+                      reversed: isTop,
+                    ),
                   ],
                 ),
         ),
@@ -113,31 +183,59 @@ class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage> {
     );
   }
 
-  Map<String, List<AsyncOperationEntry>> _groupBySaga(
-      List<AsyncOperationEntry> entries) {
-    final map = <String, List<AsyncOperationEntry>>{};
-    for (final e in entries) {
-      final key = e.sagaName ?? '';
-      (map[key] ??= <AsyncOperationEntry>[]).add(e);
+  /// No rows: the search hides them, no device is picked, or none came.
+  Widget _empty(String? selectedDevice) {
+    final mine = ref.watch(deviceAsyncOpEntriesProvider);
+    if (mine.isNotEmpty) {
+      return NoMatchState(
+        title: 'No operations match',
+        subtitle: 'The search hides every operation from this device.',
+        fixes: [
+          (
+            drops: '"${_search.text}"',
+            label: S.of(context).consoleClearSearch,
+            count: mine.length,
+            apply: () {
+              _search.clear();
+              _setSearch('');
+            },
+          ),
+        ],
+      );
     }
-    return map;
+    if (selectedDevice == null &&
+        ref.watch(asyncOperationEntriesProvider).isNotEmpty) {
+      return const NoDeviceHint();
+    }
+    return const EmptyStateWithPulse(
+      icon: LucideIcons.workflow,
+      title: 'No async operations',
+      subtitle:
+          'client:async:operation events appear here — saga hops, '
+          'async tasks, and background jobs from the SDK.',
+    );
   }
 }
 
-class _Toolbar extends ConsumerWidget {
+class _Toolbar extends StatelessWidget {
   final int count;
   final int total;
   final bool isDark;
-  final VoidCallback onClear;
+  final TextEditingController search;
+  final ValueChanged<String> onSearch;
+  final Widget actions;
+
   const _Toolbar({
     required this.count,
     required this.total,
     required this.isDark,
-    required this.onClear,
+    required this.search,
+    required this.onSearch,
+    required this.actions,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -180,17 +278,22 @@ class _Toolbar extends ConsumerWidget {
               ),
             ),
           ),
-          const Spacer(),
-          IconButton(
-            icon: Icon(LucideIcons.trash2,
-                size: 14,
-                color: isDark ? Colors.grey[500] : Colors.grey[600]),
-            onPressed: onClear,
-            tooltip: 'Clear all',
-            splashRadius: 14,
-            constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-            padding: EdgeInsets.zero,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 220),
+                child: SearchField(
+                  controller: search,
+                  hintText: 'Search operations',
+                  onChanged: onSearch,
+                ),
+              ),
+            ),
           ),
+          const SizedBox(width: 12),
+          actions,
         ],
       ),
     );
@@ -201,12 +304,17 @@ class _AsyncOpRow extends StatelessWidget {
   final AsyncOperationEntry entry;
   final bool isSelected;
   final bool isDark;
+
+  /// The sending device's name, shown while every device is listed.
+  final String? device;
   final VoidCallback onTap;
 
   const _AsyncOpRow({
+    super.key,
     required this.entry,
     required this.isSelected,
     required this.isDark,
+    required this.device,
     required this.onTap,
   });
 
@@ -253,8 +361,9 @@ class _AsyncOpRow extends StatelessWidget {
     final time = DateFormat('HH:mm:ss.SSS')
         .format(DateTime.fromMillisecondsSinceEpoch(entry.timestamp));
     final statusColor = _statusColor();
-    return InkWell(
+    return FocusableTap(
       onTap: onTap,
+      radius: 0,
       child: Container(
         height: 52,
         padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -327,6 +436,19 @@ class _AsyncOpRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (device != null) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
+                child: Text(
+                  device!,
+                  style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
             if (entry.duration != null)
               Text(
                 '${entry.duration}ms',
@@ -385,17 +507,21 @@ class _AsyncOpDetail extends StatelessWidget {
                 Icon(LucideIcons.workflow,
                     size: 14, color: const Color(0xFF8B5CF6)),
                 const SizedBox(width: 8),
-                Text(
-                  entry.description.isEmpty
-                      ? '(no description)'
-                      : entry.description,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF8B5CF6),
+                Expanded(
+                  child: Text(
+                    entry.description.isEmpty
+                        ? '(no description)'
+                        : entry.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF8B5CF6),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   time,
                   style: TextStyle(
@@ -410,6 +536,7 @@ class _AsyncOpDetail extends StatelessWidget {
                       size: 14,
                       color: isDark ? Colors.grey[500] : Colors.grey[600]),
                   onPressed: onClose,
+                  tooltip: 'Close',
                   splashRadius: 14,
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   padding: EdgeInsets.zero,

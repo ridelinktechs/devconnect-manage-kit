@@ -119,3 +119,77 @@ class AsyncOpEntriesNotifier extends Notifier<List<AsyncOperationEntry>> {
   void clearDevice(String deviceId) =>
       state = state.where((e) => e.deviceId != deviceId).toList();
 }
+// ---- What the Display and Async pages list ----
+
+/// Whether an entry from [deviceId] shows for the bottom bar's [selected].
+bool _onDevice(String deviceId, String? selected) =>
+    selected == allDevicesValue || deviceId == selected;
+
+class _SearchNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void set(String v) => state = v;
+}
+
+final displaySearchProvider = NotifierProvider<_SearchNotifier, String>(
+  _SearchNotifier.new,
+);
+
+final asyncOpSearchProvider = NotifierProvider<_SearchNotifier, String>(
+  _SearchNotifier.new,
+);
+
+/// The selected device's display entries, before the search.
+final deviceDisplayEntriesProvider = Provider<List<DisplayEntry>>((ref) {
+  final selected = ref.watch(selectedDeviceProvider);
+  return [
+    for (final e in ref.watch(displayDisplayProvider).items)
+      if (_onDevice(e.deviceId, selected)) e,
+  ];
+});
+
+/// The display entries the page lists: the device's, matching the search
+/// by name or preview.
+final filteredDisplayEntriesProvider = Provider<List<DisplayEntry>>((ref) {
+  final entries = ref.watch(deviceDisplayEntriesProvider);
+  final query = ref.watch(displaySearchProvider).trim().toLowerCase();
+  if (query.isEmpty) return entries;
+  return [
+    for (final e in entries)
+      if (e.name.toLowerCase().contains(query) ||
+          (e.preview?.toLowerCase().contains(query) ?? false))
+        e,
+  ];
+});
+
+/// The selected device's async operations, before the search.
+final deviceAsyncOpEntriesProvider = Provider<List<AsyncOperationEntry>>((
+  ref,
+) {
+  final selected = ref.watch(selectedDeviceProvider);
+  return [
+    for (final e in ref.watch(asyncOpDisplayProvider).items)
+      if (_onDevice(e.deviceId, selected)) e,
+  ];
+});
+
+/// The async operations the page lists: the device's, matching the search
+/// by description, saga, type or status.
+final filteredAsyncOpEntriesProvider = Provider<List<AsyncOperationEntry>>((
+  ref,
+) {
+  final entries = ref.watch(deviceAsyncOpEntriesProvider);
+  final query = ref.watch(asyncOpSearchProvider).trim().toLowerCase();
+  if (query.isEmpty) return entries;
+  return [
+    for (final e in entries)
+      if ([
+        e.description,
+        e.sagaName ?? '',
+        e.operationType.name,
+        e.status.name,
+      ].any((text) => text.toLowerCase().contains(query)))
+        e,
+  ];
+});
