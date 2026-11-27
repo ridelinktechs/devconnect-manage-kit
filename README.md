@@ -89,6 +89,7 @@ If you've used **Reactotron**, **Flipper**, **Flutter DevTools** or **React Nati
 - **ADB Reverse** — One-click USB connection for Android devices
 - **Auto-detect** — SDK auto-discovers the desktop (beacon, cached host, emulator addresses, verified LAN scan), zero configuration needed
 - **Pairing** — Physical devices on Wi-Fi check a pairing code before trusting the desktop; without one, credentials are masked and desktop commands are refused
+- **Command Palette & Shortcuts** — <kbd>⌘</kbd> <kbd>K</kbd> to jump to any page, action or recent event; <kbd>⌘</kbd> <kbd>1</kbd>–<kbd>9</kbd>, <kbd>⌘</kbd> <kbd>F</kbd>, arrow keys and <kbd>Esc</kbd> everywhere
 - **Dual Theme** — Dark and light mode
 
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-♥-ea4aaa?logo=github-sponsors)](https://github.com/sponsors/ridelinktechs)
@@ -416,6 +417,8 @@ These pages fill in from the SDK:
 | **Leaks**   | The SDK's leak detector, or your own `DevConnect.reportMemoryLeak(…)`                           |
 | **Errors**  | Uncaught errors and crashes, which every SDK captures by default                                |
 
+An error's detail has **Network**, **State** and **Logs around this time**: each opens that page on the same device at the last entry at or before the error (or the first one after it, if there is none before).
+
 ### History
 
 When a device disconnects and doesn't come back within 15 seconds, its session moves to **History** with everything it sent: logs, requests, state changes, storage, errors, display values, async operations, benchmarks, performance samples, leaks, GraphQL/WebSocket/gRPC traffic and mock audits. Click a session to browse it.
@@ -502,7 +505,21 @@ Every list page has these controls in the toolbar:
 
 ### Multi-Device
 
-When multiple apps are connected, use the device selector in the bottom bar to filter by device or view "All Devices".
+When multiple apps are connected, use the device selector in the bottom bar to filter by device or view "All Devices". Each chip shows the platform, device name, OS and whether the device is local, paired or not paired; the device you picked is selected again when it reconnects.
+
+### Keyboard shortcuts and command palette
+
+<kbd>Ctrl</kbd> replaces <kbd>⌘</kbd> on Windows and Linux.
+
+| Keys | Does |
+| ---- | ---- |
+| <kbd>⌘</kbd> <kbd>K</kbd> | Command palette: fuzzy-search pages, actions and the latest logs, requests, errors and state changes; picking an event opens its page with that entry selected |
+| <kbd>⌘</kbd> <kbd>1</kbd> … <kbd>⌘</kbd> <kbd>9</kbd> | Go to the 1st–9th page shown in the sidebar |
+| <kbd>⌘</kbd> <kbd>F</kbd> | Focus the current page's search |
+| <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd> | Move through a list and open the selected entry |
+| <kbd>Esc</kbd> | Close the detail panel |
+
+The sidebar tooltips and **Settings → Guides** list them too.
 
 ### Settings
 
