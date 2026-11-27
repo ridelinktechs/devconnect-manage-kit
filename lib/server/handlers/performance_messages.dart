@@ -3,15 +3,21 @@ part of '../ws_message_handler.dart';
 extension _PerformanceMessages on WsMessageHandler {
   void _handlePerformance(DCMessage message) {
     final p = message.payload;
+    final name = _string(p['metricType']);
+    final type = _parseMetricType(name ?? 'custom');
     final entry = PerformanceEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      metricType: _parseMetricType(_string(p['metricType']) ?? 'fps'),
+      metricType: type,
       value: switch (p['value']) {
         final num v => v.toDouble(),
         _ => 0.0,
       },
       timestamp: message.timestamp,
+      // The Flutter SDK labels every metric; only a custom one needs it.
+      label: type == PerformanceMetricType.custom
+          ? _text(p['label']) ?? name ?? 'custom'
+          : null,
       metadata: _object(p['metadata']),
     );
     _performanceController.add(entry);
@@ -83,27 +89,17 @@ extension _PerformanceMessages on WsMessageHandler {
       case 'anr':
         return PerformanceMetricType.anr;
       default:
-        return PerformanceMetricType.fps;
+        return PerformanceMetricType.custom;
     }
   }
 
+  /// [type] in snake_case (what the SDKs send) or camelCase.
   MemoryLeakType _parseLeakType(String type) {
-    switch (type) {
-      case 'undisposedController':
-        return MemoryLeakType.undisposedController;
-      case 'undisposedStream':
-        return MemoryLeakType.undisposedStream;
-      case 'undisposedTimer':
-        return MemoryLeakType.undisposedTimer;
-      case 'undisposedAnimationController':
-        return MemoryLeakType.undisposedAnimationController;
-      case 'widgetLeak':
-        return MemoryLeakType.widgetLeak;
-      case 'growingCollection':
-        return MemoryLeakType.growingCollection;
-      default:
-        return MemoryLeakType.custom;
-    }
+    final name = type.replaceAll('_', '').toLowerCase();
+    return MemoryLeakType.values.firstWhere(
+      (t) => t.name.toLowerCase() == name,
+      orElse: () => MemoryLeakType.custom,
+    );
   }
 
   /// Per-step benchmark events. The Flutter SDK emits these between

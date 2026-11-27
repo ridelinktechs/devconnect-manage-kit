@@ -254,6 +254,17 @@ final anrEntriesProvider = Provider<List<PerformanceEntry>>((ref) {
       .toList();
 });
 
+// ---- Custom metrics ----
+
+/// The latest sample of each custom metric, by label, in the order the
+/// labels first came.
+final customMetricsProvider = Provider<Map<String, PerformanceEntry>>((ref) {
+  return {
+    for (final e in ref.watch(filteredPerformanceEntriesProvider))
+      if (e.metricType == PerformanceMetricType.custom) e.label ?? '': e,
+  };
+});
+
 // ---- Network Activity for Profiler ----
 
 /// Estimate body size in bytes from content-length header or body string
@@ -270,8 +281,15 @@ int _estimateBodySize(dynamic body, Map<String, String> headers) {
   return body.toString().length;
 }
 
+/// Ticks every second while the rolling 10 s stats below are shown, so
+/// they age out when traffic stops; a hidden page pauses it.
+final _rollingWindowTickProvider = StreamProvider<int>(
+  (ref) => Stream.periodic(const Duration(seconds: 1), (i) => i),
+);
+
 /// Network download speed (bytes/sec, rolling 10s window)
 final networkDownloadSpeedProvider = Provider<double>((ref) {
+  ref.watch(_rollingWindowTickProvider);
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
   final now = DateTime.now().millisecondsSinceEpoch;
@@ -290,6 +308,7 @@ final networkDownloadSpeedProvider = Provider<double>((ref) {
 
 /// Network upload speed (bytes/sec, rolling 10s window)
 final networkUploadSpeedProvider = Provider<double>((ref) {
+  ref.watch(_rollingWindowTickProvider);
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
   final now = DateTime.now().millisecondsSinceEpoch;
@@ -319,6 +338,7 @@ final activeNetworkRequestsProvider = Provider<int>((ref) {
 
 /// Network requests per second (rolling window)
 final networkRequestsPerSecondProvider = Provider<double>((ref) {
+  ref.watch(_rollingWindowTickProvider);
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
   final now = DateTime.now().millisecondsSinceEpoch;

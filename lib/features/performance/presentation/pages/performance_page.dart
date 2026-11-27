@@ -18,6 +18,7 @@ import '../badges/alloc_rate_badge.dart';
 import '../badges/jank_badge.dart';
 import '../charts/profiler_line_chart.dart';
 import '../header/profiler_toolbar.dart';
+import '../panels/custom_metrics_row.dart';
 import '../panels/profiler_chart_row.dart';
 import '../panels/profiler_network_row.dart';
 import '../panels/system_status_row.dart';
@@ -119,6 +120,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
     final diskWrite = ref.watch(latestDiskWriteProvider);
     final memAllocRate = ref.watch(latestMemAllocRateProvider);
     final anrCount = ref.watch(anrCountProvider);
+    final customMetrics = ref.watch(customMetricsProvider);
     final jankEntries = ref.watch(filteredPerformanceEntriesProvider
         .select((list) => list.where((e) => e.metricType == PerformanceMetricType.jankFrame).toList()));
 
@@ -299,6 +301,10 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                     diskWrite: diskWrite,
                     anrCount: anrCount,
                   ),
+                ],
+                if (customMetrics.isNotEmpty) ...[
+                  _chartDivider(isDark),
+                  CustomMetricsRow(isDark: isDark, metrics: customMetrics),
                 ],
               ],
             ),

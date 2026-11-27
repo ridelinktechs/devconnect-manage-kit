@@ -1,6 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
+import 'package:devconnect_manage_tool/features/performance/provider/performance_providers.dart';
+import 'package:devconnect_manage_tool/models/performance/performance_entry.dart';
+import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
 import 'package:devconnect_manage_tool/server/ws_message_handler.dart';
 
 import '../helpers/fake_ws_server.dart';
@@ -101,6 +105,87 @@ void main() {
       {'objectName': 'cache', 'retainedSizeBytes': 2048.5},
     );
     expect(leak.retainedSizeBytes, 2048);
+  });
+
+  test('leak types arrive in snake_case or camelCase', () async {
+    for (final (raw, type) in [
+      ('undisposed_controller', MemoryLeakType.undisposedController),
+      ('undisposedStream', MemoryLeakType.undisposedStream),
+      ('undisposed_timer', MemoryLeakType.undisposedTimer),
+      (
+        'undisposed_animation_controller',
+        MemoryLeakType.undisposedAnimationController,
+      ),
+      ('widget_leak', MemoryLeakType.widgetLeak),
+      ('growing_collection', MemoryLeakType.growingCollection),
+      ('custom', MemoryLeakType.custom),
+      ('mystery', MemoryLeakType.custom),
+    ]) {
+      final leak = await receive(
+        handler.onMemoryLeak,
+        WsMessageTypes.clientMemoryLeak,
+        {'leakType': raw, 'objectName': 'Process memory (RSS)'},
+      );
+      expect(leak.leakType, type, reason: raw);
+    }
+  });
+
+  test('a metric the desktop does not know is custom and keeps its label',
+      () async {
+    Future<PerformanceEntry> metric(Map<String, dynamic> payload) => receive(
+      handler.onPerformance,
+      WsMessageTypes.clientPerformanceMetric,
+      payload,
+    );
+    final heap = await metric({
+      'metricType': 'custom',
+      'value': 12.5,
+      'label': 'Native heap (MB)',
+    });
+    expect(heap.metricType, PerformanceMetricType.custom);
+    expect(heap.label, 'Native heap (MB)');
+    final latency = await metric({'metricType': 'api_latency', 'value': 230});
+    expect(latency.metricType, PerformanceMetricType.custom);
+    expect(latency.label, 'api_latency');
+    final fps = await metric({
+      'metricType': 'fps',
+      'value': 60,
+      'label': 'Main Thread FPS',
+    });
+    expect(fps.metricType, PerformanceMetricType.fps);
+    expect(fps.label, isNull, reason: 'only custom metrics keep a label');
+    final memory = await metric({'metricType': 'memory_usage', 'value': 1});
+    expect(memory.metricType, PerformanceMetricType.memoryUsage);
+  });
+
+  test('custom metrics stay out of the FPS chart and list their latest value '
+      'per label', () async {
+    final container = ProviderContainer(
+      overrides: [wsMessageHandlerProvider.overrideWithValue(handler)],
+    );
+    addTearDown(container.dispose);
+    container.read(selectedDeviceProvider.notifier).select(allDevicesValue);
+    container.read(performanceEntriesProvider);
+    for (final payload in [
+      {'metricType': 'fps', 'value': 60},
+      {'metricType': 'custom', 'label': 'Native heap (MB)', 'value': 40},
+      {'metricType': 'api_latency', 'value': 230},
+      {'metricType': 'custom', 'label': 'Native heap (MB)', 'value': 42},
+    ]) {
+      server.emit(
+        deviceMessage(WsMessageTypes.clientPerformanceMetric, payload),
+      );
+    }
+    await Future<void>.delayed(Duration.zero);
+
+    expect(container.read(fpsHistoryProvider).map((e) => e.value), [60]);
+    expect(container.read(latestFpsProvider), 60);
+    expect(
+      container
+          .read(customMetricsProvider)
+          .map((label, e) => MapEntry(label, e.value)),
+      {'Native heap (MB)': 42, 'api_latency': 230},
+    );
   });
 
   test('a message a handler cannot read is dropped, not the ones after it',
