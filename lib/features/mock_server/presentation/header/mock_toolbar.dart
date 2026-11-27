@@ -5,6 +5,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../server/providers/server_providers.dart';
+import '../../../../server/ws_message_handler.dart';
+import '../../../network_inspector/presentation/shared/command_feedback.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../../settings/presentation/shared/action_button.dart';
 import '../../../settings/presentation/shared/status_chip.dart';
@@ -38,13 +40,15 @@ class MockToolbar extends ConsumerWidget {
               .watch(connectedDevicesProvider)
               .where((d) => d.deviceId == target)
               .firstOrNull;
-    final synced =
-        target != null && ref.watch(mockRulesSyncProvider).contains(target);
+    final sync = ref.watch(mockRulesSyncProvider);
+    final synced = target != null && sync.containsKey(target);
+    final answer = synced ? sync[target] : null;
     final full = device?.deviceName ?? target ?? '';
     final name = full.length > 16 ? '${full.substring(0, 15)}…' : full;
+    final amber = p.isDark ? ColorTokens.warning : const Color(0xFF9A6700);
 
-    final (chip, tip) = switch ((target, synced)) {
-      (null, _) => (
+    final (chip, tip) = switch ((target, synced, answer?.status)) {
+      (null, _, _) => (
         StatusChip(
           color: p.textMuted,
           icon: LucideIcons.smartphone,
@@ -52,20 +56,36 @@ class MockToolbar extends ConsumerWidget {
         ),
         'Pick one device in the bottom bar to push the rules to it',
       ),
-      (_, false) => (
-        StatusChip(
-          color: p.isDark ? ColorTokens.warning : const Color(0xFF9A6700),
-          label: '$name · not pushed',
-        ),
+      (_, false, _) => (
+        StatusChip(color: amber, label: '$name · not pushed'),
         '"Push all" sends every rule; after that, saves, switches and '
             'deletes reach the device on their own',
       ),
-      (_, true) => (
+      (_, true, null) => (
+        StatusChip(color: p.textMuted, label: '$name · sending…'),
+        'Waiting for the device to confirm the rules',
+      ),
+      (_, true, CommandStatus.rejected) => (
+        StatusChip(
+          color: mockDanger(p.isDark),
+          label: '$name · ${commandStatusLabel(answer)}',
+        ),
+        rejectionText(answer!.reason),
+      ),
+      (_, true, CommandStatus.timedOut) => (
+        StatusChip(color: amber, label: '$name · no answer'),
+        'The device took the rules without confirming: apps on an older '
+            'SDK never answer. Saves, switches and deletes still go to it',
+      ),
+      (_, true, _) => (
         StatusChip(color: p.success, pulse: true, label: '$name · live'),
         'Saves, switches and deletes reach this device on their own; it '
             'gets the rules back when it reconnects',
       ),
     };
+    final live =
+        answer?.status == CommandStatus.acked ||
+        answer?.status == CommandStatus.result;
 
     return Container(
       height: 52,
@@ -124,8 +144,8 @@ class MockToolbar extends ConsumerWidget {
           ActionButton(
             label: 'Push all',
             icon: LucideIcons.send,
-            color: synced ? mockAccent(p.isDark) : ColorTokens.primary,
-            filled: !synced,
+            color: live ? mockAccent(p.isDark) : ColorTokens.primary,
+            filled: !live,
             onTap: target == null || rules.isEmpty ? null : onPush,
           ),
           const SizedBox(width: 8),

@@ -6,6 +6,7 @@ import '../../../core/utils/collections/retention_capped.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../models/round/protocol_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../../server/ws_message_handler.dart';
 import '../../network_inspector/provider/network_providers.dart';
 
 // =============================================================
@@ -276,41 +277,58 @@ final mockRulesProvider =
 /// The devices that were sent the mock rules, kept in step with the list:
 /// it's re-sent whole whenever it changes (toggle, edit, delete — every
 /// SDK replaces its rules with what it gets) and when such a device
-/// reconnects (the SDKs keep rules in memory only).
+/// reconnects (the SDKs keep rules in memory only). Each maps to how it
+/// answered the last send, null while that send waits.
 final mockRulesSyncProvider =
-    NotifierProvider<MockRulesSyncNotifier, Set<String>>(
+    NotifierProvider<MockRulesSyncNotifier, Map<String, CommandResult?>>(
         MockRulesSyncNotifier.new);
 
-class MockRulesSyncNotifier extends Notifier<Set<String>> {
+class MockRulesSyncNotifier extends Notifier<Map<String, CommandResult?>> {
+  /// The last send to each device: only its answer counts.
+  final _last = <String, Future<CommandResult>>{};
+
   @override
-  Set<String> build() {
+  Map<String, CommandResult?> build() {
     final handler = ref.watch(wsMessageHandlerProvider);
     final sub = handler.onDeviceConnected.listen((device) {
-      if (state.contains(device.deviceId)) {
-        handler.installMockRules(device.deviceId, ref.read(mockRulesProvider));
+      if (state.containsKey(device.deviceId)) {
+        _send(device.deviceId, ref.read(mockRulesProvider));
       }
     });
     ref.onDispose(sub.cancel);
     ref.listen(mockRulesProvider, (_, rules) {
-      for (final deviceId in state) {
-        handler.installMockRules(deviceId, rules);
+      for (final deviceId in state.keys) {
+        _send(deviceId, rules);
       }
     });
     return const {};
   }
 
-  /// Sends [deviceId] the whole list and keeps it in step from now on.
-  void push(String deviceId) {
-    state = {...state, deviceId};
-    ref
+  Future<CommandResult> _send(String deviceId, List<MockRule> rules) {
+    final sent = ref
         .read(wsMessageHandlerProvider)
-        .installMockRules(deviceId, ref.read(mockRulesProvider));
+        .installMockRules(deviceId, rules);
+    _last[deviceId] = sent;
+    state = {...state, deviceId: null};
+    sent.then((result) {
+      if (ref.mounted &&
+          identical(_last[deviceId], sent) &&
+          state.containsKey(deviceId)) {
+        state = {...state, deviceId: result};
+      }
+    });
+    return sent;
   }
 
+  /// Sends [deviceId] the whole list and keeps it in step from now on.
+  Future<CommandResult> push(String deviceId) =>
+      _send(deviceId, ref.read(mockRulesProvider));
+
   /// Empties [deviceId]'s rules and stops keeping it in step.
-  void clear(String deviceId) {
+  Future<CommandResult> clear(String deviceId) {
     state = {...state}..remove(deviceId);
-    ref.read(wsMessageHandlerProvider).clearMockRules(deviceId);
+    _last.remove(deviceId);
+    return ref.read(wsMessageHandlerProvider).clearMockRules(deviceId);
   }
 }
 

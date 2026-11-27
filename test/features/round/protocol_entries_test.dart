@@ -236,6 +236,33 @@ void main() {
     expect(pushed(), hasLength(5)); // no longer kept in step
   });
 
+  test('a device is live once it acks the rules, and says why it refused '
+      'them', () async {
+    container.read(mockRulesProvider.notifier).add(_rule('a'));
+    final sync = container.read(mockRulesSyncProvider.notifier);
+    CommandResult? answer() => container.read(mockRulesSyncProvider)['dev'];
+
+    final refused = sync.push('dev');
+    expect(container.read(mockRulesSyncProvider), {'dev': null});
+    server.emit(
+      deviceMessage(WsMessageTypes.clientCommandRejected, {
+        'command': WsMessageTypes.serverMockRulesInstall,
+        'reason': 'not_paired',
+      }, correlationId: server.sent.last.id),
+    );
+    expect((await refused).status, CommandStatus.rejected);
+    expect(answer()?.reason, 'not_paired');
+
+    final acked = sync.push('dev');
+    server.emit(
+      deviceMessage(WsMessageTypes.clientCommandAck, {
+        'command': WsMessageTypes.serverMockRulesInstall,
+      }, correlationId: server.sent.last.id),
+    );
+    await acked;
+    expect(answer()?.status, CommandStatus.acked);
+  });
+
   test('mock audit keeps the request\'s real URL', () async {
     container
         .read(mockRulesProvider.notifier)

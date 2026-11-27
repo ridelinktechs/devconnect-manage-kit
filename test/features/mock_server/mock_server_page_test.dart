@@ -68,6 +68,15 @@ class _Page {
     server.connect(device);
     container.read(selectedDeviceProvider.notifier).select(device.deviceId);
   }
+
+  /// The device answers the last command with [type]; pump to see it.
+  void answer(String type, [Map<String, dynamic> payload = const {}]) =>
+      server.emit(
+        deviceMessage(type, {
+          'command': server.sent.last.type,
+          ...payload,
+        }, correlationId: server.sent.last.id),
+      );
 }
 
 /// The Mock Server page in a [size] window, with [rules], [selected] open,
@@ -151,8 +160,12 @@ Future<void> _deliver(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// Lets toasts and the unsaved bar's timers run out.
-Future<void> _settleTimers(WidgetTester tester) => letCommandsTimeOut(tester);
+/// Lets toasts and the unsaved bar's timers run out, toasts about a
+/// command that went unanswered included.
+Future<void> _settleTimers(WidgetTester tester) async {
+  await letCommandsTimeOut(tester);
+  await letCommandsTimeOut(tester);
+}
 
 Future<void> _hold(WidgetTester tester, Duration howLong) async {
   final gesture = await tester.startGesture(
@@ -360,6 +373,9 @@ void main() {
     expect(page.server.sent.last.type, WsMessageTypes.serverMockRulesInstall);
     expect(page.server.sentTo.last, 'dev');
     expect(page.pushed.map((r) => r['id']), ['a', 'b']);
+    expect(find.text('Pixel 8 · sending…'), findsOneWidget);
+    page.answer(WsMessageTypes.clientCommandAck);
+    await _deliver(tester);
     expect(find.text('Pixel 8 · live'), findsOneWidget);
     expect(find.text('Pushed 2 rules'), findsOneWidget);
 
@@ -377,6 +393,33 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pump();
     expect(page.pushed.first['name'], 'Users v2');
+    await _settleTimers(tester);
+  });
+
+  testWidgets('a device that refuses the rules says why, and one that never '
+      'answers is flagged', (tester) async {
+    final page = await _open(
+      tester,
+      rules: [_rule('a', 'Users')],
+      selected: 'a',
+    );
+    await tester.tap(find.text('Push all'));
+    await tester.pump();
+    page.answer(WsMessageTypes.clientCommandRejected, {
+      'reason': 'not_paired',
+    });
+    await _deliver(tester);
+    expect(find.text('Pixel 8 · refused: not paired'), findsOneWidget);
+    expect(find.text('The app refused it'), findsOneWidget);
+    expect(find.textContaining('pairing code'), findsOneWidget);
+    await _settleTimers(tester);
+
+    await tester.tap(find.text('Push all'));
+    await tester.pump();
+    await letCommandsTimeOut(tester);
+    await _deliver(tester);
+    expect(find.text('Pixel 8 · no answer'), findsOneWidget);
+    expect(find.text('Sent, no answer from the app'), findsOneWidget);
     await _settleTimers(tester);
   });
 

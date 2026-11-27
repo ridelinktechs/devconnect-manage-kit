@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/feedback/empty_state_with_pulse.dart';
-import '../../../core/utils/ui/toast_utils.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../network_inspector/presentation/shared/command_feedback.dart';
 import '../../round/provider/round_providers.dart';
 import 'editor/rule_editor.dart';
 import 'empty/empty_rules_state.dart';
@@ -91,35 +91,33 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
           ?.deviceName ??
       id;
 
-  void _push() {
+  Future<void> _push() async {
     final target = ref.read(roundActionTargetProvider);
     if (target == null || !_canLeave()) return;
     final count = ref.read(mockRulesProvider).length;
-    try {
-      ref.read(mockRulesSyncProvider.notifier).push(target);
-      showSuccessToast(
-        context,
-        message: 'Pushed $count rule${count == 1 ? '' : 's'}',
-        subtitle: _deviceName(target),
-      );
-    } catch (e) {
-      showErrorToast(context, message: 'Push failed', error: e.toString());
-    }
+    final name = _deviceName(target);
+    final result = await ref.read(mockRulesSyncProvider.notifier).push(target);
+    if (!mounted) return;
+    showCommandResult(
+      context,
+      result,
+      done: 'Pushed $count rule${count == 1 ? '' : 's'}',
+      subtitle: name,
+    );
   }
 
-  void _clear() {
+  Future<void> _clear() async {
     final target = ref.read(roundActionTargetProvider);
     if (target == null) return;
-    try {
-      ref.read(mockRulesSyncProvider.notifier).clear(target);
-      showSuccessToast(
-        context,
-        message: 'Cleared the rules on the device',
-        subtitle: _deviceName(target),
-      );
-    } catch (e) {
-      showErrorToast(context, message: 'Clear failed', error: e.toString());
-    }
+    final name = _deviceName(target);
+    final result = await ref.read(mockRulesSyncProvider.notifier).clear(target);
+    if (!mounted) return;
+    showCommandResult(
+      context,
+      result,
+      done: 'Cleared the rules on the device',
+      subtitle: name,
+    );
   }
 
   @override
