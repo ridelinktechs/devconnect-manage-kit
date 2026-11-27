@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'dart:developer' as developer;
 
 import '../core/constants/ws_constants.dart';
 import '../core/utils/network/network_service_detector.dart';
@@ -227,8 +226,10 @@ class WsMessageHandler {
     try {
       _handleMessage(message);
     } catch (e) {
-      debugPrint(
-        'DevConnect: dropped ${message.type} from ${message.deviceId} ($e)',
+      developer.log(
+        'dropped ${message.type} from ${message.deviceId}',
+        name: 'DevConnect',
+        error: e,
       );
     }
   }
