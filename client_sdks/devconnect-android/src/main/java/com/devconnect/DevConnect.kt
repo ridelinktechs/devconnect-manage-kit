@@ -627,7 +627,9 @@ object DevConnect {
 
     fun benchmarkStart(title: String) = Reports.benchmarkStart(title)
 
-    fun benchmarkStep(title: String) = Reports.benchmarkStep(title)
+    /** Marks a step of benchmark [title]; [stepTitle] names it (default "step N"). */
+    @JvmOverloads
+    fun benchmarkStep(title: String, stepTitle: String? = null) = Reports.benchmarkStep(title, stepTitle)
 
     fun benchmarkStop(title: String) = Reports.benchmarkStop(title)
 

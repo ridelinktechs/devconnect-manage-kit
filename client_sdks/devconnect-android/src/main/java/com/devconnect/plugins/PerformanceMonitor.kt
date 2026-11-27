@@ -12,6 +12,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.view.Choreographer
 import com.devconnect.DevConnect
+import com.devconnect.core.AppLifecycle
 
 private var running = false
 private var samplerThread: HandlerThread? = null
@@ -45,14 +46,17 @@ fun startPerformanceMonitor(context: Any? = null, opts: PerformanceMonitorOption
     if (context is Activity) appContext = context.applicationContext
 
     // ---- Startup Time ----
+    // Process start (API 24+; else this SDK's load) to the first frame of the first activity.
     if (!startupReported) {
-        val startupMs = System.currentTimeMillis() - initTimeMs
-        DevConnect.reportPerformanceMetric(
-            metricType = "startup_time",
-            value = startupMs.toDouble(),
-            label = "App startup: ${startupMs}ms"
-        )
         startupReported = true
+        AppLifecycle.afterFirstFrame {
+            val startupMs = AppLifecycle.firstFrameAt - (AppLifecycle.processStartMillis() ?: initTimeMs)
+            DevConnect.reportPerformanceMetric(
+                metricType = "startup_time",
+                value = startupMs.toDouble(),
+                label = "App startup: ${startupMs}ms"
+            )
+        }
     }
 
     // ---- FPS + Jank + Frame Timing via Choreographer ----
@@ -232,10 +236,11 @@ private fun reportMemory() {
     // Native heap
     try {
         val nativeHeap = android.os.Debug.getNativeHeapAllocatedSize().toDouble() / 1024 / 1024
+        // Not a peak: its own metric, which the desktop keys by label (protocol v2 §10).
         DevConnect.reportPerformanceMetric(
-            metricType = "memory_peak",
+            metricType = "custom",
             value = Math.round(nativeHeap * 10.0) / 10.0,
-            label = "Native Heap (MB)"
+            label = "Native heap (MB)"
         )
     } catch (_: Exception) {}
 

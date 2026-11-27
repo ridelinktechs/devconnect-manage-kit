@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import com.devconnect.DevConnect
+import com.devconnect.core.AppLifecycle
+import com.devconnect.core.Reports
 import org.json.JSONObject
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -25,53 +27,18 @@ data class AppBenchmarkOptions(
 
 fun setupAppBenchmark(context: Any? = null, opts: AppBenchmarkOptions = AppBenchmarkOptions()) {
     if (!DevConnect.isActive) return
-    val handler = Handler(Looper.getMainLooper())
 
     // ---- App Startup Benchmark ----
+    // From process start (API 24+) to the first frame of the first activity.
     if (opts.trackStartup && !startupDone) {
         startupDone = true
-        DevConnect.benchmarkStart("App Startup")
-        DevConnect.benchmarkStep("App Startup")
-
-        // Mark first activity visible as "First Render Complete"
-        if (context is Application) {
-            val app = context
-            val callbacks = object : Application.ActivityLifecycleCallbacks {
-                private val firstResume = AtomicBoolean(true)
-
-                override fun onActivityResumed(activity: Activity) {
-                    if (firstResume.compareAndSet(true, false)) {
-                        DevConnect.benchmarkStep("App Startup")
-
-                        // Triple post for layout stability (matches Flutter/RN pattern)
-                        handler.post {
-                            handler.post {
-                                handler.post {
-                                    DevConnect.benchmarkStop("App Startup")
-                                }
-                            }
-                        }
-                    }
-                }
-
-                override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-                override fun onActivityStarted(activity: Activity) {}
-                override fun onActivityPaused(activity: Activity) {}
-                override fun onActivityStopped(activity: Activity) {}
-                override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
-                override fun onActivityDestroyed(activity: Activity) {}
-            }
-            registerCallback(app, callbacks)
-        } else {
-            // No Application context — use triple post as "ready"
-            handler.post {
-                DevConnect.benchmarkStep("App Startup")
-                handler.post {
-                    handler.post {
-                        DevConnect.benchmarkStop("App Startup")
-                    }
-                }
-            }
+        val title = "App Startup"
+        Reports.benchmarkStart(title, AppLifecycle.processStartMillis() ?: System.currentTimeMillis())
+        Reports.benchmarkStep(title, "Application created")
+        AppLifecycle.afterFirstFrame {
+            Reports.benchmarkStep(title, "First activity resumed", AppLifecycle.firstResumedAt)
+            Reports.benchmarkStep(title, "First frame drawn", AppLifecycle.firstFrameAt)
+            DevConnect.benchmarkStop(title)
         }
     }
 

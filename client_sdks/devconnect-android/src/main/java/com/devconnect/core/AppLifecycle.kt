@@ -16,6 +16,37 @@ internal object AppLifecycle {
     var trackedActivityRef: java.lang.ref.WeakReference<android.app.Activity>? = null
     private var lifecycleCallbacks: android.app.Application.ActivityLifecycleCallbacks? = null
 
+    /** When the first activity was resumed and then drew its first frame (epoch ms; 0 = not yet). */
+    @Volatile var firstResumedAt = 0L
+        private set
+    @Volatile var firstFrameAt = 0L
+        private set
+    private val firstFrameListeners = mutableListOf<() -> Unit>()
+
+    /** Runs [block] on the main thread once the first activity has drawn its first frame (at once if it has). */
+    fun afterFirstFrame(block: () -> Unit) {
+        synchronized(firstFrameListeners) {
+            if (firstFrameAt == 0L) {
+                firstFrameListeners += block
+                return
+            }
+        }
+        android.os.Handler(android.os.Looper.getMainLooper()).post(block)
+    }
+
+    /** Runs [block] once the next frame has been drawn: a frame callback, then the message after its draw. */
+    private fun afterNextFrame(block: () -> Unit) {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        android.view.Choreographer.getInstance().postFrameCallback { main.post(block) }
+    }
+
+    /** Process start as epoch ms (API 24+), else null. */
+    fun processStartMillis(): Long? = if (android.os.Build.VERSION.SDK_INT >= 24) {
+        System.currentTimeMillis() - (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime())
+    } else {
+        null
+    }
+
     /** Monotonic timestamp of the last server:reload/server:hot_restart
      *  we dispatched. Used to debounce — a malicious or buggy desktop
      *  could otherwise recreate the Activity every frame. */
@@ -42,6 +73,16 @@ internal object AppLifecycle {
             override fun onActivityStarted(a: android.app.Activity) {}
             override fun onActivityResumed(a: android.app.Activity) {
                 trackedActivityRef = java.lang.ref.WeakReference(a)
+                if (firstResumedAt == 0L) {
+                    firstResumedAt = System.currentTimeMillis()
+                    afterNextFrame {
+                        firstFrameAt = System.currentTimeMillis()
+                        val waiting = synchronized(firstFrameListeners) {
+                            firstFrameListeners.toList().also { firstFrameListeners.clear() }
+                        }
+                        waiting.forEach { it() }
+                    }
+                }
             }
             override fun onActivityPaused(a: android.app.Activity) {}
             override fun onActivityStopped(a: android.app.Activity) {}

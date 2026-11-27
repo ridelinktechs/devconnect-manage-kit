@@ -32,9 +32,11 @@ internal object DesktopCommands {
                     return@launch
                 }
                 val snapshot = try {
-                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                    val tree = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                         com.devconnect.plugins.LayoutInspector.capture(activity)
                     }
+                    // Copied and encoded here, off the main thread.
+                    tree.put("screenshot", com.devconnect.plugins.LayoutInspector.screenshot(activity) ?: JSONObject.NULL)
                 } catch (e: Exception) {
                     JSONObject().put("error", e.message ?: e.javaClass.simpleName)
                 }

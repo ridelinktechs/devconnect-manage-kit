@@ -105,30 +105,42 @@ internal object Reports {
         } catch (_: Exception) {}
     }
 
-    private val benchmarks = java.util.concurrent.ConcurrentHashMap<String, MutableList<Long>>()
-
-    fun benchmarkStart(title: String) {
-        benchmarks[title] = mutableListOf(System.currentTimeMillis())
+    /** A running benchmark: its start and its steps (title, epoch ms). */
+    private class Benchmark(val startTime: Long) {
+        val steps = mutableListOf<Pair<String, Long>>()
     }
 
-    fun benchmarkStep(title: String) {
-        // Synchronize the inner list — ConcurrentHashMap only guards the
-        // map access, not the underlying list's mutation.
-        synchronized(benchmarks) {
-            benchmarks[title]?.add(System.currentTimeMillis())
-        }
+    private val benchmarks = java.util.concurrent.ConcurrentHashMap<String, Benchmark>()
+
+    fun benchmarkStart(title: String, startTime: Long = System.currentTimeMillis()) {
+        benchmarks[title] = Benchmark(startTime)
     }
 
+    /** Adds a step to [title]; unnamed steps are "step N", like the Flutter SDK's. */
+    fun benchmarkStep(title: String, stepTitle: String? = null, at: Long = System.currentTimeMillis()) {
+        val benchmark = benchmarks[title] ?: return
+        synchronized(benchmark) { benchmark.steps += (stepTitle ?: "step ${benchmark.steps.size + 1}") to at }
+    }
+
+    /** Sends `client:benchmark` with its `steps: [{title, timestamp, delta}]` (protocol v2 §11). */
     fun benchmarkStop(title: String) {
-        val times = benchmarks.remove(title) ?: return
-        val startTime = times.first()
+        val benchmark = benchmarks.remove(title) ?: return
         val endTime = System.currentTimeMillis()
+        val steps = org.json.JSONArray()
+        synchronized(benchmark) {
+            var previous = benchmark.startTime
+            for ((stepTitle, at) in benchmark.steps) {
+                steps.put(JSONObject().put("title", stepTitle).put("timestamp", at).put("delta", at - previous))
+                previous = at
+            }
+        }
 
         DevConnect.send("client:benchmark", buildPayload {
             put("title", title)
-            put("startTime", startTime)
+            put("startTime", benchmark.startTime)
             put("endTime", endTime)
-            put("duration", endTime - startTime)
+            put("duration", endTime - benchmark.startTime)
+            put("steps", steps)
         })
     }
 
