@@ -112,8 +112,8 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final atBottom = pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
     if (!_autoScroll && atBottom) {
       _autoScroll = true;
@@ -150,8 +150,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
       }
       final pos = _scrollController.position;
       final target = pos.maxScrollExtent;
-      final atTarget = pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -166,9 +165,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -400,18 +397,14 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                             Expanded(
                               child: ListView.custom(
                                 controller: _scrollController,
+                                reverse: sortOrder == SortOrder.newestFirst,
                                 itemExtent: 44,
                                 childrenDelegate: SliverChildBuilderDelegate(
                                   (context, index) {
-                                    final actualIndex = sortOrder ==
-                                            SortOrder.newestFirst
-                                        ? _visibleCount - 1 - index
-                                        : index;
-                                    if (actualIndex < 0 ||
-                                        actualIndex >= _events.length) {
+                                    if (index >= _events.length) {
                                       return const SizedBox.shrink();
                                     }
-                                    final event = _events[actualIndex];
+                                    final event = _events[index];
                                     final device = deviceById[event.deviceId];
                                     return RepaintBoundary(
                                       key: ValueKey(event.id),

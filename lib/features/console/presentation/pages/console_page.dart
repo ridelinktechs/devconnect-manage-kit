@@ -93,13 +93,8 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
-    final atBottom = reversed
-        ? pos.pixels <= pos.minScrollExtent + 2.0
-        : pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = reversed
-        ? pos.pixels - pos.minScrollExtent
-        : pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
     if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
@@ -150,13 +145,9 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
         _programmaticScroll = false;
         return;
       }
-      final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
       final pos = _scrollController.position;
-      final target = reversed ? pos.minScrollExtent : pos.maxScrollExtent;
-      final atTarget = reversed
-          ? pos.pixels <= pos.minScrollExtent + 2.0
-          : pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      final target = pos.maxScrollExtent;
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -169,11 +160,7 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = reversed
-            ? p.pixels <= p.minScrollExtent + 2.0
-            : p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -310,9 +297,6 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                       children: [
                         // ── List panel ──
                         // The list never rebuilds due to selection change.
-                        // PositionRetainedScrollPhysics is ALWAYS used to
-                        // guarantee the user's scroll position is stable when
-                        // new entries arrive.
                         Expanded(
                           child: NotificationListener<UserScrollNotification>(
                             onNotification: _onUserScroll,

@@ -1,5 +1,16 @@
 import 'package:flutter/material.dart';
 
+/// Where a list's newest entry is. Lists keep their entries oldest first
+/// and show the newest on top by flipping the axis (`reverse: true`), so in
+/// either order the newest entry sits at the max scroll extent.
+extension LatestEdge on ScrollPosition {
+  /// How far the view is from the newest entry.
+  double get fromLatest => maxScrollExtent - pixels;
+
+  /// Whether the view is at the newest entry.
+  bool get atLatest => fromLatest <= 2.0;
+}
+
 class JumpToLatestFab extends StatefulWidget {
   final ScrollController scrollController;
   final bool reversed;
@@ -66,10 +77,7 @@ class _JumpToLatestFabState extends State<JumpToLatestFab> {
           _scheduleMetricsCheck();
           return const SizedBox.shrink();
         }
-        final atEdge = widget.reversed
-            ? pos.pixels <= pos.minScrollExtent + 2.0
-            : pos.pixels >= pos.maxScrollExtent - 2.0;
-        if (atEdge) return const SizedBox.shrink();
+        if (pos.atLatest) return const SizedBox.shrink();
 
         return _JumpButton(
           reversed: widget.reversed,
@@ -78,12 +86,8 @@ class _JumpToLatestFabState extends State<JumpToLatestFab> {
                 !widget.scrollController.position.hasContentDimensions) {
               return;
             }
-            final currentPos = widget.scrollController.position;
-            final target = widget.reversed
-                ? currentPos.minScrollExtent
-                : currentPos.maxScrollExtent;
             widget.scrollController.animateTo(
-              target,
+              widget.scrollController.position.maxScrollExtent,
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeOut,
             );

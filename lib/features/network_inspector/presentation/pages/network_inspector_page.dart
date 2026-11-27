@@ -8,7 +8,6 @@ import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/utils/scroll/position_retained_scroll_physics.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
@@ -98,13 +97,8 @@ class _NetworkInspectorPageState
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
-    final atBottom = reversed
-        ? pos.pixels <= pos.minScrollExtent + 2.0
-        : pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = reversed
-        ? pos.pixels - pos.minScrollExtent
-        : pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
     if (!_autoScroll && atBottom) {
       _autoScroll = true;
@@ -139,13 +133,9 @@ class _NetworkInspectorPageState
         _programmaticScroll = false;
         return;
       }
-      final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
       final pos = _scrollController.position;
-      final target = reversed ? pos.minScrollExtent : pos.maxScrollExtent;
-      final atTarget = reversed
-          ? pos.pixels <= pos.minScrollExtent + 2.0
-          : pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      final target = pos.maxScrollExtent;
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -158,11 +148,7 @@ class _NetworkInspectorPageState
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = reversed
-            ? p.pixels <= p.minScrollExtent + 2.0
-            : p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -235,9 +221,6 @@ class _NetworkInspectorPageState
                     child: ListView.custom(
                       controller: _scrollController,
                       reverse: isReversed,
-                      physics: isReversed
-                          ? const PositionRetainedScrollPhysics()
-                          : null,
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       childrenDelegate: StableBuilderDelegate(
                         generation: _generation,

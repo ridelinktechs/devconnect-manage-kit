@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/utils/scroll/position_retained_scroll_physics.dart';
-
 /// A high-performance ListView that prevents visible items from rebuilding
 /// when new items are appended or selection changes.
 ///
@@ -69,9 +67,8 @@ class StableListView<T> extends StatelessWidget {
   /// Called whenever selection changes for a specific item.
   final BoxDecoration Function(bool isSelected, bool isDark)? decorationBuilder;
 
-  /// Custom scroll physics. When null, defaults to
-  /// [PositionRetainedScrollPhysics] for reversed lists (prevents drift when
-  /// new items are added above the viewport) and platform default otherwise.
+  /// Custom scroll physics; the platform default when null. New items land
+  /// at the far end in either direction, so the rows in view never move.
   final ScrollPhysics? physics;
 
   /// Item padding.
@@ -107,8 +104,7 @@ class StableListView<T> extends StatelessWidget {
       reverse: reverse,
       padding: padding,
       itemExtent: itemExtent,
-      physics: physics ??
-          (reverse ? const PositionRetainedScrollPhysics() : null),
+      physics: physics,
       childrenDelegate: _StableChildDelegate<T>(
         entries: entries,
         generation: generation,
