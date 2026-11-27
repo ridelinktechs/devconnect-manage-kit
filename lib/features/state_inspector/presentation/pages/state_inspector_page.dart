@@ -15,7 +15,6 @@ import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../provider/state_providers.dart';
 import '../../provider/state_tools_providers.dart';
-import '../../../round/presentation/state_round_panel.dart';
 import '../detail/state_detail_panel.dart';
 import '../event_row/state_change_tile.dart';
 import '../header/state_manager_tab_bar.dart';
@@ -164,7 +163,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     final isReversed = scrollDir == ScrollDirection.top;
 
     return DefaultTabController(
-      length: 3,
+      length: 2,
       animationDuration: ref.watch(tabAnimationProvider),
       child: Column(
         children: [
@@ -193,7 +192,6 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
             child: TabBarView(
               children: [
                 _buildReduxTab(selected, theme, isReversed),
-                const StateRoundPanel(),
                 const StateToolsPanel(),
               ],
             ),

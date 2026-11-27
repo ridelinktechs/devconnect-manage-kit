@@ -88,13 +88,6 @@ class WsMessageTypes {
   static const String clientError = 'client:error';
   static const String clientCrash = 'client:crash';
 
-  // Round 2: extended state managers (Flutter BLoC, Provider, RN React
-  // Query, RN Apollo)
-  static const String clientBlocChange = 'client:bloc_change';
-  static const String clientProviderUpdate = 'client:provider_update';
-  static const String clientReactQueryChange = 'client:react_query_change';
-  static const String clientApolloOperation = 'client:apollo_operation';
-
   // Round 3: protocol inspectors (GraphQL, WebSocket, gRPC).
   // All three SDKs send ws_open / ws_frame / ws_close as the lifecycle
   // events for a single WebSocket connection — the desktop groups

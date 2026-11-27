@@ -167,7 +167,6 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
     ref.read(benchmarkEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(performanceEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(memoryLeakEntriesProvider.notifier).clearDevice(deviceId);
-    ref.read(stateRoundEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(graphqlEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(websocketEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(grpcEntriesProvider.notifier).clearDevice(deviceId);

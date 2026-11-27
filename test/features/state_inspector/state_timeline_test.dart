@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/components/inputs/search_field.dart';
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/state_inspector/presentation/event_row/state_change_tile.dart';
 import 'package:devconnect_manage_tool/features/state_inspector/presentation/header/manager_filter_chip.dart';
@@ -295,11 +296,11 @@ void main() {
     await tester.pump();
     expect(find.byType(StateChangeTile), findsOneWidget);
 
-    await tester.tap(find.text('State Managers'));
+    await tester.tap(find.text('Controls'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ManagerFilterChip), findsNothing);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(SearchField), findsNothing);
 
     await tester.tap(find.text('Timeline'));
     await tester.pump();

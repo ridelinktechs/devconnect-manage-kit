@@ -13,7 +13,6 @@ import '../models/state/state_change.dart';
 import '../models/display/display_entry.dart';
 import '../models/performance/performance_entry.dart';
 import '../models/storage/storage_entry.dart';
-import '../models/round/state_round_entry.dart';
 import '../models/round/protocol_entry.dart';
 import '../models/round/mock_entry.dart';
 import 'command_tracker.dart';
@@ -56,7 +55,6 @@ class WsMessageHandler {
   final _errorController = StreamController<ErrorEvent>.broadcast();
 
   // Round 2-5 streams.
-  final _stateRoundController = StreamController<StateRoundEntry>.broadcast();
   final _graphqlController = StreamController<GraphqlEntry>.broadcast();
   final _websocketController = StreamController<WebsocketFrameEntry>.broadcast();
   final _grpcController = StreamController<GrpcCallEntry>.broadcast();
@@ -118,7 +116,6 @@ class WsMessageHandler {
   Stream<DisplayEntry> get onDisplay => _displayController.stream;
   Stream<AsyncOperationEntry> get onAsyncOperation => _asyncOpController.stream;
   Stream<ErrorEvent> get onError => _errorController.stream;
-  Stream<StateRoundEntry> get onStateRound => _stateRoundController.stream;
   Stream<GraphqlEntry> get onGraphql => _graphqlController.stream;
   Stream<WebsocketFrameEntry> get onWebsocket => _websocketController.stream;
   Stream<GrpcCallEntry> get onGrpc => _grpcController.stream;
@@ -316,12 +313,6 @@ class WsMessageHandler {
           'correlationId': ?message.correlationId,
           ...message.payload,
         });
-        break;
-      case WsMessageTypes.clientBlocChange:
-      case WsMessageTypes.clientProviderUpdate:
-      case WsMessageTypes.clientReactQueryChange:
-      case WsMessageTypes.clientApolloOperation:
-        _handleStateRound(message);
         break;
       case WsMessageTypes.clientGraphqlOperation:
       case WsMessageTypes.clientGraphqlResponse:
@@ -595,7 +586,6 @@ class WsMessageHandler {
     _displayController.close();
     _asyncOpController.close();
     _errorController.close();
-    _stateRoundController.close();
     _graphqlController.close();
     _websocketController.close();
     _grpcController.close();
