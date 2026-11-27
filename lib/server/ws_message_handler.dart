@@ -502,11 +502,19 @@ class WsMessageHandler {
       deviceId, WsMessageTypes.serverDatabaseRequestSchema, const {});
 
   /// Runs [sql] on the app's [database]; the rows come back as
-  /// `client:database:query_result`.
+  /// `client:database:query_result`, the result this completes with when
+  /// the app echoes the query's id.
   Future<CommandResult> queryDatabase(
-          String deviceId, String database, String sql) =>
-      sendCommand(deviceId, WsMessageTypes.serverDatabaseQuery,
-          {'database': database, 'sql': sql});
+    String deviceId,
+    String database,
+    String sql, {
+    Duration timeout = const Duration(seconds: 5),
+  }) => sendCommand(
+    deviceId,
+    WsMessageTypes.serverDatabaseQuery,
+    {'database': database, 'sql': sql},
+    timeout: timeout,
+  );
 
   /// Ask the connected device app to reload itself.
   /// On Flutter: triggers full widget rebuild (`reassembleApplication`).
