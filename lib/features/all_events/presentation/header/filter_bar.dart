@@ -115,7 +115,9 @@ class FilterBar extends ConsumerWidget {
           ),
         ),
       ),
-      child: Row(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
         children: [
           ...chips,
           if (errorCount > 0 || errorsOnly) ...[
@@ -139,8 +141,8 @@ class FilterBar extends ConsumerWidget {
                   .toggle(),
             ),
           ],
-          const Spacer(),
         ],
+        ),
       ),
     );
   }

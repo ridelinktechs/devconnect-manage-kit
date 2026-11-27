@@ -23,6 +23,7 @@ import '../shared/error_tokens.dart' show severityColor;
 import '../shared/platform_badge.dart';
 import '../shared/severity_badge.dart';
 import 'detail_row.dart';
+import 'error_context_bar.dart';
 
 /// Right-pane detail panel that swaps content based on the selected
 /// error. Owns the per-tab screenshot machinery (full + current tab)
@@ -148,17 +149,20 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               const SizedBox(width: 8),
               PlatformBadge(platform: entry.platform),
               const SizedBox(width: 8),
-              TextComponent(
-                DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(
-                  DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
-                ),
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
-                  color: Colors.grey[500],
+              Expanded(
+                child: TextComponent(
+                  DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(
+                    DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppConstants.monoFontFamily,
+                    fontSize: 11,
+                    color: Colors.grey[500],
+                  ),
                 ),
               ),
-              const Spacer(),
               Tooltip(
                 message: 'Capture full detail as image',
                 waitDuration: const Duration(milliseconds: 400),
@@ -229,6 +233,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
             ],
           ),
         ),
+        ErrorContextBar(entry: entry),
         // Tabs
         Container(
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

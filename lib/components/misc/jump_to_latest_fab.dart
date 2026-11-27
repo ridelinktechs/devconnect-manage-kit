@@ -9,6 +9,14 @@ extension LatestEdge on ScrollPosition {
 
   /// Whether the view is at the newest entry.
   bool get atLatest => fromLatest <= 2.0;
+
+  /// The offset that centers row [index] of [extent]-tall rows after
+  /// [padding]: row 0 sits at offset 0 in either order.
+  double centering(int index, double extent, {double padding = 0}) =>
+      (padding + (index + 0.5) * extent - viewportDimension / 2).clamp(
+        minScrollExtent,
+        maxScrollExtent,
+      );
 }
 
 class JumpToLatestFab extends StatefulWidget {

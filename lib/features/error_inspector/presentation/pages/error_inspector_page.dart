@@ -85,13 +85,58 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
           setState(() {});
           if (_autoScroll) _autoScrollIfNeeded();
         }
+        _showRevealed();
       },
     );
+    listenWhileShown(revealProvider, (_, next) {
+      if (next == null || next.path != '/errors') return;
+      _revealed = next.id;
+      // Providers can't change while the tree builds, which this may.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(revealProvider.notifier).done();
+        if (_showRevealed()) return;
+        // Hidden by the filters: show every platform and severity.
+        _searchController.clear();
+        ref.read(errorSearchProvider.notifier).set('');
+        ref
+            .read(errorFilterProvider.notifier)
+            .set(ErrorPlatform.values.toSet());
+        ref
+            .read(errorSeverityFilterProvider.notifier)
+            .set(ErrorSeverity.values.toSet());
+      });
+    });
     // Selection changes must also bump generation — StableBuilderDelegate
     // short-circuits shouldRebuild when generation is unchanged, which
     // would otherwise leave the selected row's tint stuck on the
     // previously-selected item.
     _selectedId.addListener(_onSelectionChanged);
+  }
+
+  /// The error the palette asked for, until it's listed.
+  String? _revealed;
+
+  /// Selects [_revealed] and scrolls to it once it's listed; true when
+  /// nothing is left to show.
+  bool _showRevealed() {
+    final id = _revealed;
+    if (id == null) return true;
+    final i = _entries.indexWhere((e) => e.id == id);
+    if (i < 0) return false;
+    _revealed = null;
+    _selectedId.value = id;
+    _autoScroll = false;
+    _programmaticScroll = false;
+    _visibleCount = _entries.length;
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(
+        _scrollController.position.centering(i, 76, padding: 6),
+      );
+    });
+    return true;
   }
 
   void _onSelectionChanged() {

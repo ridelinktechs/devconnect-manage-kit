@@ -21,6 +21,7 @@ import '../theme/theme_provider.dart';
 import '../utils/app/reload_apps.dart';
 import '../utils/ui/toast_utils.dart';
 import 'page_hooks.dart';
+import 'palette/command_palette.dart';
 import '../../features/benchmark/provider/benchmark_providers.dart';
 import '../../features/custom_commands/provider/custom_commands_providers.dart';
 import '../../features/performance/provider/performance_providers.dart';
@@ -138,8 +139,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     LogicalKeyboardKey.digit9,
   ];
 
-  /// ⌘1–9 (Ctrl off macOS) open the nth page shown in the sidebar, ⌘F
-  /// focuses the page's search and Esc closes its detail. Keys come here
+  /// ⌘1–9 (Ctrl off macOS) open the nth page shown in the sidebar, ⌘K the
+  /// command palette, ⌘F focuses the page's search and Esc closes its
+  /// detail. Keys come here
   /// through the focus tree, after whatever has focus (a JSON viewer's own
   /// ⌘F, the layout canvas's ⌘1 and ⌘2) had its turn.
   KeyEventResult _onShellKey(FocusNode _, KeyEvent event) {
@@ -158,6 +160,9 @@ class _AppShellState extends ConsumerState<AppShell> {
           context.go(sidebarItems[shown[n]].routePath);
           handled = true;
         }
+      } else if (key == LogicalKeyboardKey.keyK) {
+        showCommandPalette(context, ref, widget.currentPath);
+        handled = true;
       } else if (key == LogicalKeyboardKey.keyF) {
         final search = PageHooks.searchFields[widget.currentPath]?.first;
         search?.requestFocus();

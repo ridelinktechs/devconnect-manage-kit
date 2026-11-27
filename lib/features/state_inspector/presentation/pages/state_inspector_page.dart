@@ -75,8 +75,56 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
           setState(() {});
           if (_autoScroll) _autoScrollIfNeeded();
         }
+        _showRevealed();
       },
     );
+    listenWhileShown(revealProvider, (_, next) {
+      if (next == null || next.path != '/state') return;
+      _revealed = next.id;
+      // Providers can't change while the tree builds, which this may.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(revealProvider.notifier).done();
+        if (_showRevealed()) return;
+        // Hidden by the filters: show every library, drop the search.
+        _search.clear();
+        ref.read(stateSearchProvider.notifier).set('');
+        final managers = ref.read(stateHiddenManagersProvider.notifier);
+        for (final key in ref.read(stateHiddenManagersProvider)) {
+          managers.toggle(key);
+        }
+      });
+    });
+  }
+
+  /// The page's tabs, to bring the Timeline forward for a reveal.
+  TabController? _tabs;
+
+  /// The change the palette or an error asked for, until it's listed.
+  String? _revealed;
+
+  /// Selects [_revealed] on the Timeline and scrolls to it once it's
+  /// listed; true when nothing is left to show.
+  bool _showRevealed() {
+    final id = _revealed;
+    if (id == null) return true;
+    final i = _entries.indexWhere((e) => e.id == id);
+    if (i < 0) return false;
+    _revealed = null;
+    _autoScroll = false;
+    _programmaticScroll = false;
+    _visibleCount = _entries.length;
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(selectedStateChangeIdProvider.notifier).set(id);
+      _tabs?.animateTo(0);
+      if (!_scrollController.hasClients) return;
+      _scrollController.jumpTo(
+        _scrollController.position.centering(i, 90, padding: 8),
+      );
+    });
+    return true;
   }
 
   void _onScroll() {
@@ -235,7 +283,10 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     return DefaultTabController(
       length: 2,
       animationDuration: ref.watch(tabAnimationProvider),
-      child: Column(
+      child: Builder(
+        builder: (context) {
+          _tabs = DefaultTabController.of(context);
+          return Column(
         children: [
           Toolbar(
             totalCount: _entryCount,
@@ -267,6 +318,8 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
             ),
           ),
         ],
+          );
+        },
       ),
     );
   }

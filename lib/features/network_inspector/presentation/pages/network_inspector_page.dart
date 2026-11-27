@@ -7,6 +7,7 @@ import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -81,6 +82,20 @@ class _NetworkInspectorPageState
     // A no-match view may clear the search: the box follows.
     listenWhileShown(networkSearchProvider, (_, next) {
       if (_search.text != next) _search.text = next;
+    });
+    // The palette or an error asks for a request: open it on the HTTP tab.
+    listenWhileShown(revealProvider, (_, next) {
+      if (next == null || next.path != '/network') return;
+      // Providers can't change while the tree builds, which this may.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(revealProvider.notifier).done();
+        ref.read(selectedNetworkIdProvider.notifier).set(next.id);
+        _outerTab.index = NetworkTab.http.index;
+        _autoScroll = false;
+        _programmaticScroll = false;
+        setState(() {});
+      });
     });
   }
 

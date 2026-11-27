@@ -93,8 +93,50 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
         _generation++;
         setState(() {});
         if (_autoScroll) _autoScrollIfNeeded();
+        _showRevealed();
       },
     );
+    listenWhileShown(revealProvider, (_, next) {
+      if (next == null || next.path != '/console') return;
+      _revealed = next.id;
+      // Providers can't change while the tree builds, which this may.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(revealProvider.notifier).done();
+        if (_showRevealed()) return;
+        // Hidden by the filters: show every level, drop the search.
+        _search.clear();
+        ref.read(consoleSearchProvider.notifier).set('');
+        ref.read(consoleFilterProvider.notifier).set(LogLevel.values.toSet());
+      });
+    });
+  }
+
+  /// The log the palette or an error asked for, until it's listed.
+  String? _revealed;
+
+  /// Selects [_revealed] and scrolls to it once it's listed (a repeated
+  /// log as its run); true when nothing is left to show.
+  bool _showRevealed() {
+    final id = _revealed;
+    if (id == null) return true;
+    final i = _entries.indexWhere(
+      (e) => e.id == id || (_runs[e.id]?.any((l) => l.id == id) ?? false),
+    );
+    if (i < 0) return false;
+    _revealed = null;
+    _selectedId.value = _entries[i].id;
+    _autoScroll = false;
+    _programmaticScroll = false;
+    _visibleCount = _entries.length;
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(
+        _scrollController.position.centering(i, 70, padding: 8),
+      );
+    });
+    return true;
   }
 
   void _onScroll() {
