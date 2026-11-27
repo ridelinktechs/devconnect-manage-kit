@@ -56,7 +56,7 @@ test.before(async () => {
     autoPerformance: false, autoMemoryLeak: false, autoBenchmark: false, autoError: false,
   });
   socket = FakeSocket.last;
-  socket.onopen();
+  require('./helpers.js').hello(socket);
 });
 
 test.after(() => { DevConnect.disconnect(); Module._load = originalLoad; });

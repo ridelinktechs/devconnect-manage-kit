@@ -1,4 +1,4 @@
-import { NativeModules } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 
 // Captured before the app can install the WebSocket interceptor: DevConnect's own
 // sockets must never be wrapped, or reporting a frame would send (and report) another.
@@ -63,63 +63,7 @@ async function clearHostCache(): Promise<void> {
   } catch (_) {}
 }
 
-/**
- * Probe a WebSocket connection just long enough to read the server's
- * `server:hello` and check that its machineId matches what we cached.
- * Returns true only on a positive identity match.
- *
- * This prevents connecting to the wrong machine when switching between
- * iOS Simulator and a real device on the same network (where the cached
- * IP could now point at a different host that just happens to listen on
- * the same port).
- */
-async function verifyCachedHost(host: string, port: number, expectedId: string): Promise<boolean> {
-  return new Promise<boolean>((resolve) => {
-    let done = false;
-    // Declare timer/ws as mutable null so they're safely accessible from
-    // `finish` even before `setTimeout` / `new WebSocket` complete.
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let ws: WebSocket | null = null;
-    const finish = (ok: boolean) => {
-      if (done) return;
-      done = true;
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
-      }
-      if (ws) {
-        try { ws.close(); } catch (_) {}
-        ws = null;
-      }
-      resolve(ok);
-    };
-
-    try {
-      ws = new NativeWebSocket(`ws://${host}:${port}`);
-    } catch (_) {
-      return resolve(false);
-    }
-
-    timer = setTimeout(() => finish(false), 1500);
-
-    ws.onopen = () => {
-      // Server should send server:hello immediately on connect
-    };
-    ws.onmessage = (event: WebSocketMessageEvent) => {
-      try {
-        const msg = JSON.parse(event.data as string);
-        if (msg && msg.type === 'server:hello') {
-          const announcedId = msg.payload && msg.payload.machineId;
-          finish(announcedId === expectedId);
-        }
-      } catch (_) {}
-    };
-    ws.onerror = () => finish(false);
-    ws.onclose = () => finish(false);
-  });
-}
-
-async function readHostCache(port: number): Promise<{ host: string; machineId: string } | null> {
+async function readHostCache(): Promise<{ host: string; machineId: string } | null> {
   if (_cachedHost) return _cachedHost;
   try {
     const AsyncStorage = require('@react-native-async-storage/async-storage')?.default;
@@ -142,15 +86,127 @@ async function readHostCache(port: number): Promise<{ host: string; machineId: s
 
 // ---- Auto-detect host (supports real device iOS/Android) ----
 
-async function tryConnect(host: string, port: number, timeoutMs: number): Promise<boolean> {
+// Captured before DevConnect patches XHR, so discovery probes are never captured or mocked.
+const NativeXHR: any = (globalThis as any).XMLHttpRequest;
+const APP_NAME = 'DevConnect Manage Tool';
+const BEACON_PORT = 41234;
+/** Emulator/simulator/USB (adb reverse) addresses of the dev machine. */
+const LOCAL_HOSTS = ['localhost', '10.0.2.2', '10.0.3.2', '127.0.0.1'];
+
+type IsRejected = (host: string, machineId: string) => boolean;
+
+/** The machineId of the DevConnect desktop answering `GET http://host:port/`; null for anything else (an open port isn't enough). */
+function probe(host: string, port: number, timeoutMs: number): Promise<string | null> {
+  return new Promise((resolve) => {
+    let xhr: any = null;
+    const timer = setTimeout(() => {
+      try { xhr?.abort(); } catch (_) {}
+      resolve(null);
+    }, timeoutMs);
+    const done = (machineId: string | null) => {
+      clearTimeout(timer);
+      resolve(machineId);
+    };
+    try {
+      xhr = new NativeXHR();
+      xhr.onload = () => {
+        try {
+          const info = JSON.parse(xhr.responseText);
+          done(info?.app === APP_NAME ? String(info.machineId ?? '') : null);
+        } catch (_) {
+          done(null);
+        }
+      };
+      xhr.onerror = xhr.ontimeout = () => done(null);
+      xhr.open('GET', `http://${host}:${port}/`);
+      xhr.timeout = timeoutMs;
+      xhr.send();
+    } catch (_) {
+      done(null);
+    }
+  });
+}
+
+/** The first of [hosts] (probed at once) where a desktop answers. */
+function firstFound(hosts: string[], port: number, timeoutMs: number, isRejected: IsRejected): Promise<string | null> {
+  return new Promise((resolve) => {
+    let left = hosts.length;
+    if (left === 0) resolve(null);
+    for (const host of hosts) {
+      probe(host, port, timeoutMs).then((machineId) => {
+        if (machineId !== null && !isRejected(host, machineId)) resolve(host);
+        else if (--left === 0) resolve(null);
+      });
+    }
+  });
+}
+
+/** A desktop in [subnet] (.1–.254), at most 32 probes at a time. */
+async function scan(subnet: string, port: number, isRejected: IsRejected): Promise<string | null> {
+  const hosts = Array.from({ length: 254 }, (_, i) => `${subnet}.${i + 1}`);
+  let found: string | null = null;
+  const worker = async () => {
+    for (let host = hosts.shift(); host && !found; host = hosts.shift()) {
+      const machineId = await probe(host, port, 300);
+      if (machineId !== null && !isRejected(host, machineId)) found = host;
+    }
+  };
+  await Promise.all(Array.from({ length: 32 }, worker));
+  return found;
+}
+
+/** The /24 of this device's Wi-Fi or Ethernet address (from NetInfo when installed, else Metro's host). */
+async function ownSubnet(devHost: string | null): Promise<string | null> {
+  let ip: unknown = devHost;
   try {
-    const ws = new NativeWebSocket(`ws://${host}:${port}`);
-    return await new Promise<boolean>((resolve) => {
-      const timer = setTimeout(() => { try { ws.close(); } catch (_) {} resolve(false); }, timeoutMs);
-      ws.onopen = () => { clearTimeout(timer); try { ws.close(); } catch (_) {} resolve(true); };
-      ws.onerror = () => { clearTimeout(timer); resolve(false); };
-    });
-  } catch (_) { return false; }
+    const state = await require('@react-native-community/netinfo').default.fetch();
+    if (state?.type === 'wifi' || state?.type === 'ethernet') ip = state.details?.ipAddress ?? ip;
+  } catch (_) {}
+  return /^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/.exec(String(ip ?? ''))?.[1] ?? null;
+}
+
+/**
+ * The host of the desktop's UDP beacon (needs the optional react-native-udp):
+ * one from [wanted], the machine connected to last, wins at once; otherwise
+ * the first heard within [windowMs].
+ */
+function listenForBeacon(port: number, wanted: string | undefined, isRejected: IsRejected, windowMs = 2500): Promise<string | null> {
+  let udp: any;
+  try {
+    udp = require('react-native-udp');
+    udp = udp?.default ?? udp;
+  } catch (_) {
+    return Promise.resolve(null);
+  }
+  if (typeof udp?.createSocket !== 'function') return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let first: string | null = null;
+    let socket: any = null;
+    const finish = (host: string | null) => {
+      clearTimeout(timer);
+      try { socket?.close(); } catch (_) {}
+      socket = null;
+      resolve(host);
+    };
+    const timer = setTimeout(() => finish(first), windowMs);
+    try {
+      socket = udp.createSocket({ type: 'udp4', reusePort: true });
+      socket.on('message', (data: any, rinfo: any) => {
+        try {
+          const beacon = JSON.parse(String(data));
+          const host = rinfo?.address;
+          if (beacon?.type !== 'devconnect_beacon' || beacon.port !== port || typeof host !== 'string') return;
+          if (isRejected(host, String(beacon.machineId ?? ''))) return;
+          if (wanted && beacon.machineId === wanted) finish(host);
+          else first ??= host;
+        } catch (_) {}
+      });
+      socket.on('error', () => finish(first));
+      socket.bind(BEACON_PORT);
+    } catch (_) {
+      finish(null);
+    }
+  });
 }
 
 /**
@@ -176,83 +232,30 @@ function getDevServerHost(): string | null {
   return null;
 }
 
-export async function autoDetectHost(port: number): Promise<string> {
-  // 0. Try cached host from previous session (instant reconnect).
-  //    Verify the server's stable machineId matches what we cached —
-  //    catches the case where the cached IP now points at a different
-  //    device (e.g. iOS Simulator ↔ real iPhone swap on the same network).
-  const cached = await readHostCache(port);
+/** The host of a DevConnect desktop to connect to, or null when none was found. */
+export async function autoDetectHost(port: number, isRejected: IsRejected): Promise<string | null> {
+  // 0. Cached host from a previous session, if the same desktop (machineId)
+  //    still answers there — not some other device that took the IP (e.g.
+  //    an iOS Simulator ↔ real iPhone swap on the same network).
+  const cached = await readHostCache();
   if (cached) {
-    if (await verifyCachedHost(cached.host, port, cached.machineId)) {
-      return cached.host;
-    }
-    // Stale or wrong machine — invalidate so the next discovery wins.
+    const machineId = await probe(cached.host, port, 1500);
+    if (machineId === cached.machineId && !isRejected(cached.host, machineId)) return cached.host;
     await clearHostCache();
   }
 
-  // 1. Race: Metro scriptURL + known hosts in parallel
-  //    USB (adb reverse) → localhost/10.0.2.2 responds fast
-  //    WiFi debug → Metro host responds fast
-  const raceCandidates: Promise<string | null>[] = [];
-
-  // Metro bundler host (real device gets desktop IP from bundle URL)
+  // 1. Metro's host (a real device gets the dev machine's IP from the bundle
+  //    URL) and the emulator/simulator/USB addresses, all at once.
   const devHost = getDevServerHost();
-  if (devHost) {
-    raceCandidates.push(
-      tryConnect(devHost, port, 800).then((ok) => ok ? devHost : null)
-    );
-  }
+  const local = await firstFound(devHost ? [devHost, ...LOCAL_HOSTS] : LOCAL_HOSTS, port, 800, isRejected);
+  if (local) return local;
+  if (AppState?.currentState === 'background') return null;
 
-  // Known emulator/simulator/USB addresses
-  for (const host of ['localhost', '10.0.2.2', '10.0.3.2', '127.0.0.1']) {
-    raceCandidates.push(
-      tryConnect(host, port, 800).then((ok) => ok ? host : null)
-    );
-  }
+  // 2. The desktop's UDP beacon, preferring the machine we connected to last.
+  const heard = await listenForBeacon(port, cached?.machineId, isRejected);
+  if (heard) return heard;
 
-  // First non-null wins
-  const raceResult = await firstNonNull(raceCandidates);
-  if (raceResult) { await saveHostCache(raceResult); return raceResult; }
-
-  // 2. Scan local subnets for real device (WiFi)
-  const subnets: string[] = [];
-  if (devHost) {
-    const parts = devHost.split('.');
-    if (parts.length === 4) {
-      subnets.push(`${parts[0]}.${parts[1]}.${parts[2]}`);
-    }
-  }
-  for (const s of ['192.168.1', '192.168.0', '192.168.2', '10.0.0', '10.0.1', '172.16.0']) {
-    if (!subnets.includes(s)) subnets.push(s);
-  }
-
-  for (const subnet of subnets) {
-    const batch = Array.from({ length: 30 }, (_, i) => `${subnet}.${i + 1}`);
-    const results = await Promise.allSettled(
-      batch.map((h) => tryConnect(h, port, 400).then((ok) => ok ? h : null))
-    );
-    for (const r of results) {
-      if (r.status === 'fulfilled' && r.value) {
-        await saveHostCache(r.value);
-        return r.value;
-      }
-    }
-  }
-
-  return 'localhost';
-}
-
-/** Returns the first non-null resolved value from a list of promises. */
-async function firstNonNull(promises: Promise<string | null>[]): Promise<string | null> {
-  return new Promise((resolve) => {
-    let remaining = promises.length;
-    for (const p of promises) {
-      p.then((v) => {
-        if (v != null) resolve(v);
-        else if (--remaining === 0) resolve(null);
-      }).catch(() => {
-        if (--remaining === 0) resolve(null);
-      });
-    }
-  });
+  // 3. This device's own /24.
+  const subnet = await ownSubnet(devHost);
+  return subnet ? scan(subnet, port, isRejected) : null;
 }

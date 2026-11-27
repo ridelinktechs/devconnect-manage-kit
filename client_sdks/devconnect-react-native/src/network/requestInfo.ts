@@ -26,79 +26,15 @@ export function classifyUrl(url: string): string {
   return 'app';
 }
 
-export function wrapFetchInit(
-  init: RequestInit | undefined,
-  tracker: { headers?: any; body?: any },
-): RequestInit | undefined {
-  if (!init) return init;
-
-  const headers = init.headers;
-  if (headers && typeof headers === 'object' && !(headers instanceof Headers)) {
-    const proxy = new Proxy(headers as Record<string, string>, {
-      set(target, key, value) {
-        (target as any)[key] = value;
-        tracker.headers = { ...target };
-        return true;
-      },
-      deleteProperty(target, key) {
-        delete (target as any)[key];
-        tracker.headers = { ...target };
-        return true;
-      },
-    });
-    (init as any).headers = proxy;
-    tracker.headers = { ...(headers as Record<string, string>) };
-  } else if (headers instanceof Headers) {
-    const origAppend = headers.append.bind(headers);
-    const origSet = headers.set.bind(headers);
-    const origDelete = headers.delete.bind(headers);
-    headers.append = function (name: string, value: string) {
-      const r = origAppend(name, value);
-      const snap: Record<string, string> = {};
-      headers.forEach((v: string, k: string) => (snap[k.toLowerCase()] = v));
-      tracker.headers = snap;
-      return r;
-    };
-    headers.set = function (name: string, value: string) {
-      const r = origSet(name, value);
-      const snap: Record<string, string> = {};
-      headers.forEach((v: string, k: string) => (snap[k.toLowerCase()] = v));
-      tracker.headers = snap;
-      return r;
-    };
-    headers.delete = function (name: string) {
-      const r = origDelete(name);
-      const snap: Record<string, string> = {};
-      headers.forEach((v: string, k: string) => (snap[k.toLowerCase()] = v));
-      tracker.headers = snap;
-      return r;
-    };
-    const snap: Record<string, string> = {};
-    headers.forEach((v: string, k: string) => (snap[k.toLowerCase()] = v));
-    tracker.headers = snap;
-  } else {
-    tracker.headers = headers;
-  }
-
-  if ('body' in init) tracker.body = init.body;
-  (init as any)['__dcBodyGet'] = () => tracker.body;
-
-  return init;
-}
-
 /**
- * Read the final request headers from a fetch call, returning them as a
- * plain object. Nested Map/List values are preserved verbatim — the
- * desktop inspector JSON-encodes them for display. Calling `String(v)`
- * on a `{ apiKey: 'xxx' }` value would produce the literal
- * `[object Object]`, which is unrecoverable downstream.
+ * Request headers (a Headers object, an array of pairs or a plain object)
+ * as a plain object with lowercase names, read without touching the
+ * caller's object. Nested Map/List values are kept verbatim — the desktop
+ * inspector JSON-encodes them for display; `String(v)` on a
+ * `{ apiKey: 'xxx' }` value would give the unrecoverable `[object Object]`.
  */
-export function readFinalHeaders(
-  tracker: { headers?: any },
-  init: RequestInit | undefined,
-): Record<string, unknown> {
+export function readHeaders(src: any): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  const src = tracker.headers ?? init?.headers;
   if (!src) return out;
   if (typeof Headers !== 'undefined' && src instanceof Headers) {
     src.forEach((v: string, k: string) => (out[k.toLowerCase()] = v));

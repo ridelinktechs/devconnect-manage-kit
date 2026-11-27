@@ -26,6 +26,20 @@ test('a request the reporting can\'t read still goes out', () => {
   assert.equal(onRequest(config), config);
 });
 
+test('the URL is the one axios sends, params included (axios 0.x getUri leaves the baseURL out)', () => {
+  const sent = [];
+  DevConnect.safeSend = (type, payload) => sent.push(payload);
+  for (const getUri of [(c) => `${c.baseURL}${c.url}?page=${c.params.page}`, (c) => `${c.url}?page=${c.params.page}`]) {
+    let onRequest;
+    setupAxiosInterceptor({
+      getUri,
+      interceptors: { request: { use: (fn) => { onRequest = fn; } }, response: { use: () => {} } },
+    });
+    onRequest({ url: '/users', baseURL: 'https://api.example.com', params: { page: 2 }, method: 'get' });
+    assert.equal(sent.at(-1).url, 'https://api.example.com/users?page=2');
+  }
+});
+
 test('binary bodies are reported as their size, not one key per byte', () => {
   const sent = [];
   DevConnect.safeSend = (type, payload) => sent.push(payload);

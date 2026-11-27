@@ -34,7 +34,7 @@ test.before(async () => {
     autoPerformance: false, autoMemoryLeak: false, autoBenchmark: false, autoError: false,
   });
   socket = FakeSocket.last;
-  socket.onopen();
+  require('./helpers.js').hello(socket);
 });
 
 /** Delivers a message to DevConnect the way the desktop does. */

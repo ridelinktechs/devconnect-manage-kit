@@ -66,7 +66,7 @@ test.before(async () => {
     autoPerformance: false, autoMemoryLeak: false, autoBenchmark: false, autoError: true,
   }).catch((e) => { initError = e; });
   socket = FakeSocket.last;
-  socket.onopen();
+  require('./helpers.js').hello(socket);
 });
 
 test.after(() => {

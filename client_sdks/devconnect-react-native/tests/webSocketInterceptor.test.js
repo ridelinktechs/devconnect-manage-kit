@@ -199,9 +199,9 @@ test("DevConnect's own socket is built with the native constructor, never the wr
   });
   assert.equal(NativeWebSocket.built.length, 1);
   const own = NativeWebSocket.built[0];
-  own.onopen();
+  require('./helpers.js').hello(own);
   DevConnect.getInstance().send('client:log', { message: 'hi' });
-  assert.equal(own.sent.length, 1);
+  assert.equal(JSON.parse(own.sent.at(-1)).type, 'client:log');
   assert.equal(events.length, 0); // nothing was reported as a ws frame
   DevConnect.disconnect();
   uninstall();
