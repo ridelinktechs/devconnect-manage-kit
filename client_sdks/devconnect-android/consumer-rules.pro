@@ -1,7 +1,7 @@
 # DevConnect consumer rules, applied to apps that shrink with R8.
 
 # Optional integrations are compileOnly: an app without OkHttp, Apollo,
-# gRPC, Compose or lifecycle-viewmodel must still build. The SDK only
+# gRPC, Compose, Ktor or lifecycle-viewmodel must still build. The SDK only
 # touches them when the app uses them.
 -dontwarn okhttp3.**
 -dontwarn okio.**
@@ -9,6 +9,7 @@
 -dontwarn io.grpc.**
 -dontwarn androidx.compose.**
 -dontwarn androidx.lifecycle.**
+-dontwarn io.ktor.**
 
 # The native crash handler's JNI methods are bound by class and method name.
 -keep class com.devconnect.plugins.NativeCrashHandler {

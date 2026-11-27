@@ -9,7 +9,6 @@ import com.devconnect.core.buildPayload
 import com.devconnect.core.jsonValue
 import com.devconnect.core.redactSensitiveValue
 import com.devconnect.interceptors.DevConnectKermitWriter
-import com.devconnect.interceptors.DevConnectKtorPlugin
 import com.devconnect.interceptors.DevConnectNapierAntilog
 import com.devconnect.interceptors.OkHttpInterceptor
 import com.devconnect.reporters.DataStoreReporter
@@ -59,10 +58,10 @@ import java.util.UUID
  *     .build()
  * ```
  *
- * ## With Ktor:
+ * ## With Ktor (3.x):
  * ```kotlin
  * val client = HttpClient {
- *     install(DevConnectKtorPlugin)
+ *     install(DevConnectKtor)
  * }
  * ```
  *
@@ -258,7 +257,7 @@ object DevConnect {
     // ---- Ktor Plugin ----
 
     /**
-     * Returns the Ktor HttpClient plugin for capturing network requests.
+     * Returns the Ktor client plugin (Ktor 3.x) that captures network requests.
      *
      * ```kotlin
      * val client = HttpClient {
@@ -266,14 +265,10 @@ object DevConnect {
      * }
      * ```
      *
-     * Or use the plugin object directly:
-     * ```kotlin
-     * val client = HttpClient {
-     *     install(DevConnectKtorPlugin)
-     * }
-     * ```
+     * Same as `install(DevConnectKtor)`. For a manual reporter (no Ktor
+     * plugin API) use [com.devconnect.interceptors.DevConnectKtorPlugin].
      */
-    fun ktorPlugin(): DevConnectKtorPlugin = DevConnectKtorPlugin
+    fun ktorPlugin(): io.ktor.client.plugins.api.ClientPlugin<Unit> = com.devconnect.interceptors.DevConnectKtor
 
     // ---- Logging ----
 
