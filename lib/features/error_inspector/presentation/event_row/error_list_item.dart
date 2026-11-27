@@ -8,6 +8,7 @@ import '../../../../models/log/error_event.dart';
 import '../shared/error_tokens.dart' show severityColor;
 import '../shared/platform_badge.dart';
 import '../shared/severity_badge.dart';
+import '../../../../components/inputs/focusable_tap.dart';
 
 /// One row in the Error Inspector's streaming error list.
 ///
@@ -43,8 +44,9 @@ class ErrorListItem extends StatelessWidget {
       DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
     );
 
-    return InkWell(
+    return FocusableTap(
       onTap: onTap,
+      radius: 0,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(

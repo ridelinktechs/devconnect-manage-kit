@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class SearchField extends StatelessWidget {
+import '../../core/routes/page_hooks.dart';
+
+/// The search box of a page's toolbar; ⌘F focuses the page's first one.
+class SearchField extends StatefulWidget {
   final String hintText;
   final ValueChanged<String> onChanged;
   final VoidCallback? onClear;
@@ -16,6 +19,35 @@ class SearchField extends StatelessWidget {
   });
 
   @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  final _focus = FocusNode(debugLabel: 'SearchField');
+  String? _path;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_path != null) return;
+    _path = PagePath.of(context);
+    if (_path case final path?) {
+      (PageHooks.searchFields[path] ??= []).add(_focus);
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_path case final path?) {
+      final fields = PageHooks.searchFields[path];
+      fields?.remove(_focus);
+      if (fields != null && fields.isEmpty) PageHooks.searchFields.remove(path);
+    }
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -23,14 +55,15 @@ class SearchField extends StatelessWidget {
     return SizedBox(
       height: 32,
       child: TextField(
-        controller: controller,
-        onChanged: onChanged,
+        controller: widget.controller,
+        focusNode: _focus,
+        onChanged: widget.onChanged,
         style: TextStyle(
           fontSize: 13,
           color: isDark ? Colors.white : Colors.black87,
         ),
         decoration: InputDecoration(
-          hintText: hintText,
+          hintText: widget.hintText,
           hintStyle: TextStyle(
             fontSize: 13,
             color: Colors.grey[500],
@@ -41,9 +74,9 @@ class SearchField extends StatelessWidget {
             color: Colors.grey[500],
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 36),
-          suffixIcon: onClear != null
+          suffixIcon: widget.onClear != null
               ? GestureDetector(
-                  onTap: onClear,
+                  onTap: widget.onClear,
                   child: Icon(
                     LucideIcons.x,
                     size: 14,

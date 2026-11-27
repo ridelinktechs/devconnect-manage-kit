@@ -20,11 +20,13 @@ import '../providers/tab_visibility_provider.dart';
 import '../theme/theme_provider.dart';
 import '../utils/app/reload_apps.dart';
 import '../utils/ui/toast_utils.dart';
+import 'page_hooks.dart';
 import '../../features/benchmark/provider/benchmark_providers.dart';
 import '../../features/custom_commands/provider/custom_commands_providers.dart';
 import '../../features/performance/provider/performance_providers.dart';
 import '../../features/breakpoints/provider/breakpoint_providers.dart';
 import '../../features/last_connected/provider/last_connected_providers.dart';
+import '../../features/network_inspector/provider/network_providers.dart';
 import '../../features/round/provider/round_providers.dart';
 import '../../server/providers/server_providers.dart';
 import '../../server/ws_message_handler.dart';
@@ -124,6 +126,63 @@ class _AppShellState extends ConsumerState<AppShell> {
     return false;
   }
 
+  static const _digits = [
+    LogicalKeyboardKey.digit1,
+    LogicalKeyboardKey.digit2,
+    LogicalKeyboardKey.digit3,
+    LogicalKeyboardKey.digit4,
+    LogicalKeyboardKey.digit5,
+    LogicalKeyboardKey.digit6,
+    LogicalKeyboardKey.digit7,
+    LogicalKeyboardKey.digit8,
+    LogicalKeyboardKey.digit9,
+  ];
+
+  /// ⌘1–9 (Ctrl off macOS) open the nth page shown in the sidebar, ⌘F
+  /// focuses the page's search and Esc closes its detail. Keys come here
+  /// through the focus tree, after whatever has focus (a JSON viewer's own
+  /// ⌘F, the layout canvas's ⌘1 and ⌘2) had its turn.
+  KeyEventResult _onShellKey(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance;
+    final command = Platform.isMacOS
+        ? keys.isMetaPressed
+        : keys.isControlPressed;
+    final key = event.logicalKey;
+    var handled = false;
+    if (command && !keys.isAltPressed && !keys.isShiftPressed) {
+      final n = _digits.indexOf(key);
+      if (n >= 0) {
+        final shown = shownSidebarIndexes(ref.read(tabVisibilityProvider));
+        if (n < shown.length) {
+          context.go(sidebarItems[shown[n]].routePath);
+          handled = true;
+        }
+      } else if (key == LogicalKeyboardKey.keyF) {
+        final search = PageHooks.searchFields[widget.currentPath]?.first;
+        search?.requestFocus();
+        handled = search != null;
+      }
+    } else if (key == LogicalKeyboardKey.escape && !command) {
+      handled = _closeDetail();
+    }
+    return handled ? KeyEventResult.handled : KeyEventResult.ignored;
+  }
+
+  /// Closes the current page's detail panel; false when none is open.
+  bool _closeDetail() {
+    if (PageHooks.closeDetail[widget.currentPath] case final close?) {
+      return close();
+    }
+    // The Network page keeps its selection in a provider, without a hook.
+    if (widget.currentPath != '/network' ||
+        ref.read(selectedNetworkIdProvider) == null) {
+      return false;
+    }
+    ref.read(selectedNetworkIdProvider.notifier).set(null);
+    return true;
+  }
+
   int get _selectedIndex {
     for (int i = 0; i < sidebarItems.length; i++) {
       if (sidebarItems[i].routePath == widget.currentPath) return i;
@@ -153,7 +212,10 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listen(breakpointSyncProvider, (_, _) {});
     final isCollapsed = ref.watch(sidebarCollapsedProvider);
 
-    return Scaffold(
+    return FocusScope(
+      autofocus: true,
+      onKeyEvent: _onShellKey,
+      child: Scaffold(
       body: LayoutBuilder(
         builder: (context, constraints) {
           final narrow = constraints.maxWidth < _collapseBreakpoint;
@@ -250,6 +312,7 @@ class _AppShellState extends ConsumerState<AppShell> {
             ],
           );
         },
+      ),
       ),
     );
   }

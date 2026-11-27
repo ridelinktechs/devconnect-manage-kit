@@ -1,13 +1,22 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/app.dart';
 import 'package:devconnect_manage_tool/components/layout/sidebar.dart';
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
+import 'package:devconnect_manage_tool/core/providers/tab_visibility_provider.dart';
 import 'package:devconnect_manage_tool/core/routes/app_router.dart';
 import 'package:devconnect_manage_tool/core/theme/theme_provider.dart';
+import 'package:devconnect_manage_tool/features/all_events/presentation/detail/event_detail_panel.dart';
+import 'package:devconnect_manage_tool/features/all_events/presentation/event_row/event_row.dart';
 import 'package:devconnect_manage_tool/features/console/presentation/pages/console_page.dart';
+import 'package:devconnect_manage_tool/features/console/provider/console_providers.dart';
+import 'package:devconnect_manage_tool/features/network_inspector/presentation/pages/network_inspector_page.dart';
+import 'package:devconnect_manage_tool/models/log/log_entry.dart';
 import 'package:devconnect_manage_tool/models/device_info.dart';
 import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
 
@@ -24,6 +33,33 @@ class _Server extends FakeWsServer {
 
 late _Server _server;
 
+/// Three logs from `dev`, "line 1" to "line 3".
+class _Logs extends ConsoleNotifier {
+  @override
+  List<LogEntry> build() => [
+    for (var n = 1; n <= 3; n++)
+      LogEntry(
+        id: 'e$n',
+        deviceId: 'dev',
+        level: LogLevel.info,
+        message: 'line $n',
+        timestamp: 1000 + n,
+      ),
+  ];
+}
+
+/// ⌘ on macOS, Ctrl elsewhere, held while [key] is pressed.
+Future<void> _command(WidgetTester tester, LogicalKeyboardKey key) async {
+  final modifier = Platform.isMacOS
+      ? LogicalKeyboardKey.metaLeft
+      : LogicalKeyboardKey.controlLeft;
+  await tester.sendKeyDownEvent(modifier);
+  await tester.sendKeyEvent(key);
+  await tester.sendKeyUpEvent(modifier);
+  await tester.pump();
+  await tester.pump();
+}
+
 /// The whole app, [width] wide, on All with `dev` connected.
 Future<ProviderContainer> _launch(
   WidgetTester tester, {
@@ -36,7 +72,10 @@ Future<ProviderContainer> _launch(
   appRouter.go('/all');
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [wsServerProvider.overrideWithValue(server)],
+      overrides: [
+        wsServerProvider.overrideWithValue(server),
+        consoleEntriesProvider.overrideWith(_Logs.new),
+      ],
       child: const DevConnectApp(),
     ),
   );
@@ -127,6 +166,58 @@ void main() {
     expect(find.text('iPhone 15 refused reload'), findsOneWidget);
     expect(find.textContaining('Not paired'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('⌘1-9 open the pages shown in the sidebar, in order', (
+    tester,
+  ) async {
+    final container = await _launch(tester);
+    await _command(tester, LogicalKeyboardKey.digit2);
+    expect(find.byType(ConsolePage), findsOneWidget);
+    expect(find.byTooltip(RegExp('^Console ')), findsOneWidget);
+
+    container.read(tabVisibilityProvider.notifier).disable(TabKey.console);
+    await tester.pump();
+    await _command(tester, LogicalKeyboardKey.digit1);
+    await _command(tester, LogicalKeyboardKey.digit2);
+    expect(find.byType(NetworkInspectorPage), findsOneWidget);
+    container.read(tabVisibilityProvider.notifier).enable(TabKey.console);
+  });
+
+  testWidgets('⌘F focuses the shown page\'s search box', (tester) async {
+    await _launch(tester);
+    await _command(tester, LogicalKeyboardKey.digit2);
+    await _command(tester, LogicalKeyboardKey.keyF);
+    final focus = FocusManager.instance.primaryFocus!;
+    expect(focus.debugLabel, 'SearchField');
+    expect(
+      focus.context!.findAncestorWidgetOfExactType<ConsolePage>(),
+      isNotNull,
+    );
+  });
+
+  testWidgets('↓ moves to the next row, Enter opens it and Esc closes it', (
+    tester,
+  ) async {
+    await _launch(tester);
+    await tester.tap(find.widgetWithText(EventRow, 'line 1'));
+    await tester.pump();
+    expect(
+      tester.widget<EventDetailPanel>(find.byType(EventDetailPanel)).event.id,
+      'e1',
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(
+      tester.widget<EventDetailPanel>(find.byType(EventDetailPanel)).event.id,
+      'e2',
+    );
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(find.byType(EventDetailPanel), findsNothing);
   });
 
   testWidgets('the Network item counts the requests a breakpoint holds', (

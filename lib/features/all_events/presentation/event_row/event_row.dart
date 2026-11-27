@@ -13,6 +13,7 @@ import '../../../../models/network/network_entry.dart';
 import '../../provider/all_events_provider.dart';
 import '../buttons/mini_icon_button.dart';
 import '../shared/type_info.dart';
+import '../../../../components/inputs/focusable_tap.dart';
 
 /// One row in the All Events list. Visual states:
 ///
@@ -80,11 +81,10 @@ class EventRow extends StatelessWidget {
                     ? Colors.transparent
                     : Colors.white;
 
-    return GestureDetector(
+    return FocusableTap(
       onTap: onTap,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: Container(
+      radius: 0,
+      child: Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
@@ -248,7 +248,6 @@ class EventRow extends StatelessWidget {
               ],
             ],
           ),
-        ),
       ),
     );
   }

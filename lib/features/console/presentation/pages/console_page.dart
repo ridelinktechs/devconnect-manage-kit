@@ -8,6 +8,7 @@ import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -62,6 +63,11 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/console'] = () {
+      if (_selectedId.value == null) return false;
+      _selectedId.value = null;
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     // Mirror the network_inspector listener pattern: always bump
     // `_generation` on every provider change. The earlier incremental
@@ -233,6 +239,7 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/console');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _selectedId.dispose();

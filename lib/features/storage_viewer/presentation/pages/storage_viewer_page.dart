@@ -8,6 +8,7 @@ import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -55,6 +56,11 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/storage'] = () {
+      if (ref.read(selectedStorageIdProvider) == null) return false;
+      ref.read(selectedStorageIdProvider.notifier).set(null);
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown(
       filteredStorageEntriesProvider,
@@ -150,6 +156,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/storage');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _entryCount.dispose();

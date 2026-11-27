@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../inputs/focusable_tap.dart';
+
 /// A high-performance ListView that prevents visible items from rebuilding
 /// when new items are appended or selection changes.
 ///
@@ -158,11 +160,9 @@ class _StableChildDelegate<T> extends SliverChildDelegate {
 
     return RepaintBoundary(
       key: ValueKey(id),
-      child: GestureDetector(
+      child: FocusableTap(
         onTap: onSelect != null ? () => onSelect!(entry) : null,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Padding(
+        child: Padding(
             padding: itemPadding,
             child: ValueListenableBuilder<String?>(
               valueListenable: selectedId,
@@ -180,7 +180,6 @@ class _StableChildDelegate<T> extends SliverChildDelegate {
               },
               child: content, // ← preserved across selection changes
             ),
-          ),
         ),
       ),
     );

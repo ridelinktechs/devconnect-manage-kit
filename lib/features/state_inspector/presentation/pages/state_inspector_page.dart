@@ -8,6 +8,7 @@ import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../models/state/state_change.dart';
 import '../../../../components/lists/stable_list_view.dart';
@@ -47,6 +48,11 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/state'] = () {
+      if (ref.read(selectedStateChangeIdProvider) == null) return false;
+      ref.read(selectedStateChangeIdProvider.notifier).set(null);
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown(
       filteredStateChangesProvider,
@@ -211,6 +217,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/state');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _entryCount.dispose();

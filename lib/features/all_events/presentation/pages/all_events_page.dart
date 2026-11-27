@@ -7,6 +7,7 @@ import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/app/reload_apps.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -70,6 +71,12 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/all'] = () {
+      if (_selectedEventId.value == null) return false;
+      _selectedEventId.value = null;
+      _pinnedSelectedEvent = null;
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown(
       filteredAllEventsProvider,
@@ -104,6 +111,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/all');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _selectedEventId.dispose();

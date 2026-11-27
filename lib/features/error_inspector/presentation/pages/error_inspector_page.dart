@@ -8,6 +8,7 @@ import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -57,6 +58,11 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/errors'] = () {
+      if (_selectedId.value == null) return false;
+      _selectedId.value = null;
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown<List<ErrorEvent>>(
       filteredErrorEntriesProvider,
@@ -159,6 +165,7 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/errors');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _selectedId.dispose();

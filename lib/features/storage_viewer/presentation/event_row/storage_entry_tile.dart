@@ -12,6 +12,7 @@ import '../../../../models/storage/storage_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../shared/storage_preview.dart';
 import '../shared/storage_tokens.dart';
+import '../../../../components/inputs/focusable_tap.dart';
 
 final _time = DateFormat('HH:mm:ss.SSS');
 
@@ -176,9 +177,9 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
         label:
             '${op.toUpperCase()} ${storageTypeName(entry.storageType)} '
             '${entry.key}',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: FocusableTap(
           onTap: widget.onTap,
+          radius: 12,
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: widget.fresh ? 1 : 0, end: 0),
             duration: MediaQuery.disableAnimationsOf(context)

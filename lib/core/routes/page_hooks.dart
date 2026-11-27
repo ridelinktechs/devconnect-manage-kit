@@ -18,9 +18,10 @@ class PagePath extends InheritedWidget {
 }
 
 /// What the shell's shortcuts reach on each page, by route path: the search
-/// box ⌘F focuses, and what Esc closes (true when something was open).
+/// boxes ⌘F focuses (the first one mounted), and what Esc closes (true when
+/// something was open).
 abstract final class PageHooks {
-  static final searchFields = <String, FocusNode>{};
+  static final searchFields = <String, List<FocusNode>>{};
   static final closeDetail = <String, bool Function()>{};
 }
 

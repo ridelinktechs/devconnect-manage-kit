@@ -22,6 +22,7 @@ import '../sections/data_retention_section.dart';
 import '../sections/device_history_section.dart';
 import '../sections/detail_view_section.dart';
 import '../sections/devices_section.dart';
+import '../sections/keyboard_shortcuts_section.dart';
 import '../sections/donate_section.dart';
 import '../sections/network_section.dart';
 import '../sections/quick_start_section.dart';
@@ -222,6 +223,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
         [
           card(QuickStartSection(ip: ip, port: port)),
           card(TipsSection(port: port, host: ip)),
+          card(const KeyboardShortcutsSection()),
         ],
       ),
       (
