@@ -12,6 +12,8 @@ import '../../../../core/utils/scroll/position_retained_scroll_physics.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
+import '../../../breakpoints/presentation/breakpoints_panel.dart';
+import '../../../breakpoints/provider/breakpoint_providers.dart';
 import '../../../round/presentation/mock_audit_panel.dart';
 import '../../../round/presentation/protocol_panel.dart';
 import '../../../round/provider/round_providers.dart';
@@ -24,8 +26,8 @@ import '../toolbar/toolbar.dart';
 /// Top-level Network Inspector page. Composes:
 ///
 /// - [Toolbar] — title, count, method + source filters, search, actions
-/// - A tab strip with 3 tabs: HTTP (the legacy stream), Protocols
-///   (GraphQL + WebSocket + gRPC), and Mock Audit (read-only)
+/// - A tab strip with 4 tabs: HTTP (the legacy stream), Protocols
+///   (GraphQL + WebSocket + gRPC), Mock Audit (read-only) and Breakpoints
 /// - [RequestCard] list — the streaming network requests
 /// - [RequestDetailPanel] — slides in when a row is selected
 ///
@@ -57,7 +59,7 @@ class _NetworkInspectorPageState
   void initState() {
     super.initState();
     _outerTab = TabController(
-      length: 3,
+      length: NetworkTab.values.length,
       vsync: this,
       animationDuration: ref.read(tabAnimationProvider),
     );
@@ -206,6 +208,7 @@ class _NetworkInspectorPageState
               _buildHttpBody(theme),
               const ProtocolPanel(),
               const MockAuditPanel(),
+              const BreakpointsPanel(),
             ],
           ),
         ),
@@ -359,6 +362,13 @@ class _TopTabBar extends ConsumerWidget {
           label: 'Mock Audit',
           count: mocked,
           tooltip: loc.networkTabMockAuditHint,
+        ),
+        SegmentedTab(
+          icon: LucideIcons.octagonPause,
+          label: 'Breakpoints',
+          count: ref.watch(breakpointHitsProvider.select((h) => h.length)),
+          tooltip: 'Rules that pause requests, and the requests paused on '
+              'any device',
         ),
       ],
     );

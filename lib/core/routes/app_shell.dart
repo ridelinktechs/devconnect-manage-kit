@@ -19,6 +19,7 @@ import '../utils/app/reload_apps.dart';
 import '../../features/benchmark/provider/benchmark_providers.dart';
 import '../../features/custom_commands/provider/custom_commands_providers.dart';
 import '../../features/performance/provider/performance_providers.dart';
+import '../../features/breakpoints/provider/breakpoint_providers.dart';
 import '../../features/last_connected/provider/last_connected_providers.dart';
 import '../../features/round/provider/round_providers.dart';
 import '../../server/providers/server_providers.dart';
@@ -90,6 +91,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listen(websocketEntriesProvider, (_, _) {});
     ref.listen(grpcEntriesProvider, (_, _) {});
     ref.listen(mockAuditEntriesProvider, (_, _) {});
+    ref.listen(breakpointHitsProvider, (_, _) {});
+    ref.listen(breakpointSyncProvider, (_, _) {});
     final isCollapsed = ref.watch(sidebarCollapsedProvider);
 
     return Scaffold(

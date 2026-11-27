@@ -23,7 +23,7 @@ import 'icon_btn.dart';
 import 'segment_group.dart';
 
 /// The Network page's tabs, in order.
-enum NetworkTab { http, protocols, mockAudit }
+enum NetworkTab { http, protocols, mockAudit, breakpoints }
 
 /// Top toolbar of the Network Inspector page.
 ///
@@ -62,6 +62,7 @@ class Toolbar extends ConsumerWidget {
         ref.read(grpcEntriesProvider.notifier).clear();
       case NetworkTab.mockAudit:
         ref.read(mockAuditEntriesProvider.notifier).clear();
+      case NetworkTab.breakpoints:
     }
   }
 
@@ -235,6 +236,7 @@ class Toolbar extends ConsumerWidget {
             const SizedBox(width: 4),
           ],
           // Search
+          if (tab != NetworkTab.breakpoints) ...[
           SizedBox(
             width: 200,
             child: SearchField(
@@ -242,15 +244,18 @@ class Toolbar extends ConsumerWidget {
               hintText: switch (tab) {
                 NetworkTab.http => S.of(context).filterUrls,
                 NetworkTab.protocols => 'Filter operations, URLs, calls',
-                NetworkTab.mockAudit => 'Filter URLs and rules',
+                NetworkTab.mockAudit ||
+                NetworkTab.breakpoints => 'Filter URLs and rules',
               },
               onChanged: (v) =>
                   ref.read(networkSearchProvider.notifier).set(v),
             ),
           ),
           const SizedBox(width: 12),
+          ],
 
           // ── Action group ──
+          if (tab != NetworkTab.breakpoints)
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
@@ -339,7 +344,8 @@ class Toolbar extends ConsumerWidget {
                   tooltip: switch (tab) {
                     NetworkTab.http => S.of(context).clear,
                     NetworkTab.protocols => 'Clear GraphQL, WebSocket and gRPC',
-                    NetworkTab.mockAudit => 'Clear the mock audit',
+                    NetworkTab.mockAudit ||
+                    NetworkTab.breakpoints => 'Clear the mock audit',
                   },
                   isDanger: true,
                   onTap: () => _clear(ref),
