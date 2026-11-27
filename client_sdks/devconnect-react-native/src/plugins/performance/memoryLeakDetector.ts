@@ -20,6 +20,9 @@ const _subscriptionCounts = new Map<string, number>();
 const _heapSnapshots: number[] = [];
 // Track timers
 const _activeTimers = new Set<ReturnType<typeof setTimeout>>();
+/** The timer-leak level last reported (0 none, 1 warning, 2 critical): each is reported once per rise. */
+let _timerLevel = 0;
+let _unpatchTimers: (() => void) | null = null;
 
 interface MemoryLeakDetectorOptions {
   /** Check interval in ms (default: 10000) */
@@ -62,15 +65,17 @@ export function startMemoryLeakDetector(opts: MemoryLeakDetectorOptions = {}): v
     checkHeapGrowth(heapGrowthThreshold, maxSnapshots);
 
     // Check active timers count
-    if (_activeTimers.size > 50) {
+    const level = _activeTimers.size > 200 ? 2 : _activeTimers.size > 50 ? 1 : 0;
+    if (level > _timerLevel) {
       DevConnect.reportMemoryLeak({
         leakType: 'undisposed_timer',
-        severity: _activeTimers.size > 200 ? 'critical' : 'warning',
+        severity: level === 2 ? 'critical' : 'warning',
         objectName: 'Active Timers',
         detail: `${_activeTimers.size} active timers — possible timer leak`,
         metadata: { count: _activeTimers.size },
       });
     }
+    _timerLevel = level;
   }, checkInterval);
 
   // ---- Track AppState to detect leaks on background ----
@@ -143,34 +148,42 @@ function checkHeapGrowth(thresholdMB: number, maxSnapshots: number): void {
 }
 
 function patchTimers(): void {
-  const origSetTimeout = (globalThis as any).setTimeout;
-  const origClearTimeout = (globalThis as any).clearTimeout;
-  const origSetInterval = (globalThis as any).setInterval;
-  const origClearInterval = (globalThis as any).clearInterval;
+  const g = globalThis as any;
+  const origSetTimeout = g.setTimeout;
+  const origClearTimeout = g.clearTimeout;
+  const origSetInterval = g.setInterval;
+  const origClearInterval = g.clearInterval;
 
-  (globalThis as any).setTimeout = (fn: Function, delay?: number, ...args: any[]) => {
-    const id = origSetTimeout((...a: any[]) => {
+  const patched: Record<string, Function> = {
+    setTimeout: (fn: Function, delay?: number, ...args: any[]) => {
+      const id = origSetTimeout((...a: any[]) => {
+        _activeTimers.delete(id);
+        (fn as any)(...a);
+      }, delay, ...args);
+      _activeTimers.add(id);
+      return id;
+    },
+    clearTimeout: (id: any) => {
       _activeTimers.delete(id);
-      (fn as any)(...a);
-    }, delay, ...args);
-    _activeTimers.add(id);
-    return id;
+      origClearTimeout(id);
+    },
+    setInterval: (fn: (...a: any[]) => void, delay?: number, ...args: any[]) => {
+      const id = origSetInterval(fn, delay, ...args);
+      _activeTimers.add(id);
+      return id;
+    },
+    clearInterval: (id: any) => {
+      _activeTimers.delete(id);
+      origClearInterval(id);
+    },
   };
-
-  (globalThis as any).clearTimeout = (id: any) => {
-    _activeTimers.delete(id);
-    origClearTimeout(id);
+  const originals: Record<string, Function> = {
+    setTimeout: origSetTimeout, clearTimeout: origClearTimeout, setInterval: origSetInterval, clearInterval: origClearInterval,
   };
-
-  (globalThis as any).setInterval = (fn: (...a: any[]) => void, delay?: number, ...args: any[]) => {
-    const id = origSetInterval(fn, delay, ...args);
-    _activeTimers.add(id);
-    return id;
-  };
-
-  (globalThis as any).clearInterval = (id: any) => {
-    _activeTimers.delete(id);
-    origClearInterval(id);
+  Object.assign(g, patched);
+  _unpatchTimers = () => {
+    // A timer function patched again after ours stays as it is.
+    for (const name of Object.keys(patched)) if (g[name] === patched[name]) g[name] = originals[name];
   };
 }
 
@@ -185,8 +198,11 @@ export function stopMemoryLeakDetector(): void {
   }
   _appStateSubscription?.remove?.();
   _appStateSubscription = null;
+  _unpatchTimers?.();
+  _unpatchTimers = null;
   _heapSnapshots.length = 0;
   _activeTimers.clear();
+  _timerLevel = 0;
 }
 
 /**

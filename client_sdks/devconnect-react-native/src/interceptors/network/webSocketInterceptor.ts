@@ -44,7 +44,8 @@ function describeFrame(data: any): { opcode: string; payload: string; sizeBytes:
 }
 
 export function installWebSocketInterceptor(): () => void {
-  if (_installed) return () => {};
+  // Release builds (or enabled: false) keep RN's own WebSocket.
+  if (_installed || !DevConnect._enabled()) return () => {};
   _installed = true;
 
   _originalWebSocket = (globalThis as any).WebSocket;
@@ -118,6 +119,11 @@ export function installWebSocketInterceptor(): () => void {
     close(code?: number, reason?: string): void {
       // The native onclose reports it — once.
       this._inner.close(code, reason);
+    }
+
+    /** React Native's own extra: sends a ping frame. */
+    ping(): void {
+      (this._inner as any).ping();
     }
 
     addEventListener(type: string, listener: any, options?: any): void {

@@ -180,3 +180,34 @@ test('a prop reaching a huge object graph doesn\'t freeze the app', async () => 
   assert.ok(screen.props.graph.endsWith('…'));
   assert.equal(screen.props.listRef, '{"current":"[NativeView]"}');
 });
+
+test('a password field\'s text never shows: not in its props, not in a parent\'s state', async () => {
+  // RN keeps what was typed in a ref (lastNativeTextRef); the screen keeps it in useState.
+  const input = component('TextInput', [host('RCTSinglelineTextInputView', [0, 0, 100, 40])]);
+  input.memoizedProps = { secureTextEntry: true, value: 'hunter2', placeholder: 'Password' };
+  input.memoizedState = { memoizedState: { current: 'hunter2' }, queue: null, next: null };
+  input.child.memoizedProps = { secureTextEntry: true, text: 'hunter2' };
+  const login = component('Login', [input]);
+  const userHook = { memoizedState: { password: 'hunter2', user: 'ada' }, queue: { dispatch() {} }, next: null };
+  login.memoizedState = { memoizedState: 'hunter2', queue: { dispatch() {} }, next: userHook };
+  mount(login);
+  const { roots: [screen] } = await captureComponentTree();
+  assert.equal(JSON.stringify(screen).includes('hunter2'), false);
+  assert.deepEqual(screen.state, { '#1': '••••', '#2': '{"password":"••••","user":"ada"}' });
+  assert.deepEqual(screen.children[0].props, { secureTextEntry: 'true', value: '••••', placeholder: 'Password' });
+});
+
+test('New Architecture: the root\'s origin comes from its first view, never UIManager.measureInWindow', async () => {
+  global.RN$Bridgeless = true;
+  rootBox = [0, -49, 400, 849]; // what the (stubbed-out) UIManager would answer: it must not be asked
+  try {
+    mount(component('App', [host('RCTView', [0, 24, 400, 776], [host('RCTText', [10, 34, 100, 30])])]));
+    const { roots: [app] } = await captureComponentTree();
+    assert.deepEqual([app.x, app.y], [0, 0]);
+    const text = app.children[0].children[0];
+    assert.deepEqual([text.x, text.y], [10, 10]);
+  } finally {
+    delete global.RN$Bridgeless;
+    rootBox = [0, 0, 400, 800];
+  }
+});

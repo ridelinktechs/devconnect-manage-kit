@@ -18,6 +18,7 @@ class NativeWebSocket {
 }
 NativeWebSocket.built = [];
 global.WebSocket = NativeWebSocket;
+global.__DEV__ = true;
 
 const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
@@ -68,6 +69,25 @@ function installFakeWebSocket(inner) {
   }
   global.WebSocket = FakeOriginal;
 }
+
+test('a release build keeps RN\'s own WebSocket; the wrapper keeps RN\'s ping()', () => {
+  const inner = makeFakeInner();
+  installFakeWebSocket(inner);
+  const native = global.WebSocket;
+  global.__DEV__ = false;
+  try {
+    installWebSocketInterceptor();
+    assert.equal(global.WebSocket, native);
+  } finally {
+    global.__DEV__ = true;
+  }
+  const uninstall = installWebSocketInterceptor();
+  let pinged = 0;
+  inner.ping = () => { pinged++; };
+  new global.WebSocket('ws://example.com').ping();
+  assert.equal(pinged, 1);
+  uninstall();
+});
 
 test('installWebSocketInterceptor emits ws_open when inner opens', () => {
   const events = [];

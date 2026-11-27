@@ -267,6 +267,12 @@ export class DevConnect {
     return DevConnect.instance ?? null;
   }
 
+  /** @internal Whether DevConnect runs: init()ed enabled, or not init()ed yet in a dev build (init's default). */
+  static _enabled(): boolean {
+    const instance = DevConnect.instance;
+    return instance ? instance.config.enabled && !instance._stopped : typeof __DEV__ !== 'undefined' && __DEV__;
+  }
+
   /** Send a message safely - queues to pre-init queue if init() hasn't been called yet */
   static safeSend(type: string, payload: Record<string, any>): void {
     const instance = DevConnect.getInstanceSafe();

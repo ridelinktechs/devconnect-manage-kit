@@ -48,21 +48,14 @@ export function setupReactQueryDevConnect(
   const throttleMs = options.throttleMs ?? 250;
   const emitInitial = options.emitInitialSnapshot ?? false;
   const lastEmitMs = new Map<string, number>();
+  /** Per key, the timer sending the last event held back by the throttle. */
+  const trailing = new Map<string, ReturnType<typeof setTimeout>>();
 
-  const unsubscribe = queryCache.subscribe((event: any) => {
+  const emit = (event: any, keyString: string) => {
     try {
-      const query = event?.query;
-      if (!query) return;
-
-      const key = query.queryKey;
-      const keyString = formatKey(key);
+      const query = event.query;
       const stateManager = `ReactQuery::${keyString}`;
-
-      // Throttle per-key.
-      const now = Date.now();
-      const last = lastEmitMs.get(keyString) ?? 0;
-      if (throttleMs > 0 && now - last < throttleMs) return;
-      lastEmitMs.set(keyString, now);
+      lastEmitMs.set(keyString, Date.now());
 
       const queryState = query.state ?? {};
       const status = queryState.fetchStatus ?? queryState.status ?? 'unknown';
@@ -99,6 +92,27 @@ export function setupReactQueryDevConnect(
     } catch (_) {
       // Swallow — interceptor must never break the app.
     }
+  };
+
+  const unsubscribe = queryCache.subscribe((event: any) => {
+    try {
+      if (!event?.query) return;
+      const keyString = formatKey(event.query.queryKey);
+      // Throttle per key; the last event of a burst still goes out when the window ends.
+      const wait = throttleMs - (Date.now() - (lastEmitMs.get(keyString) ?? 0));
+      clearTimeout(trailing.get(keyString));
+      trailing.delete(keyString);
+      if (throttleMs > 0 && wait > 0) {
+        trailing.set(keyString, setTimeout(() => {
+          trailing.delete(keyString);
+          emit(event, keyString);
+        }, wait));
+        return;
+      }
+      emit(event, keyString);
+    } catch (_) {
+      // Swallow — interceptor must never break the app.
+    }
   });
 
   if (emitInitial) {
@@ -124,6 +138,8 @@ export function setupReactQueryDevConnect(
     try {
       unsubscribe?.();
     } catch (_) {}
+    for (const timer of trailing.values()) clearTimeout(timer);
+    trailing.clear();
     lastEmitMs.clear();
   };
 }

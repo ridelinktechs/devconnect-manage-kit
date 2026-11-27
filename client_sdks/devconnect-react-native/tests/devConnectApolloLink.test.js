@@ -10,6 +10,7 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
+global.__DEV__ = true;
 const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
 const linkModule = require('../dist/interceptors/network/apollo/devConnectApolloLink.js');
@@ -90,6 +91,17 @@ test("uses Apollo's Observable, pairs events by operationId, unsubscribes downst
     assert.deepEqual(res1.errors, [{ message: 'denied', locations: [] }]);
     assert.equal(res2.error, 'offline');
     assert.equal(typeof res2.latencyMs, 'number');
+
+    // A release build: the operation goes straight downstream, nothing reported or cloned.
+    global.__DEV__ = false;
+    try {
+      events.length = 0;
+      const downstream = new Observable(() => {});
+      assert.equal(link.request(operation, () => downstream), downstream);
+      assert.deepEqual(events, []);
+    } finally {
+      global.__DEV__ = true;
+    }
   } finally {
     Module._load = realLoad;
     delete require.cache[path];
