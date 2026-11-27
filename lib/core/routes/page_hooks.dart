@@ -25,8 +25,7 @@ abstract final class PageHooks {
 }
 
 /// How [key] pressed with ⌘ / Ctrl reads in a tooltip.
-String commandLabel(String key) =>
-    Platform.isMacOS ? '⌘$key' : 'Ctrl+$key';
+String commandLabel(String key) => Platform.isMacOS ? '⌘$key' : 'Ctrl+$key';
 
 /// The keyboard shortcuts as Settings → Guides lists them; `[⌘ K]` names
 /// the keys, shown as Ctrl off macOS.
