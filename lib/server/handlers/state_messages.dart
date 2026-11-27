@@ -37,8 +37,7 @@ extension _StateMessages on WsMessageHandler {
       StateChange(
         id: _uniqueOneShotId(message.id),
         deviceId: message.deviceId,
-        stateManagerType:
-            _text(message.payload['stateManager']) ?? 'unknown',
+        stateManagerType: _text(message.payload['stateManager']) ?? 'unknown',
         actionName: '@@snapshot',
         nextState: state,
         timestamp: message.timestamp,

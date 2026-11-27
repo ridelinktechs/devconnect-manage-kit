@@ -32,9 +32,7 @@ part of '../ws_message_handler.dart';
 extension _StorageMessages on WsMessageHandler {
   void _handleStorage(DCMessage message) {
     final p = message.payload;
-    final parsed = parseStorageTypeAndStoreId(
-      _string(p['storageType']) ?? '',
-    );
+    final parsed = parseStorageTypeAndStoreId(_string(p['storageType']) ?? '');
     final entry = StorageEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,

@@ -21,9 +21,7 @@ extension _DisplayMessages on WsMessageHandler {
     final entry = AsyncOperationEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      operationType: _parseAsyncOpType(
-        _string(p['operationType']) ?? 'custom',
-      ),
+      operationType: _parseAsyncOpType(_string(p['operationType']) ?? 'custom'),
       description: _text(p['description']) ?? '',
       status: _parseAsyncOpStatus(_string(p['status']) ?? 'start'),
       timestamp: message.timestamp,

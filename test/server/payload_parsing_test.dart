@@ -130,33 +130,35 @@ void main() {
     }
   });
 
-  test('a metric the desktop does not know is custom and keeps its label',
-      () async {
-    Future<PerformanceEntry> metric(Map<String, dynamic> payload) => receive(
-      handler.onPerformance,
-      WsMessageTypes.clientPerformanceMetric,
-      payload,
-    );
-    final heap = await metric({
-      'metricType': 'custom',
-      'value': 12.5,
-      'label': 'Native heap (MB)',
-    });
-    expect(heap.metricType, PerformanceMetricType.custom);
-    expect(heap.label, 'Native heap (MB)');
-    final latency = await metric({'metricType': 'api_latency', 'value': 230});
-    expect(latency.metricType, PerformanceMetricType.custom);
-    expect(latency.label, 'api_latency');
-    final fps = await metric({
-      'metricType': 'fps',
-      'value': 60,
-      'label': 'Main Thread FPS',
-    });
-    expect(fps.metricType, PerformanceMetricType.fps);
-    expect(fps.label, isNull, reason: 'only custom metrics keep a label');
-    final memory = await metric({'metricType': 'memory_usage', 'value': 1});
-    expect(memory.metricType, PerformanceMetricType.memoryUsage);
-  });
+  test(
+    'a metric the desktop does not know is custom and keeps its label',
+    () async {
+      Future<PerformanceEntry> metric(Map<String, dynamic> payload) => receive(
+        handler.onPerformance,
+        WsMessageTypes.clientPerformanceMetric,
+        payload,
+      );
+      final heap = await metric({
+        'metricType': 'custom',
+        'value': 12.5,
+        'label': 'Native heap (MB)',
+      });
+      expect(heap.metricType, PerformanceMetricType.custom);
+      expect(heap.label, 'Native heap (MB)');
+      final latency = await metric({'metricType': 'api_latency', 'value': 230});
+      expect(latency.metricType, PerformanceMetricType.custom);
+      expect(latency.label, 'api_latency');
+      final fps = await metric({
+        'metricType': 'fps',
+        'value': 60,
+        'label': 'Main Thread FPS',
+      });
+      expect(fps.metricType, PerformanceMetricType.fps);
+      expect(fps.label, isNull, reason: 'only custom metrics keep a label');
+      final memory = await metric({'metricType': 'memory_usage', 'value': 1});
+      expect(memory.metricType, PerformanceMetricType.memoryUsage);
+    },
+  );
 
   test('custom metrics stay out of the FPS chart and list their latest value '
       'per label', () async {
@@ -188,14 +190,16 @@ void main() {
     );
   });
 
-  test('a message a handler cannot read is dropped, not the ones after it',
-      () async {
-    server.emit(
-      deviceMessage(WsMessageTypes.clientCustomCommands, {'commands': 'x'}),
-    );
-    final log = await receive(handler.onLog, WsMessageTypes.clientLog, {
-      'message': 'still here',
-    });
-    expect(log.message, 'still here');
-  });
+  test(
+    'a message a handler cannot read is dropped, not the ones after it',
+    () async {
+      server.emit(
+        deviceMessage(WsMessageTypes.clientCustomCommands, {'commands': 'x'}),
+      );
+      final log = await receive(handler.onLog, WsMessageTypes.clientLog, {
+        'message': 'still here',
+      });
+      expect(log.message, 'still here');
+    },
+  );
 }
