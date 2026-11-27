@@ -19,12 +19,16 @@ class MockToolbar extends ConsumerWidget {
   final VoidCallback onAdd;
   final VoidCallback onPush;
   final VoidCallback onClear;
+  final VoidCallback onImport;
+  final VoidCallback onExport;
 
   const MockToolbar({
     super.key,
     required this.onAdd,
     required this.onPush,
     required this.onClear,
+    required this.onImport,
+    required this.onExport,
   });
 
   @override
@@ -155,6 +159,26 @@ class MockToolbar extends ConsumerWidget {
             color: rules.isEmpty ? ColorTokens.primary : mockAccent(p.isDark),
             filled: rules.isEmpty,
             onTap: onAdd,
+          ),
+          const SizedBox(width: 4),
+          MenuAnchor(
+            menuChildren: [
+              MenuItemButton(
+                leadingIcon: const Icon(LucideIcons.fileUp, size: 14),
+                onPressed: onImport,
+                child: const Text('Import rules…'),
+              ),
+              MenuItemButton(
+                leadingIcon: const Icon(LucideIcons.fileDown, size: 14),
+                onPressed: rules.isEmpty ? null : onExport,
+                child: const Text('Export rules…'),
+              ),
+            ],
+            builder: (context, menu, _) => IconButton(
+              tooltip: 'Import or export rules',
+              icon: Icon(LucideIcons.ellipsisVertical, size: 16, color: p.textMuted),
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            ),
           ),
         ],
       ),

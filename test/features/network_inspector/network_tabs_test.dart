@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
+
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/pages/network_inspector_page.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/request/request_card.dart';
@@ -71,6 +73,9 @@ void _traffic(FakeWsServer server, List<String> devices) {
 }
 
 void main() {
+  // Mock rules are saved in the shared preferences.
+  tearDown(() => AppPreferences().set('mockRules', null));
+
   late FakeWsServer server;
   late WsMessageHandler handler;
   late ProviderContainer container;

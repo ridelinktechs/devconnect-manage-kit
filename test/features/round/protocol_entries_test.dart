@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
+
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/round/provider/round_providers.dart';
 import 'package:devconnect_manage_tool/models/device_info.dart';
@@ -24,6 +26,9 @@ MockRule _rule(String id, {String url = '/users'}) => MockRule(
 );
 
 void main() {
+  // Mock rules are saved in the shared preferences.
+  tearDown(() => AppPreferences().set('mockRules', null));
+
   late FakeWsServer server;
   late WsMessageHandler handler;
   late ProviderContainer container;

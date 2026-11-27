@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
+
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/body_field.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/hold_to_delete.dart';
@@ -180,6 +182,9 @@ Future<void> _hold(WidgetTester tester, Duration howLong) async {
 }
 
 void main() {
+  // Mock rules are saved in the shared preferences.
+  tearDown(() => AppPreferences().set('mockRules', null));
+
   testWidgets('a template on the empty page flies into the folder, then the '
       'rule is made and opened', (tester) async {
     final page = await _open(tester, animations: true);

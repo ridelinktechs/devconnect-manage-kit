@@ -1,16 +1,21 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../core/utils/files/save_file.dart';
+import '../../../core/utils/ui/toast_utils.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../network_inspector/presentation/shared/command_feedback.dart';
 import '../../round/provider/round_providers.dart';
+import '../export/mock_rules_file.dart';
 import 'editor/rule_editor.dart';
 import 'empty/empty_rules_state.dart';
 import 'empty/rule_deleted_view.dart';
 import 'empty/undo_pill.dart';
+import 'header/import_rules_dialog.dart';
 import 'header/mock_toolbar.dart';
 import 'list/rule_list.dart';
 import 'shared/rule_templates.dart';
@@ -120,6 +125,66 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
     );
   }
 
+  Future<void> _export() => saveTextFile(
+    context,
+    suggestedName: exportFileName('mock-rules', 'json'),
+    typeLabel: 'Mock rules',
+    extension: 'json',
+    content: encodeMockRules(ref.read(mockRulesProvider)),
+  );
+
+  Future<void> _import() async {
+    if (!_canLeave()) return;
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(label: 'Mock rules', extensions: ['json']),
+      ],
+    );
+    if (file == null || !mounted) return;
+    final List<MockRule> imported;
+    try {
+      imported = decodeMockRules(await file.readAsString());
+    } catch (e) {
+      if (mounted) {
+        showErrorToast(
+          context,
+          message: "Can't import ${file.name}",
+          error: e is FormatException ? e.message : '$e',
+        );
+      }
+      return;
+    }
+    if (!mounted) return;
+    if (imported.isEmpty) {
+      showInfoToast(context, message: 'No rules in ${file.name}');
+      return;
+    }
+    final current = ref.read(mockRulesProvider);
+    final replace = current.isEmpty
+        ? true
+        : await askImportMode(
+            context,
+            count: imported.length,
+            existing: current.length,
+          );
+    if (replace == null || !mounted) return;
+    ref
+        .read(mockRulesProvider.notifier)
+        .replaceAll(
+          replace
+              ? imported
+              : mergeMockRules(ref.read(mockRulesProvider), imported),
+        );
+    ref.read(selectedMockRuleIdProvider.notifier).set(imported.first.id);
+    setState(() => _deleted = null);
+    showSuccessToast(
+      context,
+      message:
+          'Imported ${imported.length} rule${imported.length == 1 ? '' : 's'}',
+      subtitle: file.name,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final rules = ref.watch(mockRulesProvider);
@@ -130,7 +195,13 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MockToolbar(onAdd: _add, onPush: _push, onClear: _clear),
+        MockToolbar(
+          onAdd: _add,
+          onPush: _push,
+          onClear: _clear,
+          onImport: _import,
+          onExport: _export,
+        ),
         const Divider(height: 1),
         Expanded(
           child: rules.isEmpty

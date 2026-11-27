@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/preferences/app_preferences.dart';
 import '../../../core/providers/retention_provider.dart';
 import '../../../core/utils/collections/list_retention.dart';
 import '../../../core/utils/collections/retention_capped.dart';
@@ -234,12 +235,35 @@ class _SelectedMockAuditIdNotifier extends Notifier<String?> {
 
 // =============================================================
 // Round 4 — mock rule store (the rules the desktop edits and pushes
-// down to the SDK). Lives in-process; survives reconnects.
+// down to the SDK). Saved in the preferences under `mockRules`, so the
+// rules survive restarts.
 // =============================================================
 
 class MockRulesNotifier extends Notifier<List<MockRule>> {
+  static const _key = 'mockRules';
+
   @override
-  List<MockRule> build() => [];
+  List<MockRule> build() {
+    listenSelf((previous, rules) {
+      if (previous != null) {
+        AppPreferences().set(_key, [for (final r in rules) r.toJson()]);
+      }
+    });
+    return [
+      for (final json in AppPreferences().get<List>(_key) ?? const [])
+        ?_savedRule(json),
+    ];
+  }
+
+  /// A saved rule, or null when it no longer reads as one.
+  static MockRule? _savedRule(Object? json) {
+    if (json is! Map) return null;
+    try {
+      return MockRule.fromJson(json.cast<String, dynamic>());
+    } catch (_) {
+      return null;
+    }
+  }
 
   void add(MockRule rule) {
     state = [...state, rule];
