@@ -26,34 +26,29 @@ dependencies {
 }
 ```
 
-## Runtime dependencies
+## Requirements
 
-The AAR does **not** bundle its runtime dependencies — Gradle AAR
-consumption does not pull transitive `implementation` deps. You must
-declare the following in your `app/build.gradle` if you use the matching
-features (skip any line for features you don't use):
+- minSdk 21; **compileSdk 34+ and Android Gradle Plugin 8.1.1+** (required by
+  the AndroidX lifecycle 2.11 it depends on).
+- Kotlin apps: Kotlin 2.1 or newer (the SDK is built with Kotlin 2.2).
 
-```gradle
-dependencies {
-    // Always required (SDK's own implementation deps).
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation("org.json:json:20260522")
-    implementation("org.jetbrains.kotlin:kotlin-reflect:2.2.0")
-    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.11.0")
+## Dependencies
 
-    // Required only if you wire the OkHttp interceptor (compileOnly in the SDK).
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+The SDK's own runtime dependencies (kotlinx-coroutines-android, org.json,
+kotlin-reflect, lifecycle-livedata) come with it through Gradle. The
+integrations below are optional: the SDK compiles against them but doesn't
+ship them, so each works when your app already has the library:
 
-    // Required only if you call DevConnect.stateObserver().observe(...) manually.
-    // (autoViewModelDiscovery does NOT need these — it reflects directly.)
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.0")
-}
-```
+| Integration | Your app needs |
+| --- | --- |
+| `okHttpInterceptor()`, `mockServerInterceptor()`, `newWebSocket(...)`, replay, breakpoints | OkHttp 4.12+ or 5.x |
+| ViewModel auto-discovery, `stateObserver()` | `androidx.lifecycle:lifecycle-viewmodel` (every AndroidX app has it) |
+| `DevConnectKtor` / `ktorPlugin()` | Ktor 3.x client |
+| `startComposeStateObserver(...)` | Jetpack Compose runtime |
+| `apolloInterceptor()` / `grpcClientInterceptor()` | Apollo Kotlin 3 / gRPC |
 
-If you forget `kotlin-reflect`, the app crashes on first Activity resume
-with `NoClassDefFoundError: kotlin/reflect/full/KClasses` (the
-`ViewModelAutoDiscoverer` uses `KClass.memberProperties` reflection).
+The AAR ships consumer R8 rules, so a release build that shrinks still builds
+without any of these.
 
 ## Quick Start
 
@@ -69,10 +64,15 @@ class MyApp : Application() {
             context = this,
             appName = "MyApp",
             enabled = BuildConfig.DEBUG,
+            pairingCode = "K7QM-2PXA", // only for a device on Wi-Fi: see Pairing over Wi-Fi
         )
     }
 }
 ```
+
+The SDK runs in the app's main process only; pass
+`allowSecondaryProcesses = true` to `init` to also connect the others, each
+as its own device.
 
 Java callers reach the Kotlin `object` singleton via `DevConnect.INSTANCE`:
 
@@ -111,7 +111,7 @@ The full Java reference lives in
 [`docs/java-usage.md`](docs/java-usage.md). The short version:
 
 ```java
-// Lifecycle
+// Lifecycle (on Wi-Fi: installForApp(this, "MyApp", BuildConfig.DEBUG, "K7QM-2PXA"))
 DevConnectJava.installForApp(this, "MyApp", BuildConfig.DEBUG);
 DevConnectJava.isConnected();
 DevConnectJava.disconnect();
@@ -163,13 +163,17 @@ DevConnect.init(
     host = null,                    // null = auto-detect, "192.168.1.5" = manual
     port = 9090,                    // default: 9090
     enabled = BuildConfig.DEBUG,    // false in release
-    autoInterceptLogs = true,       // true = auto-capture println()
-    autoInterceptHttp = true,       // no-op: HttpURLConnection can't be auto-captured; use okHttpInterceptor()
+    autoInterceptLogs = false,      // true = auto-capture println()
+    autoInterceptHttp = true,       // only logs a hint: wrap HttpURLConnection yourself (see Network)
     autoPerformance = true,         // true = auto-start performance monitor
     autoMemoryLeak = true,          // true = auto-start memory leak detection
     autoBenchmark = true,           // true = auto-start benchmark collector
-    autoAnrWatchdog = true,         // true = auto-start the main-thread ANR watchdog
+    autoAnrWatchdog = true,         // true = crash handlers + main-thread ANR watchdog
     autoViewModelDiscovery = true,  // true = auto-discover StateFlow/LiveData on ViewModels
+    pairingCode = null,             // the desktop's code, for a device on Wi-Fi
+    maxBodyBytes = 256 * 1024,      // captured text bodies are cut past this
+    allowSecondaryProcesses = false,// true = also run in the app's other processes
+    breakpointTimeoutMs = 60_000,   // a request held at a breakpoint goes on after this
 )
 ```
 
@@ -182,6 +186,31 @@ DevConnect.init(
     autoInterceptLogs = false,      // disable auto — use DevConnect.sendLog() manually
 )
 ```
+
+## Pairing over Wi-Fi
+
+On an emulator, or a device on USB with `adb reverse tcp:9090 tcp:9090`, the
+desktop is reached through this machine and everything works with no setup.
+
+A physical device on Wi-Fi needs the desktop's pairing code (Settings ›
+Connection, format `XXXX-XXXX`):
+
+```kotlin
+DevConnect.installForApp(this, "MyApp", enabled = BuildConfig.DEBUG, pairingCode = "K7QM-2PXA")
+```
+
+Before it sends anything, the SDK checks that the desktop knows the code (an
+HMAC of a fresh nonce, the code itself never travels). A desktop that fails
+the check is disconnected and skipped, and logcat shows
+`DevConnect: <host> failed the pairing check`. Without a code, a desktop on
+the LAN is "Not paired": it still sees logs and network traffic, but with
+`Authorization`, cookies, API keys, and token / password / secret fields in
+URLs and bodies masked, and every command from it (storage edits, SQL,
+replay, mocks, breakpoints, layout, reload…) is refused.
+
+Values of encrypted stores (`EncryptedSharedPreferences`, MMKV with a crypt
+key) are always sent as `***`, password fields always read as dots in the
+Layout tab, and secure windows (`FLAG_SECURE`) are never captured.
 
 ## Features
 
@@ -210,12 +239,31 @@ fun provideRetrofit(client: OkHttpClient): Retrofit = Retrofit.Builder()
     .build()
 ```
 
+Captured text bodies are cut at `maxBodyBytes` (256 KB by default; the app
+always gets the whole body), other bodies over 1 MB show as `<N bytes>`, and
+streams (SSE, NDJSON) as `<stream>`. From the desktop you can replay a
+request (as it was or edited; it goes through your own OkHttpClient and its
+interceptors) and set breakpoints that hold a request or its response until
+you edit, continue or abort it.
+
 #### Wiring Ktor
 
 ```kotlin
-// Ktor
+// Ktor 3.x
 val client = HttpClient {
-    install(DevConnect.ktorPlugin())
+    install(DevConnect.ktorPlugin()) // or install(DevConnectKtor)
+}
+```
+
+#### HttpURLConnection / Volley
+
+```kotlin
+val conn = DevConnectHttpURLConnection.open("https://api.example.com/data")
+
+// Volley
+val stack = object : HurlStack() {
+    override fun createConnection(url: URL): HttpURLConnection =
+        DevConnectHttpURLConnection.wrap(super.createConnection(url))
 }
 ```
 
@@ -231,11 +279,19 @@ import com.devconnect.interceptors.DCLog as Log
 Log.d("MyTag", "Hello")       // -> Logcat + DevConnect
 Log.e("MyTag", "Error", exception)
 
-// Kermit (KMP)
-Logger.addLogWriter(DevConnect.kermitWriter())
+// Kermit (KMP): a LogWriter that forwards to DevConnect
+val devConnect = DevConnect.kermitWriter()
+Logger.addLogWriter(object : LogWriter() {
+    override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) =
+        devConnect.log(severity.name, message, tag, throwable)
+})
 
-// Napier (KMP)
-Napier.base(DevConnect.napierAntilog())
+// Napier (KMP): an Antilog that forwards to DevConnect
+val antilog = DevConnect.napierAntilog()
+Napier.base(object : Antilog() {
+    override fun performLog(priority: LogLevel, tag: String?, throwable: Throwable?, message: String?) =
+        antilog.performLog(priority.name, tag, throwable, message)
+})
 ```
 
 #### Wiring Timber
@@ -278,10 +334,12 @@ observer.observe(viewLifecycleOwner, viewModel.userLiveData, "UserLiveData")
 #### Auto-discovery
 
 When `autoViewModelDiscovery = true` (the default for `installForApp`),
-the SDK installs an `ActivityLifecycleCallbacks` hook that walks every
-`ViewModelStore` for every Activity/Fragment in your app and reflects on
-its `StateFlow`/`LiveData` properties. You don't need to call
-`stateObserver().observe(...)` per ViewModel — the SDK does it for you.
+each time an Activity resumes the SDK walks its `ViewModelStore` and those
+of its AndroidX fragments, and reports every new value of the
+`StateFlow`/`LiveData` properties of their ViewModels. Each ViewModel
+instance is observed once, until it's cleared. A fragment shown after its
+activity resumed is picked up at the activity's next resume. You don't need
+to call `stateObserver().observe(...)` per ViewModel.
 
 Turn it off if you only want to expose a small subset of state:
 
@@ -315,19 +373,18 @@ desktop's Console.
 
 ### Crash & ANR detection
 
-When `autoAnrWatchdog = true` (the default for `installForApp`), a
-daemon thread pings the main `Looper` every 500 ms and reports an
-`anr` `performance_metric` event the moment the main thread is blocked
-for ≥6 seconds. The event payload includes the first 20 frames of the
-main thread's stack trace. The same monitor reports uncaught Java/Kotlin
-exceptions, which show in the desktop's **Errors** tab with their stack
-trace.
+When `autoAnrWatchdog = true` (the default), `init` installs the crash
+handlers first thing, and a daemon thread pings the main `Looper` and
+reports an `anr` metric when the main thread is blocked for ≥6 seconds,
+with the main thread's stack (not while a debugger is attached).
 
-**Native (C++/JNI) crashes** are captured automatically by the bundled
-NDK signal handler — call `NativeCrashHandler.start()` once after
-install and SIGSEGV/SIGABRT/SIGBUS/SIGFPE/SIGILL crashes report a
-native backtrace before the process dies. You can still report your
-own via `ErrorMonitor.reportNativeCrash(signal, stackTrace)`.
+Uncaught Java/Kotlin exceptions and native crashes (SIGSEGV, SIGABRT, SIGBUS,
+SIGFPE, SIGILL, SIGSYS, SIGTRAP) are written to a file as the app dies and
+show in the desktop's **Errors** tab when the app next connects, at the time
+they happened; a Java crash while connected shows at once. Native frames
+read like a tombstone's (`#00 pc 0000000000012345  /data/app/…/libfoo.so`).
+Crash handlers installed before DevConnect (Crashlytics, Sentry) still run.
+Report your own with `ErrorMonitor.reportCaughtException(e)`.
 
 ### WebSocket inspector
 
@@ -379,9 +436,11 @@ of going to the network. Push rules programmatically with
 
 ### Jetpack Compose
 
-`ComposeStateObserver.start()` reports composable state reads/writes so
-the desktop State Inspector can show Compose state alongside
-ViewModel/StateFlow/LiveData. Call `stop()` when done.
+Opt in with `DevConnect.startComposeStateObserver(context)` (after `init`) to
+see `mutableStateOf` values in the State Inspector next to
+ViewModel/StateFlow/LiveData. Each state's latest value is reported at most
+every 250 ms, off the main thread, labelled by its value's type
+(`Compose::String@1a2b3c`). `ComposeStateObserver.stop()` ends it.
 
 ### Storage
 
@@ -392,9 +451,11 @@ Each library has 2 options: **auto** (wrap once, everything reported) or **manua
 #### SharedPreferences
 
 ```kotlin
-// Option 1: Auto — wrap once, all get/put/remove auto-reported
+// Option 1: Auto — wrap once, all get/put/remove auto-reported.
+// The name keeps each wrapped file apart in the Storage tab.
 val prefs = DevConnectSharedPrefs.wrap(
-    context.getSharedPreferences("my_prefs", Context.MODE_PRIVATE)
+    context.getSharedPreferences("my_prefs", Context.MODE_PRIVATE),
+    name = "my_prefs",
 )
 prefs.edit().putString("token", "abc").apply()  // auto-reported
 prefs.getString("token", null)                   // auto-reported
@@ -606,7 +667,9 @@ DevConnect.onReloadRequest = {
 
 ## Production Safety
 
-Disabled when `enabled = false` — zero runtime overhead. Use `BuildConfig.DEBUG` to auto-disable in release.
+Disabled when `enabled = false`: no socket, no monitors, no crash handlers,
+and the interceptors and wrappers pass everything straight through. Use
+`BuildConfig.DEBUG` to disable it in release.
 
 ```kotlin
 DevConnect.init(context = this, appName = "MyApp", enabled = BuildConfig.DEBUG)

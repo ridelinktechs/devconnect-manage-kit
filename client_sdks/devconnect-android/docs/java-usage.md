@@ -29,6 +29,14 @@ public class MyApplication extends Application {
 ViewModel auto-discovery). For fine-grained control, use
 `DevConnectJava.init(...)`.
 
+A physical device on Wi-Fi also needs the desktop's pairing code
+(Settings › Connection); an emulator or a USB device with `adb reverse`
+doesn't:
+
+```java
+DevConnectJava.installForApp(this, "MyApp", BuildConfig.DEBUG, "K7QM-2PXA");
+```
+
 ## Wiring OkHttp / Retrofit
 
 ```java
@@ -100,9 +108,18 @@ explicitly:
 import com.devconnect.DevConnectJava;
 
 DevConnectJava.init(
-    /* context               = */ this,
-    /* appName               = */ "MyApp",
-    /* enabled               = */ BuildConfig.DEBUG,
+    /* context                = */ this,
+    /* appName                = */ "MyApp",
+    /* appVersion             = */ BuildConfig.VERSION_NAME,
+    /* host                   = */ null,   // auto
+    /* port                   = */ 9090,
+    /* enabled                = */ BuildConfig.DEBUG,
+    /* autoInterceptLogs      = */ false,
+    /* autoInterceptHttp      = */ true,
+    /* autoPerformance        = */ true,
+    /* autoMemoryLeak         = */ true,
+    /* autoBenchmark          = */ true,
+    /* autoAnrWatchdog        = */ true,
     /* autoViewModelDiscovery = */ false
 );
 ```
@@ -211,8 +228,10 @@ common combinations:
 
 | Overload                                                | What it covers                                |
 | ------------------------------------------------------- | --------------------------------------------- |
-| `init(ctx, appName, enabled)`                           | All auto-* on, default host/port              |
+| `init(ctx, appName, enabled)`                           | Kotlin's defaults (all auto-* on except logs), default host/port |
+| `init(ctx, appName, enabled, pairingCode)`              | Same, for a device on Wi-Fi                    |
 | `init(ctx, appName, version, host, port, enabled, …)`   | Full — every auto-* flag explicit              |
+| `init(ctx, appName, version, versionCode, host, port, enabled, pairingCode, …)` | Full, plus version code and pairing code |
 
 `installForApp(...)` mirrors `DevConnect.installForApp`:
 
@@ -221,6 +240,15 @@ common combinations:
 | `installForApp(ctx, appName, enabled)`                         | All auto-* on, default host/port        |
 | `installForApp(ctx, appName, version, enabled)`                | Same + explicit app version             |
 | `installForApp(ctx, appName, version, host, port, enabled)`    | Same + manual host/port                 |
+| `installForApp(ctx, appName, enabled, pairingCode)`            | All auto-* on, for a device on Wi-Fi    |
+| `installForApp(ctx, appName, version, versionCode, host, port, enabled, pairingCode)` | Everything explicit |
+
+Logs, metrics, leaks and display cards also have overloads taking a
+`Map<String, Object> metadata`; `benchmarkStep(title, stepTitle)` names a
+step. For your own HTTP code, `reportNetworkStart(...)` /
+`reportNetworkComplete(...)` report a request; `devConnectWrap(listener)`
+mirrors an OkHttp WebSocket; `installMockRulesFromJson(json)` loads mock
+rules.
 
 ## What's NOT in the facade (use Kotlin directly)
 
@@ -230,10 +258,8 @@ already:
 
 - `DevConnect.stateObserver()` — raw Kotlin observer; use the
   auto-discovery (`autoViewModelDiscovery = true`) instead.
-- `DevConnectKtorPlugin` — manual Ktor reporting helpers; see Kotlin
-  README. Java callers should call
-  `DevConnect.INSTANCE.reportNetworkStart(...)` /
-  `reportNetworkComplete(...)` directly.
+- `DevConnectKtor` — the Ktor client plugin; Ktor is a Kotlin API, see
+  the Kotlin README.
 - Extension functions / property delegates — none in this SDK, so no
   `*Kt` static accessor is needed.
 

@@ -65,15 +65,9 @@ import java.util.UUID
  * }
  * ```
  *
- * ## With Kermit (KMP logger):
- * ```kotlin
- * Logger.addLogWriter(DevConnectKermitWriter())
- * ```
- *
- * ## With Napier (KMP logger):
- * ```kotlin
- * Napier.base(DevConnectNapierAntilog())
- * ```
+ * ## With Kermit / Napier (KMP loggers):
+ * Forward from your own `LogWriter` / `Antilog` to [kermitWriter] /
+ * [napierAntilog]; see their docs.
  *
  * ## Firebase / OAuth2:
  * Firebase and OAuth2 use OkHttp internally on Android.
@@ -275,19 +269,29 @@ object DevConnect {
     fun logger(tag: String? = null): LogReporter = LogReporter(tag)
 
     /**
-     * Returns a Kermit LogWriter that sends logs to DevConnect.
+     * Returns the helper a Kermit `LogWriter` forwards to (Kermit isn't a
+     * dependency of the SDK, so it can't be a LogWriter itself).
      *
      * ```kotlin
-     * Logger.addLogWriter(DevConnect.kermitWriter())
+     * val devConnect = DevConnect.kermitWriter()
+     * Logger.addLogWriter(object : LogWriter() {
+     *     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) =
+     *         devConnect.log(severity.name, message, tag, throwable)
+     * })
      * ```
      */
     fun kermitWriter(): DevConnectKermitWriter = DevConnectKermitWriter()
 
     /**
-     * Returns a Napier Antilog that sends logs to DevConnect.
+     * Returns the helper a Napier `Antilog` forwards to (Napier isn't a
+     * dependency of the SDK, so it can't be an Antilog itself).
      *
      * ```kotlin
-     * Napier.base(DevConnect.napierAntilog())
+     * val devConnect = DevConnect.napierAntilog()
+     * Napier.base(object : Antilog() {
+     *     override fun performLog(priority: LogLevel, tag: String?, throwable: Throwable?, message: String?) =
+     *         devConnect.performLog(priority.name, tag, throwable, message)
+     * })
      * ```
      */
     fun napierAntilog(): DevConnectNapierAntilog = DevConnectNapierAntilog()

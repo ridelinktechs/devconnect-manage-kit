@@ -13,19 +13,17 @@ import com.devconnect.DevConnect
  * import co.touchlab.kermit.Logger
  * import com.devconnect.interceptors.DevConnectKermitWriter
  *
- * // Add the DevConnect writer alongside the default platform logger:
- * Logger.addLogWriter(DevConnectKermitWriter())
- *
- * // Or set it as the only writer:
- * Logger.setLogWriters(DevConnectKermitWriter())
+ * // Kermit isn't a dependency of the SDK, so this class isn't a LogWriter:
+ * // extend Kermit's LogWriter in your project and forward to it (below),
+ * // then add that writer:
+ * Logger.addLogWriter(DevConnectKermitLogWriter())
  *
  * // Now all Kermit logs are captured:
  * Logger.i { "User logged in" }
  * Logger.e(throwable) { "Network request failed" }
  * ```
  *
- * Since Kermit is not a hard dependency, this class uses duck-typing.
- * You need to extend Kermit's LogWriter in your project:
+ * The writer to add to your project:
  *
  * ```kotlin
  * import co.touchlab.kermit.LogWriter

@@ -13,8 +13,8 @@ import com.devconnect.DevConnect
  * import io.github.aakira.napier.Napier
  * import com.devconnect.interceptors.DevConnectNapierAntilog
  *
- * // In Application.onCreate():
- * Napier.base(DevConnectNapierAntilog())
+ * // In Application.onCreate(), with the DevConnectAntilog below:
+ * Napier.base(DevConnectAntilog())
  *
  * // Now all Napier logs are captured:
  * Napier.i("User logged in")

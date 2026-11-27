@@ -88,16 +88,37 @@ public final class DevConnectJava {
     }
 
     /**
+     * One-call setup for a device on Wi-Fi: {@code pairingCode} is the code in the
+     * desktop's Settings → Connection. Not needed on an emulator or over USB.
+     */
+    public static void installForApp(Context context, String appName, boolean enabled, String pairingCode) {
+        DevConnect.INSTANCE.installForApp(context, appName, "1.0.0", null, 9090, enabled, null, pairingCode);
+    }
+
+    /** Full overload: version name and code, manual host/port (null = auto) and pairing code (may be null). */
+    public static void installForApp(Context context, String appName, String appVersion, String versionCode,
+                                     String host, int port, boolean enabled, String pairingCode) {
+        DevConnect.INSTANCE.installForApp(context, appName, appVersion, host, port, enabled, versionCode, pairingCode);
+    }
+
+    /**
      * Fine-grained init. Equivalent to Kotlin {@code DevConnect.init} but
      * with the most useful defaults already set. Use this when you want to
      * disable some auto-* features.
      *
-     * <p>Default behaviour: all auto-* flags on, auto host detection on,
-     * port 9090, app version {@code "1.0.0"}.</p>
+     * <p>Default behaviour: the same defaults as Kotlin's {@code DevConnect.init}:
+     * every auto-* flag on except {@code autoInterceptLogs}, auto host
+     * detection, port 9090, app version {@code "1.0.0"}.</p>
      */
     public static void init(Context context, String appName, boolean enabled) {
         DevConnect.INSTANCE.init(context, appName, "1.0.0", null, 9090, true, enabled,
-                null, true, true, true, true, true, true, true);
+                null, false, true, true, true, true, true, true);
+    }
+
+    /** {@link #init(Context, String, boolean)} with the desktop's pairing code, for a device on Wi-Fi. */
+    public static void init(Context context, String appName, boolean enabled, String pairingCode) {
+        DevConnect.INSTANCE.init(context, appName, "1.0.0", null, 9090, true, enabled,
+                null, false, true, true, true, true, true, true, pairingCode);
     }
 
     /** Full overload — matches every {@code auto*} flag in {@code DevConnect.init}. */
@@ -110,6 +131,18 @@ public final class DevConnectJava {
         DevConnect.INSTANCE.init(context, appName, appVersion, host, port, true, enabled,
                 null, autoInterceptLogs, autoInterceptHttp, autoPerformance,
                 autoMemoryLeak, autoBenchmark, autoAnrWatchdog, autoViewModelDiscovery);
+    }
+
+    /** Full overload plus version code and pairing code (either may be null). */
+    public static void init(Context context, String appName, String appVersion, String versionCode,
+                            String host, int port, boolean enabled, String pairingCode,
+                            boolean autoInterceptLogs, boolean autoInterceptHttp,
+                            boolean autoPerformance, boolean autoMemoryLeak,
+                            boolean autoBenchmark, boolean autoAnrWatchdog,
+                            boolean autoViewModelDiscovery) {
+        DevConnect.INSTANCE.init(context, appName, appVersion, host, port, true, enabled,
+                versionCode, autoInterceptLogs, autoInterceptHttp, autoPerformance,
+                autoMemoryLeak, autoBenchmark, autoAnrWatchdog, autoViewModelDiscovery, pairingCode);
     }
 
     /** {@code true} once the WebSocket has connected to the desktop. */
@@ -162,6 +195,40 @@ public final class DevConnectJava {
         return DevConnect.INSTANCE.newWebSocket(client, request, listener);
     }
 
+    /**
+     * Wraps an OkHttp {@link okhttp3.WebSocketListener} so its events are
+     * mirrored to the desktop (frames the app sends aren't seen; use
+     * {@link #newWebSocket} for those).
+     */
+    public static okhttp3.WebSocketListener devConnectWrap(okhttp3.WebSocketListener delegate) {
+        return DevConnect.INSTANCE.devConnectWrap(delegate);
+    }
+
+    /** A {@link okhttp3.WebSocketListener} that only reports to the desktop. */
+    public static com.devconnect.interceptors.DevConnectWebSocketListener webSocketListener() {
+        return DevConnect.INSTANCE.webSocketListener();
+    }
+
+    /** Replaces the mock rules with a JSON array of rules (the {@code rules} of a mock rules update). */
+    public static void installMockRulesFromJson(String json) {
+        DevConnect.INSTANCE.installMockRulesFromJson(json);
+    }
+
+    /** Reports the start of a request your own HTTP code makes (pair it with {@link #reportNetworkComplete}). */
+    public static void reportNetworkStart(String requestId, String method, String url,
+                                          Map<String, Object> headers, Object body) {
+        DevConnect.INSTANCE.reportNetworkStart(requestId, method, url, headers, body);
+    }
+
+    /** Reports the end of a request started with {@link #reportNetworkStart}; {@code statusCode} 0 with an error for a failure. */
+    public static void reportNetworkComplete(String requestId, String method, String url, int statusCode,
+                                             long startTime, Map<String, Object> requestHeaders,
+                                             Map<String, Object> responseHeaders, Object requestBody,
+                                             Object responseBody, String error) {
+        DevConnect.INSTANCE.reportNetworkComplete(requestId, method, url, statusCode, startTime,
+                requestHeaders, responseHeaders, requestBody, responseBody, error);
+    }
+
     // ───────────────────── Logs ─────────────────────
 
     /** Info-level log. */
@@ -174,6 +241,11 @@ public final class DevConnectJava {
         DevConnect.INSTANCE.log(message, tag, null);
     }
 
+    /** Info-level log with tag and metadata (shown as JSON on the desktop). */
+    public static void log(String message, String tag, Map<String, Object> metadata) {
+        DevConnect.INSTANCE.log(message, tag, metadata);
+    }
+
     /** Debug-level log. */
     public static void debug(String message) {
         DevConnect.INSTANCE.debug(message, null, null);
@@ -183,6 +255,10 @@ public final class DevConnectJava {
         DevConnect.INSTANCE.debug(message, tag, null);
     }
 
+    public static void debug(String message, String tag, Map<String, Object> metadata) {
+        DevConnect.INSTANCE.debug(message, tag, metadata);
+    }
+
     /** Warning-level log. */
     public static void warn(String message) {
         DevConnect.INSTANCE.warn(message, null, null);
@@ -190,6 +266,15 @@ public final class DevConnectJava {
 
     public static void warn(String message, String tag) {
         DevConnect.INSTANCE.warn(message, tag, null);
+    }
+
+    public static void warn(String message, String tag, Map<String, Object> metadata) {
+        DevConnect.INSTANCE.warn(message, tag, metadata);
+    }
+
+    /** Error-level log with stack trace and metadata. */
+    public static void error(String message, String tag, String stackTrace, Map<String, Object> metadata) {
+        DevConnect.INSTANCE.error(message, tag, stackTrace, metadata);
     }
 
     /** Error-level log with optional stack trace. */
@@ -309,6 +394,12 @@ public final class DevConnectJava {
         DevConnect.INSTANCE.reportPerformanceMetric(metricType, value, label, null);
     }
 
+    /** A metric with metadata; a type the desktop doesn't know shows as custom, by {@code label}. */
+    public static void reportPerformanceMetric(String metricType, double value, String label,
+                                               Map<String, Object> metadata) {
+        DevConnect.INSTANCE.reportPerformanceMetric(metricType, value, label, metadata);
+    }
+
     public static void reportPerformanceMetric(String metricType, double value) {
         DevConnect.INSTANCE.reportPerformanceMetric(metricType, value, null, null);
     }
@@ -321,6 +412,13 @@ public final class DevConnectJava {
                                         String detail, Long retainedSizeBytes, String stackTrace) {
         DevConnect.INSTANCE.reportMemoryLeak(leakType, severity, objectName, detail,
                 retainedSizeBytes, stackTrace, null);
+    }
+
+    public static void reportMemoryLeak(String leakType, String severity, String objectName,
+                                        String detail, Long retainedSizeBytes, String stackTrace,
+                                        Map<String, Object> metadata) {
+        DevConnect.INSTANCE.reportMemoryLeak(leakType, severity, objectName, detail,
+                retainedSizeBytes, stackTrace, metadata);
     }
 
     public static void reportMemoryLeak(String leakType, String severity, String objectName) {
@@ -337,6 +435,11 @@ public final class DevConnectJava {
     /** Add a step (intermediate checkpoint) inside a benchmark. */
     public static void benchmarkStep(String title) {
         DevConnect.INSTANCE.benchmarkStep(title);
+    }
+
+    /** Add a named step inside a benchmark. */
+    public static void benchmarkStep(String title, String stepTitle) {
+        DevConnect.INSTANCE.benchmarkStep(title, stepTitle);
     }
 
     /** Mark the end of a benchmark and emit the elapsed-time payload. */
@@ -498,6 +601,12 @@ public final class DevConnectJava {
 
     public static void display(String name) {
         DevConnect.INSTANCE.display(name, null, null, null, null);
+    }
+
+    /** Display card with an image (a data URL or https URL) and metadata. */
+    public static void display(String name, Object value, String preview, String image,
+                               Map<String, Object> metadata) {
+        DevConnect.INSTANCE.display(name, value, preview, image, metadata);
     }
 
     // ───────────────────── Async / Saga tracking ─────────────────────
