@@ -139,6 +139,7 @@ class RequestCard extends ConsumerWidget {
           items: [
             PopupMenuItem(
               value: true,
+              enabled: entry.bodyReplayable,
               child: Text(S.of(context).networkReplay),
             ),
           ],

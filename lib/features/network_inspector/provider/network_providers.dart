@@ -259,6 +259,9 @@ NetworkEntry _mergeNetworkEntries(NetworkEntry existing, NetworkEntry incoming) 
     duration: bestDuration,
     error: bestError,
     isComplete: bestIsComplete,
+    bodyReplayable: existing.bodyReplayable && incoming.bodyReplayable,
+    bodyTruncated: existing.bodyTruncated || incoming.bodyTruncated,
+    replayOf: existing.replayOf ?? incoming.replayOf,
   );
 }
 

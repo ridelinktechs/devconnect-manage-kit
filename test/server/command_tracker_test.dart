@@ -121,6 +121,7 @@ void main() {
       'headers': <String, String>{},
       'body': '{"a":1}',
       'edited': true,
+      'bodyReplayable': true,
     });
   });
 

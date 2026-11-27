@@ -14,6 +14,7 @@ class BodyField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final int flash;
   final bool flashing;
+  final String label;
 
   const BodyField({
     super.key,
@@ -21,6 +22,7 @@ class BodyField extends StatefulWidget {
     required this.onChanged,
     this.flash = 0,
     this.flashing = false,
+    this.label = 'Response body',
   });
 
   @override
@@ -136,7 +138,7 @@ class _BodyFieldState extends State<BodyField>
               child: Row(
                 children: [
                   Text(
-                    'Response body',
+                    widget.label,
                     style: small.copyWith(color: p.textMuted),
                   ),
                   const SizedBox(width: 10),

@@ -80,6 +80,36 @@ void main() {
       'headers': {'Content-Type': 'application/json'},
       'body': {'user': 'an'},
       'edited': false,
+      'bodyReplayable': true,
+    });
+  });
+
+  test('a replay names the request by the app\'s own id, and an edited one '
+      'sends exactly what was edited', () {
+    handler.replayRequest(
+      const NetworkEntry(
+        id: 'req-1-x9',
+        requestId: 'req-1',
+        deviceId: 'a',
+        method: 'GET',
+        url: 'https://api.x.dev/me',
+        requestBody: '<1024 bytes>',
+        bodyReplayable: false,
+        startTime: 0,
+      ),
+      method: 'PUT',
+      url: 'https://api.x.dev/me?v=2',
+      headers: {'X-Test': '1'},
+      body: '{"name":"An"}',
+    );
+    expect(server.sent.single.payload, {
+      'requestId': 'req-1',
+      'method': 'PUT',
+      'url': 'https://api.x.dev/me?v=2',
+      'headers': {'X-Test': '1'},
+      'body': '{"name":"An"}',
+      'edited': true,
+      'bodyReplayable': false,
     });
   });
 }

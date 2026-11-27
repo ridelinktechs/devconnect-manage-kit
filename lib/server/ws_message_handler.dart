@@ -471,13 +471,14 @@ class WsMessageHandler {
     Object? body,
   }) => sendCommand(
       entry.deviceId, WsMessageTypes.serverNetworkReplay, {
-        'requestId': entry.id,
+        'requestId': entry.requestId ?? entry.id,
         'method': method ?? entry.method,
         'url': url ?? entry.url,
         'headers': headers ?? entry.requestHeaders,
         'body': ?(body ?? entry.requestBody),
         'edited':
             method != null || url != null || headers != null || body != null,
+        'bodyReplayable': entry.bodyReplayable,
       });
 
   /// Asks the app for the tables of every database it registered; they

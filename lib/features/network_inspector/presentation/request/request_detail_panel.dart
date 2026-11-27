@@ -24,12 +24,14 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../detail/body_tab.dart';
+import '../detail/entry_notes.dart';
 import '../detail/headers_tab.dart';
 import '../detail/timing_tab.dart';
 import '../shared/copy_action_chip.dart';
 import '../shared/detail_tab_bar.dart';
 import '../shared/header_icon_button.dart';
 import '../shared/params_tab.dart';
+import 'edit_resend_dialog.dart';
 import 'request_screenshot.dart';
 
 /// Right-pane detail panel that swaps content based on the selected
@@ -168,9 +170,19 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                     const Spacer(),
                     HeaderIconButton(
                       icon: LucideIcons.repeat,
-                      tooltip: S.of(context).networkReplay,
-                      onPressed: () =>
-                          replayNetworkRequest(context, ref, widget.entry),
+                      tooltip: entry.bodyReplayable
+                          ? S.of(context).networkReplay
+                          : "Can't replay as is: the captured body isn't what "
+                                'the app sent (cut or binary). Use Edit & resend',
+                      onPressed: entry.bodyReplayable
+                          ? () => replayNetworkRequest(context, ref, entry)
+                          : null,
+                    ),
+                    const SizedBox(width: 2),
+                    HeaderIconButton(
+                      icon: LucideIcons.squarePen,
+                      tooltip: 'Edit & resend',
+                      onPressed: _editAndResend,
                     ),
                     const SizedBox(width: 2),
                     // Screenshot buttons
@@ -270,6 +282,10 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           ),
                         );
                       }),
+                    ],
+                    if (entry.bodyTruncated || entry.replayOf != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(child: EntryNotes(entry: entry)),
                     ],
                   ],
                 ),
@@ -417,6 +433,12 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
         ),
       ],
     );
+  }
+
+  Future<void> _editAndResend() async {
+    final edit = await showEditResendDialog(context, widget.entry);
+    if (edit == null || !mounted) return;
+    await replayNetworkRequest(context, ref, widget.entry, edit: edit);
   }
 
   /// Whether [url] has query params the Params tab can list; one that

@@ -77,6 +77,25 @@ void main() {
     expect(await send(complete, 'dup'), second);
   });
 
+  test('a request event says whether its body can be replayed, was cut, or '
+      'replays another request', () async {
+    await send(
+      start,
+      'r2',
+      extra: {'bodyReplayable': false, 'bodyTruncated': true, 'replayOf': 'r1'},
+    );
+    final e = rows.single;
+    expect(e.requestId, 'r2');
+    expect(e.bodyReplayable, isFalse);
+    expect(e.bodyTruncated, isTrue);
+    expect(e.replayOf, 'r1');
+
+    await send(start, 'r3');
+    expect(rows.last.bodyReplayable, isTrue, reason: 'older SDKs say nothing');
+    expect(rows.last.bodyTruncated, isFalse);
+    expect(rows.last.replayOf, isNull);
+  });
+
   test('odd field types are read, not thrown', () async {
     await send(
       complete,

@@ -67,8 +67,13 @@ extension _NetworkMessages on WsMessageHandler {
       headers: {...reqHeaders, ...resHeaders},
       body: reqBody,
     );
+    final requestId = _string(p['requestId']);
     final entry = NetworkEntry(
       id: _uniqueNetworkId(message, p),
+      requestId: requestId != null && requestId.isNotEmpty ? requestId : null,
+      bodyReplayable: p['bodyReplayable'] != false,
+      bodyTruncated: p['bodyTruncated'] == true,
+      replayOf: _string(p['replayOf']),
       deviceId: message.deviceId,
       method: _string(p['method']) ?? 'GET',
       url: url,

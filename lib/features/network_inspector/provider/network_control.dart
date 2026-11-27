@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/utils/ui/toast_utils.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/network/network_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../presentation/shared/command_feedback.dart';
 
 /// Network conditions the desktop can impose on the apps' HTTP traffic.
 enum NetworkPreset {
@@ -59,16 +59,39 @@ class NetworkPresetNotifier extends Notifier<NetworkPreset> {
       );
 }
 
-/// Has the app send [entry]'s request again; it shows up as a new request.
-void replayNetworkRequest(
+/// What Edit & resend sends instead of the captured request.
+typedef ReplayEdit = ({
+  String method,
+  String url,
+  Map<String, String> headers,
+  String body,
+});
+
+/// Has the app send [entry]'s request again, as captured or as [edit]ed;
+/// it shows up as a new request. Toasts how the app answered.
+Future<void> replayNetworkRequest(
   BuildContext context,
   WidgetRef ref,
-  NetworkEntry entry,
-) {
-  ref.read(wsMessageHandlerProvider).replayRequest(entry);
-  showSuccessToast(
+  NetworkEntry entry, {
+  ReplayEdit? edit,
+}) async {
+  final done = S.of(context).networkReplaySent;
+  final handler = ref.read(wsMessageHandlerProvider);
+  final result = edit == null
+      ? await handler.replayRequest(entry)
+      : await handler.replayRequest(
+          entry,
+          method: edit.method,
+          url: edit.url,
+          headers: edit.headers,
+          body: edit.body,
+        );
+  if (!context.mounted) return;
+  showCommandResult(
     context,
-    message: S.of(context).networkReplaySent,
-    subtitle: '${entry.method.toUpperCase()} ${entry.url}',
+    result,
+    done: done,
+    subtitle: '${(edit?.method ?? entry.method).toUpperCase()} '
+        '${edit?.url ?? entry.url}',
   );
 }
