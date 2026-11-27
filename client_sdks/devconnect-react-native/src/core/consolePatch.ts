@@ -1,5 +1,5 @@
 import type { DevConnect } from '../client';
-import { safeString } from './util';
+import { asMetadata, errorReplacer, safeString } from './util';
 
   // ---- Console interceptor ----
 
@@ -16,32 +16,38 @@ export function patchConsole(dc: DevConnect): void {
     'Debugger and device', 'Download the React DevTools', 'New NativeEventEmitter',
     'Sending `', 'ViewManager:', 'Unbalanced calls', 'componentWillReceiveProps',
     'componentWillMount', 'Each child in a list', 'VirtualizedList:', 'LogBox',
-    'DevConnect', '[DevConnect]',
+    '[DevConnect]',
   ];
 
+  // `{}` alone is noise; an Error, a Date or a Map has no own keys either but is not.
   const isEmptyObj = (args: any[]) => {
     if (args.length === 1 && typeof args[0] === 'object' && args[0] !== null) {
-      try { if (Object.keys(args[0]).length === 0) return true; } catch (_) {}
+      try {
+        const proto = Object.getPrototypeOf(args[0]);
+        if ((proto === Object.prototype || proto === null) && Object.keys(args[0]).length === 0) return true;
+      } catch (_) {}
     }
     return false;
   };
 
-  const isInternalError = (args: any[]) => {
-    const s = safeString(args[0] ?? '');
-    return s.includes("'responseText'") || s.includes('responseType') || s.includes('DevConnect');
-  };
-
-  const isSys = (args: any[]) => args.length === 0 || isEmptyObj(args) || isInternalError(args) || systemPrefixes.some((p) => safeString(args[0]).startsWith(p));
-  const toStr = (args: any[]) => args.map((a) => typeof a === 'string' ? a : (() => { try { return JSON.stringify(a, null, 2); } catch (_) { return safeString(a); } })()).join(' ');
-  const toMeta = (args: any[]): Record<string, any> | undefined => {
-    if (args.length === 1 && typeof args[0] === 'object' && args[0] !== null) { try { return JSON.parse(JSON.stringify(args[0])); } catch (_) {} }
-    return undefined;
-  };
+  const isSys = (args: any[]) => args.length === 0 || isEmptyObj(args) || systemPrefixes.some((p) => safeString(args[0]).startsWith(p));
+  const toStr = (args: any[]) => args.map((a) => {
+    if (typeof a === 'string') return a;
+    if (a instanceof Error) return `${a.name}: ${a.message}`;
+    try { return JSON.stringify(a, errorReplacer, 2); } catch (_) { return safeString(a); }
+  }).join(' ');
 
   const patch = (method: string, level: string, origFn: Function) => (...args: any[]) => {
     origFn(...args);
     try {
-      if (!isSys(args)) dc.send('client:log', { level, message: toStr(args), tag: `console.${method}`, ...(toMeta(args) ? { metadata: toMeta(args) } : {}) });
+      if (isSys(args)) return;
+      const metadata = args.length === 1 ? asMetadata(args[0]) : undefined;
+      const stack = args.find((a) => a instanceof Error)?.stack;
+      dc.send('client:log', {
+        level, message: toStr(args), tag: `console.${method}`,
+        ...(metadata ? { metadata } : {}),
+        ...(stack ? { stackTrace: String(stack) } : {}),
+      });
     } catch (_) {}
   };
 

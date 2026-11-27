@@ -307,6 +307,7 @@ export class DevConnect {
   private static _toStr(msg: any): string {
     if (msg === null || msg === undefined) return String(msg);
     if (typeof msg === 'string') return msg;
+    if (msg instanceof Error) return `${msg.name}: ${msg.message}`;
     try { return JSON.stringify(msg, null, 2); } catch (_) { return safeString(msg); }
   }
   static log(message: any, tag?: string, metadata?: Record<string, any>): void {

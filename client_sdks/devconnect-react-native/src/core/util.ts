@@ -11,6 +11,25 @@ export function safeString(v: unknown): string {
   try { return String(v); } catch (_) { return '[object Object]'; }
 }
 
+/** JSON.stringify replacer that writes an Error as `{ name, message, stack }` instead of `{}`. */
+export function errorReplacer(_key: string, value: unknown): unknown {
+  return value instanceof Error ? { name: value.name, message: value.message, stack: value.stack } : value;
+}
+
+/**
+ * [value] as log metadata: a plain JSON object (Errors as `{ name, message, stack }`),
+ * else undefined — the desktop drops a log whose metadata is an array or a string.
+ */
+export function asMetadata(value: unknown): Record<string, any> | undefined {
+  if (value === null || typeof value !== 'object') return undefined;
+  try {
+    const json = JSON.parse(JSON.stringify(value, errorReplacer));
+    return json && typeof json === 'object' && !Array.isArray(json) ? json : undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
+
 /** UTF-8 size of the character at [i]: 4 for a surrogate pair, 3 for a lone surrogate (written as U+FFFD). */
 function charBytes(s: string, i: number): number {
   const c = s.charCodeAt(i);
