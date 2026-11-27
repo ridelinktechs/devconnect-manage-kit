@@ -158,7 +158,8 @@ class StorageNotifier extends Notifier<List<StorageEntry>> {
       // SDK mints a fresh UUID per `_send()` and the handler's
       // `_uniqueOneShotId` disambiguates on retry, so every entry that
       // reaches us has a unique id — no content-based dedup needed.
-      final limit = ref.read(retentionLimitProvider).limit;
+      final limit =
+          ref.read(retentionLimitProvider).limit ?? kRetentionSafetyCap;
       state = truncateList([...state, entry], limit);
       _totalSeen++;
     });

@@ -36,6 +36,32 @@ void main() {
       expect(a.storageType, b.storageType);
       expect(a.storeId, isNot(b.storeId));
     });
+
+    test('every canonical type and alias, in snake_case or camelCase', () {
+      StorageType type(String raw) =>
+          parseStorageTypeAndStoreId(raw).storageType;
+      expect(type('isar'), StorageType.isar);
+      expect(type('drift'), StorageType.drift);
+      expect(type('datastore'), StorageType.datastore);
+      expect(type('room'), StorageType.room);
+      expect(type('user_defaults'), StorageType.userDefaults);
+      expect(type('userDefaults'), StorageType.userDefaults);
+      expect(type('secure_storage'), StorageType.secureStorage);
+      expect(type('encrypted_storage'), StorageType.secureStorage);
+      expect(type('keychain'), StorageType.secureStorage);
+      expect(type('sharedPreferences'), StorageType.sharedPreferences);
+      expect(type('watermelondb'), StorageType.watermelondb);
+      expect(type('custom'), StorageType.custom);
+      expect(type('leveldb'), StorageType.custom, reason: 'unknown');
+      expect(parseStorageTypeAndStoreId('user_defaults:group.app'), (
+        storageType: StorageType.userDefaults,
+        storeId: 'group.app',
+      ));
+      expect(parseStorageTypeAndStoreId('secure_storage:auth_prefs'), (
+        storageType: StorageType.secureStorage,
+        storeId: 'auth_prefs',
+      ));
+    });
   });
 
   group('StorageEntry dedup key (notifier-layer regression)', () {

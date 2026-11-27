@@ -41,9 +41,15 @@ const _$StorageTypeEnumMap = {
   StorageType.sembast: 'sembast',
   StorageType.sqflite: 'sqflite',
   StorageType.watermelondb: 'watermelondb',
-  StorageType.encryptedStorage: 'encryptedStorage',
+  StorageType.secureStorage: 'secureStorage',
   StorageType.sqldelight: 'sqldelight',
   StorageType.mmkv: 'mmkv',
+  StorageType.isar: 'isar',
+  StorageType.drift: 'drift',
+  StorageType.datastore: 'datastore',
+  StorageType.room: 'room',
+  StorageType.userDefaults: 'userDefaults',
+  StorageType.custom: 'custom',
 };
 
 _DatabaseSchema _$DatabaseSchemaFromJson(Map<String, dynamic> json) =>

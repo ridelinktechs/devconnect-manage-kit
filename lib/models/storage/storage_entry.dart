@@ -14,9 +14,20 @@ enum StorageType {
   sembast,
   sqflite,
   watermelondb,
-  encryptedStorage,
+
+  /// Keychain / Keystore-backed stores: `secure_storage`, `keychain` and
+  /// RN's `encrypted_storage`.
+  secureStorage,
   sqldelight,
   mmkv,
+  isar,
+  drift,
+  datastore,
+  room,
+  userDefaults,
+
+  /// A store the SDK names `custom`, or one the desktop doesn't know.
+  custom,
 }
 
 @freezed

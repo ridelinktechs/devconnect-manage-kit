@@ -25,8 +25,7 @@ import 'key_value_row.dart';
 String _storeName(String raw) {
   final (:storageType, :storeId) = parseStorageTypeAndStoreId(raw);
   final base = raw.split(':').first.toLowerCase().replaceAll('_', '');
-  return storageType != StorageType.sharedPreferences ||
-          base == 'sharedpreferences'
+  return storageType != StorageType.custom || base == 'custom'
       ? storageLabel(storageType, storeId)
       : raw;
 }
