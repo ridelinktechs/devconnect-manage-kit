@@ -160,7 +160,10 @@ function hello(dc: DevConnect, session: Session, p: Record<string, any>): void {
   const [major, minor] = String(p.version ?? '').split('.').map(Number);
   session.chunks = capabilities.includes('chunk') || major > 1 || (major === 1 && minor >= 1);
   startHeartbeat(dc, session, p.heartbeatMs);
-  if (isRejected(dc.config.host, session.machineId)) return drop(dc);
+  if (isRejected(dc.config.host, session.machineId)) {
+    lastDiscovery = 0;
+    return drop(dc);
+  }
   sendHandshake(dc, session);
   if (!dc.config.pairingCode) ready(dc, session);
 }
@@ -178,6 +181,7 @@ function handshakeAck(dc: DevConnect, session: Session, p: Record<string, any>):
   rejected.add(`${dc.config.host}|${session.machineId}`);
   // Locally only: nothing goes to a desktop that failed the check.
   (dc.originalConsole?.warn ?? console.warn)(`DevConnect: ${dc.config.host} failed the pairing check`);
+  lastDiscovery = 0; // auto mode: look for another desktop right away
   drop(dc);
 }
 
@@ -185,9 +189,10 @@ function handshakeAck(dc: DevConnect, session: Session, p: Record<string, any>):
 function startHeartbeat(dc: DevConnect, session: Session, heartbeatMs: unknown): void {
   if (typeof heartbeatMs !== 'number' || !(heartbeatMs > 0)) return;
   if (dc._heartbeat) clearInterval(dc._heartbeat);
+  // The value comes from the socket: checking more than once a second would only burn the JS thread.
   dc._heartbeat = setInterval(() => {
     if (Date.now() - session.lastInbound > 3 * heartbeatMs) drop(dc);
-  }, heartbeatMs);
+  }, Math.max(heartbeatMs, 1000));
 }
 
 /** The handshake is through: what waited in the queue goes out. */

@@ -110,7 +110,9 @@ test('a desktop gone silent past 3 heartbeats is dropped; the manual host is rec
   const first = FakeSocket.all.at(-1);
   hello(first); // once per socket: ignored
   fromDesktop(first, 'server:handshake_ack', { sessionId: 's', deviceId: 'stored-install-id-1234', heartbeatMs: 20 });
-  await sleep(100);
+  await sleep(500);
+  assert.equal(first.closed, false); // checked at most once a second, whatever the desktop says
+  await sleep(700);
   assert.equal(first.closed, true);
   assert.equal(DevConnect.isConnected(), false);
   await sleep(1400); // backoff: 1 s ±20 %
