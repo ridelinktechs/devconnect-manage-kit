@@ -194,4 +194,14 @@ class ConsoleNotifier extends Notifier<List<LogEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
+
+  /// Appends a log the desktop writes itself, such as a reload marker.
+  void addDesktopLog(LogEntry entry) {
+    final limit = ref.read(retentionLimitProvider).limit ?? kRetentionHighVolumeCap;
+    state = truncateList([...state, entry], limit);
+    _totalSeen++;
+  }
 }

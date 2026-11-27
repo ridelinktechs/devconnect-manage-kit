@@ -150,4 +150,7 @@ class BenchmarkNotifier extends Notifier<List<BenchmarkEntry>> {
   static int? _int(Object? v) => v is num ? v.toInt() : null;
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

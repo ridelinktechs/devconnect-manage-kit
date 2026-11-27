@@ -81,6 +81,9 @@ class StateRoundEntriesNotifier extends Notifier<List<StateRoundEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 // =============================================================
@@ -135,6 +138,9 @@ class GraphqlEntriesNotifier extends Notifier<List<GraphqlEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 final websocketEntriesProvider = NotifierProvider<
@@ -180,6 +186,9 @@ class WebsocketEntriesNotifier extends Notifier<List<WebsocketFrameEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 final grpcEntriesProvider =
@@ -230,6 +239,9 @@ class GrpcEntriesNotifier extends Notifier<List<GrpcCallEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 // =============================================================
@@ -261,6 +273,9 @@ class MockAuditEntriesNotifier extends Notifier<List<MockedRequestEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 
   /// Adds the rule's name, and its method / URL pattern when the SDK
   /// didn't send the request's real ones (older SDKs only ship `ruleId`

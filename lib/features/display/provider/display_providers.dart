@@ -53,6 +53,9 @@ class DisplayEntriesNotifier extends Notifier<List<DisplayEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 // ---- Async Operation Entries ----
@@ -112,4 +115,7 @@ class AsyncOpEntriesNotifier extends Notifier<List<AsyncOperationEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

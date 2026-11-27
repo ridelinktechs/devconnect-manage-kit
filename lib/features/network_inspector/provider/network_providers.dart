@@ -278,6 +278,9 @@ class NetworkNotifier extends Notifier<List<NetworkEntry>> {
 
   void clear() => state = [];
 
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
+
   /// Count entries still waiting for a response after the stale threshold.
   /// These usually mean the client crashed before sending a complete, or
   /// the network died mid-flight.

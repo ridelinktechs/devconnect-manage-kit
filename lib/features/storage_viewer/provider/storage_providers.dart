@@ -168,4 +168,7 @@ class StorageNotifier extends Notifier<List<StorageEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

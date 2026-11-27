@@ -398,6 +398,9 @@ class PerformanceNotifier extends Notifier<List<PerformanceEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 // ---- Memory Leak Detection ----
@@ -485,4 +488,7 @@ class MemoryLeakNotifier extends Notifier<List<MemoryLeakEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

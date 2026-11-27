@@ -147,4 +147,7 @@ class StateChangesNotifier extends Notifier<List<StateChange>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
