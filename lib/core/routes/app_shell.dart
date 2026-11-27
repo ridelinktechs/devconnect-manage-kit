@@ -12,6 +12,7 @@ import '../../components/feedback/app_update_pill.dart';
 import '../../components/feedback/lib_update_tips.dart';
 import '../../components/layout/device_bottom_bar.dart';
 import '../../components/layout/sidebar.dart';
+import '../../components/layout/unpaired_device_banner.dart';
 import '../providers/tab_visibility_provider.dart';
 import '../theme/theme_provider.dart';
 import '../utils/app/reload_apps.dart';
@@ -114,6 +115,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                     child: Column(
                       children: [
                         SizedBox(height: Platform.isMacOS ? 64 : Platform.isWindows || Platform.isLinux ? 32 : 0),
+                        const UnpairedDeviceBanner(),
                         Expanded(
                           child: IndexedStack(
                             index: isLocked ? 1 : 0,

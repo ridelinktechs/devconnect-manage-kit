@@ -62,30 +62,26 @@ final selectedDeviceProvider =
     NotifierProvider<SelectedDeviceNotifier, String?>(
         SelectedDeviceNotifier.new);
 
-/// Auto-select first device when it connects.
-/// Clear selection when selected device disconnects.
+/// Keeps the selection on a connected device; see [followSelection].
 final autoSelectDeviceProvider = Provider<void>((ref) {
-  final devices = ref.watch(connectedDevicesProvider);
-  final selected = ref.watch(selectedDeviceProvider);
-  final notifier = ref.read(selectedDeviceProvider.notifier);
-
-  // Auto-select when a device connects and nothing is selected
-  // (unless user manually unselected — tracked by _manuallyUnselected)
-  if (devices.isNotEmpty && selected == null && !notifier.manuallyUnselected) {
-    Future.microtask(() {
-      notifier.select(devices.first.deviceId);
-    });
-  }
-
-  // Clear selection if selected device disconnected (not 'all')
-  if (selected != null &&
-      selected != allDevicesValue &&
-      !devices.any((d) => d.deviceId == selected)) {
-    Future.microtask(() {
-      notifier.clearDisconnected();
-    });
-  }
+  ref.watch(connectedDevicesProvider);
+  ref.watch(selectedDeviceProvider);
+  Future.microtask(ref.read(selectedDeviceProvider.notifier).follow);
 });
+
+/// What to select among [devices]: the user's [picked] device (or all of
+/// them) while it's connected, else [selected] while it is, else the first.
+String? followSelection(
+  List<DeviceInfo> devices, {
+  required String? selected,
+  required String? picked,
+}) {
+  bool connected(String? id) =>
+      id == allDevicesValue || devices.any((d) => d.deviceId == id);
+  if (connected(picked)) return picked;
+  if (connected(selected)) return selected;
+  return devices.firstOrNull?.deviceId;
+}
 
 class ConnectedDevicesNotifier extends Notifier<List<DeviceInfo>> {
   @override
@@ -107,25 +103,26 @@ class ConnectedDevicesNotifier extends Notifier<List<DeviceInfo>> {
 }
 
 class SelectedDeviceNotifier extends Notifier<String?> {
-  /// True when user explicitly clicked to unselect (set null).
-  /// Reset when user selects a device or a new device auto-selects.
-  bool manuallyUnselected = false;
+  /// The user's last pick, selected again whenever it's connected.
+  String? _picked;
 
   @override
   String? build() => null;
 
-  void select(String? deviceId) {
-    if (deviceId == null) {
-      manuallyUnselected = true;
-    } else {
-      manuallyUnselected = false;
-    }
+  /// The user picks a device id or [allDevicesValue].
+  void select(String deviceId) {
+    _picked = deviceId;
     state = deviceId;
   }
 
-  /// Called when selected device disconnects — not a manual unselect.
-  void clearDisconnected() {
-    manuallyUnselected = false;
-    state = null;
+  /// Moves the selection as [followSelection] says.
+  void follow() {
+    if (!ref.mounted) return;
+    final next = followSelection(
+      ref.read(connectedDevicesProvider),
+      selected: state,
+      picked: _picked,
+    );
+    if (next != state) state = next;
   }
 }

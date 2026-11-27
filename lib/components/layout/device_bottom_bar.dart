@@ -7,6 +7,8 @@ import '../../core/theme/color_tokens.dart';
 import '../../core/utils/app/reload_apps.dart';
 import '../../core/utils/app/sdk_version.dart';
 import '../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../features/last_connected/presentation/session/session_files.dart';
+import '../../features/last_connected/provider/last_connected_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'deep_link_dialog.dart';
 import '../../models/device_info.dart';
@@ -71,9 +73,7 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
               palette: palette,
               onTap: () => ref
                   .read(selectedDeviceProvider.notifier)
-                  .select(
-                    selectedId == allDevicesValue ? null : allDevicesValue,
-                  ),
+                  .select(allDevicesValue),
             ),
             const SizedBox(width: 4),
           ],
@@ -91,7 +91,12 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
                 final (icon, color) = platformLook(d.platform, isDark: isDark);
                 return _DeviceChip(
                   label: d.appName,
-                  subtitle: d.osVersion,
+                  // What tells two simulators running the app apart.
+                  subtitle: {
+                    _platformLabel(d.platform),
+                    d.deviceName,
+                    d.osVersion,
+                  }.where((s) => s.isNotEmpty).join(' · '),
                   icon: icon,
                   color: color,
                   isSelected: isActive,
@@ -100,7 +105,7 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
                   sdkVersion: reportedSdkVersion(d.sdkVersion),
                   onTap: () => ref
                       .read(selectedDeviceProvider.notifier)
-                      .select(isActive ? null : d.deviceId),
+                      .select(d.deviceId),
                 );
               },
             ),
@@ -108,6 +113,17 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
           // Device tools for the selected app, or every app when none is.
           Container(width: 1, height: 16, color: palette.border),
           const SizedBox(width: 6),
+          if (selected.length == 1)
+            _BarButton(
+              icon: LucideIcons.fileDown,
+              tooltip: 'Export session',
+              palette: palette,
+              onPressed: () => exportSession(
+                context,
+                ref,
+                ref.read(lastConnectedProvider.notifier).snapshot(selected.single),
+              ),
+            ),
           _BarButton(
             icon: LucideIcons.link,
             tooltip: loc.deepLinkTitle,
@@ -346,7 +362,7 @@ class _DeviceChipState extends State<_DeviceChip> {
                   ),
                   const SizedBox(width: 6),
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
+                    constraints: const BoxConstraints(maxWidth: 260),
                     child: Text(
                       widget.subtitle,
                       maxLines: 1,
@@ -354,11 +370,59 @@ class _DeviceChipState extends State<_DeviceChip> {
                       style: TextStyle(fontSize: 10.5, color: p.textMuted),
                     ),
                   ),
+                  if (widget.device?.trust case final trust?) ...[
+                    const SizedBox(width: 6),
+                    _TrustBadge(trust: trust, palette: p),
+                  ],
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How the app reached this desktop: on this machine, paired, or over
+/// Wi-Fi without pairing (commands refused, credentials masked).
+class _TrustBadge extends StatelessWidget {
+  final String trust;
+  final ChromePalette palette;
+
+  const _TrustBadge({required this.trust, required this.palette});
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, dot) = switch (trust) {
+      'loopback' => ('Local', palette.textMuted),
+      'pairing' => ('Paired', palette.success),
+      _ => ('Not paired', ColorTokens.warning),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: palette.textMuted,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -684,6 +748,8 @@ String _platformLabel(String platform) {
       return 'React Native';
     case 'android':
       return 'Android';
+    case 'ios':
+      return 'iOS';
     default:
       return platform;
   }
