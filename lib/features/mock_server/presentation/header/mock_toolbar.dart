@@ -73,9 +73,9 @@ class MockToolbar extends ConsumerWidget {
       (_, true, CommandStatus.rejected) => (
         StatusChip(
           color: mockDanger(p.isDark),
-          label: '$name · ${commandStatusLabel(answer)}',
+          label: '$name · ${commandStatusLabel(loc, answer)}',
         ),
-        rejectionText(answer!.reason),
+        rejectionText(loc, answer!.reason),
       ),
       (_, true, CommandStatus.timedOut) => (
         StatusChip(color: amber, label: '$name · ${loc.breakpointSyncNoAnswer}'),

@@ -3802,4 +3802,275 @@ class SEn extends S {
 
   @override
   String get stateManagerUnknown => 'Unknown';
+
+  @override
+  String get shellNavAll => 'All';
+
+  @override
+  String get shellNavConsole => 'Console';
+
+  @override
+  String get shellNavDatabase => 'Database';
+
+  @override
+  String get shellNavPerf => 'Perf';
+
+  @override
+  String get shellNavLeaks => 'Leaks';
+
+  @override
+  String get shellNavBench => 'Bench';
+
+  @override
+  String get shellNavAsync => 'Async';
+
+  @override
+  String get shellNavCommands => 'Commands';
+
+  @override
+  String get shellNavMock => 'Mock';
+
+  @override
+  String get shellCollapseSidebar => 'Collapse sidebar';
+
+  @override
+  String get shellExpandSidebar => 'Expand sidebar';
+
+  @override
+  String get shellTabDisabled => 'Tab Disabled';
+
+  @override
+  String get shellTabDisabledHint =>
+      'Enable this tab in Settings > Tab Visibility';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device refused $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device refused a command';
+  }
+
+  @override
+  String shellUnpairedBanner(String code) {
+    return 'Connected over Wi-Fi without pairing: commands are disabled and credentials are masked. Add pairingCode: \'$code\' to DevConnect.init.';
+  }
+
+  @override
+  String get shellCopyCode => 'Copy code';
+
+  @override
+  String get shellPairingCodeCopied => 'Pairing code copied';
+
+  @override
+  String get commonDismiss => 'Dismiss';
+
+  @override
+  String get shellTrustLocal => 'Local';
+
+  @override
+  String get shellTrustPaired => 'Paired';
+
+  @override
+  String get shellTrustNotPaired => 'Not paired';
+
+  @override
+  String get shellDeviceLive => 'Live';
+
+  @override
+  String get shellAppVersion => 'App Version';
+
+  @override
+  String get historyExportSession => 'Export session';
+
+  @override
+  String get paletteSearchHint => 'Search pages, actions and recent events';
+
+  @override
+  String get paletteNoMatch => 'Nothing matches';
+
+  @override
+  String get paletteKindPage => 'Page';
+
+  @override
+  String get paletteKindAction => 'Action';
+
+  @override
+  String get paletteKindLog => 'Log';
+
+  @override
+  String get paletteClearPage => 'Clear this page';
+
+  @override
+  String get paletteThemeLight => 'Switch to the light theme';
+
+  @override
+  String get paletteThemeDark => 'Switch to the dark theme';
+
+  @override
+  String get paletteOpenSettings => 'Open settings';
+
+  @override
+  String get paletteToggleSidebar => 'Fold or unfold the sidebar';
+
+  @override
+  String get paletteCaptureLayout => 'Capture layout';
+
+  @override
+  String get paletteNetworkFailed => 'failed';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] Open the command palette: pages, actions and recent events\n[⌘ 1–9] Go to the 1st–9th page in the sidebar\n[⌘ F] Focus the page\'s search box\n[↑ ↓] Move through the focused list (click a row first)\n[↵] Open the focused row\'s detail\n[Esc] Close the detail panel\n[⌘ R] Reload the selected app\n[⇧ ⌘ R] Hot restart the selected app';
+
+  @override
+  String get jsonCodeTypes => 'Types';
+
+  @override
+  String get jsonTypeDefinitionCopied => 'Type definition copied';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '$language code copied';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jsonSavedToast => 'Saved JSON';
+
+  @override
+  String get jsonSaveFailed => 'Save failed';
+
+  @override
+  String get jsonCopyJson => 'Copy JSON';
+
+  @override
+  String get jsonCopiedJson => 'JSON copied';
+
+  @override
+  String get jsonSaveAsFile => 'Save as file';
+
+  @override
+  String get jsonTreeCopiedAsJson => 'Tree copied as JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => 'Copy entire tree as JSON';
+
+  @override
+  String get commonJumpToLatest => 'Jump to latest';
+
+  @override
+  String get commonNoDeviceSubtitle =>
+      'Entries show for the device picked in the bottom bar. Connect an app to pick one.';
+
+  @override
+  String get commonUnlimited => 'Unlimited';
+
+  @override
+  String get commonRejectNotPaired =>
+      'Not paired: add the pairing code to DevConnect.init on this device';
+
+  @override
+  String get commonRejectUnsupported => 'This SDK doesn\'t support it';
+
+  @override
+  String get commonRejectNoHandler => 'The app has nothing set up to handle it';
+
+  @override
+  String get commonRejectBodyUnavailable =>
+      'The app no longer has this request\'s exact body: use Edit & resend';
+
+  @override
+  String get commonRejectNoReason => 'No reason given';
+
+  @override
+  String commonRefused(Object reason) {
+    return 'refused: $reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => 'The app refused it';
+
+  @override
+  String get commonSentNoAnswer => 'Sent, no answer from the app';
+
+  @override
+  String get commonOlderSdkNeverConfirm => 'Apps on an older SDK never confirm';
+
+  @override
+  String get historyTitle => 'Last Connected';
+
+  @override
+  String get historyImport => 'Import';
+
+  @override
+  String get historyClearAll => 'Clear All';
+
+  @override
+  String get historyEmptyTitle => 'No history';
+
+  @override
+  String get historyEmptySubtitle =>
+      'Sessions of devices that disconnected or reloaded, and imported ones, appear here';
+
+  @override
+  String historyEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count events',
+      one: '1 event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyStatusDone => 'done';
+
+  @override
+  String get historyNoStorageOps => 'No storage operations';
+
+  @override
+  String get historyRemoveSession => 'Remove from History';
+
+  @override
+  String get historyOriginDisconnected => 'Disconnected';
+
+  @override
+  String get historyOriginReload => 'Before reload';
+
+  @override
+  String get historyOriginImported => 'Imported';
+
+  @override
+  String get historyExportFailed => 'Couldn\'t export the session';
+
+  @override
+  String historyImportFailed(Object name) {
+    return 'Couldn\'t import $name';
+  }
+
+  @override
+  String get historySessionImported => 'Session imported';
+
+  @override
+  String get historySessionFileType => 'DevConnect session';
+
+  @override
+  String get historyTabLogs => 'Logs';
+
+  @override
+  String get commonNoAnswerOlderSdk => 'no answer (older SDK?)';
 }

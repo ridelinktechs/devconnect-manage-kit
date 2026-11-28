@@ -3656,4 +3656,262 @@ class SJa extends S {
 
   @override
   String get stateManagerUnknown => '不明';
+
+  @override
+  String get shellNavAll => 'すべて';
+
+  @override
+  String get shellNavConsole => 'コンソール';
+
+  @override
+  String get shellNavDatabase => 'データベース';
+
+  @override
+  String get shellNavPerf => '性能';
+
+  @override
+  String get shellNavLeaks => 'リーク';
+
+  @override
+  String get shellNavBench => 'ベンチ';
+
+  @override
+  String get shellNavAsync => '非同期';
+
+  @override
+  String get shellNavCommands => 'コマンド';
+
+  @override
+  String get shellNavMock => 'モック';
+
+  @override
+  String get shellCollapseSidebar => 'サイドバーを折りたたむ';
+
+  @override
+  String get shellExpandSidebar => 'サイドバーを展開';
+
+  @override
+  String get shellTabDisabled => 'タブは無効です';
+
+  @override
+  String get shellTabDisabledHint => '設定 > タブの表示 でこのタブを有効にできます';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device が $command を拒否しました';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device がコマンドを拒否しました';
+  }
+
+  @override
+  String shellUnpairedBanner(String code) {
+    return 'ペアリングなしで Wi-Fi 接続されています。コマンドは無効で、認証情報はマスクされます。DevConnect.init に pairingCode: \'$code\' を追加してください。';
+  }
+
+  @override
+  String get shellCopyCode => 'コードをコピー';
+
+  @override
+  String get shellPairingCodeCopied => 'ペアリングコードをコピーしました';
+
+  @override
+  String get commonDismiss => '閉じる';
+
+  @override
+  String get shellTrustLocal => 'ローカル';
+
+  @override
+  String get shellTrustPaired => 'ペアリング済み';
+
+  @override
+  String get shellTrustNotPaired => '未ペアリング';
+
+  @override
+  String get shellDeviceLive => 'ライブ';
+
+  @override
+  String get shellAppVersion => 'アプリのバージョン';
+
+  @override
+  String get historyExportSession => 'セッションを書き出す';
+
+  @override
+  String get paletteSearchHint => 'ページ、操作、最近のイベントを検索';
+
+  @override
+  String get paletteNoMatch => '一致するものがありません';
+
+  @override
+  String get paletteKindPage => 'ページ';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => 'ログ';
+
+  @override
+  String get paletteClearPage => 'このページをクリア';
+
+  @override
+  String get paletteThemeLight => 'ライトテーマに切り替え';
+
+  @override
+  String get paletteThemeDark => 'ダークテーマに切り替え';
+
+  @override
+  String get paletteOpenSettings => '設定を開く';
+
+  @override
+  String get paletteToggleSidebar => 'サイドバーを折りたたむ / 展開する';
+
+  @override
+  String get paletteCaptureLayout => 'レイアウトをキャプチャ';
+
+  @override
+  String get paletteNetworkFailed => '失敗';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] コマンドパレットを開く: ページ、操作、最近のイベント\n[⌘ 1–9] サイドバーの 1〜9 番目のページへ移動\n[⌘ F] ページの検索ボックスにフォーカス\n[↑ ↓] フォーカス中のリスト内を移動 (先に行をクリック)\n[↵] フォーカス中の行の詳細を開く\n[Esc] 詳細パネルを閉じる\n[⌘ R] 選択中のアプリを再読み込み\n[⇧ ⌘ R] 選択中のアプリをホットリスタート';
+
+  @override
+  String get jsonCodeTypes => '型';
+
+  @override
+  String get jsonTypeDefinitionCopied => '型定義をコピーしました';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '$language コードをコピーしました';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => 'JSON を保存しました';
+
+  @override
+  String get jsonSaveFailed => '保存に失敗しました';
+
+  @override
+  String get jsonCopyJson => 'JSON をコピー';
+
+  @override
+  String get jsonCopiedJson => 'JSON をコピーしました';
+
+  @override
+  String get jsonSaveAsFile => 'ファイルとして保存';
+
+  @override
+  String get jsonTreeCopiedAsJson => 'ツリーを JSON としてコピーしました';
+
+  @override
+  String get jsonCopyTreeAsJson => 'ツリー全体を JSON としてコピー';
+
+  @override
+  String get commonJumpToLatest => '最新へ移動';
+
+  @override
+  String get commonNoDeviceSubtitle =>
+      'エントリは下部バーで選択したデバイスのものが表示されます。アプリを接続して選択してください。';
+
+  @override
+  String get commonUnlimited => '無制限';
+
+  @override
+  String get commonRejectNotPaired =>
+      '未ペアリング: このデバイスの DevConnect.init にペアリングコードを追加してください';
+
+  @override
+  String get commonRejectUnsupported => 'この SDK は対応していません';
+
+  @override
+  String get commonRejectNoHandler => 'アプリ側に処理する設定がありません';
+
+  @override
+  String get commonRejectBodyUnavailable =>
+      'アプリにこのリクエストの本文がそのままの形で残っていません。「編集して再送」を使ってください';
+
+  @override
+  String get commonRejectNoReason => '理由は示されていません';
+
+  @override
+  String commonRefused(Object reason) {
+    return '拒否: $reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => 'アプリが拒否しました';
+
+  @override
+  String get commonSentNoAnswer => '送信しました。アプリから応答がありません';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '古い SDK のアプリは確認を返しません';
+
+  @override
+  String get historyTitle => '最近の接続';
+
+  @override
+  String get historyImport => 'インポート';
+
+  @override
+  String get historyClearAll => 'すべてクリア';
+
+  @override
+  String get historyEmptyTitle => '履歴なし';
+
+  @override
+  String get historyEmptySubtitle =>
+      '切断または再読み込みされたデバイスのセッションと、インポートしたセッションがここに表示されます';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 件のイベント';
+  }
+
+  @override
+  String get historyStatusDone => '完了';
+
+  @override
+  String get historyNoStorageOps => 'ストレージ操作なし';
+
+  @override
+  String get historyRemoveSession => '履歴から削除';
+
+  @override
+  String get historyOriginDisconnected => '切断';
+
+  @override
+  String get historyOriginReload => '再読み込み前';
+
+  @override
+  String get historyOriginImported => 'インポート済み';
+
+  @override
+  String get historyExportFailed => 'セッションを書き出せませんでした';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '$name をインポートできませんでした';
+  }
+
+  @override
+  String get historySessionImported => 'セッションをインポートしました';
+
+  @override
+  String get historySessionFileType => 'DevConnect セッション';
+
+  @override
+  String get historyTabLogs => 'ログ';
+
+  @override
+  String get commonNoAnswerOlderSdk => '応答なし (古い SDK?)';
 }

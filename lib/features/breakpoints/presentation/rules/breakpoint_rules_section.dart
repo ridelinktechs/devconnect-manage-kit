@@ -38,7 +38,7 @@ class BreakpointRulesSection extends ConsumerWidget {
       return switch (answer?.status) {
         null => (S.of(context).breakpointSyncSending, p.textMuted),
         CommandStatus.rejected => (
-          commandStatusLabel(answer)!,
+          commandStatusLabel(S.of(context), answer)!,
           ColorTokens.error,
         ),
         CommandStatus.timedOut => (S.of(context).breakpointSyncNoAnswer, amber),

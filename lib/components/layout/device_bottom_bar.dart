@@ -116,7 +116,7 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
           if (selected.length == 1)
             _BarButton(
               icon: LucideIcons.fileDown,
-              tooltip: 'Export session',
+              tooltip: loc.historyExportSession,
               palette: palette,
               onPressed: () => exportSession(
                 context,
@@ -395,9 +395,9 @@ class _TrustBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, dot) = switch (trust) {
-      'loopback' => ('Local', palette.textMuted),
-      'pairing' => ('Paired', palette.success),
-      _ => ('Not paired', ColorTokens.warning),
+      'loopback' => (S.of(context).shellTrustLocal, palette.textMuted),
+      'pairing' => (S.of(context).shellTrustPaired, palette.success),
+      _ => (S.of(context).shellTrustNotPaired, ColorTokens.warning),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -623,7 +623,7 @@ class _DevicePopupState extends State<_DevicePopup>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Live',
+                                    S.of(context).shellDeviceLive,
                                     style: TextStyle(
                                       fontSize: 9,
                                       fontWeight: FontWeight.w600,
@@ -647,7 +647,7 @@ class _DevicePopupState extends State<_DevicePopup>
                         // Info rows
                         _PopupInfoRow(
                           icon: LucideIcons.monitor,
-                          label: 'Device',
+                          label: S.of(context).eventsDevice,
                           value: d.deviceName,
                           isDark: isDark,
                         ),
@@ -661,7 +661,7 @@ class _DevicePopupState extends State<_DevicePopup>
                         const SizedBox(height: 6),
                         _PopupInfoRow(
                           icon: LucideIcons.tag,
-                          label: 'App Version',
+                          label: S.of(context).shellAppVersion,
                           value: d.versionCode != null
                               ? '${d.appVersion}(${d.versionCode})'
                               : d.appVersion,

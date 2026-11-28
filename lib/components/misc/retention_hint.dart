@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/chrome_palette.dart';
 import '../../core/theme/color_tokens.dart';
+import '../../l10n/generated/app_localizations.dart';
 
 /// Count pill + optional "Showing N of M" hint used by per-feature
 /// toolbars. Mirrors the pattern from the All Events header so the UX
@@ -63,7 +64,7 @@ class RetentionHint extends StatelessWidget {
         if (isTrimmed) ...[
           const SizedBox(height: 2),
           Text(
-            'Showing $count of $total',
+            S.of(context).eventsShowingCount(count, total),
             style: chromeMono(
               context,
               size: 9,

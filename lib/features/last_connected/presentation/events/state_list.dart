@@ -88,7 +88,7 @@ class StateList extends StatelessWidget {
               ),
               if (e.diff.isNotEmpty)
                 Text(
-                  '${e.diff.length} changes',
+                  S.of(context).changesCount(e.diff.length),
                   style: TextStyle(fontSize: 9, color: ColorTokens.mutedText(context)),
                 ),
             ],

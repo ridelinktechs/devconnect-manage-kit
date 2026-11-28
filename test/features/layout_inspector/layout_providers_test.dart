@@ -341,7 +341,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(notifier.pending, isEmpty);
       expect(notifier.unanswered, isEmpty);
-      expect(notifier.refused['dev'], startsWith('Not paired'));
+      expect(notifier.refused['dev'], 'not_paired');
 
       notifier.capture('dev');
       expect(notifier.refused, isEmpty, reason: 'a new capture starts over');

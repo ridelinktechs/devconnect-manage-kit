@@ -8,15 +8,16 @@ import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_provider.dart';
 import '../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../features/breakpoints/provider/breakpoint_providers.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../server/providers/server_providers.dart';
 import '../inputs/focusable_tap.dart';
 
 class SidebarItem {
-  final String label;
+  final String Function(S loc) label;
   final IconData icon;
   final String routePath;
 
-  const SidebarItem({
+  SidebarItem({
     required this.label,
     required this.icon,
     required this.routePath,
@@ -24,88 +25,88 @@ class SidebarItem {
 }
 
 final sidebarItems = [
-  const SidebarItem(
-    label: 'All',
+  SidebarItem(
+    label: (loc) => loc.shellNavAll,
     icon: LucideIcons.layoutDashboard,
     routePath: '/all',
   ),
-  const SidebarItem(
-    label: 'Console',
+  SidebarItem(
+    label: (loc) => loc.shellNavConsole,
     icon: LucideIcons.terminal,
     routePath: '/console',
   ),
-  const SidebarItem(
-    label: 'Network',
+  SidebarItem(
+    label: (loc) => loc.network,
     icon: LucideIcons.globe,
     routePath: '/network',
   ),
-  const SidebarItem(
-    label: 'State',
+  SidebarItem(
+    label: (loc) => loc.state,
     icon: LucideIcons.layers,
     routePath: '/state',
   ),
-  const SidebarItem(
-    label: 'Storage',
+  SidebarItem(
+    label: (loc) => loc.storage,
     icon: LucideIcons.database,
     routePath: '/storage',
   ),
-  const SidebarItem(
-    label: 'Database',
+  SidebarItem(
+    label: (loc) => loc.shellNavDatabase,
     icon: LucideIcons.hardDrive,
     routePath: '/database',
   ),
-  const SidebarItem(
-    label: 'Perf',
+  SidebarItem(
+    label: (loc) => loc.shellNavPerf,
     icon: LucideIcons.gauge,
     routePath: '/performance',
   ),
-  const SidebarItem(
-    label: 'Leaks',
+  SidebarItem(
+    label: (loc) => loc.shellNavLeaks,
     icon: LucideIcons.bug,
     routePath: '/memory-leaks',
   ),
-  const SidebarItem(
-    label: 'Bench',
+  SidebarItem(
+    label: (loc) => loc.shellNavBench,
     icon: LucideIcons.timer,
     routePath: '/benchmark',
   ),
-  const SidebarItem(
-    label: 'Errors',
+  SidebarItem(
+    label: (loc) => loc.errors,
     icon: LucideIcons.alertTriangle,
     routePath: '/errors',
   ),
-  const SidebarItem(
-    label: 'Display',
+  SidebarItem(
+    label: (loc) => loc.tabDisplay,
     icon: LucideIcons.eye,
     routePath: '/display',
   ),
-  const SidebarItem(
-    label: 'Async',
+  SidebarItem(
+    label: (loc) => loc.shellNavAsync,
     icon: LucideIcons.workflow,
     routePath: '/async',
   ),
-  const SidebarItem(
-    label: 'Layout',
+  SidebarItem(
+    label: (loc) => loc.layoutTitle,
     icon: LucideIcons.scanSearch,
     routePath: '/layout',
   ),
-  const SidebarItem(
-    label: 'Commands',
+  SidebarItem(
+    label: (loc) => loc.shellNavCommands,
     icon: LucideIcons.squareTerminal,
     routePath: '/commands',
   ),
-  const SidebarItem(
-    label: 'Mock',
+  SidebarItem(
+    label: (loc) => loc.shellNavMock,
     icon: LucideIcons.server,
     routePath: '/mock-server',
   ),
-  const SidebarItem(
-    label: 'History',
+  SidebarItem(
+    label: (loc) => loc.history,
     icon: LucideIcons.history,
     routePath: '/history',
   ),
-  const SidebarItem(
-    label: 'Settings',
+  SidebarItem(
+    label: (loc) => loc.settings,
     icon: LucideIcons.settings,
     routePath: '/settings',
   ),
@@ -119,11 +120,10 @@ List<int> shownSidebarIndexes(Set<TabKey> enabledTabs) => [
 ];
 
 /// [item]'s tooltip: its label, and its ⌘ shortcut when it has one.
-String _tooltip(SidebarItem item, List<int> shown) {
+String _tooltip(S loc, SidebarItem item, List<int> shown) {
   final n = shown.indexOf(sidebarItems.indexOf(item)) + 1;
-  return n >= 1 && n <= 9
-      ? '${item.label}  ${commandLabel('$n')}'
-      : item.label;
+  final label = item.label(loc);
+  return n >= 1 && n <= 9 ? '$label  ${commandLabel('$n')}' : label;
 }
 
 class Sidebar extends ConsumerStatefulWidget {
@@ -234,8 +234,8 @@ class _SidebarState extends ConsumerState<Sidebar> {
                 final item = sidebarItems[index];
                 return _SidebarButton(
                   icon: item.icon,
-                  label: item.label,
-                  tooltip: _tooltip(item, shown),
+                  label: item.label(S.of(context)),
+                  tooltip: _tooltip(S.of(context), item, shown),
                   badge: badgeOf(item),
                   isSelected: index == selectedIndex,
                   isLocked: !shown.contains(index),
@@ -250,7 +250,7 @@ class _SidebarState extends ConsumerState<Sidebar> {
             padding: const EdgeInsets.all(8.0),
             child: _SidebarButton(
               icon: isDark ? LucideIcons.sun : LucideIcons.moon,
-              label: isDark ? 'Light' : 'Dark',
+              label: isDark ? S.of(context).light : S.of(context).dark,
               isSelected: false,
               onTap: () => ref.read(themeModeProvider.notifier).toggle(),
             ),
@@ -260,7 +260,7 @@ class _SidebarState extends ConsumerState<Sidebar> {
             padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
             child: _CollapseExpandButton(
               icon: LucideIcons.panelLeftClose,
-              tooltip: 'Collapse sidebar',
+              tooltip: S.of(context).shellCollapseSidebar,
               isDark: isDark,
               onTap: () =>
                   ref.read(sidebarCollapsedProvider.notifier).set(true),
@@ -310,7 +310,7 @@ class _CollapsedSidebar extends StatelessWidget {
           const SizedBox(height: 64),
           _CollapseExpandButton(
             icon: LucideIcons.panelLeftOpen,
-            tooltip: 'Expand sidebar',
+            tooltip: S.of(context).shellExpandSidebar,
             isDark: isDark,
             onTap: onExpand,
           ),
@@ -325,7 +325,7 @@ class _CollapsedSidebar extends StatelessWidget {
                     child: Center(
                       child: _RailButton(
                         item: sidebarItems[index],
-                        tooltip: _tooltip(sidebarItems[index], shown),
+                        tooltip: _tooltip(S.of(context), sidebarItems[index], shown),
                         badge: badgeOf(sidebarItems[index]),
                         isSelected: index == selectedIndex,
                         isDark: isDark,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 
 class Toolbar extends StatelessWidget {
@@ -32,7 +33,7 @@ class Toolbar extends StatelessWidget {
           Icon(LucideIcons.history, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
           Text(
-            'Last Connected',
+            S.of(context).historyTitle,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
             ),
@@ -57,7 +58,7 @@ class Toolbar extends StatelessWidget {
           const Spacer(),
           _ToolbarButton(
             icon: LucideIcons.fileUp,
-            label: 'Import',
+            label: S.of(context).historyImport,
             color: ColorTokens.primary,
             onTap: onImport,
           ),
@@ -65,7 +66,7 @@ class Toolbar extends StatelessWidget {
             const SizedBox(width: 8),
             _ToolbarButton(
               icon: LucideIcons.trash2,
-              label: 'Clear All',
+              label: S.of(context).historyClearAll,
               color: ColorTokens.error,
               onTap: onClearAll,
             ),

@@ -154,7 +154,7 @@ class _JsonViewerState extends State<JsonViewer> {
               onCollapseAll: () => _setAll(false),
               onCopyAll: () {
                 Clipboard.setData(ClipboardData(text: _formatAll()));
-                showCopiedToast(context, label: 'Tree copied as JSON');
+                showCopiedToast(context, label: S.of(context).jsonTreeCopiedAsJson);
               },
             ),
             const SizedBox(height: 6),
@@ -342,7 +342,7 @@ class _JsonViewerToolbar extends StatelessWidget {
             ),
           JsonMiniButton(
             icon: LucideIcons.copy,
-            tooltip: 'Copy entire tree as JSON',
+            tooltip: S.of(context).jsonCopyTreeAsJson,
             isDark: isDark,
             onTap: onCopyAll,
           ),

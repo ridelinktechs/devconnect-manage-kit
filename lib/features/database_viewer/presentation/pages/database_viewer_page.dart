@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
@@ -259,6 +260,9 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
           color: dbSelection(p.isDark),
           backgroundColor: Colors.transparent,
         ),
+      ),
+      DatabaseQuery(result: QueryResult(:final refusal?)) => _ErrorNote(
+        error: rejectionText(loc, refusal),
       ),
       DatabaseQuery(result: QueryResult(:final error?)) => _ErrorNote(
         error: error,

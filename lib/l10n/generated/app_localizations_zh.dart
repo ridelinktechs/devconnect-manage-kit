@@ -3621,6 +3621,260 @@ class SZh extends S {
 
   @override
   String get stateManagerUnknown => '未知';
+
+  @override
+  String get shellNavAll => '全部';
+
+  @override
+  String get shellNavConsole => '控制台';
+
+  @override
+  String get shellNavDatabase => '数据库';
+
+  @override
+  String get shellNavPerf => '性能';
+
+  @override
+  String get shellNavLeaks => '泄漏';
+
+  @override
+  String get shellNavBench => '基准';
+
+  @override
+  String get shellNavAsync => '异步';
+
+  @override
+  String get shellNavCommands => '命令';
+
+  @override
+  String get shellNavMock => '模拟';
+
+  @override
+  String get shellCollapseSidebar => '收起侧边栏';
+
+  @override
+  String get shellExpandSidebar => '展开侧边栏';
+
+  @override
+  String get shellTabDisabled => '标签页已停用';
+
+  @override
+  String get shellTabDisabledHint => '请在 设置 > 标签页可见性 中启用此标签页';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device 拒绝了 $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device 拒绝了一条命令';
+  }
+
+  @override
+  String shellUnpairedBanner(String code) {
+    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 DevConnect.init 中添加 pairingCode: \'$code\'。';
+  }
+
+  @override
+  String get shellCopyCode => '复制配对码';
+
+  @override
+  String get shellPairingCodeCopied => '已复制配对码';
+
+  @override
+  String get commonDismiss => '关闭';
+
+  @override
+  String get shellTrustLocal => '本地';
+
+  @override
+  String get shellTrustPaired => '已配对';
+
+  @override
+  String get shellTrustNotPaired => '未配对';
+
+  @override
+  String get shellDeviceLive => '实时';
+
+  @override
+  String get shellAppVersion => '应用版本';
+
+  @override
+  String get historyExportSession => '导出会话';
+
+  @override
+  String get paletteSearchHint => '搜索页面、操作和最近的事件';
+
+  @override
+  String get paletteNoMatch => '没有匹配项';
+
+  @override
+  String get paletteKindPage => '页面';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => '日志';
+
+  @override
+  String get paletteClearPage => '清除此页面';
+
+  @override
+  String get paletteThemeLight => '切换到浅色主题';
+
+  @override
+  String get paletteThemeDark => '切换到深色主题';
+
+  @override
+  String get paletteOpenSettings => '打开设置';
+
+  @override
+  String get paletteToggleSidebar => '收起或展开侧边栏';
+
+  @override
+  String get paletteCaptureLayout => '捕获布局';
+
+  @override
+  String get paletteNetworkFailed => '失败';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] 打开命令面板：页面、操作和最近的事件\n[⌘ 1–9] 跳转到侧边栏的第 1–9 个页面\n[⌘ F] 聚焦页面的搜索框\n[↑ ↓] 在当前列表中移动（先点击一行）\n[↵] 打开当前行的详情\n[Esc] 关闭详情面板\n[⌘ R] 重新加载所选应用\n[⇧ ⌘ R] 热重启所选应用';
+
+  @override
+  String get jsonCodeTypes => '类型';
+
+  @override
+  String get jsonTypeDefinitionCopied => '已复制类型定义';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '已复制 $language 代码';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => '已保存 JSON';
+
+  @override
+  String get jsonSaveFailed => '保存失败';
+
+  @override
+  String get jsonCopyJson => '复制 JSON';
+
+  @override
+  String get jsonCopiedJson => '已复制 JSON';
+
+  @override
+  String get jsonSaveAsFile => '另存为文件';
+
+  @override
+  String get jsonTreeCopiedAsJson => '已将树复制为 JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => '将整棵树复制为 JSON';
+
+  @override
+  String get commonJumpToLatest => '跳到最新';
+
+  @override
+  String get commonNoDeviceSubtitle => '此处显示在底部栏中所选设备的条目。请连接应用后选择设备。';
+
+  @override
+  String get commonUnlimited => '无限制';
+
+  @override
+  String get commonRejectNotPaired => '未配对：请在此设备的 DevConnect.init 中添加配对码';
+
+  @override
+  String get commonRejectUnsupported => '此 SDK 不支持该功能';
+
+  @override
+  String get commonRejectNoHandler => '应用未设置对应的处理程序';
+
+  @override
+  String get commonRejectBodyUnavailable => '应用已不再保留此请求的完整正文：请使用“编辑并重发”';
+
+  @override
+  String get commonRejectNoReason => '未说明原因';
+
+  @override
+  String commonRefused(Object reason) {
+    return '已拒绝：$reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => '应用拒绝了该操作';
+
+  @override
+  String get commonSentNoAnswer => '已发送，应用无应答';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '使用旧版 SDK 的应用从不确认';
+
+  @override
+  String get historyTitle => '最近连接';
+
+  @override
+  String get historyImport => '导入';
+
+  @override
+  String get historyClearAll => '全部清除';
+
+  @override
+  String get historyEmptyTitle => '暂无历史记录';
+
+  @override
+  String get historyEmptySubtitle => '已断开或已重新加载设备的会话，以及导入的会话，会显示在这里';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 个事件';
+  }
+
+  @override
+  String get historyStatusDone => '完成';
+
+  @override
+  String get historyNoStorageOps => '无存储操作';
+
+  @override
+  String get historyRemoveSession => '从历史记录中移除';
+
+  @override
+  String get historyOriginDisconnected => '已断开';
+
+  @override
+  String get historyOriginReload => '重新加载前';
+
+  @override
+  String get historyOriginImported => '已导入';
+
+  @override
+  String get historyExportFailed => '无法导出会话';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '无法导入 $name';
+  }
+
+  @override
+  String get historySessionImported => '已导入会话';
+
+  @override
+  String get historySessionFileType => 'DevConnect 会话';
+
+  @override
+  String get historyTabLogs => '日志';
+
+  @override
+  String get commonNoAnswerOlderSdk => '无应答（旧版 SDK？）';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -7240,6 +7494,260 @@ class SZhCn extends SZh {
 
   @override
   String get stateManagerUnknown => '未知';
+
+  @override
+  String get shellNavAll => '全部';
+
+  @override
+  String get shellNavConsole => '控制台';
+
+  @override
+  String get shellNavDatabase => '数据库';
+
+  @override
+  String get shellNavPerf => '性能';
+
+  @override
+  String get shellNavLeaks => '泄漏';
+
+  @override
+  String get shellNavBench => '基准';
+
+  @override
+  String get shellNavAsync => '异步';
+
+  @override
+  String get shellNavCommands => '命令';
+
+  @override
+  String get shellNavMock => '模拟';
+
+  @override
+  String get shellCollapseSidebar => '收起侧边栏';
+
+  @override
+  String get shellExpandSidebar => '展开侧边栏';
+
+  @override
+  String get shellTabDisabled => '标签页已停用';
+
+  @override
+  String get shellTabDisabledHint => '请在 设置 > 标签页可见性 中启用此标签页';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device 拒绝了 $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device 拒绝了一条命令';
+  }
+
+  @override
+  String shellUnpairedBanner(String code) {
+    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 DevConnect.init 中添加 pairingCode: \'$code\'。';
+  }
+
+  @override
+  String get shellCopyCode => '复制配对码';
+
+  @override
+  String get shellPairingCodeCopied => '已复制配对码';
+
+  @override
+  String get commonDismiss => '关闭';
+
+  @override
+  String get shellTrustLocal => '本地';
+
+  @override
+  String get shellTrustPaired => '已配对';
+
+  @override
+  String get shellTrustNotPaired => '未配对';
+
+  @override
+  String get shellDeviceLive => '实时';
+
+  @override
+  String get shellAppVersion => '应用版本';
+
+  @override
+  String get historyExportSession => '导出会话';
+
+  @override
+  String get paletteSearchHint => '搜索页面、操作和最近的事件';
+
+  @override
+  String get paletteNoMatch => '没有匹配项';
+
+  @override
+  String get paletteKindPage => '页面';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => '日志';
+
+  @override
+  String get paletteClearPage => '清除此页面';
+
+  @override
+  String get paletteThemeLight => '切换到浅色主题';
+
+  @override
+  String get paletteThemeDark => '切换到深色主题';
+
+  @override
+  String get paletteOpenSettings => '打开设置';
+
+  @override
+  String get paletteToggleSidebar => '收起或展开侧边栏';
+
+  @override
+  String get paletteCaptureLayout => '捕获布局';
+
+  @override
+  String get paletteNetworkFailed => '失败';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] 打开命令面板：页面、操作和最近的事件\n[⌘ 1–9] 跳转到侧边栏的第 1–9 个页面\n[⌘ F] 聚焦页面的搜索框\n[↑ ↓] 在当前列表中移动（先点击一行）\n[↵] 打开当前行的详情\n[Esc] 关闭详情面板\n[⌘ R] 重新加载所选应用\n[⇧ ⌘ R] 热重启所选应用';
+
+  @override
+  String get jsonCodeTypes => '类型';
+
+  @override
+  String get jsonTypeDefinitionCopied => '已复制类型定义';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '已复制 $language 代码';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => '已保存 JSON';
+
+  @override
+  String get jsonSaveFailed => '保存失败';
+
+  @override
+  String get jsonCopyJson => '复制 JSON';
+
+  @override
+  String get jsonCopiedJson => '已复制 JSON';
+
+  @override
+  String get jsonSaveAsFile => '另存为文件';
+
+  @override
+  String get jsonTreeCopiedAsJson => '已将树复制为 JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => '将整棵树复制为 JSON';
+
+  @override
+  String get commonJumpToLatest => '跳到最新';
+
+  @override
+  String get commonNoDeviceSubtitle => '此处显示在底部栏中所选设备的条目。请连接应用后选择设备。';
+
+  @override
+  String get commonUnlimited => '无限制';
+
+  @override
+  String get commonRejectNotPaired => '未配对：请在此设备的 DevConnect.init 中添加配对码';
+
+  @override
+  String get commonRejectUnsupported => '此 SDK 不支持该功能';
+
+  @override
+  String get commonRejectNoHandler => '应用未设置对应的处理程序';
+
+  @override
+  String get commonRejectBodyUnavailable => '应用已不再保留此请求的完整正文：请使用“编辑并重发”';
+
+  @override
+  String get commonRejectNoReason => '未说明原因';
+
+  @override
+  String commonRefused(Object reason) {
+    return '已拒绝：$reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => '应用拒绝了该操作';
+
+  @override
+  String get commonSentNoAnswer => '已发送，应用无应答';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '使用旧版 SDK 的应用从不确认';
+
+  @override
+  String get historyTitle => '最近连接';
+
+  @override
+  String get historyImport => '导入';
+
+  @override
+  String get historyClearAll => '全部清除';
+
+  @override
+  String get historyEmptyTitle => '暂无历史记录';
+
+  @override
+  String get historyEmptySubtitle => '已断开或已重新加载设备的会话，以及导入的会话，会显示在这里';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 个事件';
+  }
+
+  @override
+  String get historyStatusDone => '完成';
+
+  @override
+  String get historyNoStorageOps => '无存储操作';
+
+  @override
+  String get historyRemoveSession => '从历史记录中移除';
+
+  @override
+  String get historyOriginDisconnected => '已断开';
+
+  @override
+  String get historyOriginReload => '重新加载前';
+
+  @override
+  String get historyOriginImported => '已导入';
+
+  @override
+  String get historyExportFailed => '无法导出会话';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '无法导入 $name';
+  }
+
+  @override
+  String get historySessionImported => '已导入会话';
+
+  @override
+  String get historySessionFileType => 'DevConnect 会话';
+
+  @override
+  String get historyTabLogs => '日志';
+
+  @override
+  String get commonNoAnswerOlderSdk => '无应答（旧版 SDK？）';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -10866,4 +11374,258 @@ class SZhTw extends SZh {
 
   @override
   String get stateManagerUnknown => '未知';
+
+  @override
+  String get shellNavAll => '全部';
+
+  @override
+  String get shellNavConsole => '主控台';
+
+  @override
+  String get shellNavDatabase => '資料庫';
+
+  @override
+  String get shellNavPerf => '效能';
+
+  @override
+  String get shellNavLeaks => '洩漏';
+
+  @override
+  String get shellNavBench => '基準';
+
+  @override
+  String get shellNavAsync => '非同步';
+
+  @override
+  String get shellNavCommands => '指令';
+
+  @override
+  String get shellNavMock => '模擬';
+
+  @override
+  String get shellCollapseSidebar => '收合側邊欄';
+
+  @override
+  String get shellExpandSidebar => '展開側邊欄';
+
+  @override
+  String get shellTabDisabled => '分頁已停用';
+
+  @override
+  String get shellTabDisabledHint => '請在 設定 > 分頁可見性 中啟用此分頁';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device 拒絕了 $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device 拒絕了一個指令';
+  }
+
+  @override
+  String shellUnpairedBanner(String code) {
+    return '透過 Wi-Fi 連線但未配對：指令已停用，憑證已遮蔽。請在 DevConnect.init 中加入 pairingCode: \'$code\'。';
+  }
+
+  @override
+  String get shellCopyCode => '複製配對碼';
+
+  @override
+  String get shellPairingCodeCopied => '已複製配對碼';
+
+  @override
+  String get commonDismiss => '關閉';
+
+  @override
+  String get shellTrustLocal => '本機';
+
+  @override
+  String get shellTrustPaired => '已配對';
+
+  @override
+  String get shellTrustNotPaired => '未配對';
+
+  @override
+  String get shellDeviceLive => '即時';
+
+  @override
+  String get shellAppVersion => '應用程式版本';
+
+  @override
+  String get historyExportSession => '匯出工作階段';
+
+  @override
+  String get paletteSearchHint => '搜尋頁面、操作與最近的事件';
+
+  @override
+  String get paletteNoMatch => '沒有相符項目';
+
+  @override
+  String get paletteKindPage => '頁面';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => '日誌';
+
+  @override
+  String get paletteClearPage => '清除此頁面';
+
+  @override
+  String get paletteThemeLight => '切換至淺色主題';
+
+  @override
+  String get paletteThemeDark => '切換至深色主題';
+
+  @override
+  String get paletteOpenSettings => '開啟設定';
+
+  @override
+  String get paletteToggleSidebar => '收合或展開側邊欄';
+
+  @override
+  String get paletteCaptureLayout => '擷取版面配置';
+
+  @override
+  String get paletteNetworkFailed => '失敗';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] 開啟命令面板：頁面、操作與最近的事件\n[⌘ 1–9] 前往側邊欄的第 1–9 個頁面\n[⌘ F] 聚焦頁面的搜尋框\n[↑ ↓] 在目前的清單中移動（先點擊一列）\n[↵] 開啟目前列的詳細資料\n[Esc] 關閉詳細資料面板\n[⌘ R] 重新載入所選應用程式\n[⇧ ⌘ R] 熱重啟所選應用程式';
+
+  @override
+  String get jsonCodeTypes => '型別';
+
+  @override
+  String get jsonTypeDefinitionCopied => '已複製型別定義';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '已複製 $language 程式碼';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => '已儲存 JSON';
+
+  @override
+  String get jsonSaveFailed => '儲存失敗';
+
+  @override
+  String get jsonCopyJson => '複製 JSON';
+
+  @override
+  String get jsonCopiedJson => '已複製 JSON';
+
+  @override
+  String get jsonSaveAsFile => '另存為檔案';
+
+  @override
+  String get jsonTreeCopiedAsJson => '已將樹複製為 JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => '將整棵樹複製為 JSON';
+
+  @override
+  String get commonJumpToLatest => '跳至最新';
+
+  @override
+  String get commonNoDeviceSubtitle => '此處顯示在底部列所選裝置的項目。請連線應用程式後選擇裝置。';
+
+  @override
+  String get commonUnlimited => '無限制';
+
+  @override
+  String get commonRejectNotPaired => '未配對：請在此裝置的 DevConnect.init 中加入配對碼';
+
+  @override
+  String get commonRejectUnsupported => '此 SDK 不支援此功能';
+
+  @override
+  String get commonRejectNoHandler => '應用程式未設定對應的處理程式';
+
+  @override
+  String get commonRejectBodyUnavailable => '應用程式已不再保留此請求的完整內文：請使用「編輯並重送」';
+
+  @override
+  String get commonRejectNoReason => '未說明原因';
+
+  @override
+  String commonRefused(Object reason) {
+    return '已拒絕：$reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => '應用程式拒絕了該操作';
+
+  @override
+  String get commonSentNoAnswer => '已傳送，應用程式無回應';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '使用舊版 SDK 的應用程式從不確認';
+
+  @override
+  String get historyTitle => '最近連線';
+
+  @override
+  String get historyImport => '匯入';
+
+  @override
+  String get historyClearAll => '全部清除';
+
+  @override
+  String get historyEmptyTitle => '尚無歷史記錄';
+
+  @override
+  String get historyEmptySubtitle => '已中斷連線或已重新載入裝置的工作階段，以及匯入的工作階段，會顯示在這裡';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 個事件';
+  }
+
+  @override
+  String get historyStatusDone => '完成';
+
+  @override
+  String get historyNoStorageOps => '無儲存操作';
+
+  @override
+  String get historyRemoveSession => '從歷史記錄中移除';
+
+  @override
+  String get historyOriginDisconnected => '已中斷連線';
+
+  @override
+  String get historyOriginReload => '重新載入前';
+
+  @override
+  String get historyOriginImported => '已匯入';
+
+  @override
+  String get historyExportFailed => '無法匯出工作階段';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '無法匯入 $name';
+  }
+
+  @override
+  String get historySessionImported => '已匯入工作階段';
+
+  @override
+  String get historySessionFileType => 'DevConnect 工作階段';
+
+  @override
+  String get historyTabLogs => '日誌';
+
+  @override
+  String get commonNoAnswerOlderSdk => '無回應（舊版 SDK？）';
 }

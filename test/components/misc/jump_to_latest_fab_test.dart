@@ -1,4 +1,5 @@
 import 'package:devconnect_manage_tool/components/misc/jump_to_latest_fab.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +12,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
         home: Scaffold(
           body: SizedBox(
             width: 400,
@@ -53,6 +56,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
           home: Scaffold(
             body: SizedBox(
               width: 400,

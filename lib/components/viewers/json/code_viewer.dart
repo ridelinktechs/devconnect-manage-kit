@@ -10,6 +10,7 @@ import '../../../core/utils/code/code_generator.dart';
 import '../../../core/utils/code/code_highlighter.dart';
 import '../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../core/utils/ui/toast_utils.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'json_mini_button.dart';
 import 'json_search_field.dart';
 import 'text_search.dart';
@@ -105,11 +106,11 @@ class _CodeViewerState extends State<CodeViewer> {
           _CodePanel(
             isDark: isDark,
             icon: LucideIcons.fileCode,
-            title: 'Types',
+            title: S.of(context).jsonCodeTypes,
             subtitle: widget.languageLabel,
             code: generated.types!,
             lang: widget.lang,
-            copyLabel: 'Type definition copied',
+            copyLabel: S.of(context).jsonTypeDefinitionCopied,
             textKey: _typesKey,
             matches: _typeMatches,
             current: _current,
@@ -119,11 +120,11 @@ class _CodeViewerState extends State<CodeViewer> {
         _CodePanel(
           isDark: isDark,
           icon: LucideIcons.code,
-          title: 'Code',
+          title: S.of(context).code,
           subtitle: widget.languageLabel,
           code: generated.code,
           lang: widget.lang,
-          copyLabel: '${widget.languageLabel} code copied',
+          copyLabel: S.of(context).jsonCodeCopied(widget.languageLabel),
           textKey: _codeKey,
           matches: _codeMatches,
           current: _current - types,
@@ -292,7 +293,7 @@ class _CodePanel extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '$lineCount lines',
+                  S.of(context).jsonLineCount(lineCount),
                   style: chromeMono(
                     context,
                     size: 10,
@@ -303,7 +304,7 @@ class _CodePanel extends StatelessWidget {
                 const Spacer(),
                 JsonMiniButton(
                   icon: LucideIcons.copy,
-                  tooltip: 'Copy',
+                  tooltip: S.of(context).copy,
                   isDark: isDark,
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: code));

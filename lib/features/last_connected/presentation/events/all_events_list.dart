@@ -27,7 +27,7 @@ class AllEventsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final events = (performance ? _performanceEvents() : _events())
+    final events = (performance ? _performanceEvents() : _events(S.of(context)))
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
 
     if (events.isEmpty) {
@@ -56,7 +56,7 @@ class AllEventsList extends StatelessWidget {
       ),
   ];
 
-  List<TimelineEvent> _events() => [
+  List<TimelineEvent> _events(S loc) => [
     for (final l in session.logs)
       TimelineEvent(
         timestamp: l.timestamp,
@@ -73,7 +73,7 @@ class AllEventsList extends StatelessWidget {
         color: ColorTokens.success,
         icon: LucideIcons.globe,
         title: '${n.method} ${n.url}',
-        subtitle: n.isComplete ? '${n.statusCode}' : 'in progress',
+        subtitle: n.isComplete ? '${n.statusCode}' : loc.inProgress,
       ),
     for (final s in session.stateChanges)
       TimelineEvent(
@@ -145,7 +145,7 @@ class AllEventsList extends StatelessWidget {
         color: ColorTokens.accent,
         icon: LucideIcons.braces,
         title: '${g.type} ${g.operation}',
-        subtitle: g.error ?? (g.isComplete ? 'done' : 'in progress'),
+        subtitle: g.error ?? (g.isComplete ? loc.historyStatusDone : loc.inProgress),
       ),
     for (final w in session.websocket)
       TimelineEvent(
@@ -163,7 +163,7 @@ class AllEventsList extends StatelessWidget {
         color: ColorTokens.primary,
         icon: LucideIcons.network,
         title: '${c.service}/${c.method}',
-        subtitle: c.status ?? 'in progress',
+        subtitle: c.status ?? loc.inProgress,
       ),
     for (final m in session.mockAudit)
       TimelineEvent(

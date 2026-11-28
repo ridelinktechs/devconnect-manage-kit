@@ -764,10 +764,10 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
     try {
       await File(location.path).writeAsString(content);
       if (!mounted) return;
-      showSuccessToast(context, message: 'Saved JSON', subtitle: fileName);
+      showSuccessToast(context, message: S.of(context).jsonSavedToast, subtitle: fileName);
     } catch (e) {
       if (!mounted) return;
-      showErrorToast(context, message: 'Save failed', error: e.toString());
+      showErrorToast(context, message: S.of(context).jsonSaveFailed, error: e.toString());
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -859,7 +859,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                     if (!_loading) ...[
                       const SizedBox(width: 8),
                       Text(
-                        '$lineCount lines',
+                        S.of(context).jsonLineCount(lineCount),
                         style: chromeMono(
                           context,
                           size: 10,
@@ -883,19 +883,19 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                     if (!_loading && _formatted != null) ...[
                       JsonMiniButton(
                         icon: LucideIcons.copy,
-                        tooltip: 'Copy JSON',
+                        tooltip: S.of(context).jsonCopyJson,
                         isDark: isDark,
                         onTap: () {
                           Clipboard.setData(
                             ClipboardData(text: _formatted!.text),
                           );
-                          showCopiedToast(context, label: 'JSON copied');
+                          showCopiedToast(context, label: S.of(context).jsonCopiedJson);
                         },
                       ),
                       const SizedBox(width: 4),
                       JsonMiniButton(
                         icon: LucideIcons.download,
-                        tooltip: 'Save as file',
+                        tooltip: S.of(context).jsonSaveAsFile,
                         isDark: isDark,
                         loading: _saving,
                         onTap: _saving

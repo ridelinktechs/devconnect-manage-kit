@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/feedback/command_feedback.dart';
 import '../../../models/storage/storage_entry.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../../server/ws_message_handler.dart';
@@ -49,6 +48,9 @@ class QueryResult {
   final List<String> columns;
   final List<Map<String, dynamic>> rows;
   final String? error;
+
+  /// Why the app refused the query, as the SDK sent it; null when it ran.
+  final String? refusal;
   final int executionTimeMs;
 
   /// The app left rows out (it sends at most 1000).
@@ -58,6 +60,7 @@ class QueryResult {
     required this.columns,
     required this.rows,
     this.error,
+    this.refusal,
     this.executionTimeMs = 0,
     this.truncated = false,
   });
@@ -123,7 +126,7 @@ class DatabaseQueryNotifier extends Notifier<Map<String, DatabaseQuery>> {
               QueryResult(
                 columns: const [],
                 rows: const [],
-                error: rejectionText(reason),
+                refusal: reason ?? '',
               ),
             _ => QueryResult(
               columns: const [],

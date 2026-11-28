@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 
 class StorageList extends StatelessWidget {
@@ -18,7 +19,7 @@ class StorageList extends StatelessWidget {
     if (entries.isEmpty) {
       return EmptyState(
         icon: LucideIcons.database,
-        title: 'No storage operations',
+        title: S.of(context).historyNoStorageOps,
       );
     }
     return ListView.builder(

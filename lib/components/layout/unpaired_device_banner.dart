@@ -7,6 +7,7 @@ import '../../core/providers/pairing_code_provider.dart';
 import '../../core/theme/chrome_palette.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/utils/ui/toast_utils.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../server/providers/server_providers.dart';
 
 /// Above the pages while the selected device is connected over Wi-Fi
@@ -54,9 +55,7 @@ class _UnpairedDeviceBannerState extends ConsumerState<UnpairedDeviceBanner> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Connected over Wi-Fi without pairing: commands are disabled '
-              "and credentials are masked. Add pairingCode: '$code' to "
-              'DevConnect.init.',
+              S.of(context).shellUnpairedBanner(code),
               style: TextStyle(fontSize: 12, height: 1.4, color: p.text),
             ),
           ),
@@ -64,13 +63,13 @@ class _UnpairedDeviceBannerState extends ConsumerState<UnpairedDeviceBanner> {
           TextButton.icon(
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
-              showCopiedToast(context, label: 'Pairing code copied');
+              showCopiedToast(context, label: S.of(context).shellPairingCodeCopied);
             },
             icon: const Icon(LucideIcons.copy, size: 14),
-            label: const Text('Copy code'),
+            label: Text(S.of(context).shellCopyCode),
           ),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: S.of(context).commonDismiss,
             onPressed: () => setState(() => _dismissed.add(device.deviceId)),
             icon: Icon(LucideIcons.x, size: 14, color: p.textMuted),
           ),

@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/feedback/command_feedback.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../../server/ws_message_handler.dart';
 
@@ -347,7 +346,7 @@ class LayoutSnapshotsNotifier extends Notifier<Map<String, LayoutSnapshot?>> {
   /// without layout support, or a release build.
   final unanswered = <String>{};
 
-  /// Why the app refused each device's last capture, in words.
+  /// Why the app refused each device's last capture, as the SDK sent it.
   final refused = <String, String>{};
 
   /// The pending capture's timeout, per device. The answer cancels it, so
@@ -419,7 +418,7 @@ class LayoutSnapshotsNotifier extends Notifier<Map<String, LayoutSnapshot?>> {
         return;
       }
       _timeouts.remove(deviceId)?.cancel();
-      refused[deviceId] = rejectionText(answer.reason);
+      refused[deviceId] = answer.reason ?? '';
       state = {...state};
     });
     state = {...state}; // show the spinner

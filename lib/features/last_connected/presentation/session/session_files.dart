@@ -10,10 +10,9 @@ import 'package:intl/intl.dart';
 import '../../../../core/providers/app_version_provider.dart';
 import '../../../../core/utils/files/save_file.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/disconnected_session.dart';
 import '../../provider/last_connected_providers.dart';
-
-const _typeLabel = 'DevConnect session';
 
 /// `<app>-<device>-<yyyyMMdd-HHmmss>.devconnect.json`.
 String sessionFileName(DisconnectedSession session) {
@@ -41,7 +40,7 @@ Future<void> exportSession(
     if (context.mounted) {
       showErrorToast(
         context,
-        message: "Couldn't export the session",
+        message: S.of(context).historyExportFailed,
         error: '$e',
       );
     }
@@ -51,7 +50,7 @@ Future<void> exportSession(
   await saveTextFile(
     context,
     suggestedName: sessionFileName(session),
-    typeLabel: _typeLabel,
+    typeLabel: S.of(context).historySessionFileType,
     extension: 'json',
     content: content,
   );
@@ -64,8 +63,11 @@ Future<DisconnectedSession?> importSession(
   WidgetRef ref,
 ) async {
   final file = await openFile(
-    acceptedTypeGroups: const [
-      XTypeGroup(label: _typeLabel, extensions: ['json']),
+    acceptedTypeGroups: [
+      XTypeGroup(
+        label: S.of(context).historySessionFileType,
+        extensions: const ['json'],
+      ),
     ],
   );
   if (file == null) return null;
@@ -76,7 +78,7 @@ Future<DisconnectedSession?> importSession(
     if (context.mounted) {
       showErrorToast(
         context,
-        message: "Couldn't import ${file.name}",
+        message: S.of(context).historyImportFailed(file.name),
         error: e is FormatException ? e.message : '$e',
       );
     }
@@ -84,7 +86,7 @@ Future<DisconnectedSession?> importSession(
   }
   ref.read(lastConnectedProvider.notifier).add(session);
   if (context.mounted) {
-    showSuccessToast(context, message: 'Session imported', subtitle: file.name);
+    showSuccessToast(context, message: S.of(context).historySessionImported, subtitle: file.name);
   }
   return session;
 }

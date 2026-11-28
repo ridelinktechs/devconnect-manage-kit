@@ -134,8 +134,8 @@ void main() {
     );
     await Future<void>.delayed(Duration.zero);
     expect(
-      container.read(databaseQueryProvider)['dev']!.result!.error,
-      startsWith('Not paired'),
+      container.read(databaseQueryProvider)['dev']!.result!.refusal,
+      'not_paired',
     );
   });
 

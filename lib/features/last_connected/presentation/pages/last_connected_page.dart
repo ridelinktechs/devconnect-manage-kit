@@ -4,6 +4,7 @@ import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../provider/last_connected_providers.dart';
 import '../detail/session_detail_panel.dart';
 import '../header/toolbar.dart';
@@ -90,9 +91,8 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
           child: sessions.isEmpty
               ? EmptyStateWithPulse(
                   icon: LucideIcons.history,
-                  title: 'No history',
-                  subtitle: 'Sessions of devices that disconnected or '
-                      'reloaded, and imported ones, appear here',
+                  title: S.of(context).historyEmptyTitle,
+                  subtitle: S.of(context).historyEmptySubtitle,
                 )
               : Row(
                   children: [

@@ -70,7 +70,7 @@ class SessionDetailPanel extends StatelessWidget {
                 PlatformBadge(platform: session.deviceInfo.platform),
                 const Spacer(),
                 Text(
-                  '${session.totalEvents} events',
+                  S.of(context).historyEventCount(session.totalEvents),
                   style: chromeMono(
                     context,
                     size: 10,
@@ -108,35 +108,35 @@ class SessionDetailPanel extends StatelessWidget {
             child: Row(
               children: [
                 TabButton(
-                  'All',
+                  S.of(context).shellNavAll,
                   0,
                   selectedTab,
                   onTabChanged,
                   session.totalEvents - session.performance.length,
                 ),
                 TabButton(
-                  'Logs',
+                  S.of(context).historyTabLogs,
                   1,
                   selectedTab,
                   onTabChanged,
                   session.logs.length,
                 ),
                 TabButton(
-                  'Network',
+                  S.of(context).network,
                   2,
                   selectedTab,
                   onTabChanged,
                   session.networkEntries.length,
                 ),
                 TabButton(
-                  'State',
+                  S.of(context).state,
                   3,
                   selectedTab,
                   onTabChanged,
                   session.stateChanges.length,
                 ),
                 TabButton(
-                  'Storage',
+                  S.of(context).storage,
                   4,
                   selectedTab,
                   onTabChanged,
@@ -144,7 +144,7 @@ class SessionDetailPanel extends StatelessWidget {
                 ),
                 if (session.performance.isNotEmpty)
                   TabButton(
-                    'Perf',
+                    S.of(context).shellNavPerf,
                     5,
                     selectedTab,
                     onTabChanged,

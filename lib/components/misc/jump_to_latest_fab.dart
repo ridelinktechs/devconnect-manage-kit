@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/generated/app_localizations.dart';
+
 /// Where a list's newest entry is. Lists keep their entries oldest first
 /// and show the newest on top by flipping the axis (`reverse: true`), so in
 /// either order the newest entry sits at the max scroll extent.
@@ -123,7 +125,7 @@ class _JumpButtonState extends State<_JumpButton> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Tooltip(
-      message: 'Jump to latest',
+      message: S.of(context).commonJumpToLatest,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
@@ -166,7 +168,7 @@ class _JumpButtonState extends State<_JumpButton> {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Jump to latest',
+                  S.of(context).commonJumpToLatest,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,

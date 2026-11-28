@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
 import '../../theme/chrome_palette.dart';
 import 'fuzzy_score.dart';
 import 'palette_items.dart';
@@ -14,10 +15,11 @@ Future<void> showCommandPalette(
   WidgetRef ref,
   String path,
 ) async {
+  final loc = S.of(context);
   final picked = await showDialog<PaletteItem>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.25),
-    builder: (_) => CommandPalette(items: paletteItems(ref, path)),
+    builder: (_) => CommandPalette(items: paletteItems(ref, path, loc)),
   );
   if (picked != null && context.mounted) picked.run(context);
 }
@@ -52,7 +54,7 @@ class _CommandPaletteState extends State<CommandPalette> {
     if (query.trim().isEmpty) {
       return [
         for (final item in widget.items)
-          if (item.kind == 'Page' || item.kind == 'Action') item,
+          if (item.isCommand) item,
       ];
     }
     final scored = [
@@ -107,7 +109,7 @@ class _CommandPaletteState extends State<CommandPalette> {
                   autofocus: true,
                   style: TextStyle(fontSize: 14, color: p.text),
                   decoration: InputDecoration(
-                    hintText: 'Search pages, actions and recent events',
+                    hintText: S.of(context).paletteSearchHint,
                     hintStyle: TextStyle(fontSize: 14, color: p.textMuted),
                     prefixIcon: Icon(
                       LucideIcons.search,
@@ -130,7 +132,7 @@ class _CommandPaletteState extends State<CommandPalette> {
                     ? Padding(
                         padding: const EdgeInsets.all(20),
                         child: Text(
-                          'Nothing matches',
+                          S.of(context).paletteNoMatch,
                           style: TextStyle(fontSize: 13, color: p.textMuted),
                         ),
                       )

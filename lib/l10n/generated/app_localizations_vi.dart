@@ -3707,4 +3707,263 @@ class SVi extends S {
 
   @override
   String get stateManagerUnknown => 'Không rõ';
+
+  @override
+  String get shellNavAll => 'Tất cả';
+
+  @override
+  String get shellNavConsole => 'Console';
+
+  @override
+  String get shellNavDatabase => 'Database';
+
+  @override
+  String get shellNavPerf => 'Perf';
+
+  @override
+  String get shellNavLeaks => 'Leaks';
+
+  @override
+  String get shellNavBench => 'Bench';
+
+  @override
+  String get shellNavAsync => 'Async';
+
+  @override
+  String get shellNavCommands => 'Lệnh';
+
+  @override
+  String get shellNavMock => 'Mock';
+
+  @override
+  String get shellCollapseSidebar => 'Thu gọn thanh bên';
+
+  @override
+  String get shellExpandSidebar => 'Mở rộng thanh bên';
+
+  @override
+  String get shellTabDisabled => 'Tab đã tắt';
+
+  @override
+  String get shellTabDisabledHint => 'Bật tab này trong Cài đặt > Hiển thị tab';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device đã từ chối $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device đã từ chối một lệnh';
+  }
+
+  @override
+  String shellUnpairedBanner(String code) {
+    return 'Kết nối qua Wi-Fi mà chưa ghép đôi: lệnh bị tắt và thông tin xác thực bị che. Thêm pairingCode: \'$code\' vào DevConnect.init.';
+  }
+
+  @override
+  String get shellCopyCode => 'Sao chép mã';
+
+  @override
+  String get shellPairingCodeCopied => 'Đã sao chép mã ghép đôi';
+
+  @override
+  String get commonDismiss => 'Đóng';
+
+  @override
+  String get shellTrustLocal => 'Cục bộ';
+
+  @override
+  String get shellTrustPaired => 'Đã ghép đôi';
+
+  @override
+  String get shellTrustNotPaired => 'Chưa ghép đôi';
+
+  @override
+  String get shellDeviceLive => 'Trực tiếp';
+
+  @override
+  String get shellAppVersion => 'Phiên bản app';
+
+  @override
+  String get historyExportSession => 'Xuất phiên';
+
+  @override
+  String get paletteSearchHint => 'Tìm trang, thao tác và sự kiện gần đây';
+
+  @override
+  String get paletteNoMatch => 'Không có kết quả phù hợp';
+
+  @override
+  String get paletteKindPage => 'Trang';
+
+  @override
+  String get paletteKindAction => 'Thao tác';
+
+  @override
+  String get paletteKindLog => 'Log';
+
+  @override
+  String get paletteClearPage => 'Xóa dữ liệu trang này';
+
+  @override
+  String get paletteThemeLight => 'Chuyển sang giao diện sáng';
+
+  @override
+  String get paletteThemeDark => 'Chuyển sang giao diện tối';
+
+  @override
+  String get paletteOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get paletteToggleSidebar => 'Thu gọn hoặc mở rộng thanh bên';
+
+  @override
+  String get paletteCaptureLayout => 'Chụp layout';
+
+  @override
+  String get paletteNetworkFailed => 'thất bại';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] Mở bảng lệnh: trang, thao tác và sự kiện gần đây\n[⌘ 1–9] Đến trang thứ 1–9 trên thanh bên\n[⌘ F] Chuyển tiêu điểm vào ô tìm kiếm của trang\n[↑ ↓] Di chuyển trong danh sách đang chọn (bấm vào một dòng trước)\n[↵] Mở chi tiết của dòng đang chọn\n[Esc] Đóng bảng chi tiết\n[⌘ R] Tải lại app đang chọn\n[⇧ ⌘ R] Hot restart app đang chọn';
+
+  @override
+  String get jsonCodeTypes => 'Kiểu';
+
+  @override
+  String get jsonTypeDefinitionCopied => 'Đã sao chép định nghĩa kiểu';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return 'Đã sao chép code $language';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count dòng';
+  }
+
+  @override
+  String get jsonSavedToast => 'Đã lưu JSON';
+
+  @override
+  String get jsonSaveFailed => 'Lưu thất bại';
+
+  @override
+  String get jsonCopyJson => 'Sao chép JSON';
+
+  @override
+  String get jsonCopiedJson => 'Đã sao chép JSON';
+
+  @override
+  String get jsonSaveAsFile => 'Lưu thành file';
+
+  @override
+  String get jsonTreeCopiedAsJson => 'Đã sao chép cây dưới dạng JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => 'Sao chép toàn bộ cây dưới dạng JSON';
+
+  @override
+  String get commonJumpToLatest => 'Về mới nhất';
+
+  @override
+  String get commonNoDeviceSubtitle =>
+      'Các mục hiển thị theo thiết bị chọn ở thanh dưới cùng. Hãy kết nối một app để chọn.';
+
+  @override
+  String get commonUnlimited => 'Không giới hạn';
+
+  @override
+  String get commonRejectNotPaired =>
+      'Chưa ghép đôi: thêm mã ghép đôi vào DevConnect.init trên thiết bị này';
+
+  @override
+  String get commonRejectUnsupported => 'SDK này không hỗ trợ';
+
+  @override
+  String get commonRejectNoHandler => 'App chưa cài đặt gì để xử lý';
+
+  @override
+  String get commonRejectBodyUnavailable =>
+      'App không còn giữ body chính xác của request này: hãy dùng Sửa & gửi lại';
+
+  @override
+  String get commonRejectNoReason => 'Không có lý do';
+
+  @override
+  String commonRefused(Object reason) {
+    return 'bị từ chối: $reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => 'App đã từ chối';
+
+  @override
+  String get commonSentNoAnswer => 'Đã gửi, app không phản hồi';
+
+  @override
+  String get commonOlderSdkNeverConfirm =>
+      'App dùng SDK cũ không bao giờ xác nhận';
+
+  @override
+  String get historyTitle => 'Kết nối gần đây';
+
+  @override
+  String get historyImport => 'Nhập';
+
+  @override
+  String get historyClearAll => 'Xóa tất cả';
+
+  @override
+  String get historyEmptyTitle => 'Chưa có lịch sử';
+
+  @override
+  String get historyEmptySubtitle =>
+      'Phiên của các thiết bị đã ngắt kết nối hoặc tải lại, cùng các phiên đã nhập, sẽ hiện ở đây';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count sự kiện';
+  }
+
+  @override
+  String get historyStatusDone => 'xong';
+
+  @override
+  String get historyNoStorageOps => 'Không có thao tác lưu trữ';
+
+  @override
+  String get historyRemoveSession => 'Xóa khỏi Lịch sử';
+
+  @override
+  String get historyOriginDisconnected => 'Đã ngắt kết nối';
+
+  @override
+  String get historyOriginReload => 'Trước khi tải lại';
+
+  @override
+  String get historyOriginImported => 'Đã nhập';
+
+  @override
+  String get historyExportFailed => 'Không thể xuất phiên';
+
+  @override
+  String historyImportFailed(Object name) {
+    return 'Không thể nhập $name';
+  }
+
+  @override
+  String get historySessionImported => 'Đã nhập phiên';
+
+  @override
+  String get historySessionFileType => 'Phiên DevConnect';
+
+  @override
+  String get historyTabLogs => 'Log';
+
+  @override
+  String get commonNoAnswerOlderSdk => 'không phản hồi (SDK cũ?)';
 }

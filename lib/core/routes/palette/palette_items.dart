@@ -15,6 +15,7 @@ import '../../../features/network_inspector/provider/network_providers.dart';
 import '../../../features/performance/provider/performance_providers.dart';
 import '../../../features/state_inspector/provider/state_providers.dart';
 import '../../../features/storage_viewer/provider/storage_providers.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../providers/tab_visibility_provider.dart';
 import '../../theme/theme_provider.dart';
@@ -24,11 +25,13 @@ import '../page_hooks.dart';
 import '../reveal.dart';
 
 /// One thing the command palette can do: open a page, run an action or
-/// show a recent event. [kind] groups it ("Page", "Action", "Log", ...).
+/// show a recent event. [kind] names its group; [isCommand] marks pages and
+/// actions, which an empty query lists.
 class PaletteItem {
   final IconData icon;
   final String title;
   final String kind;
+  final bool isCommand;
   final String? detail;
   final void Function(BuildContext context) run;
 
@@ -36,6 +39,7 @@ class PaletteItem {
     required this.icon,
     required this.title,
     required this.kind,
+    this.isCommand = false,
     this.detail,
     required this.run,
   });
@@ -50,7 +54,7 @@ String _at(int ms) => _time.format(DateTime.fromMillisecondsSinceEpoch(ms));
 
 /// The palette's pages and actions, then recent logs, requests, errors
 /// and state changes, newest first. [path] is the page shown now.
-List<PaletteItem> paletteItems(WidgetRef ref, String path) {
+List<PaletteItem> paletteItems(WidgetRef ref, String path, S loc) {
   final shown = shownSidebarIndexes(ref.read(tabVisibilityProvider));
   final clear = _clearFor(path, ref);
   final devices = ref.read(connectedDevicesProvider);
@@ -81,41 +85,47 @@ List<PaletteItem> paletteItems(WidgetRef ref, String path) {
     for (final (n, i) in shown.indexed)
       PaletteItem(
         icon: sidebarItems[i].icon,
-        title: sidebarItems[i].label,
-        kind: 'Page',
+        title: sidebarItems[i].label(loc),
+        kind: loc.paletteKindPage,
+        isCommand: true,
         detail: n < 9 ? commandLabel('${n + 1}') : null,
         run: (context) => go(context, sidebarItems[i].routePath),
       ),
     if (clear != null)
       PaletteItem(
         icon: LucideIcons.trash2,
-        title: 'Clear this page',
-        kind: 'Action',
+        title: loc.paletteClearPage,
+        kind: loc.paletteKindAction,
+        isCommand: true,
         run: (_) => clear(),
       ),
     PaletteItem(
       icon: isDark ? LucideIcons.sun : LucideIcons.moon,
-      title: isDark ? 'Switch to the light theme' : 'Switch to the dark theme',
-      kind: 'Action',
+      title: isDark ? loc.paletteThemeLight : loc.paletteThemeDark,
+      kind: loc.paletteKindAction,
+      isCommand: true,
       run: (_) => ref.read(themeModeProvider.notifier).toggle(),
     ),
     PaletteItem(
       icon: LucideIcons.settings,
-      title: 'Open settings',
-      kind: 'Action',
+      title: loc.paletteOpenSettings,
+      kind: loc.paletteKindAction,
+      isCommand: true,
       run: (context) => go(context, '/settings'),
     ),
     PaletteItem(
       icon: LucideIcons.panelLeft,
-      title: 'Fold or unfold the sidebar',
-      kind: 'Action',
+      title: loc.paletteToggleSidebar,
+      kind: loc.paletteKindAction,
+      isCommand: true,
       run: (_) => ref.read(sidebarCollapsedProvider.notifier).toggle(),
     ),
     if (target != null) ...[
       PaletteItem(
         icon: LucideIcons.scanSearch,
-        title: 'Capture layout',
-        kind: 'Action',
+        title: loc.paletteCaptureLayout,
+        kind: loc.paletteKindAction,
+        isCommand: true,
         detail: target.deviceName,
         run: (context) {
           ref.read(layoutSnapshotsProvider.notifier).capture(target.deviceId);
@@ -124,8 +134,9 @@ List<PaletteItem> paletteItems(WidgetRef ref, String path) {
       ),
       PaletteItem(
         icon: LucideIcons.refreshCw,
-        title: 'Reload the app',
-        kind: 'Action',
+        title: loc.guideReloadTitle,
+        kind: loc.paletteKindAction,
+        isCommand: true,
         detail: reloadShortcutLabel(hotRestart: false),
         run: (context) => reloadApps(context, ref),
       ),
@@ -134,7 +145,7 @@ List<PaletteItem> paletteItems(WidgetRef ref, String path) {
       entry(
         LucideIcons.terminal,
         summarizeLogMessage(log.message),
-        'Log',
+        loc.paletteKindLog,
         '${log.level.name} · ${_at(log.timestamp)}',
         '/console',
         log.id,
@@ -144,8 +155,8 @@ List<PaletteItem> paletteItems(WidgetRef ref, String path) {
       entry(
         LucideIcons.globe,
         '${req.method} ${req.url}',
-        'Network',
-        '${req.statusCode > 0 ? req.statusCode : (req.error != null ? 'failed' : 'pending')} · ${_at(req.startTime)}',
+        loc.network,
+        '${req.statusCode > 0 ? req.statusCode : (req.error != null ? loc.paletteNetworkFailed : loc.protocolStatusPending)} · ${_at(req.startTime)}',
         '/network',
         req.id,
         req.deviceId,
@@ -154,7 +165,7 @@ List<PaletteItem> paletteItems(WidgetRef ref, String path) {
       entry(
         LucideIcons.triangleAlert,
         err.message,
-        'Error',
+        loc.error,
         '${err.severity.name} · ${_at(err.timestamp)}',
         '/errors',
         err.id,
@@ -164,7 +175,7 @@ List<PaletteItem> paletteItems(WidgetRef ref, String path) {
       entry(
         LucideIcons.layers,
         change.actionName,
-        'State',
+        loc.state,
         '${change.stateManagerType} · ${_at(change.timestamp)}',
         '/state',
         change.id,

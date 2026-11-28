@@ -15,6 +15,7 @@ import '../../components/feedback/lib_update_tips.dart';
 import '../../components/layout/device_bottom_bar.dart';
 import '../../components/layout/sidebar.dart';
 import '../../components/layout/unpaired_device_banner.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../constants/ws_constants.dart';
 import '../providers/tab_visibility_provider.dart';
 import '../theme/color_tokens.dart';
@@ -108,13 +109,17 @@ class _AppShellState extends ConsumerState<AppShell> {
         .read(connectedDevicesProvider)
         .where((d) => d.deviceId == r.deviceId)
         .firstOrNull;
-    final what = r.command.startsWith('server:')
-        ? r.command.substring(7).replaceAll(RegExp('[:_]'), ' ')
-        : 'a command';
+    final loc = S.of(context);
+    final who = device?.deviceName ?? r.deviceId;
     showErrorToast(
       context,
-      message: '${device?.deviceName ?? r.deviceId} refused $what',
-      error: rejectionText(r.reason),
+      message: r.command.startsWith('server:')
+          ? loc.shellDeviceRefusedCommand(
+              r.command.substring(7).replaceAll(RegExp('[:_]'), ' '),
+              who,
+            )
+          : loc.shellDeviceRefusedGeneric(who),
+      error: rejectionText(loc, r.reason),
     );
   }
 
@@ -364,7 +369,7 @@ class _LockedTabOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Tab Disabled',
+                  S.of(context).shellTabDisabled,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -373,7 +378,7 @@ class _LockedTabOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Enable this tab in Settings > Tab Visibility',
+                  S.of(context).shellTabDisabledHint,
                   style: TextStyle(
                     fontSize: 12,
                     color: ColorTokens.mutedText(context),

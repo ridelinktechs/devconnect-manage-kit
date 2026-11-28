@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/theme/chrome_palette.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 enum ViewSegmentPosition { start, middle, end }
 
@@ -153,7 +154,7 @@ class ViewModeSwitcher extends ConsumerWidget {
                 mode: BodyViewMode.tree,
                 current: current,
                 icon: LucideIcons.gitBranch,
-                label: 'Tree',
+                label: S.of(context).jsonTreeView,
                 onTap: onChanged,
               ),
               _Segment(

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../components/feedback/command_feedback.dart';
 import '../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../core/theme/chrome_palette.dart';
 import '../../../core/utils/files/save_file.dart';
@@ -239,7 +240,7 @@ class _LayoutInspectorPageState extends ConsumerState<LayoutInspectorPage> {
         target != null && notifier.pending.contains(target.deviceId);
     final refusal = target == null ? null : notifier.refused[target.deviceId];
     final problem = refusal != null
-        ? loc.layoutRefused(refusal)
+        ? loc.layoutRefused(rejectionText(loc, refusal))
         : target != null && notifier.unanswered.contains(target.deviceId)
         ? loc.layoutNoAnswer
         : null;

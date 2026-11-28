@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/disconnected_session.dart';
 import 'count_chip.dart';
 
@@ -93,13 +94,13 @@ class SessionTile extends StatelessWidget {
                   ),
                   _TileAction(
                     icon: LucideIcons.fileDown,
-                    tooltip: 'Export session',
+                    tooltip: S.of(context).historyExportSession,
                     onTap: onExport,
                   ),
                   const SizedBox(width: 8),
                   _TileAction(
                     icon: LucideIcons.x,
-                    tooltip: 'Remove from History',
+                    tooltip: S.of(context).historyRemoveSession,
                     onTap: onRemove,
                   ),
                 ],
@@ -112,7 +113,7 @@ class SessionTile extends StatelessWidget {
                   Flexible(
                     flex: 2,
                     child: Text(
-                      '${_originLabel(session.origin)} $time',
+                      '${_originLabel(S.of(context), session.origin)} $time',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 10, color: ColorTokens.mutedText(context)),
@@ -181,10 +182,10 @@ class SessionTile extends StatelessWidget {
   }
 }
 
-String _originLabel(SessionOrigin origin) => switch (origin) {
-  SessionOrigin.disconnect => 'Disconnected',
-  SessionOrigin.reload => 'Before reload',
-  SessionOrigin.imported => 'Imported',
+String _originLabel(S loc, SessionOrigin origin) => switch (origin) {
+  SessionOrigin.disconnect => loc.historyOriginDisconnected,
+  SessionOrigin.reload => loc.historyOriginReload,
+  SessionOrigin.imported => loc.historyOriginImported,
 };
 
 /// The time alone for today, with the day before that.

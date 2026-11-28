@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/generated/app_localizations.dart';
 import '../preferences/app_preferences.dart';
 
 /// User-facing retention caps surfaced in the Settings dropdown.
@@ -53,6 +54,10 @@ extension RetentionPresetX on RetentionPreset {
         RetentionPreset.p5k => '5K',
         RetentionPreset.p10k => '10K',
       };
+
+  /// [label], with "Unlimited" in the app's language.
+  String labelOf(S loc) =>
+      this == RetentionPreset.unlimited ? loc.commonUnlimited : label;
 }
 
 /// Hard cap applied by each per-feature StateNotifier. When the cap is

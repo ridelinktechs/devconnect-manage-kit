@@ -6398,6 +6398,480 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get stateManagerUnknown;
+
+  /// No description provided for @shellNavAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get shellNavAll;
+
+  /// No description provided for @shellNavConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Console'**
+  String get shellNavConsole;
+
+  /// No description provided for @shellNavDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get shellNavDatabase;
+
+  /// No description provided for @shellNavPerf.
+  ///
+  /// In en, this message translates to:
+  /// **'Perf'**
+  String get shellNavPerf;
+
+  /// No description provided for @shellNavLeaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaks'**
+  String get shellNavLeaks;
+
+  /// No description provided for @shellNavBench.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench'**
+  String get shellNavBench;
+
+  /// No description provided for @shellNavAsync.
+  ///
+  /// In en, this message translates to:
+  /// **'Async'**
+  String get shellNavAsync;
+
+  /// No description provided for @shellNavCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands'**
+  String get shellNavCommands;
+
+  /// No description provided for @shellNavMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock'**
+  String get shellNavMock;
+
+  /// No description provided for @shellCollapseSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse sidebar'**
+  String get shellCollapseSidebar;
+
+  /// No description provided for @shellExpandSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get shellExpandSidebar;
+
+  /// No description provided for @shellTabDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab Disabled'**
+  String get shellTabDisabled;
+
+  /// No description provided for @shellTabDisabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable this tab in Settings > Tab Visibility'**
+  String get shellTabDisabledHint;
+
+  /// No description provided for @shellDeviceRefusedCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} refused {command}'**
+  String shellDeviceRefusedCommand(Object command, Object device);
+
+  /// No description provided for @shellDeviceRefusedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} refused a command'**
+  String shellDeviceRefusedGeneric(Object device);
+
+  /// No description provided for @shellUnpairedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected over Wi-Fi without pairing: commands are disabled and credentials are masked. Add pairingCode: \'{code}\' to DevConnect.init.'**
+  String shellUnpairedBanner(String code);
+
+  /// No description provided for @shellCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get shellCopyCode;
+
+  /// No description provided for @shellPairingCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code copied'**
+  String get shellPairingCodeCopied;
+
+  /// No description provided for @commonDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get commonDismiss;
+
+  /// No description provided for @shellTrustLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get shellTrustLocal;
+
+  /// No description provided for @shellTrustPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired'**
+  String get shellTrustPaired;
+
+  /// No description provided for @shellTrustNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired'**
+  String get shellTrustNotPaired;
+
+  /// No description provided for @shellDeviceLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get shellDeviceLive;
+
+  /// No description provided for @shellAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version'**
+  String get shellAppVersion;
+
+  /// No description provided for @historyExportSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Export session'**
+  String get historyExportSession;
+
+  /// No description provided for @paletteSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search pages, actions and recent events'**
+  String get paletteSearchHint;
+
+  /// No description provided for @paletteNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get paletteNoMatch;
+
+  /// No description provided for @paletteKindPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get paletteKindPage;
+
+  /// No description provided for @paletteKindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get paletteKindAction;
+
+  /// No description provided for @paletteKindLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get paletteKindLog;
+
+  /// No description provided for @paletteClearPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this page'**
+  String get paletteClearPage;
+
+  /// No description provided for @paletteThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to the light theme'**
+  String get paletteThemeLight;
+
+  /// No description provided for @paletteThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to the dark theme'**
+  String get paletteThemeDark;
+
+  /// No description provided for @paletteOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get paletteOpenSettings;
+
+  /// No description provided for @paletteToggleSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold or unfold the sidebar'**
+  String get paletteToggleSidebar;
+
+  /// No description provided for @paletteCaptureLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture layout'**
+  String get paletteCaptureLayout;
+
+  /// No description provided for @paletteNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get paletteNetworkFailed;
+
+  /// No description provided for @shortcutsSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'[⌘ K] Open the command palette: pages, actions and recent events\n[⌘ 1–9] Go to the 1st–9th page in the sidebar\n[⌘ F] Focus the page\'s search box\n[↑ ↓] Move through the focused list (click a row first)\n[↵] Open the focused row\'s detail\n[Esc] Close the detail panel\n[⌘ R] Reload the selected app\n[⇧ ⌘ R] Hot restart the selected app'**
+  String get shortcutsSteps;
+
+  /// No description provided for @jsonCodeTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Types'**
+  String get jsonCodeTypes;
+
+  /// No description provided for @jsonTypeDefinitionCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Type definition copied'**
+  String get jsonTypeDefinitionCopied;
+
+  /// No description provided for @jsonCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} code copied'**
+  String jsonCodeCopied(Object language);
+
+  /// No description provided for @jsonLineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String jsonLineCount(int count);
+
+  /// No description provided for @jsonSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved JSON'**
+  String get jsonSavedToast;
+
+  /// No description provided for @jsonSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed'**
+  String get jsonSaveFailed;
+
+  /// No description provided for @jsonCopyJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get jsonCopyJson;
+
+  /// No description provided for @jsonCopiedJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON copied'**
+  String get jsonCopiedJson;
+
+  /// No description provided for @jsonSaveAsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file'**
+  String get jsonSaveAsFile;
+
+  /// No description provided for @jsonTreeCopiedAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree copied as JSON'**
+  String get jsonTreeCopiedAsJson;
+
+  /// No description provided for @jsonCopyTreeAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy entire tree as JSON'**
+  String get jsonCopyTreeAsJson;
+
+  /// No description provided for @commonJumpToLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get commonJumpToLatest;
+
+  /// No description provided for @commonNoDeviceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries show for the device picked in the bottom bar. Connect an app to pick one.'**
+  String get commonNoDeviceSubtitle;
+
+  /// No description provided for @commonUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get commonUnlimited;
+
+  /// No description provided for @commonRejectNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired: add the pairing code to DevConnect.init on this device'**
+  String get commonRejectNotPaired;
+
+  /// No description provided for @commonRejectUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This SDK doesn\'t support it'**
+  String get commonRejectUnsupported;
+
+  /// No description provided for @commonRejectNoHandler.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has nothing set up to handle it'**
+  String get commonRejectNoHandler;
+
+  /// No description provided for @commonRejectBodyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app no longer has this request\'s exact body: use Edit & resend'**
+  String get commonRejectBodyUnavailable;
+
+  /// No description provided for @commonRejectNoReason.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason given'**
+  String get commonRejectNoReason;
+
+  /// No description provided for @commonRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'refused: {reason}'**
+  String commonRefused(Object reason);
+
+  /// No description provided for @commonRefusedToastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app refused it'**
+  String get commonRefusedToastTitle;
+
+  /// No description provided for @commonSentNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, no answer from the app'**
+  String get commonSentNoAnswer;
+
+  /// No description provided for @commonOlderSdkNeverConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps on an older SDK never confirm'**
+  String get commonOlderSdkNeverConfirm;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Connected'**
+  String get historyTitle;
+
+  /// No description provided for @historyImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get historyImport;
+
+  /// No description provided for @historyClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get historyClearAll;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No history'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions of devices that disconnected or reloaded, and imported ones, appear here'**
+  String get historyEmptySubtitle;
+
+  /// No description provided for @historyEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String historyEventCount(int count);
+
+  /// No description provided for @historyStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get historyStatusDone;
+
+  /// No description provided for @historyNoStorageOps.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage operations'**
+  String get historyNoStorageOps;
+
+  /// No description provided for @historyRemoveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from History'**
+  String get historyRemoveSession;
+
+  /// No description provided for @historyOriginDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get historyOriginDisconnected;
+
+  /// No description provided for @historyOriginReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Before reload'**
+  String get historyOriginReload;
+
+  /// No description provided for @historyOriginImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get historyOriginImported;
+
+  /// No description provided for @historyExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the session'**
+  String get historyExportFailed;
+
+  /// No description provided for @historyImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t import {name}'**
+  String historyImportFailed(Object name);
+
+  /// No description provided for @historySessionImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Session imported'**
+  String get historySessionImported;
+
+  /// No description provided for @historySessionFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'DevConnect session'**
+  String get historySessionFileType;
+
+  /// No description provided for @historyTabLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get historyTabLogs;
+
+  /// No description provided for @commonNoAnswerOlderSdk.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer (older SDK?)'**
+  String get commonNoAnswerOlderSdk;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

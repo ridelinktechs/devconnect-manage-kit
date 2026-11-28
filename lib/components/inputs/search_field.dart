@@ -7,14 +7,14 @@ import '../../l10n/generated/app_localizations.dart';
 
 /// The search box of a page's toolbar; ⌘F focuses the page's first one.
 class SearchField extends StatefulWidget {
-  final String hintText;
+  final String? hintText;
   final ValueChanged<String> onChanged;
   final VoidCallback? onClear;
   final TextEditingController? controller;
 
   const SearchField({
     super.key,
-    this.hintText = 'Search...',
+    this.hintText,
     required this.onChanged,
     this.onClear,
     this.controller,
@@ -65,7 +65,7 @@ class _SearchFieldState extends State<SearchField> {
           color: isDark ? Colors.white : Colors.black87,
         ),
         decoration: InputDecoration(
-          hintText: widget.hintText,
+          hintText: widget.hintText ?? S.of(context).searchHint,
           hintStyle: TextStyle(
             fontSize: 13,
             color: ColorTokens.mutedText(context),

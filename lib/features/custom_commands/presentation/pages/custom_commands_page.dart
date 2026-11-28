@@ -492,7 +492,7 @@ class _RunTile extends StatelessWidget {
       ),
       CommandRunStatus.error => (
         Icon(LucideIcons.circleX, size: 14, color: ColorTokens.error),
-        run.refusal == null ? run.error : loc.commandsRefused(rejectionText(run.refusal)),
+        run.refusal == null ? run.error : loc.commandsRefused(rejectionText(loc, run.refusal)),
         ColorTokens.error,
       ),
       CommandRunStatus.noResponse => (
