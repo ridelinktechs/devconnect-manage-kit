@@ -147,6 +147,7 @@ class DevConnect {
         autoPerformance: autoPerformance,
         autoMemoryLeak: autoMemoryLeak,
         autoBenchmark: autoBenchmark,
+        autoError: autoError,
       );
       // Intercept ALL HTTP traffic globally
       if (autoInterceptHttp) {
@@ -192,6 +193,8 @@ class DevConnect {
     bool autoMemoryLeak = true,
     /// Auto-start app benchmark (default: true)
     bool autoBenchmark = true,
+    /// Report uncaught errors and the crashes the OS recorded (default: true)
+    bool autoError = true,
   }) {
     // Production kill-switch: no-op in release builds by default.
     if (!_shouldRun(enabled, allowInRelease)) {
@@ -205,6 +208,7 @@ class DevConnect {
       DevConnectClient.breakpointTimeoutMs = breakpointTimeoutMs;
       // The monitors and the client use the binding: init may come first in main.
       WidgetsFlutterBinding.ensureInitialized();
+      if (autoError) error_monitor.startErrorMonitor();
       final client = await DevConnectClient.init(
         host: host,
         port: port,

@@ -53,7 +53,8 @@ only when the desktop announces them.
   steps; a SharedPreferences edit keeps the key's type; a query for a
   database the app didn't register fails instead of running on another;
   uncaught async errors are reported when the app sets no handler of its
-  own.
+  own; `init` starts the error monitor too (`autoError`), so an app that
+  calls it itself gets the Errors tab and native crash reports.
 - **Docs**: every snippet compiles; `driftQueryExecutor` is deprecated (it
   was never a drift `QueryExecutor`; the README has a `QueryInterceptor`).
 
