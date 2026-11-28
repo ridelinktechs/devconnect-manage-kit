@@ -313,8 +313,8 @@ export async function _runDatabaseQuery(dc: DevConnect, database: string | undef
   const start = Date.now();
   const result: Record<string, any> = { database };
   try {
-    const query = dc._databases.get(database ?? '') ?? dc._databases.values().next().value;
-    if (!query) throw new Error('No database registered with DevConnect.registerDatabase');
+    const query = dc._databases.get(database ?? '');
+    if (!query) throw new Error(`No database named '${database ?? ''}' is registered with DevConnect.registerDatabase`);
     const limited = /^\s*(select|with)\b/i.test(sql)
       ? `SELECT * FROM (${sql.replace(/[\s;]+$/, '')}\n) LIMIT ${MAX_QUERY_ROWS + 1}`
       : sql;

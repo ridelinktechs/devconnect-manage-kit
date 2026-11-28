@@ -187,3 +187,13 @@ test('a desktop SELECT loads at most 1001 rows from the app\'s database; other s
 
   assert.equal((await run('SELECT * FROM missing')).error, 'syntax error');
 });
+
+test('a query for a database the app did not register fails instead of running on another', async () => {
+  const issued = [];
+  DevConnect.registerDatabase('app.db', (sql) => { issued.push(sql); return []; });
+  fromDesktop('server:database:query', { database: 'other.db', sql: 'DELETE FROM users' });
+  await sleep(0);
+  const result = socket.sent.findLast((m) => m.type === 'client:database:query_result').payload;
+  assert.equal(result.error, "No database named 'other.db' is registered with DevConnect.registerDatabase");
+  assert.deepEqual(issued, []);
+});

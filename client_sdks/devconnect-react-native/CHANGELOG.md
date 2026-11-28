@@ -31,7 +31,8 @@
   object or nothing; `console.log(error)` is no longer dropped; unhandled
   rejections are reported; release builds get no WebSocket or Apollo
   wrapper; password fields are masked in layout snapshots; encrypted
-  storage reads are masked; no BigInt or TextEncoder needed.
+  storage reads are masked; no BigInt or TextEncoder needed; a query for a
+  database the app didn't register fails instead of running on another.
 
 ## 1.1.0
 
