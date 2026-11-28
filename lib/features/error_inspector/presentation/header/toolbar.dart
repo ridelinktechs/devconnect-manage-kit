@@ -172,19 +172,22 @@ class Toolbar extends ConsumerWidget {
                 );
               }),
 
-              const Spacer(),
-
               // Search
-              SizedBox(
-                width: 220,
-                child: SearchField(
-                  hintText: S.of(context).searchErrors,
-                  controller: searchController,
-                  onClear: () {
-                    searchController.clear();
-                    ref.read(errorSearchProvider.notifier).set('');
-                  },
-                  onChanged: (v) => ref.read(errorSearchProvider.notifier).set(v),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 220),
+                    child: SearchField(
+                      hintText: S.of(context).searchErrors,
+                      controller: searchController,
+                      onClear: () {
+                        searchController.clear();
+                        ref.read(errorSearchProvider.notifier).set('');
+                      },
+                      onChanged: (v) => ref.read(errorSearchProvider.notifier).set(v),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),

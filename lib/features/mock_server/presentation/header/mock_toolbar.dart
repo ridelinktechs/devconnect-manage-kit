@@ -122,14 +122,16 @@ class MockToolbar extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Tooltip(
-                      message: full.isEmpty ? tip : '$full\n$tip',
-                      child: chip,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Tooltip(
+                        message: full.isEmpty ? tip : '$full\n$tip',
+                        child: chip,
+                      ),
                     ),
                   ),
                 ),

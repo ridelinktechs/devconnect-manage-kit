@@ -129,13 +129,17 @@ class EventRow extends StatelessWidget {
                   children: [
                     Icon(typeInfo.icon, size: 10, color: typeInfo.color),
                     const SizedBox(width: 3),
-                    Text(
-                      typeInfo.label,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: typeInfo.color,
-                        letterSpacing: 0.3,
+                    Flexible(
+                      child: Text(
+                        typeInfo.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: typeInfo.color,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ),
                   ],

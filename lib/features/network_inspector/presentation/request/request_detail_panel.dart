@@ -310,7 +310,9 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
               // Copy actions row
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     CopyActionChip(
                       icon: LucideIcons.link,
@@ -323,7 +325,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         _showCopied(S.of(context).urlCopied);
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.route,
                       label: S.of(context).copyPath,
@@ -339,7 +340,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         }
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.terminal,
                       label: S.of(context).copyCurl,
@@ -349,7 +349,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         _showCopied(S.of(context).curlCopied);
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.upload,
                       label: S.of(context).copyRequest,
@@ -365,7 +364,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         _showCopied(S.of(context).requestCopied);
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.download,
                       label: S.of(context).copyResponse,
