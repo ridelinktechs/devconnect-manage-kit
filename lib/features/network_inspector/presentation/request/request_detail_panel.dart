@@ -834,7 +834,16 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
       subject: subject,
       suffix: '_tab',
     );
-    await _captureAndSave(_screenshot(isDark, tabIndex: _tabController.index),
+    // Screenshots know 4 tabs; a Params tab shifts the rest and shoots the whole request.
+    final index = _tabController.index;
+    final tab = _tabController.length == 4
+        ? index
+        : index == 1
+            ? null
+            : index > 1
+                ? index - 1
+                : index;
+    await _captureAndSave(_screenshot(isDark, tabIndex: tab),
         fileName: fileName);
   }
 
