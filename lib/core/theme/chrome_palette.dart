@@ -92,6 +92,10 @@ class ChromePalette {
         LucideIcons.tablet,
         isDark ? const Color(0xFF3DDC84) : const Color(0xFF0F9D58),
       ),
+      'ios' => (
+        LucideIcons.apple,
+        isDark ? const Color(0xFFF05138) : const Color(0xFFC2410C),
+      ),
       _ => (LucideIcons.monitor, const Color(0xFF8B949E)),
     };
 

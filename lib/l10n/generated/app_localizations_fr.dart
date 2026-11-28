@@ -4151,4 +4151,26 @@ class SFr extends S {
   @override
   String get settingsPairingHint =>
       'Nécessaire uniquement pour les appareils physiques en Wi-Fi : passez-le comme pairingCode au démarrage du SDK. Les simulateurs, émulateurs et l\'USB n\'en ont pas besoin.';
+
+  @override
+  String get guideSdkIosSummary =>
+      'Ajoutez le package Swift et appelez DevConnect.start une fois au lancement : logs, plantages, performances, UserDefaults et l\'inspecteur de mise en page fonctionnent dès lors, et le trafic URLSession une fois enableNetworkCapture() appelé.';
+
+  @override
+  String get guideSdkIosSteps =>
+      'Dans Xcode, choisissez File › Add Package Dependencies… et saisissez l\'URL ci-dessous\nAjoutez la bibliothèque DevConnect à la cible de votre app\nAppelez DevConnect.start dans application(_:didFinishLaunchingWithOptions:), ou dans le init() de votre App avec SwiftUI\nAppelez DevConnect.enableNetworkCapture() pour capturer les requêtes URLSession\nLancez une version debug : dans le Simulateur, elle se connecte seule à ce Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      'start ne fait rien dans une version compilée sans DEBUG : les appels peuvent rester dans le code de release ; sur un iPhone en Wi‑Fi, passez aussi pairingCode (voir le guide iPhone).';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked =>
+      'Suit la branche main, sans vérification de version';
+
+  @override
+  String get quickStartPairing => 'Téléphone en Wi‑Fi : démarrez le SDK avec';
 }

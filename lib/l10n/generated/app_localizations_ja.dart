@@ -3941,4 +3941,25 @@ class SJa extends S {
   @override
   String get settingsPairingHint =>
       'Wi-Fi 接続の実機でのみ必要です。SDK の起動時に pairingCode として渡してください。シミュレーター、エミュレーター、USB 接続では不要です。';
+
+  @override
+  String get guideSdkIosSummary =>
+      'Swift パッケージを追加し、起動時に DevConnect.start を一度呼びます。以降、ログ、クラッシュ、パフォーマンス、UserDefaults、レイアウトインスペクターが動作し、enableNetworkCapture() を呼ぶと URLSession の通信も取得されます。';
+
+  @override
+  String get guideSdkIosSteps =>
+      'Xcode で File › Add Package Dependencies… を選び、下記の URL を入力\nDevConnect ライブラリをアプリのターゲットに追加\napplication(_:didFinishLaunchingWithOptions:) で、SwiftUI なら App の init() で DevConnect.start を呼ぶ\nURLSession のリクエストを取得するには DevConnect.enableNetworkCapture() を呼ぶ\nデバッグビルドを実行: シミュレーターではこの Mac に自動で接続';
+
+  @override
+  String get guideSdkIosTip =>
+      'DEBUG なしのビルドでは start は何もしないので、呼び出しはリリースコードに残したままで大丈夫です。Wi‑Fi 接続の iPhone では pairingCode も渡してください (iPhone のガイドを参照)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => 'main ブランチに追従 (リリース確認なし)';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi の実機では SDK にこれを渡す';
 }

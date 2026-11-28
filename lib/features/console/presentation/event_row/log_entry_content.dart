@@ -307,6 +307,7 @@ class _SourceLabel extends StatelessWidget {
             'react_native' => 'RN',
             'flutter' => 'Flutter',
             'android' => 'Android',
+            'ios' => 'iOS',
             _ => platform,
           }, style: base.copyWith(fontWeight: FontWeight.w800, color: brand)),
           if (source case final source?) ...[

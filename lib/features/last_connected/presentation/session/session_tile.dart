@@ -234,6 +234,8 @@ Color _platformColor(String platform) {
       return const Color(0xFF61DAFB);
     case 'android':
       return const Color(0xFF3DDC84);
+    case 'ios':
+      return const Color(0xFFF05138);
     default:
       return Colors.grey;
   }
@@ -248,6 +250,8 @@ String _platformLabel(String platform) {
       return 'RN';
     case 'android':
       return 'ANDROID';
+    case 'ios':
+      return 'iOS';
     default:
       return platform.toUpperCase();
   }

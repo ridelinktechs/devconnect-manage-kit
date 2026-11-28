@@ -131,6 +131,10 @@ class PlatformBadge extends StatelessWidget {
         color = const Color(0xFF3DDC84);
         label = 'Android';
         break;
+      case 'ios':
+        color = const Color(0xFFF05138);
+        label = 'iOS';
+        break;
       default:
         color = Colors.grey;
         label = platform;

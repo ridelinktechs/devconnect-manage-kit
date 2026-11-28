@@ -50,7 +50,12 @@ void main() {
     expect(find.textContaining('flutter pub deps'), findsNothing);
     expect(find.text('Update'), findsOneWidget);
     expect(find.text('npm i devconnect-manage-kit@1.0.10'), findsOneWidget);
-    expect(find.text('Install the latest version:'), findsNWidgets(3));
+    expect(find.text('Install the latest version:'), findsNWidgets(4));
+    expect(
+      find.text('Follows the main branch, no release check'),
+      findsOneWidget,
+      reason: 'iOS has no release to check against',
+    );
   });
 
   for (final (sdk, pill) in [

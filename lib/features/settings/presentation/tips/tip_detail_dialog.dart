@@ -3,9 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/providers/pairing_code_provider.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -18,7 +20,8 @@ const _ease = Cubic(0.2, 0.8, 0.2, 1);
 const _spring = Cubic(0.34, 1.45, 0.64, 1);
 
 /// Opens the detail modal on `guides[index]`; ← / → page through [guides].
-/// `{port}` and `{host}` in code snippets become [port] and [host].
+/// `{port}` and `{host}` in code snippets become [port] and [host],
+/// `{pairingCode}` the current pairing code.
 Future<void> showGuideDialog(
   BuildContext context, {
   required List<Guide> guides,
@@ -425,11 +428,19 @@ class _GuidePage extends StatelessWidget {
                   ],
                   for (final (name, code) in guide.code) ...[
                     const SizedBox(height: 12),
-                    CodeSnippet(
-                      label: name,
-                      code: code
-                          .replaceAll('{port}', '$port')
-                          .replaceAll('{host}', host),
+                    Consumer(
+                      builder: (context, ref, _) => CodeSnippet(
+                        label: name,
+                        code: code
+                            .replaceAll('{port}', '$port')
+                            .replaceAll('{host}', host)
+                            .replaceAll(
+                              '{pairingCode}',
+                              code.contains('{pairingCode}')
+                                  ? ref.watch(pairingCodeProvider)
+                                  : '',
+                            ),
+                      ),
                     ),
                   ],
                   if (tip != null) ...[

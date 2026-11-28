@@ -6920,6 +6920,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Only needed for physical devices over Wi-Fi: pass it as pairingCode when the SDK starts. Simulators, emulators and USB don\'t need it.'**
   String get settingsPairingHint;
+
+  /// No description provided for @guideSdkIosSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the Swift package and call DevConnect.start once at launch: logs, crashes, performance, UserDefaults and the layout inspector work from then on, and URLSession traffic once you call enableNetworkCapture().'**
+  String get guideSdkIosSummary;
+
+  /// No description provided for @guideSdkIosSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'In Xcode, choose File › Add Package Dependencies… and enter the URL below\nAdd the DevConnect library to your app target\nCall DevConnect.start in application(_:didFinishLaunchingWithOptions:), or in your App\'s init() with SwiftUI\nCall DevConnect.enableNetworkCapture() to capture URLSession requests\nRun a debug build: in the Simulator it connects to this Mac by itself'**
+  String get guideSdkIosSteps;
+
+  /// No description provided for @guideSdkIosTip.
+  ///
+  /// In en, this message translates to:
+  /// **'start does nothing in a build without DEBUG, so the calls can stay in release code; on an iPhone over Wi‑Fi, also pass pairingCode (see the iPhone guide).'**
+  String get guideSdkIosTip;
+
+  /// No description provided for @sdkTipsIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS'**
+  String get sdkTipsIos;
+
+  /// No description provided for @sdkTipsUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the main branch, no release check'**
+  String get sdkTipsUntracked;
+
+  /// No description provided for @quickStartPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone on Wi‑Fi: start the SDK with'**
+  String get quickStartPairing;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

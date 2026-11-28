@@ -438,8 +438,9 @@ void main() {
               'React Native · App.tsx',
               'Flutter · main.dart',
               'Android · Application.kt',
+              'iOS · AppDelegate.swift',
             ]);
-            final [rn, flutter, android] = [
+            final [rn, flutter, android, _] = [
               for (final c in controls.code) c.$2,
             ];
             expect(rn, contains('connectReduxStore(store)'));

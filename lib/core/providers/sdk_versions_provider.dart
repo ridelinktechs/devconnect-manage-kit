@@ -8,7 +8,8 @@ import 'package:http/http.dart' as http;
 enum SdkPlatform {
   flutter('flutter'),
   reactNative('react_native'),
-  android('android');
+  android('android'),
+  ios('ios');
 
   /// `deviceInfo.platform` value the SDK sends in `client:handshake`.
   final String handshakeId;
@@ -49,12 +50,14 @@ class SdkLatestVersions {
         SdkPlatform.flutter => flutter,
         SdkPlatform.reactNative => reactNative,
         SdkPlatform.android => android,
+        SdkPlatform.ios => null,
       };
 
   String? errorFor(SdkPlatform p) => switch (p) {
         SdkPlatform.flutter => flutterError,
         SdkPlatform.reactNative => reactNativeError,
         SdkPlatform.android => androidError,
+        SdkPlatform.ios => null,
       };
 
   /// Per-platform fetch state — used by the UI to decide between the
@@ -65,14 +68,17 @@ class SdkLatestVersions {
   /// - [SdkVersionFetch.error] when the latest fetch failed
   /// - [SdkVersionFetch.loading] when we haven't heard back yet (first
   ///   fetch, or right after a manual retry)
+  /// - [SdkVersionFetch.untracked] for iOS: SwiftPM follows the repo's
+  ///   main branch, so there is no release to compare against
   SdkVersionFetch fetchStateFor(SdkPlatform p) {
+    if (p == SdkPlatform.ios) return SdkVersionFetch.untracked;
     if (latestFor(p) != null) return SdkVersionFetch.loaded;
     if (errorFor(p) != null) return SdkVersionFetch.error;
     return SdkVersionFetch.loading;
   }
 }
 
-enum SdkVersionFetch { loading, loaded, error }
+enum SdkVersionFetch { loading, loaded, error, untracked }
 
 final sdkLatestVersionsProvider =
     NotifierProvider<SdkVersionsNotifier, SdkLatestVersions>(

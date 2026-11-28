@@ -4101,4 +4101,25 @@ class SEn extends S {
   @override
   String get settingsPairingHint =>
       'Only needed for physical devices over Wi-Fi: pass it as pairingCode when the SDK starts. Simulators, emulators and USB don\'t need it.';
+
+  @override
+  String get guideSdkIosSummary =>
+      'Add the Swift package and call DevConnect.start once at launch: logs, crashes, performance, UserDefaults and the layout inspector work from then on, and URLSession traffic once you call enableNetworkCapture().';
+
+  @override
+  String get guideSdkIosSteps =>
+      'In Xcode, choose File › Add Package Dependencies… and enter the URL below\nAdd the DevConnect library to your app target\nCall DevConnect.start in application(_:didFinishLaunchingWithOptions:), or in your App\'s init() with SwiftUI\nCall DevConnect.enableNetworkCapture() to capture URLSession requests\nRun a debug build: in the Simulator it connects to this Mac by itself';
+
+  @override
+  String get guideSdkIosTip =>
+      'start does nothing in a build without DEBUG, so the calls can stay in release code; on an iPhone over Wi‑Fi, also pass pairingCode (see the iPhone guide).';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => 'Follows the main branch, no release check';
+
+  @override
+  String get quickStartPairing => 'Phone on Wi‑Fi: start the SDK with';
 }

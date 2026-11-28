@@ -3900,6 +3900,27 @@ class SZh extends S {
   @override
   String get settingsPairingHint =>
       '仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。';
+
+  @override
+  String get guideSdkIosSummary =>
+      '添加 Swift 包并在启动时调用一次 DevConnect.start：此后日志、崩溃、性能、UserDefaults 和布局检查器即可使用，调用 enableNetworkCapture() 后还会捕获 URLSession 流量。';
+
+  @override
+  String get guideSdkIosSteps =>
+      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      '在没有 DEBUG 的构建中 start 不会做任何事，所以这些调用可以留在发布代码里；通过 Wi‑Fi 连接的 iPhone 还要传入 pairingCode(见 iPhone 指南)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => '跟随 main 分支，不检查发布版本';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -7798,6 +7819,27 @@ class SZhCn extends SZh {
   @override
   String get settingsPairingHint =>
       '仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。';
+
+  @override
+  String get guideSdkIosSummary =>
+      '添加 Swift 包并在启动时调用一次 DevConnect.start：此后日志、崩溃、性能、UserDefaults 和布局检查器即可使用，调用 enableNetworkCapture() 后还会捕获 URLSession 流量。';
+
+  @override
+  String get guideSdkIosSteps =>
+      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      '在没有 DEBUG 的构建中 start 不会做任何事，所以这些调用可以留在发布代码里；通过 Wi‑Fi 连接的 iPhone 还要传入 pairingCode(见 iPhone 指南)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => '跟随 main 分支，不检查发布版本';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -11703,4 +11745,25 @@ class SZhTw extends SZh {
   @override
   String get settingsPairingHint =>
       '僅透過 Wi-Fi 連線的實體裝置需要：啟動 SDK 時將其作為 pairingCode 傳入。模擬器與 USB 連線不需要。';
+
+  @override
+  String get guideSdkIosSummary =>
+      '加入 Swift 套件並在啟動時呼叫一次 DevConnect.start：之後日誌、當機、效能、UserDefaults 與版面檢查器即可使用，呼叫 enableNetworkCapture() 後還會擷取 URLSession 流量。';
+
+  @override
+  String get guideSdkIosSteps =>
+      '在 Xcode 中選擇 File › Add Package Dependencies…，輸入下方的 URL\n把 DevConnect 程式庫加入應用程式的 target\n在 application(_:didFinishLaunchingWithOptions:) 中呼叫 DevConnect.start，SwiftUI 則在 App 的 init() 中呼叫\n呼叫 DevConnect.enableNetworkCapture() 以擷取 URLSession 請求\n執行除錯版本：在模擬器中會自動連線到這台 Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      '在沒有 DEBUG 的建置中 start 不會做任何事，所以這些呼叫可以留在發布程式碼裡；透過 Wi‑Fi 連線的 iPhone 還要傳入 pairingCode(見 iPhone 指南)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => '跟隨 main 分支，不檢查發布版本';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi 實體裝置啟動 SDK 時傳入';
 }
