@@ -104,14 +104,19 @@ class _Changes extends StateChangesNotifier {
 
 /// Roboto from the Flutter SDK under the families the theme asks for, so
 /// text is as wide as in the app rather than one em per glyph.
+final _fonts =
+    '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+
 Future<void> _loadRealFonts() async {
-  final dir = '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  final dir = _fonts;
   for (final family in ['Inter_regular', 'JetBrainsMono_regular']) {
     final loader = FontLoader(family);
     for (final file in ['Roboto-Regular.ttf', 'Roboto-Bold.ttf']) {
       final font = File('$dir/$file');
       if (font.existsSync()) {
-        loader.addFont(Future.value(ByteData.sublistView(font.readAsBytesSync())));
+        loader.addFont(
+          Future.value(ByteData.sublistView(font.readAsBytesSync())),
+        );
       }
     }
     await loader.load();
@@ -123,77 +128,80 @@ void main() {
 
   // The longest translations, at the smallest window the app allows.
   for (final locale in const [Locale('fr'), Locale('vi')]) {
-    testWidgets('every page fits a 900 × 600 window in ${locale.languageCode}', (
-      tester,
-    ) async {
-      // Desktop density: no 48 px touch targets around icon buttons.
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      tester.view.physicalSize = const Size(900, 600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final server = _Server();
-      appRouter.go('/all');
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            wsServerProvider.overrideWithValue(server),
-            localeProvider.overrideWith(() => _Locale(locale)),
-            consoleEntriesProvider.overrideWith(_Logs.new),
-            networkEntriesProvider.overrideWith(_Requests.new),
-            errorEntriesProvider.overrideWith(_Errors.new),
-            stateChangesProvider.overrideWith(_Changes.new),
-          ],
-          child: const DevConnectApp(),
-        ),
-      );
-      server.connect(
-        const DeviceInfo(
-          deviceId: 'dev',
-          deviceName: 'Pixel 8 Pro',
-          platform: 'react_native',
-          osVersion: 'Android 15',
-          appName: 'Shop',
-          appVersion: '2.4.1',
-        ),
-      );
-      await tester.pump();
-
-      final overflows = <String>[];
-      final previous = FlutterError.onError;
-      String page = '';
-      FlutterError.onError = (details) {
-        final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch('$details');
-        overflows.add(
-          '$page: ${details.exceptionAsString().split('\n').first} '
-          '(${where?[0]})',
+    testWidgets(
+      'every page fits a 900 × 600 window in ${locale.languageCode}',
+      // With the one-em test font every label is far wider than in the app.
+      skip: !File('$_fonts/Roboto-Regular.ttf').existsSync(),
+      (tester) async {
+        // Desktop density: no 48 px touch targets around icon buttons.
+        debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        tester.view.physicalSize = const Size(900, 600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final server = _Server();
+        appRouter.go('/all');
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              wsServerProvider.overrideWithValue(server),
+              localeProvider.overrideWith(() => _Locale(locale)),
+              consoleEntriesProvider.overrideWith(_Logs.new),
+              networkEntriesProvider.overrideWith(_Requests.new),
+              errorEntriesProvider.overrideWith(_Errors.new),
+              stateChangesProvider.overrideWith(_Changes.new),
+            ],
+            child: const DevConnectApp(),
+          ),
         );
-      };
-      addTearDown(() => FlutterError.onError = previous);
+        server.connect(
+          const DeviceInfo(
+            deviceId: 'dev',
+            deviceName: 'Pixel 8 Pro',
+            platform: 'react_native',
+            osVersion: 'Android 15',
+            appName: 'Shop',
+            appVersion: '2.4.1',
+          ),
+        );
+        await tester.pump();
 
-      for (final item in sidebarItems) {
-        page = item.routePath;
-        appRouter.go(page);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-      }
-      // Detail panels open beside the list: the narrowest layouts.
-      for (final (route, row) in [
-        ('/network', 'checkout'),
-        ('/console', 'Checkout failed'),
-        ('/errors', 'TypeError'),
-      ]) {
-        page = '$route detail';
-        appRouter.go(route);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.textContaining(row).first);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-      }
-      FlutterError.onError = previous;
-      debugDefaultTargetPlatformOverride = null;
-      expect(overflows, isEmpty);
-    });
+        final overflows = <String>[];
+        final previous = FlutterError.onError;
+        String page = '';
+        FlutterError.onError = (details) {
+          final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch('$details');
+          overflows.add(
+            '$page: ${details.exceptionAsString().split('\n').first} '
+            '(${where?[0]})',
+          );
+        };
+        addTearDown(() => FlutterError.onError = previous);
+
+        for (final item in sidebarItems) {
+          page = item.routePath;
+          appRouter.go(page);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        // Detail panels open beside the list: the narrowest layouts.
+        for (final (route, row) in [
+          ('/network', 'checkout'),
+          ('/console', 'Checkout failed'),
+          ('/errors', 'TypeError'),
+        ]) {
+          page = '$route detail';
+          appRouter.go(route);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.tap(find.textContaining(row).first);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        FlutterError.onError = previous;
+        debugDefaultTargetPlatformOverride = null;
+        expect(overflows, isEmpty);
+      },
+    );
   }
 }
