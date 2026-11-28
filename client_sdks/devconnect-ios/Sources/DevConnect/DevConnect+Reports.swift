@@ -177,13 +177,17 @@ extension DevConnect {
     /// (`secure_storage`, `keychain`, `encrypted_storage`) values are sent as `***`.
     public static func reportStorageOperation(storageType: String, key: String, value: Any? = nil, operation: String) {
         var payload: [String: Any] = ["storageType": storageType, "key": key, "operation": operation]
-        let base = storageType.split(separator: ":").first.map { $0.lowercased() } ?? ""
-        if secureStorageTypes.contains(base) {
+        if isSecureStorage(storageType) {
             if value != nil || operation == "read" || operation == "write" { payload["value"] = "***" }
         } else if let value {
             payload["value"] = value
         }
         Core.shared?.send("client:storage:operation", payload)
+    }
+
+    /// A Keychain-like store (any `:<store>` suffix): its values are only ever sent as `***`.
+    static func isSecureStorage(_ storageType: String) -> Bool {
+        secureStorageTypes.contains(storageType.split(separator: ":").first.map { $0.lowercased() } ?? "")
     }
 
     private static let secureStorageTypes: Set<String> = [

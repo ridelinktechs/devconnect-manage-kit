@@ -183,6 +183,23 @@ final class EndToEndTests: XCTestCase {
         })
     }
 
+    func testRegisteredSecureStoresAreListedMasked() throws {
+        let desktop = try FakeDesktop(pairingCode: "K7QM-2PXA")
+        DevConnect.start(appName: "E2E", host: "127.0.0.1", port: desktop.port, enabled: true, options: quiet)
+        DevConnect.registerStorage("keychain:vault", adapter: MemoryStore(values: ["pin": "1234"]))
+        DevConnect.registerStorage("cache", adapter: MemoryStore(values: ["theme": "dark"]))
+        waitFor(desktop, type("client:custom:commands"))
+        desktop.send(["id": "k1", "type": "server:storage:request_all", "correlationId": "k1", "payload": [:]])
+        let vault = waitFor(desktop, type("client:storage:all_data") { payload, id in
+            id == "k1" && payload["storageType"] as? String == "keychain:vault"
+        })
+        XCTAssertEqual((vault["payload"] as? [String: Any])?["entries"] as? [String: String], ["pin": "***"])
+        let cache = waitFor(desktop, type("client:storage:all_data") { payload, id in
+            id == "k1" && payload["storageType"] as? String == "cache"
+        })
+        XCTAssertEqual((cache["payload"] as? [String: Any])?["entries"] as? [String: String], ["theme": "dark"])
+    }
+
     private func fetch(_ request: URLRequest) throws -> (status: Int, body: String) {
         let done = expectation(description: "response")
         var result: (Int, String) = (0, "")
@@ -193,4 +210,18 @@ final class EndToEndTests: XCTestCase {
         wait(for: [done], timeout: 5)
         return result
     }
+}
+
+/// A key-value store kept in memory.
+private final class MemoryStore: StorageAdapter {
+    private var values: [String: Any]
+
+    init(values: [String: Any]) {
+        self.values = values
+    }
+
+    func all() throws -> [String: Any] { values }
+    func set(_ key: String, value: Any?) throws { values[key] = value }
+    func remove(_ key: String) throws { values[key] = nil }
+    func clear() throws { values = [:] }
 }

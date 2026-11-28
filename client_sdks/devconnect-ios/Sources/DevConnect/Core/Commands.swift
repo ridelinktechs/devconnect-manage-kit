@@ -115,7 +115,8 @@ extension Core {
                 case "server:storage:clear": try adapter.clear()
                 default: break
                 }
-                result["entries"] = jsonValue(try adapter.all())
+                let entries = try adapter.all()
+                result["entries"] = DevConnect.isSecureStorage(name) ? entries.mapValues { _ in "***" } : jsonValue(entries)
             } catch {
                 failure = "\(error)"
                 result["entries"] = [String: Any]()
