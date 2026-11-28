@@ -2,8 +2,9 @@ import Foundation
 
 /// Captures URLSession traffic: reports each request (§6), answers it from a
 /// mock rule, applies the desktop's throttling and breakpoints (§9), and
-/// forwards the rest through [NetworkCapture.forwarder]. Upload tasks are left
-/// alone (their body isn't in the request a protocol sees).
+/// forwards the rest through [NetworkCapture.forwarder(for:)]. Upload tasks are
+/// left alone (their body isn't in the request a protocol sees). [NetworkCapture]
+/// subclasses it at runtime, one class per configuration it installs into.
 final class CaptureProtocol: URLProtocol {
     static let handledKey = "com.devconnect.handled"
     static let replayOfKey = "com.devconnect.replayOf"
@@ -114,7 +115,7 @@ final class CaptureProtocol: URLProtocol {
     private func forward() {
         guard !stopped else { return }
         holdResponse = core?.sessionTrusted == true && Breakpoints.shared.rule(method: method, url: url, stage: .response) != nil
-        forwardTask = NetworkCapture.forwarder.start(outgoing, for: self)
+        forwardTask = NetworkCapture.forwarder(for: self).start(outgoing, for: self)
     }
 
     private func answer(with rule: MockRule) {

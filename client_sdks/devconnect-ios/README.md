@@ -154,15 +154,18 @@ From the desktop you can also:
   URL, headers, body or status, continue or abort. A request not resumed
   within `breakpointTimeoutMs` goes on unmodified.
 
-Captured requests are sent by DevConnect's own session (default
-configuration), so a custom cookie store, cache or proxy set on your
-configuration isn't used for them; authentication challenges (certificate
-pinning, client certificates, credentials) are still answered by your
-session's delegate. Not captured: upload tasks
-(`uploadTask`, `upload(for:from:)`), background sessions, and
-WebSocket/stream tasks. Captured requests share one connection pool, so a
-pinning delegate only sees challenges for new connections — leave a
-session out of capture to test pinning itself.
+Captured requests go out through a session DevConnect makes from a copy of
+your session's configuration, without the capture: your cookie store, cache,
+credential storage, proxy and other settings apply as they would without
+DevConnect, and authentication challenges (certificate pinning, client
+certificates, credentials) are still answered by your session's delegate.
+Each configuration gets its own connections, so a certificate one session's
+delegate accepts isn't trusted for another. Sessions made from one
+configuration object, or from a copy of it (like `session.configuration`),
+share its forwarding session — call `installNetworkCapture(in:)` on a copy
+you change to give it its own. A forwarding session lasts as long as the
+app. Not captured: upload tasks (`uploadTask`, `upload(for:from:)`),
+background sessions, and WebSocket/stream tasks.
 
 ## Errors and crashes
 

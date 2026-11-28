@@ -1,7 +1,7 @@
 import Foundation
 
 /// Installs [CaptureProtocol] and holds what the desktop set for the app's
-/// traffic (throttling); also owns the session captured requests really go out on.
+/// traffic (throttling); also owns the sessions captured requests really go out on.
 enum NetworkCapture {
     /// Every capture callback runs here, one at a time.
     static let queue = DispatchQueue(label: "com.devconnect.network")
@@ -10,6 +10,8 @@ enum NetworkCapture {
     private static var _latencyMs = 0
     private static var _offline = false
     private static var installed = false
+    /// The forwarder of each capture class [install] made, by class.
+    private static var forwarders: [ObjectIdentifier: Forwarder] = [:]
 
     /// `server:network:throttle`: added latency and a simulated offline state.
     static var conditions: (latencyMs: Int, offline: Bool) {
@@ -29,17 +31,46 @@ enum NetworkCapture {
         swizzle(#selector(getter: URLSessionConfiguration.ephemeral), with: #selector(URLSessionConfiguration.dc_ephemeral))
     }
 
-    /// Puts [CaptureProtocol] first in [configuration], once.
+    /// Puts a [CaptureProtocol] subclass of [configuration]'s own first in it,
+    /// once: the class takes its requests to a forwarder made from [configuration].
     static func install(in configuration: URLSessionConfiguration) {
-        let others = (configuration.protocolClasses ?? []).filter { $0 != CaptureProtocol.self }
-        configuration.protocolClasses = [CaptureProtocol.self] + others
+        lock.lock()
+        defer { lock.unlock() }
+        let classes = configuration.protocolClasses ?? []
+        let own: AnyClass? = classes.first { forwarders[ObjectIdentifier($0)]?.configuration === configuration }
+        configuration.protocolClasses = [own ?? captureClass(for: configuration)] + classes.filter { !($0 is CaptureProtocol.Type) }
     }
 
     /// A configuration DevConnect's own traffic uses: never captured.
     static func internalConfiguration() -> URLSessionConfiguration {
-        let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = configuration.protocolClasses?.filter { $0 != CaptureProtocol.self }
+        lock.lock()
+        let swapped = installed
+        lock.unlock()
+        let configuration = swapped ? URLSessionConfiguration.dc_ephemeral() : URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = configuration.protocolClasses?.filter { !($0 is CaptureProtocol.Type) }
         return configuration
+    }
+
+    /// Where [owner]'s request goes out: the forwarder of the configuration its
+    /// class was made for, else (caught through `registerClass`) one like
+    /// `URLSession.shared`. `object_getClass`: optimized builds fold `type(of:)`.
+    static func forwarder(for owner: CaptureProtocol) -> Forwarder {
+        lock.lock()
+        let forwarder = object_getClass(owner).flatMap { forwarders[ObjectIdentifier($0)] }
+        lock.unlock()
+        return forwarder ?? shared
+    }
+
+    private static let shared = Forwarder(URLSession.shared.configuration)
+
+    /// A new [CaptureProtocol] subclass whose requests go out like [configuration]'s; call holding [lock].
+    private static func captureClass(for configuration: URLSessionConfiguration) -> AnyClass {
+        guard let capture = objc_allocateClassPair(CaptureProtocol.self, "DevConnectCapture\(forwarders.count + 1)", 0) else {
+            return CaptureProtocol.self
+        }
+        objc_registerClassPair(capture)
+        forwarders[ObjectIdentifier(capture)] = Forwarder(configuration)
+        return capture
     }
 
     private static func swizzle(_ original: Selector, with replacement: Selector) {
@@ -48,15 +79,23 @@ enum NetworkCapture {
         method_exchangeImplementations(a, b)
     }
 
-    /// Where captured requests really go out (without [CaptureProtocol]).
-    static let forwarder = Forwarder()
-
+    /// Where the requests one configuration's capture class took really go out.
     final class Forwarder: NSObject, URLSessionDataDelegate {
+        let configuration: URLSessionConfiguration
         private var exchanges: [Int: CaptureProtocol] = [:]
 
-        private(set) lazy var session: URLSession = {
-            let configuration = URLSessionConfiguration.default
-            configuration.protocolClasses = configuration.protocolClasses?.filter { $0 != CaptureProtocol.self }
+        /// Sends like a session made from [configuration]: its cookie storage, cache,
+        /// credentials and settings, with connections of its own. Copied at the first
+        /// request, so what the app set after `install` counts, without capture and
+        /// without the extra headers the captured request already carries.
+        init(_ configuration: URLSessionConfiguration) {
+            self.configuration = configuration
+        }
+
+        private lazy var session: URLSession = {
+            let configuration = self.configuration.copy() as! URLSessionConfiguration
+            configuration.protocolClasses = configuration.protocolClasses?.filter { !($0 is CaptureProtocol.Type) }
+            configuration.httpAdditionalHeaders = nil
             let operations = OperationQueue()
             operations.underlyingQueue = NetworkCapture.queue
             operations.maxConcurrentOperationCount = 1

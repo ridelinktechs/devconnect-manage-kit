@@ -66,10 +66,10 @@ final class EndToEndTests: XCTestCase {
         // A mocked request never reaches the network.
         DevConnect.enableNetworkCapture()
         for configuration in [URLSessionConfiguration.default, .ephemeral] {
-            XCTAssertTrue(configuration.protocolClasses?.first == CaptureProtocol.self)
-            XCTAssertEqual(configuration.protocolClasses?.filter { $0 == CaptureProtocol.self }.count, 1)
+            XCTAssertTrue(configuration.protocolClasses?.first is CaptureProtocol.Type)
+            XCTAssertEqual(configuration.protocolClasses?.filter { $0 is CaptureProtocol.Type }.count, 1)
         }
-        XCTAssertFalse(NetworkCapture.internalConfiguration().protocolClasses?.contains { $0 == CaptureProtocol.self } ?? false)
+        XCTAssertFalse(NetworkCapture.internalConfiguration().protocolClasses?.contains { $0 is CaptureProtocol.Type } ?? false)
         desktop.send(["id": "c3", "type": "server:mock_rules_update", "correlationId": "c3", "payload": ["rules": [[
             "id": "m1", "enabled": true, "match": ["method": "GET", "url": "devconnect\\.invalid/users/\\d+"],
             "response": ["status": 201, "body": "{\"mocked\":true}"],
@@ -207,15 +207,69 @@ final class EndToEndTests: XCTestCase {
         XCTAssertEqual((cache["payload"] as? [String: Any])?["entries"] as? [String: String], ["theme": "dark"])
     }
 
-    private func fetch(_ request: URLRequest) throws -> (status: Int, body: String) {
+    func testACapturedEphemeralSessionKeepsItsCookies() throws {
+        let desktop = try FakeDesktop(pairingCode: "K7QM-2PXA")
+        let echo = try EchoServer()
+        DevConnect.start(appName: "E2E", host: "127.0.0.1", port: desktop.port, enabled: true, options: quiet)
+        DevConnect.enableNetworkCapture()
+        let origin = "http://127.0.0.1:\(echo.port)"
+        let name = "dc\(UUID().uuidString.prefix(8))"
+        let shared = HTTPCookieStorage.shared
+        defer { shared.cookies?.filter { $0.name == name }.forEach(shared.deleteCookie) }
+        let ephemeral = URLSession(configuration: .ephemeral)
+        defer { ephemeral.invalidateAndCancel() }
+
+        XCTAssertEqual(try fetch(URLRequest(url: URL(string: "\(origin)/set-cookie/\(name)=1")!), on: ephemeral).status, 200)
+        waitFor(desktop, type("client:network:request_complete") { payload, _ in
+            (payload["url"] as? String)?.hasSuffix("/set-cookie/\(name)=1") == true
+        })
+        XCTAssertEqual(ephemeral.configuration.httpCookieStorage?.cookies?.map(\.name), [name])
+        XCTAssertFalse(shared.cookies?.contains { $0.name == name } ?? false)
+        let again = try fetch(URLRequest(url: URL(string: "\(origin)/echo")!), on: ephemeral)
+        XCTAssertEqual(decodeJSON(again.body)?["cookie"] as? String, "\(name)=1")
+        let plain = try fetch(URLRequest(url: URL(string: "\(origin)/echo")!))
+        XCTAssertFalse((decodeJSON(plain.body)?["cookie"] as? String ?? "").contains(name), "URLSession.shared sent it")
+    }
+
+    func testATrustOneSessionGrantsStaysInThatSession() throws {
+        guard #available(macOS 15, iOS 18, *) else { throw XCTSkip("in-memory PKCS#12 import needs macOS 15 / iOS 18") }
+        let desktop = try FakeDesktop(pairingCode: "K7QM-2PXA")
+        let server = try EchoServer(identity: selfSignedIdentity())
+        DevConnect.start(appName: "E2E", host: "127.0.0.1", port: desktop.port, enabled: true, options: quiet)
+        DevConnect.enableNetworkCapture()
+        let request = URLRequest(url: URL(string: "https://127.0.0.1:\(server.port)/echo")!)
+        let trusting = URLSession(configuration: .default, delegate: TrustEverything(), delegateQueue: nil)
+        let plain = URLSession(configuration: .default)
+        defer { [trusting, plain].forEach { $0.invalidateAndCancel() } }
+
+        XCTAssertEqual(try fetch(request, on: trusting).status, 200)
+        waitFor(desktop, type("client:network:request_complete") { payload, _ in
+            payload["url"] as? String == request.url?.absoluteString && payload["statusCode"] as? Int == 200
+        })
+        XCTAssertEqual(try fetch(request, on: plain).error?.code, .serverCertificateUntrusted)
+        XCTAssertEqual(try fetch(request).error?.code, .serverCertificateUntrusted)
+    }
+
+    private func fetch(_ request: URLRequest, on session: URLSession = .shared) throws
+        -> (status: Int, body: String, error: URLError?) {
         let done = expectation(description: "response")
-        var result: (Int, String) = (0, "")
-        URLSession.shared.dataTask(with: request) { data, response, _ in
-            result = ((response as? HTTPURLResponse)?.statusCode ?? 0, String(decoding: data ?? Data(), as: UTF8.self))
+        var result: (Int, String, URLError?) = (0, "", nil)
+        session.dataTask(with: request) { data, response, error in
+            result = ((response as? HTTPURLResponse)?.statusCode ?? 0, String(decoding: data ?? Data(), as: UTF8.self),
+                      error as? URLError)
             done.fulfill()
         }.resume()
         wait(for: [done], timeout: 5)
         return result
+    }
+}
+
+/// Accepts any server certificate, as an app talking to a self-signed dev server does.
+private final class TrustEverything: NSObject, URLSessionDelegate {
+    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        guard let trust = challenge.protectionSpace.serverTrust else { return completionHandler(.performDefaultHandling, nil) }
+        completionHandler(.useCredential, URLCredential(trust: trust))
     }
 }
 
