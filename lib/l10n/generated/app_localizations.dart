@@ -6264,8 +6264,8 @@ abstract class S {
   /// No description provided for @shellUnpairedBanner.
   ///
   /// In en, this message translates to:
-  /// **'Connected over Wi-Fi without pairing: commands are disabled and credentials are masked. Add pairingCode: \'{code}\' to DevConnect.init.'**
-  String shellUnpairedBanner(String code);
+  /// **'Connected over Wi-Fi without pairing: commands are disabled and credentials are masked. Add pairingCode: \'{code}\' to {call}.'**
+  String shellUnpairedBanner(String code, String call);
 
   /// No description provided for @shellCopyCode.
   ///

@@ -1026,7 +1026,7 @@
   "shellTabDisabledHint": "Bật tab này trong Cài đặt > Hiển thị tab",
   "shellDeviceRefusedCommand": "{device} đã từ chối {command}",
   "shellDeviceRefusedGeneric": "{device} đã từ chối một lệnh",
-  "shellUnpairedBanner": "Kết nối qua Wi-Fi mà chưa ghép đôi: lệnh bị tắt và thông tin xác thực bị che. Thêm pairingCode: '{code}' vào DevConnect.init.",
+  "shellUnpairedBanner": "Kết nối qua Wi-Fi mà chưa ghép đôi: lệnh bị tắt và thông tin xác thực bị che. Thêm pairingCode: '{code}' vào {call}.",
   "shellCopyCode": "Sao chép mã",
   "shellPairingCodeCopied": "Đã sao chép mã ghép đôi",
   "commonDismiss": "Đóng",

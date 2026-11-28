@@ -3730,8 +3730,8 @@ class SFr extends S {
   }
 
   @override
-  String shellUnpairedBanner(String code) {
-    return 'Connecté en Wi-Fi sans appairage : les commandes sont désactivées et les identifiants sont masqués. Ajoutez pairingCode: \'$code\' à DevConnect.init.';
+  String shellUnpairedBanner(String code, String call) {
+    return 'Connecté en Wi-Fi sans appairage : les commandes sont désactivées et les identifiants sont masqués. Ajoutez pairingCode: \'$code\' à $call.';
   }
 
   @override

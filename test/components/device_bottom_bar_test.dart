@@ -44,10 +44,21 @@ void main() {
       appVersion: '1.0.0',
       trust: 'none',
     );
+    const iphone = DeviceInfo(
+      deviceId: 'iphone',
+      deviceName: 'iPhone 17',
+      platform: 'ios',
+      osVersion: 'iOS 27.2',
+      appName: 'Demo',
+      appVersion: '1.0.0',
+      trust: 'none',
+    );
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          connectedDevicesProvider.overrideWith(() => _Devices([sim, phone])),
+          connectedDevicesProvider.overrideWith(
+            () => _Devices([sim, phone, iphone]),
+          ),
         ],
         child: const MaterialApp(
           localizationsDelegates: S.localizationsDelegates,
@@ -67,7 +78,7 @@ void main() {
     expect(find.text('Flutter · iPhone 16 Pro · iOS 18.2'), findsOneWidget);
     expect(find.text('React Native · Pixel 9 · Android 16'), findsOneWidget);
     expect(find.text('Local'), findsOneWidget);
-    expect(find.text('Not paired'), findsOneWidget);
+    expect(find.text('Not paired'), findsNWidgets(2));
     expect(find.textContaining('without pairing'), findsNothing);
 
     for (var i = 0; i < 2; i++) {
@@ -84,5 +95,12 @@ void main() {
     await tester.tap(find.byTooltip('Dismiss'));
     await tester.pump();
     expect(find.textContaining('without pairing'), findsNothing);
+
+    c.read(selectedDeviceProvider.notifier).select('iphone');
+    await tester.pump();
+    expect(
+      find.textContaining("Add pairingCode: '$code' to DevConnect.start"),
+      findsOneWidget,
+    );
   });
 }

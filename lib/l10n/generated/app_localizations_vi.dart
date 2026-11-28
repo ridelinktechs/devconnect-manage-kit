@@ -3600,8 +3600,8 @@ class SVi extends S {
   }
 
   @override
-  String shellUnpairedBanner(String code) {
-    return 'Kết nối qua Wi-Fi mà chưa ghép đôi: lệnh bị tắt và thông tin xác thực bị che. Thêm pairingCode: \'$code\' vào DevConnect.init.';
+  String shellUnpairedBanner(String code, String call) {
+    return 'Kết nối qua Wi-Fi mà chưa ghép đôi: lệnh bị tắt và thông tin xác thực bị che. Thêm pairingCode: \'$code\' vào $call.';
   }
 
   @override

@@ -1026,7 +1026,7 @@
   "shellTabDisabledHint": "設定 > タブの表示 でこのタブを有効にできます",
   "shellDeviceRefusedCommand": "{device} が {command} を拒否しました",
   "shellDeviceRefusedGeneric": "{device} がコマンドを拒否しました",
-  "shellUnpairedBanner": "ペアリングなしで Wi-Fi 接続されています。コマンドは無効で、認証情報はマスクされます。DevConnect.init に pairingCode: '{code}' を追加してください。",
+  "shellUnpairedBanner": "ペアリングなしで Wi-Fi 接続されています。コマンドは無効で、認証情報はマスクされます。{call} に pairingCode: '{code}' を追加してください。",
   "shellCopyCode": "コードをコピー",
   "shellPairingCodeCopied": "ペアリングコードをコピーしました",
   "commonDismiss": "閉じる",

@@ -1026,7 +1026,7 @@
   "shellTabDisabledHint": "请在 设置 > 标签页可见性 中启用此标签页",
   "shellDeviceRefusedCommand": "{device} 拒绝了 {command}",
   "shellDeviceRefusedGeneric": "{device} 拒绝了一条命令",
-  "shellUnpairedBanner": "通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 DevConnect.init 中添加 pairingCode: '{code}'。",
+  "shellUnpairedBanner": "通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 {call} 中添加 pairingCode: '{code}'。",
   "shellCopyCode": "复制配对码",
   "shellPairingCodeCopied": "已复制配对码",
   "commonDismiss": "关闭",

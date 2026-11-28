@@ -3516,8 +3516,8 @@ class SZh extends S {
   }
 
   @override
-  String shellUnpairedBanner(String code) {
-    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 DevConnect.init 中添加 pairingCode: \'$code\'。';
+  String shellUnpairedBanner(String code, String call) {
+    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 $call 中添加 pairingCode: \'$code\'。';
   }
 
   @override
@@ -7283,8 +7283,8 @@ class SZhCn extends SZh {
   }
 
   @override
-  String shellUnpairedBanner(String code) {
-    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 DevConnect.init 中添加 pairingCode: \'$code\'。';
+  String shellUnpairedBanner(String code, String call) {
+    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 $call 中添加 pairingCode: \'$code\'。';
   }
 
   @override
@@ -11057,8 +11057,8 @@ class SZhTw extends SZh {
   }
 
   @override
-  String shellUnpairedBanner(String code) {
-    return '透過 Wi-Fi 連線但未配對：指令已停用，憑證已遮蔽。請在 DevConnect.init 中加入 pairingCode: \'$code\'。';
+  String shellUnpairedBanner(String code, String call) {
+    return '透過 Wi-Fi 連線但未配對：指令已停用，憑證已遮蔽。請在 $call 中加入 pairingCode: \'$code\'。';
   }
 
   @override

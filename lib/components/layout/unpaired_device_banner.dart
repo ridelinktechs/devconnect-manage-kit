@@ -55,7 +55,10 @@ class _UnpairedDeviceBannerState extends ConsumerState<UnpairedDeviceBanner> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              S.of(context).shellUnpairedBanner(code),
+              S.of(context).shellUnpairedBanner(
+                code,
+                device.platform == 'ios' ? 'DevConnect.start' : 'DevConnect.init',
+              ),
               style: TextStyle(fontSize: 12, height: 1.4, color: p.text),
             ),
           ),

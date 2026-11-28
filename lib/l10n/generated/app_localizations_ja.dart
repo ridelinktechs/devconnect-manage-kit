@@ -3550,8 +3550,8 @@ class SJa extends S {
   }
 
   @override
-  String shellUnpairedBanner(String code) {
-    return 'ペアリングなしで Wi-Fi 接続されています。コマンドは無効で、認証情報はマスクされます。DevConnect.init に pairingCode: \'$code\' を追加してください。';
+  String shellUnpairedBanner(String code, String call) {
+    return 'ペアリングなしで Wi-Fi 接続されています。コマンドは無効で、認証情報はマスクされます。$call に pairingCode: \'$code\' を追加してください。';
   }
 
   @override

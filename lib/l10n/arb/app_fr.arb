@@ -1026,7 +1026,7 @@
   "shellTabDisabledHint": "Activez cet onglet dans Paramètres > Visibilité des onglets",
   "shellDeviceRefusedCommand": "{device} a refusé {command}",
   "shellDeviceRefusedGeneric": "{device} a refusé une commande",
-  "shellUnpairedBanner": "Connecté en Wi-Fi sans appairage : les commandes sont désactivées et les identifiants sont masqués. Ajoutez pairingCode: '{code}' à DevConnect.init.",
+  "shellUnpairedBanner": "Connecté en Wi-Fi sans appairage : les commandes sont désactivées et les identifiants sont masqués. Ajoutez pairingCode: '{code}' à {call}.",
   "shellCopyCode": "Copier le code",
   "shellPairingCodeCopied": "Code d'appairage copié",
   "commonDismiss": "Fermer",

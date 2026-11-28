@@ -1028,7 +1028,7 @@
   "shellTabDisabledHint": "請在 設定 > 分頁可見性 中啟用此分頁",
   "shellDeviceRefusedCommand": "{device} 拒絕了 {command}",
   "shellDeviceRefusedGeneric": "{device} 拒絕了一個指令",
-  "shellUnpairedBanner": "透過 Wi-Fi 連線但未配對：指令已停用，憑證已遮蔽。請在 DevConnect.init 中加入 pairingCode: '{code}'。",
+  "shellUnpairedBanner": "透過 Wi-Fi 連線但未配對：指令已停用，憑證已遮蔽。請在 {call} 中加入 pairingCode: '{code}'。",
   "shellCopyCode": "複製配對碼",
   "shellPairingCodeCopied": "已複製配對碼",
   "commonDismiss": "關閉",
