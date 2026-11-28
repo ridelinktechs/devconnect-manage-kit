@@ -6872,6 +6872,54 @@ abstract class S {
   /// In en, this message translates to:
   /// **'no answer (older SDK?)'**
   String get commonNoAnswerOlderSdk;
+
+  /// No description provided for @settingsClearOnReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data when an app reloads'**
+  String get settingsClearOnReload;
+
+  /// No description provided for @settingsClearOnReloadOnDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A reloading app\'s data moves to History, and its pages start empty.'**
+  String get settingsClearOnReloadOnDesc;
+
+  /// No description provided for @settingsClearOnReloadOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A reloading app\'s data stays, with an \"App reloaded\" line in Console and All Events where it happened.'**
+  String get settingsClearOnReloadOffDesc;
+
+  /// No description provided for @settingsKeyboardShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get settingsKeyboardShortcuts;
+
+  /// No description provided for @settingsReadAddressesAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the addresses again'**
+  String get settingsReadAddressesAgain;
+
+  /// No description provided for @settingsPairingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get settingsPairingCode;
+
+  /// No description provided for @settingsPairingRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate (apps using the old code must be updated)'**
+  String get settingsPairingRegenerate;
+
+  /// No description provided for @settingsPairingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed for physical devices over Wi-Fi: pass it as pairingCode when the SDK starts. Simulators, emulators and USB don\'t need it.'**
+  String get settingsPairingHint;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

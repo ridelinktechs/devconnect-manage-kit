@@ -51,17 +51,15 @@ class DataRetentionSection extends ConsumerWidget {
           ),
         ),
         SettingsRow(
-          title: 'Clear data when an app reloads',
+          title: S.of(context).settingsClearOnReload,
           description: clearOnReload
-              ? "A reloading app's data moves to History, and its pages "
-                    'start empty.'
-              : "A reloading app's data stays, with an \"App reloaded\" "
-                    'line in Console and All Events where it happened.',
+              ? S.of(context).settingsClearOnReloadOnDesc
+              : S.of(context).settingsClearOnReloadOffDesc,
           control: Align(
             alignment: Alignment.centerRight,
             child: StretchSwitch(
               value: clearOnReload,
-              label: 'Clear data when an app reloads',
+              label: S.of(context).settingsClearOnReload,
               onChanged: (v) => ref.read(clearOnReloadProvider.notifier).set(v),
             ),
           ),

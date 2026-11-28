@@ -242,7 +242,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           // tell anything happened).
           await Future.delayed(const Duration(milliseconds: 600));
         } catch (e) {
-          ref.read(serverStartErrorProvider.notifier).set(e.toString());
+          ref.read(serverStartErrorProvider.notifier).set((error: e, port: port));
           if (!mounted) return;
           showErrorToast(
             context,
@@ -285,7 +285,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           );
         }
       } catch (e) {
-        ref.read(serverStartErrorProvider.notifier).set(e.toString());
+        ref.read(serverStartErrorProvider.notifier).set((error: e, port: port));
         if (!mounted) return;
         // Surface the friendly error message when possible.
         final msg = e.toString();

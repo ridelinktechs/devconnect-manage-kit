@@ -58,7 +58,7 @@ class UsbToolsSection extends StatelessWidget {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            'adb not found.\nHOME=${Platform.environment['HOME'] ?? 'null'}\nChecked: ~/Library/Android/sdk/platform-tools/adb',
+                            S.of(context).adbNotFound(Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? ''),
                           ),
                           backgroundColor: ColorTokens.error,
                           behavior: SnackBarBehavior.floating,
@@ -78,8 +78,8 @@ class UsbToolsSection extends StatelessWidget {
                       SnackBar(
                         content: Text(
                           result.exitCode == 0
-                              ? 'adb reverse OK ($adbPath)'
-                              : 'adb error: ${result.stderr}',
+                              ? S.of(context).adbReverseOk(adbPath)
+                              : S.of(context).adbError('${result.stderr}'),
                         ),
                         backgroundColor: result.exitCode == 0
                             ? ColorTokens.success
@@ -94,7 +94,7 @@ class UsbToolsSection extends StatelessWidget {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('adb exception: $e'),
+                        content: Text(S.of(context).adbException(e)),
                         backgroundColor: ColorTokens.error,
                         duration: const Duration(seconds: 5),
                       ),

@@ -1127,5 +1127,13 @@
   "historySessionImported": "セッションをインポートしました",
   "historySessionFileType": "DevConnect セッション",
   "historyTabLogs": "ログ",
-  "commonNoAnswerOlderSdk": "応答なし (古い SDK?)"
+  "commonNoAnswerOlderSdk": "応答なし (古い SDK?)",
+  "settingsClearOnReload": "アプリの再読み込み時にデータを消去",
+  "settingsClearOnReloadOnDesc": "再読み込みしたアプリのデータは履歴に移り、各ページは空の状態から始まります。",
+  "settingsClearOnReloadOffDesc": "再読み込みしたアプリのデータはそのまま残り、コンソールとすべてのイベントの該当位置に「App reloaded」の行が入ります。",
+  "settingsKeyboardShortcuts": "キーボードショートカット",
+  "settingsReadAddressesAgain": "アドレスを再取得",
+  "settingsPairingCode": "ペアリングコード",
+  "settingsPairingRegenerate": "再生成 (古いコードを使っているアプリは更新が必要です)",
+  "settingsPairingHint": "Wi-Fi 接続の実機でのみ必要です。SDK の起動時に pairingCode として渡してください。シミュレーター、エミュレーター、USB 接続では不要です。"
 }

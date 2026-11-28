@@ -1198,5 +1198,13 @@
   "historySessionImported": "Session imported",
   "historySessionFileType": "DevConnect session",
   "historyTabLogs": "Logs",
-  "commonNoAnswerOlderSdk": "no answer (older SDK?)"
+  "commonNoAnswerOlderSdk": "no answer (older SDK?)",
+  "settingsClearOnReload": "Clear data when an app reloads",
+  "settingsClearOnReloadOnDesc": "A reloading app's data moves to History, and its pages start empty.",
+  "settingsClearOnReloadOffDesc": "A reloading app's data stays, with an \"App reloaded\" line in Console and All Events where it happened.",
+  "settingsKeyboardShortcuts": "Keyboard shortcuts",
+  "settingsReadAddressesAgain": "Read the addresses again",
+  "settingsPairingCode": "Pairing code",
+  "settingsPairingRegenerate": "Regenerate (apps using the old code must be updated)",
+  "settingsPairingHint": "Only needed for physical devices over Wi-Fi: pass it as pairingCode when the SDK starts. Simulators, emulators and USB don't need it."
 }

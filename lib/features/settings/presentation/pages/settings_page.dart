@@ -118,7 +118,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
       } catch (e) {
         ref
             .read(serverStartErrorProvider.notifier)
-            .set(describeStartError(e, p));
+            .set((error: e, port: p));
       }
     }
     setState(() {});
@@ -134,7 +134,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
       await server.start(port: p);
       ref.read(serverStartErrorProvider.notifier).set(null);
     } catch (e) {
-      ref.read(serverStartErrorProvider.notifier).set(describeStartError(e, p));
+      ref.read(serverStartErrorProvider.notifier).set((error: e, port: p));
     }
     if (mounted) setState(() => _restarting = false);
   }

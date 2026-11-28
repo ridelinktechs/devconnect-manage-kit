@@ -9,6 +9,7 @@ import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../settings/presentation/sections/server_section.dart';
 import '../../provider/all_events_provider.dart';
 import '../buttons/icon_btn.dart';
 import '../status/reload_pill.dart';
@@ -155,7 +156,13 @@ class Header extends ConsumerWidget {
             portOccupied: portOccupied,
             port: port,
             deviceCount: deviceCount,
-            startError: startError,
+            startError: startError == null
+                ? null
+                : describeStartError(
+                    S.of(context),
+                    startError.error,
+                    startError.port,
+                  ),
           ),
 
           // Reload connection — sits next to the status pill so it's

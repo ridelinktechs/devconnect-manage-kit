@@ -3914,4 +3914,31 @@ class SJa extends S {
 
   @override
   String get commonNoAnswerOlderSdk => '応答なし (古い SDK?)';
+
+  @override
+  String get settingsClearOnReload => 'アプリの再読み込み時にデータを消去';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      '再読み込みしたアプリのデータは履歴に移り、各ページは空の状態から始まります。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '再読み込みしたアプリのデータはそのまま残り、コンソールとすべてのイベントの該当位置に「App reloaded」の行が入ります。';
+
+  @override
+  String get settingsKeyboardShortcuts => 'キーボードショートカット';
+
+  @override
+  String get settingsReadAddressesAgain => 'アドレスを再取得';
+
+  @override
+  String get settingsPairingCode => 'ペアリングコード';
+
+  @override
+  String get settingsPairingRegenerate => '再生成 (古いコードを使っているアプリは更新が必要です)';
+
+  @override
+  String get settingsPairingHint =>
+      'Wi-Fi 接続の実機でのみ必要です。SDK の起動時に pairingCode として渡してください。シミュレーター、エミュレーター、USB 接続では不要です。';
 }

@@ -4073,4 +4073,32 @@ class SEn extends S {
 
   @override
   String get commonNoAnswerOlderSdk => 'no answer (older SDK?)';
+
+  @override
+  String get settingsClearOnReload => 'Clear data when an app reloads';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      'A reloading app\'s data moves to History, and its pages start empty.';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      'A reloading app\'s data stays, with an \"App reloaded\" line in Console and All Events where it happened.';
+
+  @override
+  String get settingsKeyboardShortcuts => 'Keyboard shortcuts';
+
+  @override
+  String get settingsReadAddressesAgain => 'Read the addresses again';
+
+  @override
+  String get settingsPairingCode => 'Pairing code';
+
+  @override
+  String get settingsPairingRegenerate =>
+      'Regenerate (apps using the old code must be updated)';
+
+  @override
+  String get settingsPairingHint =>
+      'Only needed for physical devices over Wi-Fi: pass it as pairingCode when the SDK starts. Simulators, emulators and USB don\'t need it.';
 }

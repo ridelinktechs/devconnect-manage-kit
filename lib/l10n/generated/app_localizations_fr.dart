@@ -4122,4 +4122,33 @@ class SFr extends S {
 
   @override
   String get commonNoAnswerOlderSdk => 'pas de réponse (ancien SDK ?)';
+
+  @override
+  String get settingsClearOnReload =>
+      'Effacer les données au rechargement d\'une app';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      'Les données de l\'app qui se recharge passent dans l\'Historique, et ses pages repartent vides.';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      'Les données de l\'app qui se recharge restent, avec une ligne « App reloaded » dans la Console et Tous les événements à l\'endroit du rechargement.';
+
+  @override
+  String get settingsKeyboardShortcuts => 'Raccourcis clavier';
+
+  @override
+  String get settingsReadAddressesAgain => 'Relire les adresses';
+
+  @override
+  String get settingsPairingCode => 'Code d\'appairage';
+
+  @override
+  String get settingsPairingRegenerate =>
+      'Régénérer (les apps qui utilisent l\'ancien code devront être mises à jour)';
+
+  @override
+  String get settingsPairingHint =>
+      'Nécessaire uniquement pour les appareils physiques en Wi-Fi : passez-le comme pairingCode au démarrage du SDK. Les simulateurs, émulateurs et l\'USB n\'en ont pas besoin.';
 }

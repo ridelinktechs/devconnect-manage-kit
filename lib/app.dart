@@ -46,23 +46,11 @@ class _DevConnectAppState extends ConsumerState<DevConnectApp> {
         await server.start();
         ref.read(serverStartErrorProvider.notifier).set(null);
       } catch (e) {
-        ref.read(serverStartErrorProvider.notifier).set(
-            _describeStartError(e));
+        ref.read(serverStartErrorProvider.notifier).set((error: e, port: null));
       }
       // Force rebuild to update UI with server status
       if (mounted) setState(() {});
     }
-  }
-
-  String _describeStartError(Object error) {
-    final msg = error.toString();
-    if (msg.contains('Address already in use') ||
-        msg.contains('errno = 48') ||
-        msg.contains('errno = 98')) {
-      return 'Port is already in use. '
-          'Close the other app using this port, or pick a different port in Settings.';
-    }
-    return 'Failed to start server: $msg';
   }
 
   @override
@@ -96,7 +84,7 @@ class _DevConnectAppState extends ConsumerState<DevConnectApp> {
     final locale = ref.watch(localeProvider);
 
     return MaterialApp.router(
-      title: 'DevConnect Manage Tool',
+      onGenerateTitle: (context) => S.of(context).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

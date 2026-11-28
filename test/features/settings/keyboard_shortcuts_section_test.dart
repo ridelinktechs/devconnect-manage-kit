@@ -3,11 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/features/settings/presentation/sections/keyboard_shortcuts_section.dart';
 import 'package:devconnect_manage_tool/features/settings/presentation/tips/keycap.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
 
 void main() {
   testWidgets('Guides lists every shortcut with its keys', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(child: KeyboardShortcutsSection()),
         ),

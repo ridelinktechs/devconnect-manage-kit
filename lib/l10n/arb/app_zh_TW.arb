@@ -1129,5 +1129,13 @@
   "historySessionImported": "已匯入工作階段",
   "historySessionFileType": "DevConnect 工作階段",
   "historyTabLogs": "日誌",
-  "commonNoAnswerOlderSdk": "無回應（舊版 SDK？）"
+  "commonNoAnswerOlderSdk": "無回應（舊版 SDK？）",
+  "settingsClearOnReload": "應用程式重新載入時清除資料",
+  "settingsClearOnReloadOnDesc": "重新載入的應用程式資料會移到歷史記錄，其頁面從空白開始。",
+  "settingsClearOnReloadOffDesc": "重新載入的應用程式資料會保留，並在主控台與所有事件中發生處插入一列「App reloaded」。",
+  "settingsKeyboardShortcuts": "鍵盤快捷鍵",
+  "settingsReadAddressesAgain": "重新讀取位址",
+  "settingsPairingCode": "配對碼",
+  "settingsPairingRegenerate": "重新產生 (使用舊配對碼的應用程式需要更新)",
+  "settingsPairingHint": "僅透過 Wi-Fi 連線的實體裝置需要：啟動 SDK 時將其作為 pairingCode 傳入。模擬器與 USB 連線不需要。"
 }

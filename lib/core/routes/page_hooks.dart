@@ -28,18 +28,6 @@ abstract final class PageHooks {
 /// How [key] pressed with ⌘ / Ctrl reads in a tooltip.
 String commandLabel(String key) => Platform.isMacOS ? '⌘$key' : 'Ctrl+$key';
 
-/// The keyboard shortcuts as Settings → Guides lists them; `[⌘ K]` names
-/// the keys, shown as Ctrl off macOS.
-const keyboardShortcutSteps =
-    '[⌘ K] Open the command palette: pages, actions and recent events\n'
-    '[⌘ 1–9] Go to the 1st–9th page in the sidebar\n'
-    '[⌘ F] Focus the page\'s search box\n'
-    '[↑ ↓] Move through the focused list (click a row first)\n'
-    '[↵] Open the focused row\'s detail\n'
-    '[Esc] Close the detail panel\n'
-    '[⌘ R] Reload the selected app\n'
-    '[⇧ ⌘ R] Hot restart the selected app';
-
 /// An entry a page should show: the page at [path] selects entry [id] and
 /// scrolls to it, then calls [RevealNotifier.done].
 typedef Reveal = ({String path, String id});

@@ -1127,5 +1127,13 @@
   "historySessionImported": "已导入会话",
   "historySessionFileType": "DevConnect 会话",
   "historyTabLogs": "日志",
-  "commonNoAnswerOlderSdk": "无应答（旧版 SDK？）"
+  "commonNoAnswerOlderSdk": "无应答（旧版 SDK？）",
+  "settingsClearOnReload": "应用重新加载时清除数据",
+  "settingsClearOnReloadOnDesc": "重新加载的应用的数据会移到历史记录，其页面从空白开始。",
+  "settingsClearOnReloadOffDesc": "重新加载的应用的数据会保留，并在控制台和所有事件中发生处插入一行“App reloaded”。",
+  "settingsKeyboardShortcuts": "键盘快捷键",
+  "settingsReadAddressesAgain": "重新读取地址",
+  "settingsPairingCode": "配对码",
+  "settingsPairingRegenerate": "重新生成 (使用旧配对码的应用需要更新)",
+  "settingsPairingHint": "仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。"
 }

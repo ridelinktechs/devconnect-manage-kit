@@ -3875,6 +3875,32 @@ class SZh extends S {
 
   @override
   String get commonNoAnswerOlderSdk => '无应答（旧版 SDK？）';
+
+  @override
+  String get settingsClearOnReload => '应用重新加载时清除数据';
+
+  @override
+  String get settingsClearOnReloadOnDesc => '重新加载的应用的数据会移到历史记录，其页面从空白开始。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '重新加载的应用的数据会保留，并在控制台和所有事件中发生处插入一行“App reloaded”。';
+
+  @override
+  String get settingsKeyboardShortcuts => '键盘快捷键';
+
+  @override
+  String get settingsReadAddressesAgain => '重新读取地址';
+
+  @override
+  String get settingsPairingCode => '配对码';
+
+  @override
+  String get settingsPairingRegenerate => '重新生成 (使用旧配对码的应用需要更新)';
+
+  @override
+  String get settingsPairingHint =>
+      '仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -7748,6 +7774,32 @@ class SZhCn extends SZh {
 
   @override
   String get commonNoAnswerOlderSdk => '无应答（旧版 SDK？）';
+
+  @override
+  String get settingsClearOnReload => '应用重新加载时清除数据';
+
+  @override
+  String get settingsClearOnReloadOnDesc => '重新加载的应用的数据会移到历史记录，其页面从空白开始。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '重新加载的应用的数据会保留，并在控制台和所有事件中发生处插入一行“App reloaded”。';
+
+  @override
+  String get settingsKeyboardShortcuts => '键盘快捷键';
+
+  @override
+  String get settingsReadAddressesAgain => '重新读取地址';
+
+  @override
+  String get settingsPairingCode => '配对码';
+
+  @override
+  String get settingsPairingRegenerate => '重新生成 (使用旧配对码的应用需要更新)';
+
+  @override
+  String get settingsPairingHint =>
+      '仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -11628,4 +11680,30 @@ class SZhTw extends SZh {
 
   @override
   String get commonNoAnswerOlderSdk => '無回應（舊版 SDK？）';
+
+  @override
+  String get settingsClearOnReload => '應用程式重新載入時清除資料';
+
+  @override
+  String get settingsClearOnReloadOnDesc => '重新載入的應用程式資料會移到歷史記錄，其頁面從空白開始。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '重新載入的應用程式資料會保留，並在主控台與所有事件中發生處插入一列「App reloaded」。';
+
+  @override
+  String get settingsKeyboardShortcuts => '鍵盤快捷鍵';
+
+  @override
+  String get settingsReadAddressesAgain => '重新讀取位址';
+
+  @override
+  String get settingsPairingCode => '配對碼';
+
+  @override
+  String get settingsPairingRegenerate => '重新產生 (使用舊配對碼的應用程式需要更新)';
+
+  @override
+  String get settingsPairingHint =>
+      '僅透過 Wi-Fi 連線的實體裝置需要：啟動 SDK 時將其作為 pairingCode 傳入。模擬器與 USB 連線不需要。';
 }

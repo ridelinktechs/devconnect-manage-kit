@@ -23,7 +23,7 @@ class PairingCodeRow extends ConsumerWidget {
         Row(
           children: [
             Text(
-              'Pairing code',
+              S.of(context).settingsPairingCode,
               style: TextStyle(fontSize: 13, color: p.textMuted),
             ),
             const SizedBox(width: 10),
@@ -54,7 +54,7 @@ class PairingCodeRow extends ConsumerWidget {
               ),
             ),
             Tooltip(
-              message: 'Regenerate (apps using the old code must be updated)',
+              message: S.of(context).settingsPairingRegenerate,
               child: IconButton(
                 onPressed: () =>
                     ref.read(pairingCodeProvider.notifier).regenerate(),
@@ -66,9 +66,7 @@ class PairingCodeRow extends ConsumerWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Only needed for physical devices over Wi-Fi: pass it as '
-          'pairingCode to DevConnect.init. Simulators, emulators and USB '
-          "don't need it.",
+          S.of(context).settingsPairingHint,
           style: TextStyle(fontSize: 12, color: p.textMuted),
         ),
       ],

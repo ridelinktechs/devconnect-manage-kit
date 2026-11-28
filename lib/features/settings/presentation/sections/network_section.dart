@@ -41,7 +41,7 @@ class NetworkSection extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(LucideIcons.refreshCw, size: 14),
-              tooltip: 'Read the addresses again',
+              tooltip: S.of(context).settingsReadAddressesAgain,
               visualDensity: VisualDensity.compact,
               onPressed: onRefresh,
             ),

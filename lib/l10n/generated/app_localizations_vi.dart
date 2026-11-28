@@ -3966,4 +3966,32 @@ class SVi extends S {
 
   @override
   String get commonNoAnswerOlderSdk => 'không phản hồi (SDK cũ?)';
+
+  @override
+  String get settingsClearOnReload => 'Xóa dữ liệu khi app tải lại';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      'Dữ liệu của app đang tải lại được chuyển vào Lịch sử, các trang bắt đầu lại từ trống.';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      'Dữ liệu của app đang tải lại được giữ nguyên, kèm một dòng \"App reloaded\" trong Console và Tất cả sự kiện tại thời điểm tải lại.';
+
+  @override
+  String get settingsKeyboardShortcuts => 'Phím tắt';
+
+  @override
+  String get settingsReadAddressesAgain => 'Đọc lại các địa chỉ';
+
+  @override
+  String get settingsPairingCode => 'Mã ghép nối';
+
+  @override
+  String get settingsPairingRegenerate =>
+      'Tạo mã mới (các app dùng mã cũ phải cập nhật)';
+
+  @override
+  String get settingsPairingHint =>
+      'Chỉ cần cho thiết bị thật kết nối qua Wi-Fi: truyền mã này vào pairingCode khi khởi động SDK. Simulator, emulator và USB không cần.';
 }
