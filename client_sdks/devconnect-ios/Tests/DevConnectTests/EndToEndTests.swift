@@ -183,6 +183,13 @@ final class EndToEndTests: XCTestCase {
         })
     }
 
+    func testABracketedIPv6HostConnects() throws {
+        let desktop = try FakeDesktop(pairingCode: "K7QM-2PXA")
+        DevConnect.start(appName: "E2E", host: " [::ffff:127.0.0.1] ", port: desktop.port, enabled: true, options: quiet)
+        let handshake = waitFor(desktop, type("client:handshake"))
+        XCTAssertEqual((handshake["payload"] as? [String: Any])?["trust"] as? String, "none")
+    }
+
     func testRegisteredSecureStoresAreListedMasked() throws {
         let desktop = try FakeDesktop(pairingCode: "K7QM-2PXA")
         DevConnect.start(appName: "E2E", host: "127.0.0.1", port: desktop.port, enabled: true, options: quiet)

@@ -56,7 +56,7 @@ public enum DevConnect {
         guard enabled else { return }
         let info = Bundle.main.infoDictionary ?? [:]
         let code = pairingCode?.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-        let explicitHost = host?.trimmingCharacters(in: .whitespaces)
+        let explicitHost = host?.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
         Core.start(
             appName: appName ?? info["CFBundleDisplayName"] as? String ?? info["CFBundleName"] as? String ?? "App",
             appVersion: appVersion ?? info["CFBundleShortVersionString"] as? String ?? "1.0",
