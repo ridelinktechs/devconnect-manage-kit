@@ -58,7 +58,7 @@ class Toolbar extends ConsumerWidget {
           // Title section
           Icon(LucideIcons.terminal, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
-          Text('Console', style: theme.textTheme.titleMedium),
+          Text(S.of(context).consoleTitle, style: theme.textTheme.titleMedium),
           const PageGuideButton(route: '/console'),
           const SizedBox(width: 8),
           ValueListenableBuilder<int>(

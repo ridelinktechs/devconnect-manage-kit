@@ -8,6 +8,7 @@ import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/files/screenshot_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/log_entry.dart';
 import '../shared/level_color.dart';
 
@@ -70,7 +71,7 @@ Widget buildLogDetailScreenshot({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('TAG', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
+                  Text(S.of(context).tag.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                   const SizedBox(height: 4),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -89,7 +90,7 @@ Widget buildLogDetailScreenshot({
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('MESSAGE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
+                Text(S.of(context).message.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                 const SizedBox(height: 6),
                 Container(
                   width: double.infinity,
@@ -121,7 +122,7 @@ Widget buildLogDetailScreenshot({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('METADATA', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
+                  Text(S.of(context).metadata.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,
@@ -142,7 +143,7 @@ Widget buildLogDetailScreenshot({
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('STACK TRACE', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
+                  Text(S.of(context).stackTrace.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
                   const SizedBox(height: 6),
                   Container(
                     width: double.infinity,

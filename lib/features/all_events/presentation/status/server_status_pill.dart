@@ -70,7 +70,7 @@ class _ServerStatusPillState extends State<ServerStatusPill>
   String _label() {
     if (widget.portOccupied) return S.of(context).portOccupied(widget.port);
     if (!widget.serverRunning) return S.of(context).stopped;
-    return 'Port ${widget.port}';
+    return S.of(context).eventsServerPort(widget.port);
   }
 
   IconData _icon() {
@@ -162,7 +162,9 @@ class _ServerStatusPillState extends State<ServerStatusPill>
               ),
               const SizedBox(width: 3),
               Text(
-                widget.deviceCount == 1 ? 'device' : 'devices',
+                widget.deviceCount == 1
+                    ? S.of(context).eventsDeviceUnit
+                    : S.of(context).eventsDevicesUnit,
                 style: TextStyle(
                   fontSize: 10,
                   color: isDark ? Colors.grey[500] : Colors.grey[600],

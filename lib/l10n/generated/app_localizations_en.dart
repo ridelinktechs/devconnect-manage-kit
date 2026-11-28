@@ -2527,4 +2527,197 @@ class SEn extends S {
   String displayImageNotPicture(Object count) {
     return '<image: $count bytes, not a picture>';
   }
+
+  @override
+  String get eventsMessageCopied => 'Message copied';
+
+  @override
+  String get eventsCopyStackTrace => 'Copy stack trace';
+
+  @override
+  String get eventsSourceUnknown => 'unknown';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'Screenshot failed: $error';
+  }
+
+  @override
+  String get eventsPreviousState => 'Previous State';
+
+  @override
+  String get eventsNextState => 'Next State';
+
+  @override
+  String eventsShapeMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count keys',
+      one: '1 key',
+    );
+    return 'Map · $_temp0';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'List · $_temp0';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · empty';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON-shaped';
+
+  @override
+  String get eventsShape => 'Shape';
+
+  @override
+  String get eventsSize => 'Size';
+
+  @override
+  String get eventsDevice => 'Device';
+
+  @override
+  String get eventsCaptured => 'Captured';
+
+  @override
+  String get eventsFieldTitle => 'Title';
+
+  @override
+  String get eventsRawData => 'Raw Data';
+
+  @override
+  String get eventsParams => 'Params';
+
+  @override
+  String get eventsCopyAsCurl => 'Copy as cURL';
+
+  @override
+  String get eventsCopyAction => 'Copy action';
+
+  @override
+  String get eventsActionCopied => 'Action copied';
+
+  @override
+  String get eventsTabPrevious => 'Previous';
+
+  @override
+  String get eventsTabNext => 'Next';
+
+  @override
+  String get eventsNoDiff => 'No diff';
+
+  @override
+  String get eventsNoPreviousState => 'No previous state';
+
+  @override
+  String get eventsNoNextState => 'No next state';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return 'Showing $count of $total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'Port $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => 'device';
+
+  @override
+  String get eventsDevicesUnit => 'devices';
+
+  @override
+  String get eventsNoMatchTitle => 'No events match';
+
+  @override
+  String get eventsNoMatchSubtitle =>
+      'The filters hide every event from this device.';
+
+  @override
+  String get eventsShowEveryType => 'Show every type';
+
+  @override
+  String get eventsErrorsOnly => 'ERRORS ONLY';
+
+  @override
+  String get eventsShowEveryLevel => 'Show every level';
+
+  @override
+  String get eventsNoValueStored => 'No value stored';
+
+  @override
+  String get eventsShowRaw => 'Show raw';
+
+  @override
+  String get eventsFormatJson => 'Format JSON';
+
+  @override
+  String get eventsQueryParams => 'Query Parameters';
+
+  @override
+  String get eventsNoParams => 'No params';
+
+  @override
+  String get eventsParamCopied => 'Param copied';
+
+  @override
+  String get eventsSpeedFast => 'Fast';
+
+  @override
+  String get eventsSpeedSlow => 'Slow';
+
+  @override
+  String get eventsSpeedVerySlow => 'Very Slow';
+
+  @override
+  String get eventsWaitingForResponse => 'Waiting for response...';
+
+  @override
+  String get eventsMethod => 'Method';
+
+  @override
+  String get eventsCustomDisplay => 'custom display';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return 'Hide $level logs';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return 'Show $level logs';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count keys',
+      one: '1 key',
+    );
+    return 'Map · $_temp0';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return 'List · $_temp0';
+  }
 }

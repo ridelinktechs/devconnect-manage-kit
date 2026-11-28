@@ -86,14 +86,14 @@ class _StorageDetailState
 
   String _shapeOf(dynamic v) {
     if (v == null) return 'null';
-    if (v is Map) return 'Map · ${v.length} ${v.length == 1 ? "key" : "keys"}';
-    if (v is List) return 'List · ${v.length} ${v.length == 1 ? "item" : "items"}';
+    if (v is Map) return S.of(context).eventsShapeMapKeys(v.length);
+    if (v is List) return S.of(context).eventsShapeListItems(v.length);
     if (v is String) {
-      if (v.isEmpty) return 'String · empty';
+      if (v.isEmpty) return S.of(context).eventsShapeEmptyString;
       final t = v.trim();
       if ((t.startsWith('{') && t.endsWith('}')) ||
           (t.startsWith('[') && t.endsWith(']'))) {
-        return 'String · JSON-shaped';
+        return S.of(context).eventsShapeJsonString;
       }
       return 'String';
     }
@@ -189,7 +189,7 @@ class _StorageDetailState
                   icon: LucideIcons.copy,
                   tooltip: S.of(context).copyKey,
                   isDark: isDark,
-                  onTap: () => _copyText(context, widget.entry.key, 'Key'),
+                  onTap: () => _copyText(context, widget.entry.key, S.of(context).jsonKeyCopied),
                 ),
                 const SizedBox(width: 4),
                 HeaderIconButton(
@@ -222,13 +222,17 @@ class _StorageDetailState
               children: [
                 Row(
                   children: [
-                    Label(text: 'KEY', isDark: isDark),
+                    Label(text: S.of(context).storageKvKey.toUpperCase(), isDark: isDark),
                     const Spacer(),
                     HeaderIconButton(
                       icon: LucideIcons.copy,
-                      tooltip: 'Copy key',
+                      tooltip: S.of(context).copyKey,
                       isDark: isDark,
-                      onTap: () => _copyText(context, widget.entry.key, 'Key'),
+                      onTap: () => _copyText(
+                        context,
+                        widget.entry.key,
+                        S.of(context).jsonKeyCopied,
+                      ),
                     ),
                   ],
                 ),
@@ -254,14 +258,14 @@ class _StorageDetailState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Label(text: 'METADATA', isDark: isDark),
+                Label(text: S.of(context).metadata.toUpperCase(), isDark: isDark),
                 const SizedBox(height: 10),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: MetaCell(
-                        label: 'SHAPE',
+                        label: S.of(context).eventsShape.toUpperCase(),
                         value: _shapeOf(widget.entry.value),
                         valueStyle: monoPrimary,
                         isDark: isDark,
@@ -270,7 +274,7 @@ class _StorageDetailState
                     const SizedBox(width: 12),
                     Expanded(
                       child: MetaCell(
-                        label: 'SIZE',
+                        label: S.of(context).eventsSize.toUpperCase(),
                         value: _sizeLabel(),
                         valueStyle: monoPrimary,
                         isDark: isDark,
@@ -284,7 +288,7 @@ class _StorageDetailState
                   children: [
                     Expanded(
                       child: MetaCell(
-                        label: 'DEVICE',
+                        label: S.of(context).eventsDevice.toUpperCase(),
                         value: widget.entry.deviceId,
                         valueStyle: monoSecondary,
                         isDark: isDark,
@@ -294,7 +298,7 @@ class _StorageDetailState
                     const SizedBox(width: 12),
                     Expanded(
                       child: MetaCell(
-                        label: 'CAPTURED',
+                        label: S.of(context).eventsCaptured.toUpperCase(),
                         value: DateFormat('HH:mm:ss.SSS').format(
                           DateTime.fromMillisecondsSinceEpoch(
                               widget.entry.timestamp),
@@ -347,13 +351,13 @@ class _StorageDetailState
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
               child: Row(
                 children: [
-                  Label(text: 'VALUE', isDark: isDark),
+                  Label(text: S.of(context).storageKvValue.toUpperCase(), isDark: isDark),
                   const Spacer(),
                   HeaderIconButton(
                     icon: LucideIcons.copy,
-                    tooltip: 'Copy value',
+                    tooltip: S.of(context).storageCopyValue,
                     isDark: isDark,
-                    onTap: () => _copyText(context, _captureText(), 'Value'),
+                    onTap: () => _copyText(context, _captureText(), S.of(context).jsonValueCopied),
                   ),
                 ],
               ),
@@ -430,7 +434,7 @@ class _StorageDetailState
 
   void _copyText(BuildContext context, String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
-    showCopiedToast(context, label: '$label copied');
+    showCopiedToast(context, label: label);
   }
 
   // ── Screenshot: data only (KEY + VALUE in current view mode) ──
@@ -513,7 +517,7 @@ class _StorageDetailState
                   size: 14, color: ColorTokens.warning),
               const SizedBox(width: 6),
               Text(
-                'Storage Detail',
+                S.of(context).storageDetail,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
@@ -548,13 +552,13 @@ class _StorageDetailState
           const SizedBox(height: 18),
           Container(height: 1, color: divider),
           const SizedBox(height: 18),
-          Text('KEY', style: labelStyle),
+          Text(S.of(context).storageKvKey.toUpperCase(), style: labelStyle),
           const SizedBox(height: 8),
           SelectableText(widget.entry.key, style: monoKey),
           const SizedBox(height: 18),
           Container(height: 1, color: divider),
           const SizedBox(height: 18),
-          Text('VALUE', style: labelStyle),
+          Text(S.of(context).storageKvValue.toUpperCase(), style: labelStyle),
           const SizedBox(height: 10),
           valueWidget,
         ],

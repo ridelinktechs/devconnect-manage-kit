@@ -7,6 +7,7 @@ import '../../../core/providers/tab_visibility_provider.dart';
 import '../../../core/utils/format/duration_format.dart';
 import '../../../core/utils/format/log_message_summary.dart';
 import '../../../core/utils/network/network_url_utils.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/display/display_entry.dart';
 import '../../../models/log/error_event.dart';
 import '../../../models/log/log_entry.dart';
@@ -46,6 +47,15 @@ class UnifiedEvent {
     this.rawData,
   });
 }
+
+/// [e]'s subtitle in [loc]'s language; [UnifiedEvent.subtitle] keeps the
+/// English that search matches.
+String eventSubtitle(S loc, UnifiedEvent e) => switch (e.rawData) {
+      StateChange sc =>
+        '${sc.stateManagerType} - ${loc.changeCount(sc.diff.length)}',
+      DisplayEntry(preview: null) => loc.eventsCustomDisplay,
+      _ => e.subtitle,
+    };
 
 /// System URLs that should be filtered out (connectivity checks, etc.)
 const _systemUrlPatterns = [

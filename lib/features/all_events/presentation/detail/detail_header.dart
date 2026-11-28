@@ -31,38 +31,38 @@ class DetailHeader extends ConsumerWidget {
     this.hasMultipleTabs = false,
   });
 
-  static (Color, IconData, String) staticTypeDetails(EventType type) {
+  static (Color, IconData, String) staticTypeDetails(S loc, EventType type) {
     switch (type) {
       case EventType.log:
-        return (ColorTokens.logInfo, LucideIcons.terminal, 'Log Detail');
+        return (ColorTokens.logInfo, LucideIcons.terminal, loc.logDetail);
       case EventType.network:
-        return (ColorTokens.success, LucideIcons.globe, 'Network Detail');
+        return (ColorTokens.success, LucideIcons.globe, loc.networkDetail);
       case EventType.state:
         return (
           ColorTokens.secondary,
           LucideIcons.layers,
-          'State Detail'
+          loc.stateDetail
         );
       case EventType.storage:
         return (
           ColorTokens.warning,
           LucideIcons.database,
-          'Storage Detail'
+          loc.storageDetail
         );
       case EventType.display:
         return (
           const Color(0xFF9B59B6),
           LucideIcons.monitor,
-          'Display Detail'
+          loc.displayDetail
         );
       case EventType.asyncOp:
         return (
           const Color(0xFFE67E22),
           LucideIcons.zap,
-          'Async Operation'
+          loc.asyncOperation
         );
       case EventType.error:
-        return (Colors.red, LucideIcons.alertTriangle, 'Error Detail');
+        return (Colors.red, LucideIcons.alertTriangle, loc.errorDetail);
     }
   }
 
@@ -77,7 +77,8 @@ class DetailHeader extends ConsumerWidget {
     final device =
         devices.where((d) => d.deviceId == event.deviceId).firstOrNull;
 
-    final (typeColor, typeIcon, typeLabel) = staticTypeDetails(event.type);
+    final (typeColor, typeIcon, typeLabel) =
+        staticTypeDetails(S.of(context), event.type);
 
     return Container(
       height: 44,

@@ -44,7 +44,7 @@ class _HeadersViewState extends State<HeadersView> {
           HeaderSection(
             icon: LucideIcons.arrowUpRight,
             iconColor: ColorTokens.primary,
-            title: 'Request Headers',
+            title: S.of(context).requestHeaders,
             count: entry.requestHeaders.length,
             headers: entry.requestHeaders,
             isDark: isDark,
@@ -53,7 +53,7 @@ class _HeadersViewState extends State<HeadersView> {
           HeaderSection(
             icon: LucideIcons.arrowDownLeft,
             iconColor: ColorTokens.success,
-            title: 'Response Headers',
+            title: S.of(context).responseHeaders,
             count: entry.responseHeaders.length,
             headers: entry.responseHeaders,
             isDark: isDark,
@@ -149,7 +149,7 @@ class HeaderSection extends StatelessWidget {
           if (headers.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
-              child: TextComponent('No headers',
+              child: TextComponent(S.of(context).noHeaders,
                   style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12)),
             )
           else
@@ -195,7 +195,7 @@ class HeaderTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (headers.isEmpty) {
-      return TextComponent('No headers',
+      return TextComponent(S.of(context).noHeaders,
           style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12));
     }
     return Column(

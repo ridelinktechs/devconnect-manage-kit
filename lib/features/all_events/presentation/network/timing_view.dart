@@ -7,6 +7,7 @@ import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../shared/error_block.dart';
 import '../shared/section_label.dart';
@@ -46,23 +47,23 @@ class _TimingViewState extends State<TimingView> {
     IconData durationIcon;
     if (duration == null) {
       durationColor = Colors.grey;
-      durationLabel = 'In Progress';
+      durationLabel = S.of(context).inProgressDots;
       durationIcon = LucideIcons.loader;
     } else if (duration < 200) {
       durationColor = ColorTokens.success;
-      durationLabel = 'Fast';
+      durationLabel = S.of(context).eventsSpeedFast;
       durationIcon = LucideIcons.zap;
     } else if (duration < 500) {
       durationColor = ColorTokens.warning;
-      durationLabel = 'Normal';
+      durationLabel = S.of(context).normal;
       durationIcon = LucideIcons.clock;
     } else if (duration < 2000) {
       durationColor = const Color(0xFFE5853D);
-      durationLabel = 'Slow';
+      durationLabel = S.of(context).eventsSpeedSlow;
       durationIcon = LucideIcons.triangleAlert;
     } else {
       durationColor = ColorTokens.error;
-      durationLabel = 'Very Slow';
+      durationLabel = S.of(context).eventsSpeedVerySlow;
       durationIcon = LucideIcons.circleAlert;
     }
 
@@ -104,7 +105,7 @@ class _TimingViewState extends State<TimingView> {
                   ),
                   const SizedBox(width: 12),
                   TextComponent(
-                    'Waiting for response...',
+                    S.of(context).eventsWaitingForResponse,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -193,7 +194,7 @@ class _TimingViewState extends State<TimingView> {
               TimingInfoRow(
                 icon: LucideIcons.play,
                 iconColor: ColorTokens.success,
-                label: 'Start Time',
+                label: S.of(context).startTime,
                 value: DateFormat('HH:mm:ss.SSS').format(startDt),
                 subtitle: DateFormat('yyyy-MM-dd').format(startDt),
                 isDark: isDark,
@@ -203,7 +204,7 @@ class _TimingViewState extends State<TimingView> {
                 TimingInfoRow(
                   icon: LucideIcons.square,
                   iconColor: ColorTokens.error,
-                  label: 'End Time',
+                  label: S.of(context).endTime,
                   value: DateFormat('HH:mm:ss.SSS').format(endDt),
                   subtitle: DateFormat('yyyy-MM-dd').format(endDt),
                   isDark: isDark,
@@ -220,7 +221,7 @@ class _TimingViewState extends State<TimingView> {
                 TimingInfoRow(
                   icon: LucideIcons.arrowUpRight,
                   iconColor: ColorTokens.primary,
-                  label: 'Method',
+                  label: S.of(context).eventsMethod,
                   value: entry.method,
                   isDark: isDark,
                 ),
@@ -230,7 +231,7 @@ class _TimingViewState extends State<TimingView> {
                   iconColor: entry.statusCode >= 400
                       ? ColorTokens.error
                       : ColorTokens.success,
-                  label: 'Status',
+                  label: S.of(context).asyncMetaStatus,
                   value: '${entry.statusCode}',
                   isDark: isDark,
                 ),
@@ -240,7 +241,7 @@ class _TimingViewState extends State<TimingView> {
           // Error section
           if (entry.error != null) ...[
             const SizedBox(height: 16),
-            const SectionLabel('Error'),
+            SectionLabel(S.of(context).error),
             const SizedBox(height: 8),
             ErrorBlock(text: entry.error!, isDark: isDark),
           ],

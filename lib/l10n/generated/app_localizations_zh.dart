@@ -2455,6 +2455,174 @@ class SZh extends S {
   String displayImageNotPicture(Object count) {
     return '<图片: $count 字节，不是图片>';
   }
+
+  @override
+  String get eventsMessageCopied => '已复制消息';
+
+  @override
+  String get eventsCopyStackTrace => '复制堆栈跟踪';
+
+  @override
+  String get eventsSourceUnknown => '未知';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return '截图失败：$error';
+  }
+
+  @override
+  String get eventsPreviousState => '变更前状态';
+
+  @override
+  String get eventsNextState => '变更后状态';
+
+  @override
+  String eventsShapeMap(int count) {
+    return 'Map · $count 个键';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    return 'List · $count 项';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 格式';
+
+  @override
+  String get eventsShape => '结构';
+
+  @override
+  String get eventsSize => '大小';
+
+  @override
+  String get eventsDevice => '设备';
+
+  @override
+  String get eventsCaptured => '捕获时间';
+
+  @override
+  String get eventsFieldTitle => '标题';
+
+  @override
+  String get eventsRawData => '原始数据';
+
+  @override
+  String get eventsParams => '参数';
+
+  @override
+  String get eventsCopyAsCurl => '复制为 cURL';
+
+  @override
+  String get eventsCopyAction => '复制 action';
+
+  @override
+  String get eventsActionCopied => '已复制 action';
+
+  @override
+  String get eventsTabPrevious => '变更前';
+
+  @override
+  String get eventsTabNext => '变更后';
+
+  @override
+  String get eventsNoDiff => '无差异';
+
+  @override
+  String get eventsNoPreviousState => '无变更前状态';
+
+  @override
+  String get eventsNoNextState => '无变更后状态';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '显示 $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return '端口 $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台设备';
+
+  @override
+  String get eventsDevicesUnit => '台设备';
+
+  @override
+  String get eventsNoMatchTitle => '没有匹配的事件';
+
+  @override
+  String get eventsNoMatchSubtitle => '筛选条件隐藏了此设备的所有事件。';
+
+  @override
+  String get eventsShowEveryType => '显示所有类型';
+
+  @override
+  String get eventsErrorsOnly => '仅 ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => '显示所有级别';
+
+  @override
+  String get eventsNoValueStored => '未存储任何值';
+
+  @override
+  String get eventsShowRaw => '显示原始内容';
+
+  @override
+  String get eventsFormatJson => '格式化 JSON';
+
+  @override
+  String get eventsQueryParams => '查询参数';
+
+  @override
+  String get eventsNoParams => '无参数';
+
+  @override
+  String get eventsParamCopied => '已复制参数';
+
+  @override
+  String get eventsSpeedFast => '快速';
+
+  @override
+  String get eventsSpeedSlow => '缓慢';
+
+  @override
+  String get eventsSpeedVerySlow => '非常慢';
+
+  @override
+  String get eventsWaitingForResponse => '等待响应...';
+
+  @override
+  String get eventsMethod => '方法';
+
+  @override
+  String get eventsCustomDisplay => '自定义显示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '隐藏 $level 日志';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '显示 $level 日志';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 个键';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 项';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -4907,6 +5075,174 @@ class SZhCn extends SZh {
   @override
   String displayImageNotPicture(Object count) {
     return '<图片: $count 字节，不是图片>';
+  }
+
+  @override
+  String get eventsMessageCopied => '已复制消息';
+
+  @override
+  String get eventsCopyStackTrace => '复制堆栈跟踪';
+
+  @override
+  String get eventsSourceUnknown => '未知';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return '截图失败：$error';
+  }
+
+  @override
+  String get eventsPreviousState => '变更前状态';
+
+  @override
+  String get eventsNextState => '变更后状态';
+
+  @override
+  String eventsShapeMap(int count) {
+    return 'Map · $count 个键';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    return 'List · $count 项';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 格式';
+
+  @override
+  String get eventsShape => '结构';
+
+  @override
+  String get eventsSize => '大小';
+
+  @override
+  String get eventsDevice => '设备';
+
+  @override
+  String get eventsCaptured => '捕获时间';
+
+  @override
+  String get eventsFieldTitle => '标题';
+
+  @override
+  String get eventsRawData => '原始数据';
+
+  @override
+  String get eventsParams => '参数';
+
+  @override
+  String get eventsCopyAsCurl => '复制为 cURL';
+
+  @override
+  String get eventsCopyAction => '复制 action';
+
+  @override
+  String get eventsActionCopied => '已复制 action';
+
+  @override
+  String get eventsTabPrevious => '变更前';
+
+  @override
+  String get eventsTabNext => '变更后';
+
+  @override
+  String get eventsNoDiff => '无差异';
+
+  @override
+  String get eventsNoPreviousState => '无变更前状态';
+
+  @override
+  String get eventsNoNextState => '无变更后状态';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '显示 $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return '端口 $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台设备';
+
+  @override
+  String get eventsDevicesUnit => '台设备';
+
+  @override
+  String get eventsNoMatchTitle => '没有匹配的事件';
+
+  @override
+  String get eventsNoMatchSubtitle => '筛选条件隐藏了此设备的所有事件。';
+
+  @override
+  String get eventsShowEveryType => '显示所有类型';
+
+  @override
+  String get eventsErrorsOnly => '仅 ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => '显示所有级别';
+
+  @override
+  String get eventsNoValueStored => '未存储任何值';
+
+  @override
+  String get eventsShowRaw => '显示原始内容';
+
+  @override
+  String get eventsFormatJson => '格式化 JSON';
+
+  @override
+  String get eventsQueryParams => '查询参数';
+
+  @override
+  String get eventsNoParams => '无参数';
+
+  @override
+  String get eventsParamCopied => '已复制参数';
+
+  @override
+  String get eventsSpeedFast => '快速';
+
+  @override
+  String get eventsSpeedSlow => '缓慢';
+
+  @override
+  String get eventsSpeedVerySlow => '非常慢';
+
+  @override
+  String get eventsWaitingForResponse => '等待响应...';
+
+  @override
+  String get eventsMethod => '方法';
+
+  @override
+  String get eventsCustomDisplay => '自定义显示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '隐藏 $level 日志';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '显示 $level 日志';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 个键';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 项';
   }
 }
 
@@ -7364,5 +7700,173 @@ class SZhTw extends SZh {
   @override
   String displayImageNotPicture(Object count) {
     return '<圖片: $count 位元組，不是圖片>';
+  }
+
+  @override
+  String get eventsMessageCopied => '已複製訊息';
+
+  @override
+  String get eventsCopyStackTrace => '複製堆疊追蹤';
+
+  @override
+  String get eventsSourceUnknown => '未知';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return '截圖失敗：$error';
+  }
+
+  @override
+  String get eventsPreviousState => '變更前狀態';
+
+  @override
+  String get eventsNextState => '變更後狀態';
+
+  @override
+  String eventsShapeMap(int count) {
+    return 'Map · $count 個鍵';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    return 'List · $count 項';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 格式';
+
+  @override
+  String get eventsShape => '結構';
+
+  @override
+  String get eventsSize => '大小';
+
+  @override
+  String get eventsDevice => '裝置';
+
+  @override
+  String get eventsCaptured => '擷取時間';
+
+  @override
+  String get eventsFieldTitle => '標題';
+
+  @override
+  String get eventsRawData => '原始資料';
+
+  @override
+  String get eventsParams => '參數';
+
+  @override
+  String get eventsCopyAsCurl => '複製為 cURL';
+
+  @override
+  String get eventsCopyAction => '複製 action';
+
+  @override
+  String get eventsActionCopied => '已複製 action';
+
+  @override
+  String get eventsTabPrevious => '變更前';
+
+  @override
+  String get eventsTabNext => '變更後';
+
+  @override
+  String get eventsNoDiff => '無差異';
+
+  @override
+  String get eventsNoPreviousState => '無變更前狀態';
+
+  @override
+  String get eventsNoNextState => '無變更後狀態';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '顯示 $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return '連接埠 $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台裝置';
+
+  @override
+  String get eventsDevicesUnit => '台裝置';
+
+  @override
+  String get eventsNoMatchTitle => '沒有符合的事件';
+
+  @override
+  String get eventsNoMatchSubtitle => '篩選條件隱藏了此裝置的所有事件。';
+
+  @override
+  String get eventsShowEveryType => '顯示所有類型';
+
+  @override
+  String get eventsErrorsOnly => '僅 ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => '顯示所有級別';
+
+  @override
+  String get eventsNoValueStored => '未儲存任何值';
+
+  @override
+  String get eventsShowRaw => '顯示原始內容';
+
+  @override
+  String get eventsFormatJson => '格式化 JSON';
+
+  @override
+  String get eventsQueryParams => '查詢參數';
+
+  @override
+  String get eventsNoParams => '無參數';
+
+  @override
+  String get eventsParamCopied => '已複製參數';
+
+  @override
+  String get eventsSpeedFast => '快速';
+
+  @override
+  String get eventsSpeedSlow => '緩慢';
+
+  @override
+  String get eventsSpeedVerySlow => '非常慢';
+
+  @override
+  String get eventsWaitingForResponse => '等待回應...';
+
+  @override
+  String get eventsMethod => '方法';
+
+  @override
+  String get eventsCustomDisplay => '自訂顯示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '隱藏 $level 日誌';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '顯示 $level 日誌';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 個鍵';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 項';
   }
 }

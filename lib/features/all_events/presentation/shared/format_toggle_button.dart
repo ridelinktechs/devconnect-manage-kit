@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../buttons/pressable_button.dart';
 
 /// Toggle that flips between "Format JSON" and "Show raw". When formatted,
@@ -23,7 +24,7 @@ class FormatToggleButton extends StatelessWidget {
     return PressableButton(
       onTap: onToggle,
       child: Tooltip(
-        message: isFormatted ? 'Show raw' : 'Format JSON',
+        message: isFormatted ? S.of(context).eventsShowRaw : S.of(context).eventsFormatJson,
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
           child: Container(
@@ -44,7 +45,7 @@ class FormatToggleButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 TextComponent(
-                  isFormatted ? 'Raw' : 'Format',
+                  isFormatted ? S.of(context).raw : S.of(context).format,
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,

@@ -192,18 +192,18 @@ class EventScreenshot extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const SectionLabel('Message'),
+          SectionLabel(S.of(context).message),
           const SizedBox(height: 6),
           CodeBlock(text: entry.message, isDark: isDark),
           if (entry.metadata != null && entry.metadata!.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const SectionLabel('Metadata'),
+            SectionLabel(S.of(context).metadata),
             const SizedBox(height: 6),
             JsonViewer(data: entry.metadata, initiallyExpanded: true),
           ],
           if (entry.stackTrace != null) ...[
             const SizedBox(height: 16),
-            const SectionLabel('Stack Trace'),
+            SectionLabel(S.of(context).stackTrace),
             const SizedBox(height: 6),
             ErrorBlock(text: entry.stackTrace!, isDark: isDark),
           ],
@@ -265,11 +265,11 @@ class EventScreenshot extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel('REQUEST HEADERS'),
+              SectionLabel(S.of(context).requestHeaders.toUpperCase()),
               const SizedBox(height: 8),
               HeaderTable(headers: entry.requestHeaders, isScreenshot: true),
               const SizedBox(height: 20),
-              const SectionLabel('RESPONSE HEADERS'),
+              SectionLabel(S.of(context).responseHeaders.toUpperCase()),
               const SizedBox(height: 8),
               HeaderTable(headers: entry.responseHeaders, isScreenshot: true),
             ],
@@ -283,7 +283,7 @@ class EventScreenshot extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('REQUEST BODY'),
+                SectionLabel(S.of(context).requestBody.toUpperCase()),
                 const SizedBox(height: 8),
                 if (jsonMode ||
                     !(entry.requestBody is Map || entry.requestBody is List))
@@ -301,7 +301,7 @@ class EventScreenshot extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('RESPONSE BODY'),
+                SectionLabel(S.of(context).responseBody.toUpperCase()),
                 const SizedBox(height: 8),
                 if (jsonMode ||
                     !(entry.responseBody is Map || entry.responseBody is List))
@@ -318,26 +318,26 @@ class EventScreenshot extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionLabel('TIMING'),
+              SectionLabel(S.of(context).timing.toUpperCase()),
               const SizedBox(height: 8),
               InfoRow(
-                'Start Time',
+                S.of(context).startTime,
                 DateFormat(
                   'yyyy-MM-dd HH:mm:ss.SSS',
                 ).format(DateTime.fromMillisecondsSinceEpoch(entry.startTime)),
               ),
               if (entry.endTime != null)
                 InfoRow(
-                  'End Time',
+                  S.of(context).endTime,
                   DateFormat(
                     'yyyy-MM-dd HH:mm:ss.SSS',
                   ).format(DateTime.fromMillisecondsSinceEpoch(entry.endTime!)),
                 ),
               if (entry.duration != null)
-                InfoRow('Duration', formatDuration(entry.duration!)),
+                InfoRow(S.of(context).duration, formatDuration(entry.duration!)),
               if (entry.error != null) ...[
                 const SizedBox(height: 12),
-                const SectionLabel('Error'),
+                SectionLabel(S.of(context).error),
                 const SizedBox(height: 6),
                 ErrorBlock(text: entry.error!, isDark: isDark),
               ],
@@ -381,7 +381,7 @@ class EventScreenshot extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('DIFF'),
+                SectionLabel(S.of(context).diff.toUpperCase()),
                 const SizedBox(height: 8),
                 ...entry.diff.map((d) => DiffRow(diff: d)),
               ],
@@ -395,7 +395,7 @@ class EventScreenshot extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('PREVIOUS STATE'),
+                SectionLabel(S.of(context).eventsPreviousState.toUpperCase()),
                 const SizedBox(height: 8),
                 JsonViewer(data: entry.previousState, initiallyExpanded: true),
               ],
@@ -409,7 +409,7 @@ class EventScreenshot extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('NEXT STATE'),
+                SectionLabel(S.of(context).eventsNextState.toUpperCase()),
                 const SizedBox(height: 8),
                 JsonViewer(data: entry.nextState, initiallyExpanded: true),
               ],
@@ -465,17 +465,17 @@ class EventScreenshot extends StatelessWidget {
       final v = entry.value;
       if (v == null) return 'null';
       if (v is Map) {
-        return 'Map · ${v.length} ${v.length == 1 ? "key" : "keys"}';
+        return S.of(context).eventsShapeMapKeys(v.length);
       }
       if (v is List) {
-        return 'List · ${v.length} ${v.length == 1 ? "item" : "items"}';
+        return S.of(context).eventsShapeListItems(v.length);
       }
       if (v is String) {
-        if (v.isEmpty) return 'String · empty';
+        if (v.isEmpty) return S.of(context).eventsShapeEmptyString;
         final t = v.trim();
         if ((t.startsWith('{') && t.endsWith('}')) ||
             (t.startsWith('[') && t.endsWith(']'))) {
-          return 'String · JSON-shaped';
+          return S.of(context).eventsShapeJsonString;
         }
         return 'String';
       }
@@ -578,17 +578,25 @@ class EventScreenshot extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextComponent('METADATA', style: metaLabelStyle),
+                TextComponent(S.of(context).metadata.toUpperCase(), style: metaLabelStyle),
                 const SizedBox(height: 10),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: metaCell('SHAPE', formatShape(), monoPrimary),
+                      child: metaCell(
+                        S.of(context).eventsShape.toUpperCase(),
+                        formatShape(),
+                        monoPrimary,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: metaCell('SIZE', formatSize(), monoPrimary),
+                      child: metaCell(
+                        S.of(context).eventsSize.toUpperCase(),
+                        formatSize(),
+                        monoPrimary,
+                      ),
                     ),
                   ],
                 ),
@@ -598,7 +606,7 @@ class EventScreenshot extends StatelessWidget {
                   children: [
                     Expanded(
                       child: metaCell(
-                        'DEVICE',
+                        S.of(context).eventsDevice.toUpperCase(),
                         entry.deviceId,
                         monoSecondary,
                       ),
@@ -606,7 +614,7 @@ class EventScreenshot extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: metaCell(
-                        'CAPTURED',
+                        S.of(context).eventsCaptured.toUpperCase(),
                         DateFormat('HH:mm:ss.SSS').format(
                           DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
                         ),
@@ -627,7 +635,7 @@ class EventScreenshot extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SectionLabel('Key'),
+                SectionLabel(S.of(context).storageKvKey),
                 const SizedBox(height: 6),
                 CodeBlock(text: entry.key, isDark: isDark),
               ],
@@ -640,7 +648,7 @@ class EventScreenshot extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionLabel('Value'),
+                  SectionLabel(S.of(context).storageKvValue),
                   const SizedBox(height: 6),
                   buildValueWidget(),
                 ],
@@ -659,16 +667,19 @@ class EventScreenshot extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionLabel('Title'),
+          SectionLabel(S.of(context).eventsFieldTitle),
           const SizedBox(height: 6),
           CodeBlock(text: event.title, isDark: isDark),
           const SizedBox(height: 16),
-          const SectionLabel('Details'),
+          SectionLabel(S.of(context).details),
           const SizedBox(height: 6),
-          CodeBlock(text: event.subtitle, isDark: isDark),
+          CodeBlock(
+            text: eventSubtitle(S.of(context), event),
+            isDark: isDark,
+          ),
           if (event.rawData != null) ...[
             const SizedBox(height: 16),
-            const SectionLabel('Raw Data'),
+            SectionLabel(S.of(context).eventsRawData),
             const SizedBox(height: 6),
             if (event.rawData is Map || event.rawData is List)
               JsonViewer(data: event.rawData, initiallyExpanded: true)

@@ -14,6 +14,7 @@ import '../../../../core/utils/network/network_url_formatter.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../shared/body_view.dart';
 import '../shared/detail_tab_bar.dart';
@@ -129,9 +130,14 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
     // tab taking up real estate.
     final hasParams =
         (Uri.tryParse(entry.url)?.queryParametersAll.isNotEmpty) ?? false;
-    final tabLabels = hasParams
-        ? const ['Headers', 'Params', 'Request', 'Response', 'Timing']
-        : const ['Headers', 'Request', 'Response', 'Timing'];
+    final loc = S.of(context);
+    final tabLabels = [
+      loc.headers,
+      if (hasParams) loc.eventsParams,
+      loc.request,
+      loc.response,
+      loc.timing,
+    ];
 
     return Column(
       children: [
@@ -181,7 +187,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                           ),
                           const SizedBox(width: 5),
                           TextComponent(
-                            'In Progress...',
+                            S.of(context).inProgressDots,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -237,35 +243,35 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                     const Spacer(),
                   ],
                   CopyButton(
-                    tooltip: 'Copy URL',
+                    tooltip: S.of(context).copyUrl,
                     icon: LucideIcons.link,
                     onTap: () => _copyText(
-                        context, formatUrlOneLine(entry.url), 'URL'),
+                        context, formatUrlOneLine(entry.url), S.of(context).urlCopied),
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy Path',
+                    tooltip: S.of(context).copyPath,
                     icon: LucideIcons.route,
                     onTap: () {
                       try {
                         final uri = Uri.parse(entry.url);
                         final path = uri.path.isNotEmpty ? uri.path : entry.url;
-                        _copyText(context, path, 'Path');
+                        _copyText(context, path, S.of(context).pathCopied);
                       } catch (_) {
-                        _copyText(context, entry.url, 'Path');
+                        _copyText(context, entry.url, S.of(context).pathCopied);
                       }
                     },
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy as cURL',
+                    tooltip: S.of(context).eventsCopyAsCurl,
                     icon: LucideIcons.terminal,
                     onTap: () => _copyText(
-                        context, _buildCurl(entry), 'cURL'),
+                        context, _buildCurl(entry), S.of(context).curlCopied),
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy request',
+                    tooltip: S.of(context).copyRequest,
                     icon: LucideIcons.upload,
                     onTap: () {
                       final body = entry.requestBody;
@@ -275,12 +281,12 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                               ? const JsonEncoder.withIndent('  ')
                                   .convert(body)
                               : '');
-                      _copyText(context, text, 'Request');
+                      _copyText(context, text, S.of(context).requestCopied);
                     },
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy response',
+                    tooltip: S.of(context).copyResponse,
                     icon: LucideIcons.download,
                     onTap: () {
                       final body = entry.responseBody;
@@ -290,7 +296,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                               ? const JsonEncoder.withIndent('  ')
                                   .convert(body)
                               : '');
-                      _copyText(context, text, 'Response');
+                      _copyText(context, text, S.of(context).responseCopied);
                     },
                   ),
                 ],
@@ -325,7 +331,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                 index: hasParams ? 2 : 1,
                 builder: (_) => BodyView(
                   body: entry.requestBody,
-                  label: 'Request Body',
+                  label: S.of(context).requestBody,
                   deviceId: entry.deviceId,
                   onJsonModeChanged: widget.onJsonModeChanged,
                 ),
@@ -335,7 +341,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                 index: hasParams ? 3 : 2,
                 builder: (_) => BodyView(
                   body: entry.responseBody,
-                  label: 'Response Body',
+                  label: S.of(context).responseBody,
                   deviceId: entry.deviceId,
                   onJsonModeChanged: widget.onJsonModeChanged,
                 ),
@@ -419,7 +425,7 @@ class TimingBar extends StatelessWidget {
 
 void _copyText(BuildContext context, String text, String label) {
   Clipboard.setData(ClipboardData(text: text));
-  showCopiedToast(context, label: '$label copied');
+  showCopiedToast(context, label: label);
 }
 
 /// Compact tag rendered in the action row, right after the [TimingBar].

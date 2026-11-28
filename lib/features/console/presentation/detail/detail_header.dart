@@ -129,7 +129,7 @@ class LogDetailHeader extends StatelessWidget {
                 ),
                 _RoundButton(
                   icon: LucideIcons.camera,
-                  label: 'Capture detail as image',
+                  label: loc.captureDetailAsImage,
                   tint: c,
                   onTap: onCapture,
                 ),

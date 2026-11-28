@@ -389,7 +389,7 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
   void _showErrorToast(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: TextComponent('Screenshot failed: $message'),
+        content: TextComponent(S.of(context).eventsScreenshotFailed(message)),
         duration: const Duration(seconds: 2),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/log_entry.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 import '../shared/level_color.dart';
@@ -48,7 +49,9 @@ class _LevelFilterChipState extends State<LevelFilterChip> {
     final fg = on ? ink : (_hover ? p.text : p.textMuted);
     final base = DefaultTextStyle.of(context).style;
     return Tooltip(
-      message: '${on ? 'Hide' : 'Show'} $label logs',
+      message: on
+          ? S.of(context).consoleHideLevelLogs(label)
+          : S.of(context).consoleShowLevelLogs(label),
       child: Listener(
         onPointerDown: (_) => setState(() => _down = true),
         onPointerUp: (_) => setState(() => _down = false),

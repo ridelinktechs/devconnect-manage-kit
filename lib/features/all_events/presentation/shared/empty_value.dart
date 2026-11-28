@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 /// Empty-state placeholder used by storage / state detail panels when the
 /// underlying value was deleted or never set. Communicates "no value" with
 /// a database icon and a muted label — never a blank column.
@@ -23,7 +25,7 @@ class EmptyValue extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'No value stored',
+            S.of(context).eventsNoValueStored,
             style: TextStyle(
               fontSize: 13,
               color: isDark ? const Color(0xFF8B8B8B) : const Color(0xFF6B6B6B),

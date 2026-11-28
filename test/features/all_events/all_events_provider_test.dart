@@ -1,9 +1,13 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/all_events/provider/all_events_provider.dart';
 import 'package:devconnect_manage_tool/features/console/provider/console_providers.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
+import 'package:devconnect_manage_tool/models/display/display_entry.dart';
+import 'package:devconnect_manage_tool/models/state/state_change.dart';
 import 'package:devconnect_manage_tool/server/protocol/dc_message.dart';
 import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
 import 'package:devconnect_manage_tool/server/ws_message_handler.dart';
@@ -95,5 +99,31 @@ void main() {
     });
     container.read(consoleEntriesProvider.notifier).clear();
     expect(titles(), ['READ k']);
+  });
+
+  test('a subtitle is shown in the reader\'s language', () {
+    final fr = lookupS(const Locale('fr'));
+    UnifiedEvent event(Object raw) => UnifiedEvent(
+      type: EventType.state,
+      id: 'e',
+      deviceId: 'dev',
+      timestamp: 0,
+      title: 't',
+      subtitle: 'stored',
+      rawData: raw,
+    );
+    const display = DisplayEntry(id: 'd', deviceId: 'dev', name: 'n', timestamp: 0);
+    final change = StateChange(
+      id: 's',
+      deviceId: 'dev',
+      stateManagerType: 'redux',
+      actionName: 'inc',
+      diff: const [StateDiffEntry(path: 'n', operation: 'update')],
+      timestamp: 0,
+    );
+
+    expect(eventSubtitle(fr, event(change)), 'redux - 1 changement');
+    expect(eventSubtitle(fr, event(display)), 'affichage personnalisé');
+    expect(eventSubtitle(fr, event(display.copyWith(preview: 'p'))), 'stored');
   });
 }

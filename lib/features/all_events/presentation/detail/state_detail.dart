@@ -11,6 +11,7 @@ import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
 import '../shared/body_view.dart';
 import '../shared/detail_tab_bar.dart';
@@ -112,8 +113,12 @@ class _StateDetailState extends ConsumerState<StateDetail>
                 ),
               ),
               CopyButton(
-                tooltip: 'Copy action',
-                onTap: () => _copyText(context, entry.actionName, 'Action'),
+                tooltip: S.of(context).eventsCopyAction,
+                onTap: () => _copyText(
+                  context,
+                  entry.actionName,
+                  S.of(context).eventsActionCopied,
+                ),
               ),
             ],
           ),
@@ -122,7 +127,11 @@ class _StateDetailState extends ConsumerState<StateDetail>
           controller: _tabController,
           isDark: isDark,
           accentColor: ColorTokens.secondary,
-          tabs: const ['Diff', 'Previous', 'Next'],
+          tabs: [
+            S.of(context).diff,
+            S.of(context).eventsTabPrevious,
+            S.of(context).eventsTabNext,
+          ],
         ),
         Expanded(
           child: TabBarView(
@@ -133,7 +142,7 @@ class _StateDetailState extends ConsumerState<StateDetail>
                 index: 0,
                 builder: (_) => entry.diff.isEmpty
                     ? EmptyState(
-                        icon: LucideIcons.gitCompare, title: 'No diff')
+                        icon: LucideIcons.gitCompare, title: S.of(context).eventsNoDiff)
                     : ListView.builder(
                         controller: _diffScrollController,
                         padding: const EdgeInsets.all(12),
@@ -148,10 +157,10 @@ class _StateDetailState extends ConsumerState<StateDetail>
                 builder: (_) => entry.previousState.isEmpty
                     ? EmptyState(
                         icon: LucideIcons.layers,
-                        title: 'No previous state')
+                        title: S.of(context).eventsNoPreviousState)
                     : BodyView(
                         body: entry.previousState,
-                        label: 'Previous State',
+                        label: S.of(context).eventsPreviousState,
                         deviceId: entry.deviceId,
                         onJsonModeChanged: widget.onJsonModeChanged,
                       ),
@@ -162,10 +171,10 @@ class _StateDetailState extends ConsumerState<StateDetail>
                 builder: (_) => entry.nextState.isEmpty
                     ? EmptyState(
                         icon: LucideIcons.layers,
-                        title: 'No next state')
+                        title: S.of(context).eventsNoNextState)
                     : BodyView(
                         body: entry.nextState,
-                        label: 'Next State',
+                        label: S.of(context).eventsNextState,
                         deviceId: entry.deviceId,
                         onJsonModeChanged: widget.onJsonModeChanged,
                       ),
@@ -180,5 +189,5 @@ class _StateDetailState extends ConsumerState<StateDetail>
 
 void _copyText(BuildContext context, String text, String label) {
   Clipboard.setData(ClipboardData(text: text));
-  showCopiedToast(context, label: '$label copied');
+  showCopiedToast(context, label: label);
 }

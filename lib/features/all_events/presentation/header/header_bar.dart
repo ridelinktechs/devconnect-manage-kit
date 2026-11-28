@@ -94,7 +94,7 @@ class Header extends ConsumerWidget {
           // ── Left: Title + meta ──
           Icon(LucideIcons.activity, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
-          Text('All Events', style: theme.textTheme.titleMedium),
+          Text(S.of(context).allEventsTitle, style: theme.textTheme.titleMedium),
           const SizedBox(width: 8),
           ValueListenableBuilder<int>(
             valueListenable: eventCount,
@@ -134,7 +134,7 @@ class Header extends ConsumerWidget {
                         // all_events_provider.dart), so `untrimmed -
                         // count` is exactly the number of oldest
                         // entries being hidden by the cap.
-                        'Showing $count of $untrimmed',
+                        S.of(context).eventsShowingCount(count, untrimmed),
                         style: chromeMono(
                           context,
                           size: 9,

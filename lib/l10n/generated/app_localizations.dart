@@ -4352,6 +4352,306 @@ abstract class S {
   /// In en, this message translates to:
   /// **'<image: {count} bytes, not a picture>'**
   String displayImageNotPicture(Object count);
+
+  /// No description provided for @eventsMessageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied'**
+  String get eventsMessageCopied;
+
+  /// No description provided for @eventsCopyStackTrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy stack trace'**
+  String get eventsCopyStackTrace;
+
+  /// No description provided for @eventsSourceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get eventsSourceUnknown;
+
+  /// No description provided for @eventsScreenshotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot failed: {error}'**
+  String eventsScreenshotFailed(Object error);
+
+  /// No description provided for @eventsPreviousState.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous State'**
+  String get eventsPreviousState;
+
+  /// No description provided for @eventsNextState.
+  ///
+  /// In en, this message translates to:
+  /// **'Next State'**
+  String get eventsNextState;
+
+  /// No description provided for @eventsShapeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map · {count, plural, =1{1 key} other{{count} keys}}'**
+  String eventsShapeMap(int count);
+
+  /// No description provided for @eventsShapeList.
+  ///
+  /// In en, this message translates to:
+  /// **'List · {count, plural, =1{1 item} other{{count} items}}'**
+  String eventsShapeList(int count);
+
+  /// No description provided for @eventsShapeEmptyString.
+  ///
+  /// In en, this message translates to:
+  /// **'String · empty'**
+  String get eventsShapeEmptyString;
+
+  /// No description provided for @eventsShapeJsonString.
+  ///
+  /// In en, this message translates to:
+  /// **'String · JSON-shaped'**
+  String get eventsShapeJsonString;
+
+  /// No description provided for @eventsShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get eventsShape;
+
+  /// No description provided for @eventsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get eventsSize;
+
+  /// No description provided for @eventsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get eventsDevice;
+
+  /// No description provided for @eventsCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured'**
+  String get eventsCaptured;
+
+  /// No description provided for @eventsFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get eventsFieldTitle;
+
+  /// No description provided for @eventsRawData.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw Data'**
+  String get eventsRawData;
+
+  /// No description provided for @eventsParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Params'**
+  String get eventsParams;
+
+  /// No description provided for @eventsCopyAsCurl.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as cURL'**
+  String get eventsCopyAsCurl;
+
+  /// No description provided for @eventsCopyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy action'**
+  String get eventsCopyAction;
+
+  /// No description provided for @eventsActionCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Action copied'**
+  String get eventsActionCopied;
+
+  /// No description provided for @eventsTabPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get eventsTabPrevious;
+
+  /// No description provided for @eventsTabNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get eventsTabNext;
+
+  /// No description provided for @eventsNoDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'No diff'**
+  String get eventsNoDiff;
+
+  /// No description provided for @eventsNoPreviousState.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous state'**
+  String get eventsNoPreviousState;
+
+  /// No description provided for @eventsNoNextState.
+  ///
+  /// In en, this message translates to:
+  /// **'No next state'**
+  String get eventsNoNextState;
+
+  /// No description provided for @eventsShowingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} of {total}'**
+  String eventsShowingCount(int count, int total);
+
+  /// No description provided for @eventsServerPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port}'**
+  String eventsServerPort(int port);
+
+  /// No description provided for @eventsDeviceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'device'**
+  String get eventsDeviceUnit;
+
+  /// No description provided for @eventsDevicesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'devices'**
+  String get eventsDevicesUnit;
+
+  /// No description provided for @eventsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No events match'**
+  String get eventsNoMatchTitle;
+
+  /// No description provided for @eventsNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every event from this device.'**
+  String get eventsNoMatchSubtitle;
+
+  /// No description provided for @eventsShowEveryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every type'**
+  String get eventsShowEveryType;
+
+  /// No description provided for @eventsErrorsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'ERRORS ONLY'**
+  String get eventsErrorsOnly;
+
+  /// No description provided for @eventsShowEveryLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every level'**
+  String get eventsShowEveryLevel;
+
+  /// No description provided for @eventsNoValueStored.
+  ///
+  /// In en, this message translates to:
+  /// **'No value stored'**
+  String get eventsNoValueStored;
+
+  /// No description provided for @eventsShowRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Show raw'**
+  String get eventsShowRaw;
+
+  /// No description provided for @eventsFormatJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Format JSON'**
+  String get eventsFormatJson;
+
+  /// No description provided for @eventsQueryParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Query Parameters'**
+  String get eventsQueryParams;
+
+  /// No description provided for @eventsNoParams.
+  ///
+  /// In en, this message translates to:
+  /// **'No params'**
+  String get eventsNoParams;
+
+  /// No description provided for @eventsParamCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Param copied'**
+  String get eventsParamCopied;
+
+  /// No description provided for @eventsSpeedFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get eventsSpeedFast;
+
+  /// No description provided for @eventsSpeedSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get eventsSpeedSlow;
+
+  /// No description provided for @eventsSpeedVerySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very Slow'**
+  String get eventsSpeedVerySlow;
+
+  /// No description provided for @eventsWaitingForResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for response...'**
+  String get eventsWaitingForResponse;
+
+  /// No description provided for @eventsMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get eventsMethod;
+
+  /// No description provided for @eventsCustomDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'custom display'**
+  String get eventsCustomDisplay;
+
+  /// No description provided for @consoleHideLevelLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {level} logs'**
+  String consoleHideLevelLogs(Object level);
+
+  /// No description provided for @consoleShowLevelLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {level} logs'**
+  String consoleShowLevelLogs(Object level);
+
+  /// No description provided for @eventsShapeMapKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Map · {count, plural, =1{1 key} other{{count} keys}}'**
+  String eventsShapeMapKeys(int count);
+
+  /// No description provided for @eventsShapeListItems.
+  ///
+  /// In en, this message translates to:
+  /// **'List · {count, plural, =1{1 item} other{{count} items}}'**
+  String eventsShapeListItems(int count);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

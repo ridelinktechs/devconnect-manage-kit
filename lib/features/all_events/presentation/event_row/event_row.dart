@@ -227,7 +227,7 @@ class EventRow extends StatelessWidget {
                   ],
                 ] else
                   Text(
-                    event.subtitle,
+                    eventSubtitle(S.of(context), event),
                     style: chromeMono(
                       context,
                       size: 10,
@@ -241,7 +241,7 @@ class EventRow extends StatelessWidget {
               const SizedBox(width: 4),
               MiniIconButton(
                 icon: LucideIcons.copy,
-                tooltip: 'Copy',
+                tooltip: S.of(context).copy,
                 onTap: onCopyTitle,
               ),
               if (isSelected) ...[

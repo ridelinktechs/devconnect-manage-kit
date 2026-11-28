@@ -2513,4 +2513,173 @@ class SVi extends S {
   String displayImageNotPicture(Object count) {
     return '<ảnh: $count byte, không phải hình ảnh>';
   }
+
+  @override
+  String get eventsMessageCopied => 'Đã sao chép tin nhắn';
+
+  @override
+  String get eventsCopyStackTrace => 'Sao chép dấu vết ngăn xếp';
+
+  @override
+  String get eventsSourceUnknown => 'không rõ';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'Chụp ảnh thất bại: $error';
+  }
+
+  @override
+  String get eventsPreviousState => 'Trạng thái trước';
+
+  @override
+  String get eventsNextState => 'Trạng thái sau';
+
+  @override
+  String eventsShapeMap(int count) {
+    return 'Map · $count key';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    return 'List · $count phần tử';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · rỗng';
+
+  @override
+  String get eventsShapeJsonString => 'String · dạng JSON';
+
+  @override
+  String get eventsShape => 'Kiểu';
+
+  @override
+  String get eventsSize => 'Kích thước';
+
+  @override
+  String get eventsDevice => 'Thiết bị';
+
+  @override
+  String get eventsCaptured => 'Ghi lúc';
+
+  @override
+  String get eventsFieldTitle => 'Tiêu đề';
+
+  @override
+  String get eventsRawData => 'Dữ liệu thô';
+
+  @override
+  String get eventsParams => 'Tham số';
+
+  @override
+  String get eventsCopyAsCurl => 'Sao chép dạng cURL';
+
+  @override
+  String get eventsCopyAction => 'Sao chép action';
+
+  @override
+  String get eventsActionCopied => 'Đã sao chép action';
+
+  @override
+  String get eventsTabPrevious => 'Trước';
+
+  @override
+  String get eventsTabNext => 'Sau';
+
+  @override
+  String get eventsNoDiff => 'Không có khác biệt';
+
+  @override
+  String get eventsNoPreviousState => 'Không có trạng thái trước';
+
+  @override
+  String get eventsNoNextState => 'Không có trạng thái sau';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return 'Đang hiện $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'Cổng $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => 'thiết bị';
+
+  @override
+  String get eventsDevicesUnit => 'thiết bị';
+
+  @override
+  String get eventsNoMatchTitle => 'Không có sự kiện nào khớp';
+
+  @override
+  String get eventsNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi sự kiện của thiết bị này.';
+
+  @override
+  String get eventsShowEveryType => 'Hiện mọi loại';
+
+  @override
+  String get eventsErrorsOnly => 'CHỈ ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => 'Hiện mọi level';
+
+  @override
+  String get eventsNoValueStored => 'Không có giá trị nào được lưu';
+
+  @override
+  String get eventsShowRaw => 'Xem dạng thô';
+
+  @override
+  String get eventsFormatJson => 'Định dạng JSON';
+
+  @override
+  String get eventsQueryParams => 'Tham số truy vấn';
+
+  @override
+  String get eventsNoParams => 'Không có tham số';
+
+  @override
+  String get eventsParamCopied => 'Đã sao chép tham số';
+
+  @override
+  String get eventsSpeedFast => 'Nhanh';
+
+  @override
+  String get eventsSpeedSlow => 'Chậm';
+
+  @override
+  String get eventsSpeedVerySlow => 'Rất chậm';
+
+  @override
+  String get eventsWaitingForResponse => 'Đang chờ phản hồi...';
+
+  @override
+  String get eventsMethod => 'Phương thức';
+
+  @override
+  String get eventsCustomDisplay => 'display tùy chỉnh';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return 'Ẩn log $level';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return 'Hiện log $level';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count key';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count phần tử';
+  }
 }

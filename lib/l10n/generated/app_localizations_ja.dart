@@ -2479,4 +2479,172 @@ class SJa extends S {
   String displayImageNotPicture(Object count) {
     return '<画像: $count バイト、画像ではありません>';
   }
+
+  @override
+  String get eventsMessageCopied => 'メッセージをコピーしました';
+
+  @override
+  String get eventsCopyStackTrace => 'スタックトレースをコピー';
+
+  @override
+  String get eventsSourceUnknown => '不明';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'スクリーンショットに失敗しました: $error';
+  }
+
+  @override
+  String get eventsPreviousState => '変更前の状態';
+
+  @override
+  String get eventsNextState => '変更後の状態';
+
+  @override
+  String eventsShapeMap(int count) {
+    return 'Map · $count 個のキー';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    return 'List · $count 件';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 形式';
+
+  @override
+  String get eventsShape => '形式';
+
+  @override
+  String get eventsSize => 'サイズ';
+
+  @override
+  String get eventsDevice => 'デバイス';
+
+  @override
+  String get eventsCaptured => '記録時刻';
+
+  @override
+  String get eventsFieldTitle => 'タイトル';
+
+  @override
+  String get eventsRawData => '生データ';
+
+  @override
+  String get eventsParams => 'パラメーター';
+
+  @override
+  String get eventsCopyAsCurl => 'cURL としてコピー';
+
+  @override
+  String get eventsCopyAction => 'アクションをコピー';
+
+  @override
+  String get eventsActionCopied => 'アクションをコピーしました';
+
+  @override
+  String get eventsTabPrevious => '変更前';
+
+  @override
+  String get eventsTabNext => '変更後';
+
+  @override
+  String get eventsNoDiff => '差分なし';
+
+  @override
+  String get eventsNoPreviousState => '変更前の状態なし';
+
+  @override
+  String get eventsNoNextState => '変更後の状態なし';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '$total 件中 $count 件を表示';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'ポート $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台';
+
+  @override
+  String get eventsDevicesUnit => '台';
+
+  @override
+  String get eventsNoMatchTitle => '一致するイベントがありません';
+
+  @override
+  String get eventsNoMatchSubtitle => 'フィルターにより、このデバイスのイベントがすべて非表示になっています。';
+
+  @override
+  String get eventsShowEveryType => 'すべての種類を表示';
+
+  @override
+  String get eventsErrorsOnly => 'ERRORS のみ';
+
+  @override
+  String get eventsShowEveryLevel => 'すべてのレベルを表示';
+
+  @override
+  String get eventsNoValueStored => '保存された値はありません';
+
+  @override
+  String get eventsShowRaw => 'Raw で表示';
+
+  @override
+  String get eventsFormatJson => 'JSON を整形';
+
+  @override
+  String get eventsQueryParams => 'クエリパラメーター';
+
+  @override
+  String get eventsNoParams => 'パラメーターなし';
+
+  @override
+  String get eventsParamCopied => 'パラメーターをコピーしました';
+
+  @override
+  String get eventsSpeedFast => '高速';
+
+  @override
+  String get eventsSpeedSlow => '低速';
+
+  @override
+  String get eventsSpeedVerySlow => '非常に低速';
+
+  @override
+  String get eventsWaitingForResponse => 'レスポンス待ち...';
+
+  @override
+  String get eventsMethod => 'メソッド';
+
+  @override
+  String get eventsCustomDisplay => 'カスタム表示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '$level ログを非表示';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '$level ログを表示';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 個のキー';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 件';
+  }
 }

@@ -7,6 +7,7 @@ import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
 import 'section_label.dart';
 
@@ -52,7 +53,7 @@ class _BodyViewState extends ConsumerState<BodyView> {
     // but checking here avoids spinning the parser for the obvious case.
     if (widget.body == null ||
         (widget.body is String && (widget.body as String).trim().isEmpty)) {
-      return EmptyState(icon: LucideIcons.fileText, title: 'No ${widget.label}');
+      return EmptyState(icon: LucideIcons.fileText, title: S.of(context).noLabel(widget.label));
     }
 
     // Look up the connected device's platform to pick the Code language.
@@ -92,7 +93,7 @@ class _BodyViewState extends ConsumerState<BodyView> {
                   const Spacer(),
                   if (canToggle) ...[
                     ViewModeSegment(
-                      label: 'Tree',
+                      label: S.of(context).tree,
                       active: effectiveMode == BodyViewMode.tree,
                       position: ViewSegmentPosition.start,
                       onTap: () {
@@ -212,7 +213,7 @@ class _InlineJsonViewState extends ConsumerState<InlineJsonView> {
                 const Spacer(),
                 if (canToggle) ...[
                   ViewModeSegment(
-                    label: 'Tree',
+                    label: S.of(context).tree,
                     active: effectiveMode == BodyViewMode.tree,
                     position: ViewSegmentPosition.start,
                     onTap: () => ref

@@ -2537,4 +2537,197 @@ class SFr extends S {
   String displayImageNotPicture(Object count) {
     return '<image : $count octets, pas une image>';
   }
+
+  @override
+  String get eventsMessageCopied => 'Message copié';
+
+  @override
+  String get eventsCopyStackTrace => 'Copier la pile d\'exécution';
+
+  @override
+  String get eventsSourceUnknown => 'inconnue';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'Échec de la capture : $error';
+  }
+
+  @override
+  String get eventsPreviousState => 'État précédent';
+
+  @override
+  String get eventsNextState => 'État suivant';
+
+  @override
+  String eventsShapeMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clés',
+      one: '1 clé',
+    );
+    return 'Map · $_temp0';
+  }
+
+  @override
+  String eventsShapeList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '1 élément',
+    );
+    return 'List · $_temp0';
+  }
+
+  @override
+  String get eventsShapeEmptyString => 'String · vide';
+
+  @override
+  String get eventsShapeJsonString => 'String · au format JSON';
+
+  @override
+  String get eventsShape => 'Forme';
+
+  @override
+  String get eventsSize => 'Taille';
+
+  @override
+  String get eventsDevice => 'Appareil';
+
+  @override
+  String get eventsCaptured => 'Capturé';
+
+  @override
+  String get eventsFieldTitle => 'Titre';
+
+  @override
+  String get eventsRawData => 'Données brutes';
+
+  @override
+  String get eventsParams => 'Paramètres';
+
+  @override
+  String get eventsCopyAsCurl => 'Copier en cURL';
+
+  @override
+  String get eventsCopyAction => 'Copier l\'action';
+
+  @override
+  String get eventsActionCopied => 'Action copiée';
+
+  @override
+  String get eventsTabPrevious => 'Avant';
+
+  @override
+  String get eventsTabNext => 'Après';
+
+  @override
+  String get eventsNoDiff => 'Aucune différence';
+
+  @override
+  String get eventsNoPreviousState => 'Aucun état précédent';
+
+  @override
+  String get eventsNoNextState => 'Aucun état suivant';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '$count sur $total affichés';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'Port $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => 'appareil';
+
+  @override
+  String get eventsDevicesUnit => 'appareils';
+
+  @override
+  String get eventsNoMatchTitle => 'Aucun événement ne correspond';
+
+  @override
+  String get eventsNoMatchSubtitle =>
+      'Les filtres masquent tous les événements de cet appareil.';
+
+  @override
+  String get eventsShowEveryType => 'Afficher tous les types';
+
+  @override
+  String get eventsErrorsOnly => 'ERRORS SEULEMENT';
+
+  @override
+  String get eventsShowEveryLevel => 'Afficher tous les niveaux';
+
+  @override
+  String get eventsNoValueStored => 'Aucune valeur enregistrée';
+
+  @override
+  String get eventsShowRaw => 'Afficher en brut';
+
+  @override
+  String get eventsFormatJson => 'Formater le JSON';
+
+  @override
+  String get eventsQueryParams => 'Paramètres de requête';
+
+  @override
+  String get eventsNoParams => 'Aucun paramètre';
+
+  @override
+  String get eventsParamCopied => 'Paramètre copié';
+
+  @override
+  String get eventsSpeedFast => 'Rapide';
+
+  @override
+  String get eventsSpeedSlow => 'Lent';
+
+  @override
+  String get eventsSpeedVerySlow => 'Très lent';
+
+  @override
+  String get eventsWaitingForResponse => 'En attente de la réponse...';
+
+  @override
+  String get eventsMethod => 'Méthode';
+
+  @override
+  String get eventsCustomDisplay => 'affichage personnalisé';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return 'Masquer les logs $level';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return 'Afficher les logs $level';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clés',
+      one: '$count clé',
+    );
+    return 'Map · $_temp0';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '$count élément',
+    );
+    return 'List · $_temp0';
+  }
 }

@@ -560,22 +560,22 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
         if (!types.contains(t)) t.name.toUpperCase(),
     ];
     return NoMatchState(
-      title: 'No events match',
-      subtitle: 'The filters hide every event from this device.',
+      title: loc.eventsNoMatchTitle,
+      subtitle: loc.eventsNoMatchSubtitle,
       fixes: [
         if (hidden.isNotEmpty && withAllTypes > 0)
           (
             drops: hidden.length <= 2
                 ? hidden.join(' · ')
                 : '${hidden.first} +${hidden.length - 1}',
-            label: 'Show every type',
+            label: loc.eventsShowEveryType,
             count: withAllTypes,
             apply: showAllTypes,
           ),
         if (errorsOnly && withAllLevels > 0)
           (
-            drops: 'ERRORS ONLY',
-            label: 'Show every level',
+            drops: loc.eventsErrorsOnly,
+            label: loc.eventsShowEveryLevel,
             count: withAllLevels,
             apply: showAllLevels,
           ),
