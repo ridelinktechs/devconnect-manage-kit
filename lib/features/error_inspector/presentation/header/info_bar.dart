@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
 import '../../provider/error_providers.dart';
 import '../shared/count_up.dart';
@@ -33,7 +34,7 @@ class InfoBar extends ConsumerWidget {
       children: [
         _Cell(
           icon: LucideIcons.activity,
-          label: 'TOTAL',
+          label: S.of(context).total.toUpperCase(),
           value: total,
           color: ColorTokens.mutedText(context),
           isDark: isDark,
@@ -41,7 +42,7 @@ class InfoBar extends ConsumerWidget {
         _Divider(isDark: isDark),
         _Cell(
           icon: LucideIcons.zap,
-          label: 'FATAL',
+          label: S.of(context).errorsSeverityFatal.toUpperCase(),
           value: fatal,
           color: Colors.red,
           isDark: isDark,
@@ -135,7 +136,7 @@ class _PlatformCountCell extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            platformLabel(platform).toUpperCase(),
+            platformLabel(S.of(context), platform).toUpperCase(),
             style: TextStyle(
               fontSize: 9,
               fontWeight: FontWeight.w700,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../provider/state_providers.dart';
 import '../shared/manager_look.dart';
 import 'manager_filter_chip.dart';
@@ -40,7 +41,7 @@ class _ManagerFilterRowState extends ConsumerState<ManagerFilterRow> {
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: ManagerFilterChip(
-                  look: ManagerLook.of(m.type),
+                  look: ManagerLook.of(m.type, S.of(context)),
                   count: m.count,
                   isActive: !hidden.contains(m.key),
                   onTap: () => ref

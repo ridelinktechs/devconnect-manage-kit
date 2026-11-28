@@ -70,6 +70,7 @@ class _ProfilerLineChartState extends State<ProfilerLineChart> {
           showArea: widget.showArea,
           hoverPos: _hoverPos,
           unit: widget.unit,
+          loc: S.of(context),
         ),
       ),
     );

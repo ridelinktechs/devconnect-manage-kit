@@ -88,7 +88,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'DIFF',
+                  S.of(context).diff.toUpperCase(),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -129,7 +129,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'BEFORE',
+                  S.of(context).before.toUpperCase(),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -151,7 +151,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'AFTER',
+                  S.of(context).after.toUpperCase(),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,

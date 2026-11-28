@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../components/feedback/command_feedback.dart';
 import '../../../core/preferences/app_preferences.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/state/state_change.dart';
 import '../../../server/providers/server_providers.dart';
 import 'state_providers.dart';
@@ -156,5 +157,5 @@ Future<void> restoreAppState(
   final result = await ref
       .read(wsMessageHandlerProvider)
       .restoreState(deviceId, state);
-  if (context.mounted) showCommandResult(context, result, done: 'State restored');
+  if (context.mounted) showCommandResult(context, result, done: S.of(context).stateRestored);
 }

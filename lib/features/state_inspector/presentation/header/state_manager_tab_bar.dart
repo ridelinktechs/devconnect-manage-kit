@@ -23,9 +23,9 @@ class StateManagerTabBar extends ConsumerWidget {
       tabs: [
         SegmentedTab(
           icon: LucideIcons.history,
-          label: 'Timeline',
+          label: S.of(context).stateTimelineTab,
           count: changes,
-          tooltip: 'Changes from every state library, with their actions',
+          tooltip: S.of(context).stateTimelineTooltip,
         ),
         SegmentedTab(
           icon: LucideIcons.wrench,

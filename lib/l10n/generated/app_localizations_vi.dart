@@ -3517,4 +3517,194 @@ class SVi extends S {
 
   @override
   String get mockDefaultSlowNetwork => 'Mạng chậm';
+
+  @override
+  String get errorsContextNetwork => 'Network quanh thời điểm này';
+
+  @override
+  String get errorsContextNoRequests => 'Thiết bị này chưa có request nào';
+
+  @override
+  String get errorsContextState => 'State quanh thời điểm này';
+
+  @override
+  String get errorsContextNoState => 'Thiết bị này chưa có thay đổi state nào';
+
+  @override
+  String get errorsContextLogs => 'Log quanh thời điểm này';
+
+  @override
+  String get errorsContextNoLogs => 'Thiết bị này chưa có log nào';
+
+  @override
+  String get errorsMessageCopied => 'Đã sao chép tin nhắn';
+
+  @override
+  String get errorsSeverityFatal => 'Nghiêm trọng';
+
+  @override
+  String get errorsSeverityCrash => 'Sự cố';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return 'Ẩn lỗi $label';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return 'Hiện lỗi $label';
+  }
+
+  @override
+  String get errorsSeverityAll => 'Mức độ: tất cả';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return 'Mức độ: $shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => 'Chưa ghi nhận lỗi nào';
+
+  @override
+  String get errorsEmptySubtitle =>
+      'Khi app đang kết nối báo lỗi, lỗi sẽ hiện ở đây.';
+
+  @override
+  String get errorsNoMatchTitle => 'Không có lỗi nào khớp';
+
+  @override
+  String get errorsNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi lỗi của thiết bị này.';
+
+  @override
+  String get errorsShowEveryPlatform => 'Hiện mọi nền tảng';
+
+  @override
+  String get errorsShowEverySeverity => 'Hiện mọi mức độ';
+
+  @override
+  String get errorsPlatformNative => 'Native';
+
+  @override
+  String get perfAgoNow => 'vừa xong';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count giây trước';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count giờ trước';
+  }
+
+  @override
+  String get perfMetricSlow => 'CHẬM';
+
+  @override
+  String get perfChartBuild => 'Build';
+
+  @override
+  String get perfChartMemory => 'Bộ nhớ';
+
+  @override
+  String get perfChartThreads => 'Thread';
+
+  @override
+  String get perfPausedBanner =>
+      'Đã tạm dừng: biểu đồ đang đứng yên. Mẫu dữ liệu vẫn đến ở nền và sẽ hiện khi bạn tiếp tục.';
+
+  @override
+  String get perfUnnamedMetric => '(chưa đặt tên)';
+
+  @override
+  String get perfNetAvg => 'tb';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return 'còn ~$time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => 'Không có rò rỉ nào khớp';
+
+  @override
+  String get leaksNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi rò rỉ của thiết bị này.';
+
+  @override
+  String get leaksShowEverySeverity => 'Hiện mọi mức độ';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return 'Chỉ hiện $label';
+  }
+
+  @override
+  String get leaksSearchHint => 'Tìm rò rỉ';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip =>
+      'Thay đổi từ mọi thư viện state, kèm các action';
+
+  @override
+  String get stateNoMatchTitle => 'Không có thay đổi nào khớp';
+
+  @override
+  String get stateNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi thay đổi của thiết bị này.';
+
+  @override
+  String get stateShowEveryLibrary => 'Hiện mọi thư viện';
+
+  @override
+  String get stateNoneReported => 'Chưa báo cáo state';
+
+  @override
+  String stateKeysList(Object keys) {
+    return 'state: $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(không có tên action)';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '$count thêm mới';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '$count thay đổi';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '$count đã xóa';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return 'Ẩn thay đổi $label';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return 'Hiện thay đổi $label';
+  }
+
+  @override
+  String get stateRestored => 'Đã khôi phục state';
+
+  @override
+  String get stateManagerUnknown => 'Không rõ';
 }

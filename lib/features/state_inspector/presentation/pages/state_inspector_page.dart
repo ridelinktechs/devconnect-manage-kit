@@ -230,15 +230,15 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     }
 
     return NoMatchState(
-      title: 'No changes match',
-      subtitle: 'The filters hide every change from this device.',
+      title: S.of(context).stateNoMatchTitle,
+      subtitle: S.of(context).stateNoMatchSubtitle,
       fixes: [
         if (hidden.isNotEmpty && withAllManagers > 0)
           (
             drops: hidden.length <= 2
                 ? hidden.join(' · ')
                 : '${hidden.first} +${hidden.length - 1}',
-            label: 'Show every library',
+            label: S.of(context).stateShowEveryLibrary,
             count: withAllManagers,
             apply: showAllManagers,
           ),

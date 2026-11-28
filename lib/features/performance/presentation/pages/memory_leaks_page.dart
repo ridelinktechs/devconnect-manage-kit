@@ -191,13 +191,13 @@ class _MemoryLeaksPageState extends ConsumerState<MemoryLeaksPage>
           .where((e) => severity == null || e.severity == severity)
           .length;
       return NoMatchState(
-        title: 'No leaks match',
-        subtitle: 'The filters hide every leak from this device.',
+        title: S.of(context).leaksNoMatchTitle,
+        subtitle: S.of(context).leaksNoMatchSubtitle,
         fixes: [
           if (severity != null && withAll > 0)
             (
-              drops: severity.name.toUpperCase(),
-              label: 'Show every severity',
+              drops: _severityLabel(context, severity).toUpperCase(),
+              label: S.of(context).leaksShowEverySeverity,
               count: withAll,
               apply: showAll,
             ),
@@ -258,7 +258,7 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget badge(MemoryLeakSeverity s, String label, Color color) => Tooltip(
-      message: severity == s ? 'Show every severity' : 'Show only $label',
+      message: severity == s ? S.of(context).leaksShowEverySeverity : S.of(context).leaksShowOnly(label),
       child: FocusableTap(
         onTap: () => onSeverity(s),
         radius: 10,
@@ -325,7 +325,7 @@ class _Toolbar extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 220),
                 child: SearchField(
                   controller: search,
-                  hintText: 'Search leaks',
+                  hintText: S.of(context).leaksSearchHint,
                   onChanged: onSearch,
                 ),
               ),
@@ -833,7 +833,7 @@ class _LeakDetailState extends State<_LeakDetail> {
 
   Widget _severityTag(MemoryLeakSeverity severity) {
     final color = _severityColor(severity);
-    final label = severity.name.toUpperCase();
+    final label = _severityLabel(context, severity).toUpperCase();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -926,6 +926,18 @@ Color _severityColor(MemoryLeakSeverity severity) {
       return ColorTokens.chartAmber;
     case MemoryLeakSeverity.info:
       return ColorTokens.chartBlue;
+  }
+}
+
+String _severityLabel(BuildContext context, MemoryLeakSeverity severity) {
+  final loc = S.of(context);
+  switch (severity) {
+    case MemoryLeakSeverity.critical:
+      return loc.critical;
+    case MemoryLeakSeverity.warning:
+      return loc.warning;
+    case MemoryLeakSeverity.info:
+      return loc.info;
   }
 }
 

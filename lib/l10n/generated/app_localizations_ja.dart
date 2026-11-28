@@ -3471,4 +3471,189 @@ class SJa extends S {
 
   @override
   String get mockDefaultSlowNetwork => '低速ネットワーク';
+
+  @override
+  String get errorsContextNetwork => 'この時刻前後のネットワーク';
+
+  @override
+  String get errorsContextNoRequests => 'このデバイスからのリクエストはありません';
+
+  @override
+  String get errorsContextState => 'この時刻前後の状態';
+
+  @override
+  String get errorsContextNoState => 'このデバイスからの状態の変更はありません';
+
+  @override
+  String get errorsContextLogs => 'この時刻前後のログ';
+
+  @override
+  String get errorsContextNoLogs => 'このデバイスからのログはありません';
+
+  @override
+  String get errorsMessageCopied => 'メッセージをコピーしました';
+
+  @override
+  String get errorsSeverityFatal => '致命的';
+
+  @override
+  String get errorsSeverityCrash => 'クラッシュ';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '$label エラーを非表示';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '$label エラーを表示';
+  }
+
+  @override
+  String get errorsSeverityAll => '深刻度: すべて';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '深刻度: $total 件中 $shown 件';
+  }
+
+  @override
+  String get errorsEmptyTitle => '記録されたエラーはありません';
+
+  @override
+  String get errorsEmptySubtitle => '接続中のアプリがエラーを報告すると、ここに表示されます。';
+
+  @override
+  String get errorsNoMatchTitle => '一致するエラーはありません';
+
+  @override
+  String get errorsNoMatchSubtitle => 'フィルターにより、このデバイスのエラーがすべて非表示になっています。';
+
+  @override
+  String get errorsShowEveryPlatform => 'すべてのプラットフォームを表示';
+
+  @override
+  String get errorsShowEverySeverity => 'すべての深刻度を表示';
+
+  @override
+  String get errorsPlatformNative => 'ネイティブ';
+
+  @override
+  String get perfAgoNow => 'たった今';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 時間前';
+  }
+
+  @override
+  String get perfMetricSlow => '低速';
+
+  @override
+  String get perfChartBuild => 'ビルド';
+
+  @override
+  String get perfChartMemory => 'メモリ';
+
+  @override
+  String get perfChartThreads => 'スレッド';
+
+  @override
+  String get perfPausedBanner =>
+      '一時停止中: グラフは固定されています。サンプルはバックグラウンドで受信され、再開すると表示されます。';
+
+  @override
+  String get perfUnnamedMetric => '(名前なし)';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '残り約 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '一致するリークはありません';
+
+  @override
+  String get leaksNoMatchSubtitle => 'フィルターにより、このデバイスのリークがすべて非表示になっています。';
+
+  @override
+  String get leaksShowEverySeverity => 'すべての深刻度を表示';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '$label のみ表示';
+  }
+
+  @override
+  String get leaksSearchHint => 'リークを検索';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => 'すべての state ライブラリの変更と、そのアクション';
+
+  @override
+  String get stateNoMatchTitle => '一致する変更はありません';
+
+  @override
+  String get stateNoMatchSubtitle => 'フィルターにより、このデバイスの変更がすべて非表示になっています。';
+
+  @override
+  String get stateShowEveryLibrary => 'すべてのライブラリを表示';
+
+  @override
+  String get stateNoneReported => '状態は報告されていません';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '状態: $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(アクション名なし)';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '$count 件追加';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '$count 件変更';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '$count 件削除';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '$label の変更を非表示';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '$label の変更を表示';
+  }
+
+  @override
+  String get stateRestored => '状態を復元しました';
+
+  @override
+  String get stateManagerUnknown => '不明';
 }

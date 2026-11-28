@@ -55,14 +55,13 @@ class CustomMetricsRow extends StatelessWidget {
               for (final MapEntry(key: label, value: entry) in metrics.entries)
                 Tooltip(
                   message:
-                      '${label.isEmpty ? '(unnamed)' : label}: '
-                      '${_format(entry.value)}',
+                      '${label.isEmpty ? S.of(context).perfUnnamedMetric : label}: ${_format(entry.value)}',
                   child: ConstrainedBox(
                     // A long label ellipsizes instead of overflowing.
                     constraints: const BoxConstraints(maxWidth: 240),
                     child: SystemChip(
                       icon: LucideIcons.gauge,
-                      label: label.isEmpty ? '(unnamed)' : label,
+                      label: label.isEmpty ? S.of(context).perfUnnamedMetric : label,
                       value: _format(entry.value),
                       color: ColorTokens.chartBlue,
                       isDark: isDark,

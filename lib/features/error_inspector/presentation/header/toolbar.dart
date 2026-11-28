@@ -12,7 +12,8 @@ import '../../../../core/providers/retention_provider.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 import '../../provider/error_providers.dart';
 import '../shared/count_up.dart';
-import '../shared/error_tokens.dart' show platformColor, platformLabel;
+import '../shared/error_tokens.dart'
+    show errorSeverityLabel, platformColor, platformLabel;
 import '../shared/pulsing_dot.dart';
 import 'info_bar.dart';
 import 'icon_btn.dart';
@@ -139,7 +140,7 @@ class Toolbar extends ConsumerWidget {
                       if (isTrimmed) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'Showing $count of ${capped.total}',
+                          S.of(context).eventsShowingCount(count, capped.total),
                           style: chromeMono(
                             context,
                             size: 9,
@@ -161,7 +162,7 @@ class Toolbar extends ConsumerWidget {
                 return Padding(
                   padding: const EdgeInsets.only(right: 4),
                   child: PlatformFilterChip(
-                    label: platformLabel(platform),
+                    label: platformLabel(S.of(context), platform),
                     isActive: isActive,
                     color: platformColor(platform),
                     onTap: () {
@@ -292,14 +293,14 @@ class _SeverityMenu extends ConsumerWidget {
             closeOnActivate: false,
             onChanged: (_) =>
                 ref.read(errorSeverityFilterProvider.notifier).toggle(s),
-            child: Text(s.name),
+            child: Text(errorSeverityLabel(S.of(context), s).toLowerCase()),
           ),
       ],
       builder: (context, controller, _) => IconBtn(
         icon: LucideIcons.listFilter,
         tooltip: shown.length == all
-            ? 'Severity: all'
-            : 'Severity: ${shown.length} of $all',
+            ? S.of(context).errorsSeverityAll
+            : S.of(context).errorsSeverityCount(shown.length, all),
         isActive: shown.length < all,
         onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),

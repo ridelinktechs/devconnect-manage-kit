@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
-import 'error_tokens.dart' show severityColor;
+import 'error_tokens.dart' show errorSeverityLabel, severityColor;
 
 /// Tinted uppercase pill that labels an [ErrorSeverity] (FATAL / CRASH /
 /// ERROR / WARNING / INFO). Uses the severity's accent color at 20% for
@@ -21,7 +22,7 @@ class SeverityBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        severity.name.toUpperCase(),
+        errorSeverityLabel(S.of(context), severity).toUpperCase(),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,

@@ -18,7 +18,7 @@ import '../../../../models/log/error_event.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../symbolication/symbolicate.dart';
 import '../shared/copy_button.dart';
-import '../shared/error_tokens.dart' show severityColor;
+import '../shared/error_tokens.dart' show errorSeverityLabel, severityColor;
 import '../shared/platform_badge.dart';
 import '../shared/severity_badge.dart';
 import 'detail_row.dart';
@@ -114,7 +114,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
 
   void _copyText(BuildContext context, String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
-    showCopiedToast(context, label: '$label copied');
+    showCopiedToast(context, label: label);
   }
 
   @override
@@ -164,7 +164,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 ),
               ),
               Tooltip(
-                message: 'Capture full detail as image',
+                message: S.of(context).captureFullTooltip,
                 waitDuration: const Duration(milliseconds: 400),
                 child: GestureDetector(
                   onTap: _takeFullScreenshot,
@@ -187,7 +187,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               ),
               const SizedBox(width: 2),
               Tooltip(
-                message: 'Capture current tab only',
+                message: S.of(context).captureTabTooltip,
                 waitDuration: const Duration(milliseconds: 400),
                 child: GestureDetector(
                   onTap: _takeTabScreenshot,
@@ -210,7 +210,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               ),
               const SizedBox(width: 4),
               Tooltip(
-                message: 'Close panel',
+                message: S.of(context).closePanel,
                 child: GestureDetector(
                   onTap: widget.onClose,
                   child: MouseRegion(
@@ -286,7 +286,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
             labelPadding: EdgeInsets.zero,
             tabs: [
               Tab(height: 28, text: S.of(context).message),
-              Tab(height: 28, text: 'Stack Trace'),
+              Tab(height: 28, text: S.of(context).stackTrace),
               Tab(height: 28, text: S.of(context).details),
             ],
           ),
@@ -318,11 +318,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                           ),
                           const Spacer(),
                           CopyButton(
-                            tooltip: 'Copy message',
+                            tooltip: S.of(context).copyMessage,
                             onTap: () => _copyText(
                               context,
                               entry.message,
-                              'Message',
+                              S.of(context).errorsMessageCopied,
                             ),
                           ),
                         ],
@@ -355,7 +355,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                             Row(
                               children: [
                                 TextComponent(
-                                  'Stack Trace',
+                                  S.of(context).stackTrace,
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
@@ -395,11 +395,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                                   const SizedBox(width: 4),
                                 ],
                                 CopyButton(
-                                  tooltip: 'Copy stack trace',
+                                  tooltip: S.of(context).eventsCopyStackTrace,
                                   onTap: () => _copyText(
                                     context,
                                     entry.stackTrace!,
-                                    'Stack trace',
+                                    S.of(context).stackTraceCopied,
                                   ),
                                 ),
                               ],
@@ -422,7 +422,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                                 onCopy: () => _copyText(
                                   context,
                                   frames.join('\n'),
-                                  'Stack trace',
+                                  S.of(context).stackTraceCopied,
                                 ),
                               ),
                             const SizedBox(height: 6),
@@ -453,17 +453,17 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       DetailRow(label: S.of(context).platform, value: entry.platform.name),
-                      DetailRow(label: S.of(context).severity, value: entry.severity.name),
+                      DetailRow(label: S.of(context).severity, value: errorSeverityLabel(S.of(context), entry.severity).toLowerCase()),
                       // Null-coalesce fallbacks for optional fields — leave
                       // verbatim from the original to preserve behavior when
                       // upstream SDKs omit them.
-                      DetailRow(label: S.of(context).source, value: entry.source ?? 'unknown'),
+                      DetailRow(label: S.of(context).source, value: entry.source ?? S.of(context).eventsSourceUnknown),
                       DetailRow(label: S.of(context).deviceId, value: entry.deviceId),
-                      DetailRow(label: S.of(context).deviceInfo, value: entry.deviceInfo ?? 'unknown'),
+                      DetailRow(label: S.of(context).deviceInfo, value: entry.deviceInfo ?? S.of(context).eventsSourceUnknown),
                       if (entry.metadata != null) ...[
                         const SizedBox(height: 12),
                         TextComponent(
-                          'Metadata',
+                          S.of(context).metadata,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
@@ -579,7 +579,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'Message',
+                  S.of(context).message,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -620,7 +620,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextComponent(
-                    'Stack Trace',
+                    S.of(context).stackTrace,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -658,7 +658,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'Details',
+                  S.of(context).details,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
@@ -676,10 +676,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _screenshotDetailRow('Platform', entry.platform.name, isDark),
-                      _screenshotDetailRow('Severity', entry.severity.name, isDark),
-                      _screenshotDetailRow('Source', entry.source ?? 'unknown', isDark),
-                      _screenshotDetailRow('Device ID', entry.deviceId, isDark),
+                      _screenshotDetailRow(S.of(context).platform, entry.platform.name, isDark),
+                      _screenshotDetailRow(S.of(context).severity, errorSeverityLabel(S.of(context), entry.severity).toLowerCase(), isDark),
+                      _screenshotDetailRow(S.of(context).source, entry.source ?? S.of(context).eventsSourceUnknown, isDark),
+                      _screenshotDetailRow(S.of(context).deviceId, entry.deviceId, isDark),
                     ],
                   ),
                 ),
@@ -703,10 +703,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
     // first tab's label. Prevents a screenshot crash if the tab
     // controller is in an unexpected state when the user clicks
     // "Capture tab".
-    const tabLabels = ['Message', 'Stack Trace', 'Details'];
+    final tabLabels = [S.of(context).message, S.of(context).stackTrace, S.of(context).details];
     final tabLabel = tabIndex >= 0 && tabIndex < tabLabels.length
         ? tabLabels[tabIndex]
-        : 'Message';
+        : S.of(context).message;
 
     return Container(
       color: isDark ? ColorTokens.darkSurface : Colors.white,
@@ -748,14 +748,14 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 : tabIndex == 1
                     ? (entry.stackTrace != null
                         ? TextComponent(entry.stackTrace!, style: chromeMono(context, size: 11, color: isDark ? Colors.white70 : Colors.black87, weight: FontWeight.w400))
-                        : const TextComponent('No stack trace available'))
+                        : TextComponent(S.of(context).noStackTrace))
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _screenshotDetailRow('Platform', entry.platform.name, isDark),
-                          _screenshotDetailRow('Severity', entry.severity.name, isDark),
-                          _screenshotDetailRow('Source', entry.source ?? 'unknown', isDark),
-                          _screenshotDetailRow('Device ID', entry.deviceId, isDark),
+                          _screenshotDetailRow(S.of(context).platform, entry.platform.name, isDark),
+                          _screenshotDetailRow(S.of(context).severity, errorSeverityLabel(S.of(context), entry.severity).toLowerCase(), isDark),
+                          _screenshotDetailRow(S.of(context).source, entry.source ?? S.of(context).eventsSourceUnknown, isDark),
+                          _screenshotDetailRow(S.of(context).deviceId, entry.deviceId, isDark),
                         ],
                       ),
           ),
@@ -827,7 +827,7 @@ class _SymbolicatedStack extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              CopyButton(tooltip: 'Copy', onTap: onCopy),
+              CopyButton(tooltip: S.of(context).copy, onTap: onCopy),
             ],
           ),
           const SizedBox(height: 4),

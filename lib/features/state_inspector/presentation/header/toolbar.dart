@@ -51,7 +51,7 @@ class Toolbar extends ConsumerWidget {
         children: [
           const Icon(LucideIcons.layers, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
-          Text('State Inspector', style: theme.textTheme.titleMedium),
+          Text(S.of(context).stateInspectorTitle, style: theme.textTheme.titleMedium),
           const PageGuideButton(route: '/state'),
           Expanded(
             child: ListenableBuilder(

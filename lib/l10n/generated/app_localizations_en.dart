@@ -3612,4 +3612,194 @@ class SEn extends S {
 
   @override
   String get mockDefaultSlowNetwork => 'Slow network';
+
+  @override
+  String get errorsContextNetwork => 'Network around this time';
+
+  @override
+  String get errorsContextNoRequests => 'No requests from this device';
+
+  @override
+  String get errorsContextState => 'State around this time';
+
+  @override
+  String get errorsContextNoState => 'No state changes from this device';
+
+  @override
+  String get errorsContextLogs => 'Logs around this time';
+
+  @override
+  String get errorsContextNoLogs => 'No logs from this device';
+
+  @override
+  String get errorsMessageCopied => 'Message copied';
+
+  @override
+  String get errorsSeverityFatal => 'Fatal';
+
+  @override
+  String get errorsSeverityCrash => 'Crash';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return 'Hide $label errors';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return 'Show $label errors';
+  }
+
+  @override
+  String get errorsSeverityAll => 'Severity: all';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return 'Severity: $shown of $total';
+  }
+
+  @override
+  String get errorsEmptyTitle => 'No errors recorded';
+
+  @override
+  String get errorsEmptySubtitle =>
+      'When the connected app reports an error, it\'ll show up here.';
+
+  @override
+  String get errorsNoMatchTitle => 'No errors match';
+
+  @override
+  String get errorsNoMatchSubtitle =>
+      'The filters hide every error from this device.';
+
+  @override
+  String get errorsShowEveryPlatform => 'Show every platform';
+
+  @override
+  String get errorsShowEverySeverity => 'Show every severity';
+
+  @override
+  String get errorsPlatformNative => 'Native';
+
+  @override
+  String get perfAgoNow => 'now';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '${count}s ago';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '${count}m ago';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '${count}h ago';
+  }
+
+  @override
+  String get perfMetricSlow => 'SLOW';
+
+  @override
+  String get perfChartBuild => 'Build';
+
+  @override
+  String get perfChartMemory => 'Memory';
+
+  @override
+  String get perfChartThreads => 'Threads';
+
+  @override
+  String get perfPausedBanner =>
+      'Paused: the charts are frozen. Samples still arrive in the background and show when you resume.';
+
+  @override
+  String get perfUnnamedMetric => '(unnamed)';
+
+  @override
+  String get perfNetAvg => 'avg';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '~$time left';
+  }
+
+  @override
+  String get leaksNoMatchTitle => 'No leaks match';
+
+  @override
+  String get leaksNoMatchSubtitle =>
+      'The filters hide every leak from this device.';
+
+  @override
+  String get leaksShowEverySeverity => 'Show every severity';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return 'Show only $label';
+  }
+
+  @override
+  String get leaksSearchHint => 'Search leaks';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip =>
+      'Changes from every state library, with their actions';
+
+  @override
+  String get stateNoMatchTitle => 'No changes match';
+
+  @override
+  String get stateNoMatchSubtitle =>
+      'The filters hide every change from this device.';
+
+  @override
+  String get stateShowEveryLibrary => 'Show every library';
+
+  @override
+  String get stateNoneReported => 'No state reported';
+
+  @override
+  String stateKeysList(Object keys) {
+    return 'state: $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(no action name)';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '$count added';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '$count changed';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '$count removed';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return 'Hide $label changes';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return 'Show $label changes';
+  }
+
+  @override
+  String get stateRestored => 'State restored';
+
+  @override
+  String get stateManagerUnknown => 'Unknown';
 }

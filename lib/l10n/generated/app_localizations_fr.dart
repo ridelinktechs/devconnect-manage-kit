@@ -3640,4 +3640,212 @@ class SFr extends S {
 
   @override
   String get mockDefaultSlowNetwork => 'Réseau lent';
+
+  @override
+  String get errorsContextNetwork => 'Réseau autour de cet instant';
+
+  @override
+  String get errorsContextNoRequests => 'Aucune requête de cet appareil';
+
+  @override
+  String get errorsContextState => 'État autour de cet instant';
+
+  @override
+  String get errorsContextNoState => 'Aucun changement d\'état de cet appareil';
+
+  @override
+  String get errorsContextLogs => 'Logs autour de cet instant';
+
+  @override
+  String get errorsContextNoLogs => 'Aucun log de cet appareil';
+
+  @override
+  String get errorsMessageCopied => 'Message copié';
+
+  @override
+  String get errorsSeverityFatal => 'Fatal';
+
+  @override
+  String get errorsSeverityCrash => 'Plantage';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return 'Masquer les erreurs $label';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return 'Afficher les erreurs $label';
+  }
+
+  @override
+  String get errorsSeverityAll => 'Sévérité : toutes';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return 'Sévérité : $shown sur $total';
+  }
+
+  @override
+  String get errorsEmptyTitle => 'Aucune erreur enregistrée';
+
+  @override
+  String get errorsEmptySubtitle =>
+      'Quand l\'app connectée signale une erreur, elle apparaît ici.';
+
+  @override
+  String get errorsNoMatchTitle => 'Aucune erreur ne correspond';
+
+  @override
+  String get errorsNoMatchSubtitle =>
+      'Les filtres masquent toutes les erreurs de cet appareil.';
+
+  @override
+  String get errorsShowEveryPlatform => 'Afficher toutes les plateformes';
+
+  @override
+  String get errorsShowEverySeverity => 'Afficher toutes les sévérités';
+
+  @override
+  String get errorsPlatformNative => 'Natif';
+
+  @override
+  String get perfAgoNow => 'à l\'instant';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return 'il y a $count s';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return 'il y a $count min';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return 'il y a $count h';
+  }
+
+  @override
+  String get perfMetricSlow => 'LENT';
+
+  @override
+  String get perfChartBuild => 'Construction';
+
+  @override
+  String get perfChartMemory => 'Mémoire';
+
+  @override
+  String get perfChartThreads => 'Threads';
+
+  @override
+  String get perfPausedBanner =>
+      'En pause : les graphiques sont figés. Les échantillons continuent d\'arriver en arrière-plan et s\'affichent à la reprise.';
+
+  @override
+  String get perfUnnamedMetric => '(sans nom)';
+
+  @override
+  String get perfNetAvg => 'moy';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '~$time restant';
+  }
+
+  @override
+  String get leaksNoMatchTitle => 'Aucune fuite ne correspond';
+
+  @override
+  String get leaksNoMatchSubtitle =>
+      'Les filtres masquent toutes les fuites de cet appareil.';
+
+  @override
+  String get leaksShowEverySeverity => 'Afficher toutes les sévérités';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return 'Afficher uniquement $label';
+  }
+
+  @override
+  String get leaksSearchHint => 'Rechercher des fuites';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip =>
+      'Les changements de toutes les bibliothèques de state, avec leurs actions';
+
+  @override
+  String get stateNoMatchTitle => 'Aucun changement ne correspond';
+
+  @override
+  String get stateNoMatchSubtitle =>
+      'Les filtres masquent tous les changements de cet appareil.';
+
+  @override
+  String get stateShowEveryLibrary => 'Afficher toutes les bibliothèques';
+
+  @override
+  String get stateNoneReported => 'Aucun état signalé';
+
+  @override
+  String stateKeysList(Object keys) {
+    return 'état : $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(action sans nom)';
+
+  @override
+  String stateDiffAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ajoutés',
+      one: '$count ajouté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiés',
+      one: '$count modifié',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supprimés',
+      one: '$count supprimé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return 'Masquer les changements $label';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return 'Afficher les changements $label';
+  }
+
+  @override
+  String get stateRestored => 'État restauré';
+
+  @override
+  String get stateManagerUnknown => 'Inconnu';
 }

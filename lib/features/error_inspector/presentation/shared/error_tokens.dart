@@ -1,7 +1,24 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
+
+/// The display word for an [ErrorSeverity].
+String errorSeverityLabel(S loc, ErrorSeverity severity) {
+  switch (severity) {
+    case ErrorSeverity.fatal:
+      return loc.errorsSeverityFatal;
+    case ErrorSeverity.crash:
+      return loc.errorsSeverityCrash;
+    case ErrorSeverity.error:
+      return loc.error;
+    case ErrorSeverity.warning:
+      return loc.warning;
+    case ErrorSeverity.info:
+      return loc.info;
+  }
+}
 
 /// Maps an [ErrorSeverity] to its accent color. Fatal / crash use the
 /// saturated red range so they always read as critical against the
@@ -23,12 +40,12 @@ Color severityColor(ErrorSeverity severity) {
 
 /// Short, uppercase label for an [ErrorPlatform]. Used in badges, chips,
 /// and the per-platform count cells in the info bar.
-String platformLabel(ErrorPlatform platform) {
+String platformLabel(S loc, ErrorPlatform platform) {
   switch (platform) {
     case ErrorPlatform.js:
       return 'JS';
     case ErrorPlatform.native:
-      return 'Native';
+      return loc.errorsPlatformNative;
     case ErrorPlatform.android:
       return 'Android';
     case ErrorPlatform.ios:

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 /// Tinted tap-to-compress chip for the Error Inspector's per-platform
 /// filter row.
 ///
@@ -90,7 +92,7 @@ class _PlatformFilterChipState extends State<PlatformFilterChip>
             : c.withValues(alpha: 0.55);
 
     return Tooltip(
-      message: '${widget.isActive ? "Hide" : "Show"} ${widget.label} errors',
+      message: widget.isActive ? S.of(context).errorsHidePlatform(widget.label) : S.of(context).errorsShowPlatform(widget.label),
       child: GestureDetector(
         onTap: _onTap,
         child: MouseRegion(

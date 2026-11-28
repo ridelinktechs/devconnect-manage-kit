@@ -21,6 +21,7 @@ import '../../provider/error_providers.dart';
 import '../detail/error_detail_panel.dart';
 import '../event_row/error_list_item.dart';
 import '../header/toolbar.dart';
+import '../shared/error_tokens.dart' show errorSeverityLabel, platformLabel;
 
 /// Top-level Error Inspector page. Composes:
 ///
@@ -366,12 +367,12 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
     ];
     if (mine.isEmpty) {
       if (device == null && all.isNotEmpty) return const NoDeviceHint();
-      return const EmptyStateWithPulse(
+      return EmptyStateWithPulse(
         icon: LucideIcons.shieldCheck,
         color: ColorTokens.logError,
-        title: 'No errors recorded',
+        title: S.of(context).errorsEmptyTitle,
         subtitle:
-            "When the connected app reports an error, it'll show up here.",
+            S.of(context).errorsEmptySubtitle,
       );
     }
     final loc = S.of(context);
@@ -407,27 +408,29 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
         : '${names.first} +${names.length - 1}';
     final hiddenPlatforms = [
       for (final p in ErrorPlatform.values)
-        if (!platforms.contains(p)) p.name.toUpperCase(),
+        if (!platforms.contains(p))
+          platformLabel(S.of(context), p).toUpperCase(),
     ];
     final hiddenSeverities = [
       for (final s in ErrorSeverity.values)
-        if (!severities.contains(s)) s.name.toUpperCase(),
+        if (!severities.contains(s))
+          errorSeverityLabel(S.of(context), s).toUpperCase(),
     ];
     return NoMatchState(
-      title: 'No errors match',
-      subtitle: 'The filters hide every error from this device.',
+      title: S.of(context).errorsNoMatchTitle,
+      subtitle: S.of(context).errorsNoMatchSubtitle,
       fixes: [
         if (hiddenPlatforms.isNotEmpty && withAllPlatforms > 0)
           (
             drops: drops(hiddenPlatforms),
-            label: 'Show every platform',
+            label: S.of(context).errorsShowEveryPlatform,
             count: withAllPlatforms,
             apply: showAllPlatforms,
           ),
         if (hiddenSeverities.isNotEmpty && withAllSeverities > 0)
           (
             drops: drops(hiddenSeverities),
-            label: 'Show every severity',
+            label: S.of(context).errorsShowEverySeverity,
             count: withAllSeverities,
             apply: showAllSeverities,
           ),

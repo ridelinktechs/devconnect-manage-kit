@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import 'detail_tab_bar.dart';
 
 /// Tree / Pretty viewer with a segmented-control tab bar at the top.
@@ -32,7 +33,7 @@ class StateJsonTabView extends ConsumerWidget {
             child: DetailTabBar(
               isDark: isDark,
               accentColor: ColorTokens.secondary,
-              tabs: const ['Tree', 'Pretty'],
+              tabs: [S.of(context).tree, S.of(context).pretty],
             ),
           ),
           Expanded(

@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
 import '../shared/error_tokens.dart' show severityColor;
 import '../shared/platform_badge.dart';
@@ -134,7 +135,7 @@ class ErrorListItem extends StatelessWidget {
                       onPressed: onCopy,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
-                      tooltip: 'Copy',
+                      tooltip: S.of(context).copy,
                     ),
                   ],
                 ),

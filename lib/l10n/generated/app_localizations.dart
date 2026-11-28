@@ -6086,6 +6086,318 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Slow network'**
   String get mockDefaultSlowNetwork;
+
+  /// No description provided for @errorsContextNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network around this time'**
+  String get errorsContextNetwork;
+
+  /// No description provided for @errorsContextNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests from this device'**
+  String get errorsContextNoRequests;
+
+  /// No description provided for @errorsContextState.
+  ///
+  /// In en, this message translates to:
+  /// **'State around this time'**
+  String get errorsContextState;
+
+  /// No description provided for @errorsContextNoState.
+  ///
+  /// In en, this message translates to:
+  /// **'No state changes from this device'**
+  String get errorsContextNoState;
+
+  /// No description provided for @errorsContextLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs around this time'**
+  String get errorsContextLogs;
+
+  /// No description provided for @errorsContextNoLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs from this device'**
+  String get errorsContextNoLogs;
+
+  /// No description provided for @errorsMessageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied'**
+  String get errorsMessageCopied;
+
+  /// No description provided for @errorsSeverityFatal.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatal'**
+  String get errorsSeverityFatal;
+
+  /// No description provided for @errorsSeverityCrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash'**
+  String get errorsSeverityCrash;
+
+  /// No description provided for @errorsHidePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {label} errors'**
+  String errorsHidePlatform(Object label);
+
+  /// No description provided for @errorsShowPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {label} errors'**
+  String errorsShowPlatform(Object label);
+
+  /// No description provided for @errorsSeverityAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity: all'**
+  String get errorsSeverityAll;
+
+  /// No description provided for @errorsSeverityCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity: {shown} of {total}'**
+  String errorsSeverityCount(int shown, int total);
+
+  /// No description provided for @errorsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors recorded'**
+  String get errorsEmptyTitle;
+
+  /// No description provided for @errorsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When the connected app reports an error, it\'ll show up here.'**
+  String get errorsEmptySubtitle;
+
+  /// No description provided for @errorsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors match'**
+  String get errorsNoMatchTitle;
+
+  /// No description provided for @errorsNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every error from this device.'**
+  String get errorsNoMatchSubtitle;
+
+  /// No description provided for @errorsShowEveryPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every platform'**
+  String get errorsShowEveryPlatform;
+
+  /// No description provided for @errorsShowEverySeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every severity'**
+  String get errorsShowEverySeverity;
+
+  /// No description provided for @errorsPlatformNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get errorsPlatformNative;
+
+  /// No description provided for @perfAgoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get perfAgoNow;
+
+  /// No description provided for @perfAgoSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s ago'**
+  String perfAgoSeconds(int count);
+
+  /// No description provided for @perfAgoMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String perfAgoMinutes(int count);
+
+  /// No description provided for @perfAgoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String perfAgoHours(int count);
+
+  /// No description provided for @perfMetricSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'SLOW'**
+  String get perfMetricSlow;
+
+  /// No description provided for @perfChartBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get perfChartBuild;
+
+  /// No description provided for @perfChartMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get perfChartMemory;
+
+  /// No description provided for @perfChartThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get perfChartThreads;
+
+  /// No description provided for @perfPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the charts are frozen. Samples still arrive in the background and show when you resume.'**
+  String get perfPausedBanner;
+
+  /// No description provided for @perfUnnamedMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'(unnamed)'**
+  String get perfUnnamedMetric;
+
+  /// No description provided for @perfNetAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'avg'**
+  String get perfNetAvg;
+
+  /// No description provided for @perfBatteryLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'~{time} left'**
+  String perfBatteryLeft(Object time);
+
+  /// No description provided for @leaksNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No leaks match'**
+  String get leaksNoMatchTitle;
+
+  /// No description provided for @leaksNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every leak from this device.'**
+  String get leaksNoMatchSubtitle;
+
+  /// No description provided for @leaksShowEverySeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every severity'**
+  String get leaksShowEverySeverity;
+
+  /// No description provided for @leaksShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only {label}'**
+  String leaksShowOnly(Object label);
+
+  /// No description provided for @leaksSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search leaks'**
+  String get leaksSearchHint;
+
+  /// No description provided for @stateTimelineTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get stateTimelineTab;
+
+  /// No description provided for @stateTimelineTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes from every state library, with their actions'**
+  String get stateTimelineTooltip;
+
+  /// No description provided for @stateNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes match'**
+  String get stateNoMatchTitle;
+
+  /// No description provided for @stateNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every change from this device.'**
+  String get stateNoMatchSubtitle;
+
+  /// No description provided for @stateShowEveryLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every library'**
+  String get stateShowEveryLibrary;
+
+  /// No description provided for @stateNoneReported.
+  ///
+  /// In en, this message translates to:
+  /// **'No state reported'**
+  String get stateNoneReported;
+
+  /// No description provided for @stateKeysList.
+  ///
+  /// In en, this message translates to:
+  /// **'state: {keys}'**
+  String stateKeysList(Object keys);
+
+  /// No description provided for @stateNoActionName.
+  ///
+  /// In en, this message translates to:
+  /// **'(no action name)'**
+  String get stateNoActionName;
+
+  /// No description provided for @stateDiffAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String stateDiffAdded(int count);
+
+  /// No description provided for @stateDiffChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changed'**
+  String stateDiffChanged(int count);
+
+  /// No description provided for @stateDiffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} removed'**
+  String stateDiffRemoved(int count);
+
+  /// No description provided for @stateHideChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {label} changes'**
+  String stateHideChanges(Object label);
+
+  /// No description provided for @stateShowChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {label} changes'**
+  String stateShowChanges(Object label);
+
+  /// No description provided for @stateRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'State restored'**
+  String get stateRestored;
+
+  /// No description provided for @stateManagerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get stateManagerUnknown;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

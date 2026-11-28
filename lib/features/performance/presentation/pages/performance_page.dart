@@ -177,7 +177,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 if (buildTimeHistory.isNotEmpty) ...[
                   _chartDivider(isDark),
                   ProfilerChartRow(
-                    title: 'Build',
+                    title: S.of(context).perfChartBuild,
                     icon: LucideIcons.hammer,
                     color: const Color(0xFF06B6D4),
                     isDark: isDark,
@@ -234,7 +234,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 _chartDivider(isDark),
                 // Memory chart row
                 ProfilerChartRow(
-                  title: 'Memory',
+                  title: S.of(context).perfChartMemory,
                   icon: LucideIcons.memoryStick,
                   color: const Color(0xFF8B5CF6),
                   isDark: isDark,
@@ -271,7 +271,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 if (threadHistory.isNotEmpty) ...[
                   _chartDivider(isDark),
                   ProfilerChartRow(
-                    title: 'Threads',
+                    title: S.of(context).perfChartThreads,
                     icon: LucideIcons.gitBranch,
                     color: const Color(0xFF14B8A6),
                     isDark: isDark,
@@ -371,8 +371,7 @@ class _PausedNote extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Paused: the charts are frozen. Samples still arrive in the '
-              'background and show when you resume.',
+              S.of(context).perfPausedBanner,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

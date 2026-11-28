@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/routes/reveal.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
 import '../../../console/provider/console_providers.dart';
 import '../../../network_inspector/provider/network_providers.dart';
@@ -73,12 +74,12 @@ class ErrorContextBar extends ConsumerWidget {
         children: [
           button(
             LucideIcons.globe,
-            'Network around this time',
+            S.of(context).errorsContextNetwork,
             () => _jump(
               context,
               ref,
               path: '/network',
-              none: 'No requests from this device',
+              none: S.of(context).errorsContextNoRequests,
               entries: ref.read(networkEntriesProvider),
               idOf: (e) => e.id,
               deviceOf: (e) => e.deviceId,
@@ -87,12 +88,12 @@ class ErrorContextBar extends ConsumerWidget {
           ),
           button(
             LucideIcons.layers,
-            'State around this time',
+            S.of(context).errorsContextState,
             () => _jump(
               context,
               ref,
               path: '/state',
-              none: 'No state changes from this device',
+              none: S.of(context).errorsContextNoState,
               entries: ref.read(stateChangesProvider),
               idOf: (e) => e.id,
               deviceOf: (e) => e.deviceId,
@@ -101,12 +102,12 @@ class ErrorContextBar extends ConsumerWidget {
           ),
           button(
             LucideIcons.terminal,
-            'Logs around this time',
+            S.of(context).errorsContextLogs,
             () => _jump(
               context,
               ref,
               path: '/console',
-              none: 'No logs from this device',
+              none: S.of(context).errorsContextNoLogs,
               entries: ref.read(consoleEntriesProvider),
               idOf: (e) => e.id,
               deviceOf: (e) => e.deviceId,

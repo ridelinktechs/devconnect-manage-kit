@@ -8,6 +8,7 @@ import '../../../../components/labels/source_label.dart';
 import '../../../../components/labels/tag_label.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../provider/state_providers.dart';
@@ -57,7 +58,7 @@ class _StateChangeTileState extends ConsumerState<StateChangeTile> {
             devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
       ),
     );
-    final look = ManagerLook.of(entry.stateManagerType);
+    final look = ManagerLook.of(entry.stateManagerType, S.of(context));
     final accent = p.isDark ? ColorTokens.primaryLight : ColorTokens.primary;
     final diff = DiffSummary.of(entry.diff);
     final keys = entry.nextState.keys.toList();
@@ -65,8 +66,8 @@ class _StateChangeTileState extends ConsumerState<StateChangeTile> {
         diff.onlyLine ??
         (diff.isEmpty
             ? (keys.isEmpty
-                  ? 'No state reported'
-                  : 'state: ${keys.take(8).join(', ')}')
+                  ? S.of(context).stateNoneReported
+                  : S.of(context).stateKeysList(keys.take(8).join(', ')))
             : diff.paths.take(6).join(' · '));
     final more = diff.isEmpty
         ? keys.length - 8
@@ -136,7 +137,7 @@ class _StateChangeTileState extends ConsumerState<StateChangeTile> {
                 Expanded(
                   child: Text(
                     entry.actionName.isEmpty
-                        ? '(no action name)'
+                        ? S.of(context).stateNoActionName
                         : entry.actionName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -257,18 +258,18 @@ class _DiffCounts extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
     final parts = [
-      if (diff.added > 0) ('+${diff.added}', p.success, '${diff.added} added'),
+      if (diff.added > 0) ('+${diff.added}', p.success, S.of(context).stateDiffAdded(diff.added)),
       if (diff.changed > 0)
         (
           '~${diff.changed}',
           p.isDark ? ColorTokens.warning : const Color(0xFF9A6700),
-          '${diff.changed} changed',
+          S.of(context).stateDiffChanged(diff.changed),
         ),
       if (diff.removed > 0)
         (
           '−${diff.removed}',
           p.isDark ? ColorTokens.logError : const Color(0xFFCF222E),
-          '${diff.removed} removed',
+          S.of(context).stateDiffRemoved(diff.removed),
         ),
     ];
     return Tooltip(

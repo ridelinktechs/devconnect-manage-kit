@@ -102,7 +102,7 @@ class ProfilerToolbar extends StatelessWidget {
           if (jankCount > 0) ...[
             const SizedBox(width: 8),
             MetricPill(
-              label: 'SLOW',
+              label: S.of(context).perfMetricSlow,
               value: '$jankCount',
               color: ColorTokens.chartRed,
               isDark: isDark,
@@ -125,7 +125,7 @@ class ProfilerToolbar extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            'Performance Profiler',
+            S.of(context).performanceProfiler,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,

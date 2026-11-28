@@ -168,7 +168,7 @@ class SystemStatusRow extends StatelessWidget {
   String? _batteryDetail(BuildContext context) {
     if (batteryEntry?.metadata?['charging'] == true) return S.of(context).charging;
     if (batteryDrainRate != null && batteryDrainRate! > 0 && batteryTimeRemaining != null) {
-      return '~${_formatTimeRemaining(batteryTimeRemaining!)} left';
+      return S.of(context).perfBatteryLeft(_formatTimeRemaining(batteryTimeRemaining!));
     }
     return null;
   }

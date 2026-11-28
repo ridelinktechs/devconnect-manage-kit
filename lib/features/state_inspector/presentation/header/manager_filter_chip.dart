@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 import '../shared/manager_look.dart';
 
@@ -48,7 +49,7 @@ class _ManagerFilterChipState extends State<ManagerFilterChip> {
     final fg = on ? ink : (_hover ? p.text : p.textMuted);
     final base = DefaultTextStyle.of(context).style;
     return Tooltip(
-      message: '${on ? 'Hide' : 'Show'} ${look.label} changes',
+      message: on ? S.of(context).stateHideChanges(look.label) : S.of(context).stateShowChanges(look.label),
       child: Listener(
         onPointerDown: (_) => setState(() => _down = true),
         onPointerUp: (_) => setState(() => _down = false),

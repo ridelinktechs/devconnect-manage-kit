@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
 import 'error_tokens.dart' show platformColor, platformLabel;
 
@@ -21,7 +22,7 @@ class PlatformBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
-        platformLabel(platform),
+        platformLabel(S.of(context), platform),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w600,

@@ -3437,6 +3437,190 @@ class SZh extends S {
 
   @override
   String get mockDefaultSlowNetwork => '慢速网络';
+
+  @override
+  String get errorsContextNetwork => '此时间前后的网络请求';
+
+  @override
+  String get errorsContextNoRequests => '此设备没有请求';
+
+  @override
+  String get errorsContextState => '此时间前后的状态';
+
+  @override
+  String get errorsContextNoState => '此设备没有状态变更';
+
+  @override
+  String get errorsContextLogs => '此时间前后的日志';
+
+  @override
+  String get errorsContextNoLogs => '此设备没有日志';
+
+  @override
+  String get errorsMessageCopied => '已复制消息';
+
+  @override
+  String get errorsSeverityFatal => '致命';
+
+  @override
+  String get errorsSeverityCrash => '崩溃';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '隐藏 $label 错误';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '显示 $label 错误';
+  }
+
+  @override
+  String get errorsSeverityAll => '严重程度：全部';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '严重程度：$shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => '尚未记录错误';
+
+  @override
+  String get errorsEmptySubtitle => '已连接的应用报告错误后，会显示在这里。';
+
+  @override
+  String get errorsNoMatchTitle => '没有匹配的错误';
+
+  @override
+  String get errorsNoMatchSubtitle => '筛选条件隐藏了此设备的所有错误。';
+
+  @override
+  String get errorsShowEveryPlatform => '显示所有平台';
+
+  @override
+  String get errorsShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String get errorsPlatformNative => '原生';
+
+  @override
+  String get perfAgoNow => '刚刚';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String get perfMetricSlow => '慢帧';
+
+  @override
+  String get perfChartBuild => '构建';
+
+  @override
+  String get perfChartMemory => '内存';
+
+  @override
+  String get perfChartThreads => '线程';
+
+  @override
+  String get perfPausedBanner => '已暂停：图表已冻结。样本仍在后台接收，恢复后显示。';
+
+  @override
+  String get perfUnnamedMetric => '（未命名）';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '剩余约 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '没有匹配的泄漏';
+
+  @override
+  String get leaksNoMatchSubtitle => '筛选条件隐藏了此设备的所有泄漏。';
+
+  @override
+  String get leaksShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '仅显示 $label';
+  }
+
+  @override
+  String get leaksSearchHint => '搜索泄漏';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => '所有 state 库的变更及其 action';
+
+  @override
+  String get stateNoMatchTitle => '没有匹配的变更';
+
+  @override
+  String get stateNoMatchSubtitle => '筛选条件隐藏了此设备的所有变更。';
+
+  @override
+  String get stateShowEveryLibrary => '显示所有库';
+
+  @override
+  String get stateNoneReported => '未报告状态';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '状态：$keys';
+  }
+
+  @override
+  String get stateNoActionName => '（无 action 名称）';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '新增 $count 项';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '修改 $count 项';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '删除 $count 项';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '隐藏 $label 变更';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '显示 $label 变更';
+  }
+
+  @override
+  String get stateRestored => '状态已恢复';
+
+  @override
+  String get stateManagerUnknown => '未知';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -6872,6 +7056,190 @@ class SZhCn extends SZh {
 
   @override
   String get mockDefaultSlowNetwork => '慢速网络';
+
+  @override
+  String get errorsContextNetwork => '此时间前后的网络请求';
+
+  @override
+  String get errorsContextNoRequests => '此设备没有请求';
+
+  @override
+  String get errorsContextState => '此时间前后的状态';
+
+  @override
+  String get errorsContextNoState => '此设备没有状态变更';
+
+  @override
+  String get errorsContextLogs => '此时间前后的日志';
+
+  @override
+  String get errorsContextNoLogs => '此设备没有日志';
+
+  @override
+  String get errorsMessageCopied => '已复制消息';
+
+  @override
+  String get errorsSeverityFatal => '致命';
+
+  @override
+  String get errorsSeverityCrash => '崩溃';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '隐藏 $label 错误';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '显示 $label 错误';
+  }
+
+  @override
+  String get errorsSeverityAll => '严重程度：全部';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '严重程度：$shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => '尚未记录错误';
+
+  @override
+  String get errorsEmptySubtitle => '已连接的应用报告错误后，会显示在这里。';
+
+  @override
+  String get errorsNoMatchTitle => '没有匹配的错误';
+
+  @override
+  String get errorsNoMatchSubtitle => '筛选条件隐藏了此设备的所有错误。';
+
+  @override
+  String get errorsShowEveryPlatform => '显示所有平台';
+
+  @override
+  String get errorsShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String get errorsPlatformNative => '原生';
+
+  @override
+  String get perfAgoNow => '刚刚';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String get perfMetricSlow => '慢帧';
+
+  @override
+  String get perfChartBuild => '构建';
+
+  @override
+  String get perfChartMemory => '内存';
+
+  @override
+  String get perfChartThreads => '线程';
+
+  @override
+  String get perfPausedBanner => '已暂停：图表已冻结。样本仍在后台接收，恢复后显示。';
+
+  @override
+  String get perfUnnamedMetric => '（未命名）';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '剩余约 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '没有匹配的泄漏';
+
+  @override
+  String get leaksNoMatchSubtitle => '筛选条件隐藏了此设备的所有泄漏。';
+
+  @override
+  String get leaksShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '仅显示 $label';
+  }
+
+  @override
+  String get leaksSearchHint => '搜索泄漏';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => '所有 state 库的变更及其 action';
+
+  @override
+  String get stateNoMatchTitle => '没有匹配的变更';
+
+  @override
+  String get stateNoMatchSubtitle => '筛选条件隐藏了此设备的所有变更。';
+
+  @override
+  String get stateShowEveryLibrary => '显示所有库';
+
+  @override
+  String get stateNoneReported => '未报告状态';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '状态：$keys';
+  }
+
+  @override
+  String get stateNoActionName => '（无 action 名称）';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '新增 $count 项';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '修改 $count 项';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '删除 $count 项';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '隐藏 $label 变更';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '显示 $label 变更';
+  }
+
+  @override
+  String get stateRestored => '状态已恢复';
+
+  @override
+  String get stateManagerUnknown => '未知';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -10314,4 +10682,188 @@ class SZhTw extends SZh {
 
   @override
   String get mockDefaultSlowNetwork => '慢速網路';
+
+  @override
+  String get errorsContextNetwork => '此時間前後的網路請求';
+
+  @override
+  String get errorsContextNoRequests => '此裝置沒有請求';
+
+  @override
+  String get errorsContextState => '此時間前後的狀態';
+
+  @override
+  String get errorsContextNoState => '此裝置沒有狀態變更';
+
+  @override
+  String get errorsContextLogs => '此時間前後的日誌';
+
+  @override
+  String get errorsContextNoLogs => '此裝置沒有日誌';
+
+  @override
+  String get errorsMessageCopied => '已複製訊息';
+
+  @override
+  String get errorsSeverityFatal => '致命';
+
+  @override
+  String get errorsSeverityCrash => '當機';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '隱藏 $label 錯誤';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '顯示 $label 錯誤';
+  }
+
+  @override
+  String get errorsSeverityAll => '嚴重程度：全部';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '嚴重程度：$shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => '尚未記錄錯誤';
+
+  @override
+  String get errorsEmptySubtitle => '已連線的應用程式回報錯誤後，會顯示在這裡。';
+
+  @override
+  String get errorsNoMatchTitle => '沒有符合的錯誤';
+
+  @override
+  String get errorsNoMatchSubtitle => '篩選條件隱藏了此裝置的所有錯誤。';
+
+  @override
+  String get errorsShowEveryPlatform => '顯示所有平台';
+
+  @override
+  String get errorsShowEverySeverity => '顯示所有嚴重程度';
+
+  @override
+  String get errorsPlatformNative => '原生';
+
+  @override
+  String get perfAgoNow => '剛剛';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分鐘前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 小時前';
+  }
+
+  @override
+  String get perfMetricSlow => '慢幀';
+
+  @override
+  String get perfChartBuild => '建置';
+
+  @override
+  String get perfChartMemory => '記憶體';
+
+  @override
+  String get perfChartThreads => '執行緒';
+
+  @override
+  String get perfPausedBanner => '已暫停：圖表已凍結。樣本仍在背景接收，繼續後顯示。';
+
+  @override
+  String get perfUnnamedMetric => '（未命名）';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '剩餘約 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '沒有符合的洩漏';
+
+  @override
+  String get leaksNoMatchSubtitle => '篩選條件隱藏了此裝置的所有洩漏。';
+
+  @override
+  String get leaksShowEverySeverity => '顯示所有嚴重程度';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '僅顯示 $label';
+  }
+
+  @override
+  String get leaksSearchHint => '搜尋洩漏';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => '所有 state 函式庫的變更及其 action';
+
+  @override
+  String get stateNoMatchTitle => '沒有符合的變更';
+
+  @override
+  String get stateNoMatchSubtitle => '篩選條件隱藏了此裝置的所有變更。';
+
+  @override
+  String get stateShowEveryLibrary => '顯示所有函式庫';
+
+  @override
+  String get stateNoneReported => '未回報狀態';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '狀態：$keys';
+  }
+
+  @override
+  String get stateNoActionName => '（無 action 名稱）';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '新增 $count 項';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '修改 $count 項';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '刪除 $count 項';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '隱藏 $label 變更';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '顯示 $label 變更';
+  }
+
+  @override
+  String get stateRestored => '狀態已還原';
+
+  @override
+  String get stateManagerUnknown => '未知';
 }
