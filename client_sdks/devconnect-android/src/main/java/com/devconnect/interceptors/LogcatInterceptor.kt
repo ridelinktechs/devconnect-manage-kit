@@ -17,8 +17,8 @@ import com.devconnect.DevConnect
  * logcat(LogPriority.WARN) { "Token expiring soon" }
  * ```
  *
- * This works by installing a custom LogcatLogger that forwards logs to
- * DevConnect while also printing to the standard Android logcat.
+ * This works by adding a LogcatLogger that sends logs to DevConnect, next
+ * to the app's own loggers (logcat 0.2+), or around the one installed (0.1).
  *
  * Since Square Logcat is not a hard dependency, this uses reflection to
  * avoid compile-time coupling. Make sure you have `com.squareup.logcat:logcat`
@@ -59,12 +59,20 @@ object DevConnectLogcatInterceptor {
         }
     }
 
-    private fun installViaReflection() {
-        // Wraps the installed logger: DevConnect gets every logcat {} call
-        // and the app's own logger still gets the ones it wants.
-        val loggerInterface = Class.forName("logcat.LogcatLogger")
+    private fun installViaReflection() = installInto(Class.forName("logcat.LogcatLogger"))
+
+    /**
+     * Hooks DevConnect into square/logcat's [loggerInterface]: logcat 0.2+
+     * keeps a list of loggers, so DevConnect joins it and the app's own print
+     * as before; 0.1 has one logger, which DevConnect wraps and forwards to.
+     */
+    internal fun installInto(loggerInterface: Class<*>) {
         val companion = loggerInterface.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
-        val previous = companion.javaClass.methods
+        val methods = companion.javaClass.methods
+        @Suppress("UNCHECKED_CAST")
+        val loggers = methods.firstOrNull { it.name == "getLoggers" && it.parameterCount == 0 }
+            ?.invoke(companion) as? MutableList<Any>
+        val previous = if (loggers != null) null else methods
             .firstOrNull { it.name == "getLogger" && it.parameterCount == 0 }
             ?.let { runCatching { it.invoke(companion) }.getOrNull() }
         val isLoggable = loggerInterface.methods.firstOrNull { it.name == "isLoggable" }
@@ -77,7 +85,10 @@ object DevConnectLogcatInterceptor {
                 // logcat {} asks first; a null here was an NPE in every call.
                 "isLoggable" -> true
                 "log" -> {
-                    if (args != null && args.size >= 3) forward(previous, isLoggable, method, args)
+                    if (args != null && args.size >= 3) {
+                        if (loggers == null) forward(previous, isLoggable, method, args)
+                        else DevConnect.sendLog(mapPriorityToLevel(args[0]), args[2] as? String ?: "", args[1] as? String ?: "Logcat")
+                    }
                     null
                 }
                 "equals" -> self === args?.firstOrNull()
@@ -87,8 +98,14 @@ object DevConnectLogcatInterceptor {
             }
         }
 
-        val installMethod = companion.javaClass.methods.first { it.name == "install" && it.parameterCount == 1 }
-        installMethod.invoke(companion, proxy)
+        if (loggers == null) {
+            methods.first { it.name == "install" && it.parameterCount == 1 }.invoke(companion, proxy)
+        } else {
+            if (methods.firstOrNull { it.name == "isInstalled" && it.parameterCount == 0 }?.invoke(companion) != true) {
+                methods.first { it.name == "install" && it.parameterCount == 0 }.invoke(companion)
+            }
+            loggers.add(proxy)
+        }
 
         DevConnect.sendLog("info", "DevConnect Logcat interceptor installed", TAG)
     }
