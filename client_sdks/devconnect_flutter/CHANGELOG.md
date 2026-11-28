@@ -51,7 +51,9 @@ only when the desktop announces them.
   iOS no longer reports the core count as threads; the leak detector
   settles, needs sustained growth and reports once; benchmarks carry their
   steps; a SharedPreferences edit keeps the key's type; a query for a
-  database the app didn't register fails instead of running on another.
+  database the app didn't register fails instead of running on another;
+  uncaught async errors are reported when the app sets no handler of its
+  own.
 - **Docs**: every snippet compiles; `driftQueryExecutor` is deprecated (it
   was never a drift `QueryExecutor`; the README has a `QueryInterceptor`).
 

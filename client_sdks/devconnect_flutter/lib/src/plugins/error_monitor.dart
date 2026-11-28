@@ -53,7 +53,8 @@ void startErrorMonitor([ErrorMonitorOptions opts = const ErrorMonitorOptions()])
 void _wrapHandlers(ErrorMonitorOptions opts) {
   if (!_running) return;
 
-  if (opts.captureFlutterErrors && FlutterError.onError != _flutterHandler) {
+  if (opts.captureFlutterErrors &&
+      (_flutterHandler == null || FlutterError.onError != _flutterHandler)) {
     final previous = FlutterError.onError;
     FlutterError.onError = _flutterHandler = (FlutterErrorDetails details) {
       _report(
@@ -75,7 +76,8 @@ void _wrapHandlers(ErrorMonitorOptions opts) {
 
   // Platform dispatcher error handler (uncaught async Dart errors)
   if (opts.captureDartErrors &&
-      PlatformDispatcher.instance.onError != _dispatcherHandler) {
+      (_dispatcherHandler == null ||
+          PlatformDispatcher.instance.onError != _dispatcherHandler)) {
     final previous = PlatformDispatcher.instance.onError;
     PlatformDispatcher.instance.onError = _dispatcherHandler = (error, stack) {
       var handled = false;

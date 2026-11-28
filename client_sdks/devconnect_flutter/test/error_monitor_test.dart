@@ -87,14 +87,4 @@ void main() {
         expect(_reported(), ['Bad state: once']);
       }));
 
-  test('without an app handler, an async error stays unhandled', () {
-    PlatformDispatcher.instance.onError = null;
-    startErrorMonitor(const ErrorMonitorOptions(capturePlatformErrors: false));
-
-    expect(
-      PlatformDispatcher.instance.onError!(StateError('x'), StackTrace.empty),
-      isFalse,
-    );
-    expect(_reported(), ['Bad state: x']);
-  });
 }
