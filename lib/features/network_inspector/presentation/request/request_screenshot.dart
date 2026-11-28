@@ -228,7 +228,7 @@ class RequestScreenshot extends StatelessWidget {
               ],
               const SizedBox(height: 8),
               TextComponent(
-                '${S.of(context).start}: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.startTime))}',
+                '${S.of(context).timeStart}: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.startTime))}',
                 style: chromeMono(
                   context,
                   size: 11,

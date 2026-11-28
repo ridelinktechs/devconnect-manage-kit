@@ -165,12 +165,6 @@ abstract class S {
   /// **'On'**
   String get on;
 
-  /// No description provided for @off.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get off;
-
   /// No description provided for @autoScroll.
   ///
   /// In en, this message translates to:
@@ -195,42 +189,6 @@ abstract class S {
   /// **'Clear all'**
   String get clearAll;
 
-  /// No description provided for @maintenance.
-  ///
-  /// In en, this message translates to:
-  /// **'Maintenance'**
-  String get maintenance;
-
-  /// No description provided for @clearAllCache.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear All Cache'**
-  String get clearAllCache;
-
-  /// No description provided for @clearAllCacheDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect every device and clear all in-memory data (logs, network captures, state changes, performance, etc.). Your settings (theme, language, port) are preserved.'**
-  String get clearAllCacheDesc;
-
-  /// No description provided for @clearAllCacheConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all caches?\n\nThis will disconnect every connected device and erase every in-memory log, network capture, state change, performance metric, and benchmark result.\n\nYour settings (theme, language, port) will be kept.'**
-  String get clearAllCacheConfirm;
-
-  /// No description provided for @cacheCleared.
-  ///
-  /// In en, this message translates to:
-  /// **'All caches cleared. Settings preserved.'**
-  String get cacheCleared;
-
-  /// No description provided for @clearAllCacheFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to clear cache: {error}'**
-  String clearAllCacheFailed(Object error);
-
   /// No description provided for @deviceHistory.
   ///
   /// In en, this message translates to:
@@ -248,12 +206,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'No devices have connected yet'**
   String get noDeviceHistory;
-
-  /// No description provided for @deviceHistoryEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a device via the SDK and it will appear here. Entries persist across restarts.'**
-  String get deviceHistoryEmptyHint;
 
   /// No description provided for @restarting.
   ///
@@ -285,83 +237,17 @@ abstract class S {
   /// **'Mark offline'**
   String get markOffline;
 
-  /// No description provided for @deviceOnline.
-  ///
-  /// In en, this message translates to:
-  /// **'Online'**
-  String get deviceOnline;
-
-  /// No description provided for @deviceOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline'**
-  String get deviceOffline;
-
-  /// No description provided for @lastSeen.
-  ///
-  /// In en, this message translates to:
-  /// **'Last seen {time}'**
-  String lastSeen(Object time);
-
-  /// No description provided for @firstSeen.
-  ///
-  /// In en, this message translates to:
-  /// **'First seen {time}'**
-  String firstSeen(Object time);
-
   /// No description provided for @forgetDevice.
   ///
   /// In en, this message translates to:
   /// **'Forget'**
   String get forgetDevice;
 
-  /// No description provided for @forgetAllOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget All Offline'**
-  String get forgetAllOffline;
-
-  /// No description provided for @forgetAllDevices.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget All'**
-  String get forgetAllDevices;
-
   /// No description provided for @forgetDeviceConfirm.
   ///
   /// In en, this message translates to:
   /// **'Forget this device?\n\nIt will be removed from the history. The next time it connects it will appear again as a new entry.'**
   String get forgetDeviceConfirm;
-
-  /// No description provided for @forgetAllOfflineConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget all offline devices?\n\nThis removes every entry that\'s not currently connected. Online devices are kept.'**
-  String get forgetAllOfflineConfirm;
-
-  /// No description provided for @forgetAllDevicesConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget all cached devices?\n\nThis wipes the entire history, including online devices. They will reappear when they (re)connect.'**
-  String get forgetAllDevicesConfirm;
-
-  /// No description provided for @deviceForgotten.
-  ///
-  /// In en, this message translates to:
-  /// **'Device forgotten'**
-  String get deviceForgotten;
-
-  /// No description provided for @devicesForgotten.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No devices forgotten} =1{1 device forgotten} other{{count} devices forgotten}}'**
-  String devicesForgotten(num count);
-
-  /// No description provided for @connectionCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{never connected} =1{1 connection} other{{count} connections}}'**
-  String connectionCount(num count);
 
   /// No description provided for @restartServer.
   ///
@@ -519,23 +405,11 @@ abstract class S {
   /// **'No data'**
   String get noData;
 
-  /// No description provided for @noItems.
-  ///
-  /// In en, this message translates to:
-  /// **'No items'**
-  String get noItems;
-
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
   /// **'Search...'**
   String get searchHint;
-
-  /// No description provided for @filterHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter...'**
-  String get filterHint;
 
   /// No description provided for @value.
   ///
@@ -632,18 +506,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'In Progress...'**
   String get inProgressDots;
-
-  /// No description provided for @hideShowTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} {label}'**
-  String hideShowTooltip(Object action, Object label);
-
-  /// No description provided for @hide.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide'**
-  String get hide;
 
   /// No description provided for @show.
   ///
@@ -873,12 +735,6 @@ abstract class S {
   /// **'Tab animation'**
   String get tabAnimation;
 
-  /// No description provided for @tabAnimationDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration'**
-  String get tabAnimationDuration;
-
   /// No description provided for @codeModeDesc.
   ///
   /// In en, this message translates to:
@@ -986,18 +842,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Quick Start'**
   String get quickStart;
-
-  /// No description provided for @installSdk.
-  ///
-  /// In en, this message translates to:
-  /// **'Install SDK'**
-  String get installSdk;
-
-  /// No description provided for @initialize.
-  ///
-  /// In en, this message translates to:
-  /// **'Initialize'**
-  String get initialize;
 
   /// No description provided for @connect.
   ///
@@ -1124,18 +968,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Clear {count} pending request(s) with no response for over 10 minutes'**
   String clearStaleTooltip(Object count);
-
-  /// No description provided for @clearStaleSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Cleared {count} stale request(s) (pending > 10min)'**
-  String clearStaleSnackbar(Object count);
-
-  /// No description provided for @memorySafetyOverflow.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory safety: dropped {count} stale network entry(ies) from the open-trips cache'**
-  String memorySafetyOverflow(Object count);
 
   /// No description provided for @sdkTipsPill.
   ///
@@ -1341,12 +1173,6 @@ abstract class S {
   /// **'No response. Is the command registered in the app?'**
   String get commandsNoResponse;
 
-  /// No description provided for @dbTables.
-  ///
-  /// In en, this message translates to:
-  /// **'Tables'**
-  String get dbTables;
-
   /// No description provided for @dbRefresh.
   ///
   /// In en, this message translates to:
@@ -1526,12 +1352,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Snapshot saved'**
   String get stateSnapshotSaved;
-
-  /// No description provided for @stateRestoreSent.
-  ///
-  /// In en, this message translates to:
-  /// **'State restore sent'**
-  String get stateRestoreSent;
 
   /// No description provided for @stateDispatch.
   ///
@@ -2529,12 +2349,6 @@ abstract class S {
   /// **'Close panel'**
   String get closePanel;
 
-  /// No description provided for @hideShowLogs.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} {label} logs'**
-  String hideShowLogs(Object action, Object label);
-
   /// No description provided for @errors.
   ///
   /// In en, this message translates to:
@@ -2552,30 +2366,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Clear errors'**
   String get clearErrors;
-
-  /// No description provided for @totalErrors.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Errors'**
-  String get totalErrors;
-
-  /// No description provided for @fatalCrash.
-  ///
-  /// In en, this message translates to:
-  /// **'Fatal/Crash'**
-  String get fatalCrash;
-
-  /// No description provided for @noErrorsCaptured.
-  ///
-  /// In en, this message translates to:
-  /// **'No errors captured'**
-  String get noErrorsCaptured;
-
-  /// No description provided for @errorsAppearHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Errors from React Native and Flutter will appear here'**
-  String get errorsAppearHere;
 
   /// No description provided for @stackTraceCopied.
   ///
@@ -2624,12 +2414,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Details'**
   String get details;
-
-  /// No description provided for @hideShowErrors.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} {label} errors'**
-  String hideShowErrors(Object action, Object label);
 
   /// No description provided for @noStateChanges.
   ///
@@ -4388,18 +4172,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Next State'**
   String get eventsNextState;
-
-  /// No description provided for @eventsShapeMap.
-  ///
-  /// In en, this message translates to:
-  /// **'Map · {count, plural, =1{1 key} other{{count} keys}}'**
-  String eventsShapeMap(int count);
-
-  /// No description provided for @eventsShapeList.
-  ///
-  /// In en, this message translates to:
-  /// **'List · {count, plural, =1{1 item} other{{count} items}}'**
-  String eventsShapeList(int count);
 
   /// No description provided for @eventsShapeEmptyString.
   ///
@@ -6956,6 +6728,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Phone on Wi‑Fi: start the SDK with'**
   String get quickStartPairing;
+
+  /// No description provided for @timeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get timeStart;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -39,9 +39,6 @@ class SEn extends S {
   String get on => 'On';
 
   @override
-  String get off => 'Off';
-
-  @override
   String get autoScroll => 'Auto-scroll';
 
   @override
@@ -54,28 +51,6 @@ class SEn extends S {
   String get clearAll => 'Clear all';
 
   @override
-  String get maintenance => 'Maintenance';
-
-  @override
-  String get clearAllCache => 'Clear All Cache';
-
-  @override
-  String get clearAllCacheDesc =>
-      'Disconnect every device and clear all in-memory data (logs, network captures, state changes, performance, etc.). Your settings (theme, language, port) are preserved.';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'Clear all caches?\n\nThis will disconnect every connected device and erase every in-memory log, network capture, state change, performance metric, and benchmark result.\n\nYour settings (theme, language, port) will be kept.';
-
-  @override
-  String get cacheCleared => 'All caches cleared. Settings preserved.';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'Failed to clear cache: $error';
-  }
-
-  @override
   String get deviceHistory => 'Cached Devices';
 
   @override
@@ -84,10 +59,6 @@ class SEn extends S {
 
   @override
   String get noDeviceHistory => 'No devices have connected yet';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'Connect a device via the SDK and it will appear here. Entries persist across restarts.';
 
   @override
   String get restarting => 'Restarting…';
@@ -105,68 +76,11 @@ class SEn extends S {
   String get markOffline => 'Mark offline';
 
   @override
-  String get deviceOnline => 'Online';
-
-  @override
-  String get deviceOffline => 'Offline';
-
-  @override
-  String lastSeen(Object time) {
-    return 'Last seen $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return 'First seen $time';
-  }
-
-  @override
   String get forgetDevice => 'Forget';
-
-  @override
-  String get forgetAllOffline => 'Forget All Offline';
-
-  @override
-  String get forgetAllDevices => 'Forget All';
 
   @override
   String get forgetDeviceConfirm =>
       'Forget this device?\n\nIt will be removed from the history. The next time it connects it will appear again as a new entry.';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'Forget all offline devices?\n\nThis removes every entry that\'s not currently connected. Online devices are kept.';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'Forget all cached devices?\n\nThis wipes the entire history, including online devices. They will reappear when they (re)connect.';
-
-  @override
-  String get deviceForgotten => 'Device forgotten';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count devices forgotten',
-      one: '1 device forgotten',
-      zero: 'No devices forgotten',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count connections',
-      one: '1 connection',
-      zero: 'never connected',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'Restart server';
@@ -275,13 +189,7 @@ class SEn extends S {
   String get noData => 'No data';
 
   @override
-  String get noItems => 'No items';
-
-  @override
   String get searchHint => 'Search...';
-
-  @override
-  String get filterHint => 'Filter...';
 
   @override
   String get value => 'Value';
@@ -330,14 +238,6 @@ class SEn extends S {
 
   @override
   String get inProgressDots => 'In Progress...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => 'Hide';
 
   @override
   String get show => 'Show';
@@ -480,9 +380,6 @@ class SEn extends S {
   String get tabAnimation => 'Tab animation';
 
   @override
-  String get tabAnimationDuration => 'Duration';
-
-  @override
   String get codeModeDesc =>
       'Code mode exports as TypeScript / Dart / Kotlin based on the connected SDK.';
 
@@ -547,12 +444,6 @@ class SEn extends S {
 
   @override
   String get quickStart => 'Quick Start';
-
-  @override
-  String get installSdk => 'Install SDK';
-
-  @override
-  String get initialize => 'Initialize';
 
   @override
   String get connect => 'Connect';
@@ -620,16 +511,6 @@ class SEn extends S {
   @override
   String clearStaleTooltip(Object count) {
     return 'Clear $count pending request(s) with no response for over 10 minutes';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return 'Cleared $count stale request(s) (pending > 10min)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'Memory safety: dropped $count stale network entry(ies) from the open-trips cache';
   }
 
   @override
@@ -756,9 +637,6 @@ class SEn extends S {
   @override
   String get commandsNoResponse =>
       'No response. Is the command registered in the app?';
-
-  @override
-  String get dbTables => 'Tables';
 
   @override
   String get dbRefresh => 'Reload tables';
@@ -889,9 +767,6 @@ class SEn extends S {
 
   @override
   String get stateSnapshotSaved => 'Snapshot saved';
-
-  @override
-  String get stateRestoreSent => 'State restore sent';
 
   @override
   String get stateDispatch => 'Dispatch action';
@@ -1447,11 +1322,6 @@ class SEn extends S {
   String get closePanel => 'Close panel';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label logs';
-  }
-
-  @override
   String get errors => 'Errors';
 
   @override
@@ -1459,19 +1329,6 @@ class SEn extends S {
 
   @override
   String get clearErrors => 'Clear errors';
-
-  @override
-  String get totalErrors => 'Total Errors';
-
-  @override
-  String get fatalCrash => 'Fatal/Crash';
-
-  @override
-  String get noErrorsCaptured => 'No errors captured';
-
-  @override
-  String get errorsAppearHere =>
-      'Errors from React Native and Flutter will appear here';
 
   @override
   String get stackTraceCopied => 'Stack trace copied';
@@ -1496,11 +1353,6 @@ class SEn extends S {
 
   @override
   String get details => 'Details';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label errors';
-  }
 
   @override
   String get noStateChanges => 'No state changes';
@@ -2547,28 +2399,6 @@ class SEn extends S {
 
   @override
   String get eventsNextState => 'Next State';
-
-  @override
-  String eventsShapeMap(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count keys',
-      one: '1 key',
-    );
-    return 'Map · $_temp0';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count items',
-      one: '1 item',
-    );
-    return 'List · $_temp0';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · empty';
@@ -4122,4 +3952,7 @@ class SEn extends S {
 
   @override
   String get quickStartPairing => 'Phone on Wi‑Fi: start the SDK with';
+
+  @override
+  String get timeStart => 'Start';
 }

@@ -39,9 +39,6 @@ class SJa extends S {
   String get on => 'オン';
 
   @override
-  String get off => 'オフ';
-
-  @override
   String get autoScroll => '自動スクロール';
 
   @override
@@ -54,28 +51,6 @@ class SJa extends S {
   String get clearAll => 'すべてクリア';
 
   @override
-  String get maintenance => 'メンテナンス';
-
-  @override
-  String get clearAllCache => 'すべてキャッシュをクリア';
-
-  @override
-  String get clearAllCacheDesc =>
-      'すべてのデバイスを切断し、すべてのメモリ内データ（ログ、ネットワークキャプチャ、状態、パフォーマンスなど）を消去します。設定（テーマ、言語、ポート）は保持されます。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'すべてキャッシュをクリアしますか？\n\n接続されているすべてのデバイスを切断し、メモリ内のすべてのログ、ネットワークキャプチャ、状態変更、パフォーマンス指標、ベンチマークを消去します。\n\n設定（テーマ、言語、ポート）は保持されます。';
-
-  @override
-  String get cacheCleared => 'すべてキャッシュをクリアしました。設定は保持されます。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'キャッシュのクリアに失敗しました：$error';
-  }
-
-  @override
   String get deviceHistory => 'キャッシュされたデバイス';
 
   @override
@@ -84,10 +59,6 @@ class SJa extends S {
 
   @override
   String get noDeviceHistory => 'まだデバイスが接続されていません';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'SDK 経由でデバイスを接続すると、ここに表示されます。エントリは再起動後も保持されます。';
 
   @override
   String get restarting => '再起動中…';
@@ -105,68 +76,11 @@ class SJa extends S {
   String get markOffline => 'オフラインとしてマーク';
 
   @override
-  String get deviceOnline => 'オンライン';
-
-  @override
-  String get deviceOffline => 'オフライン';
-
-  @override
-  String lastSeen(Object time) {
-    return '最終確認 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '初回確認 $time';
-  }
-
-  @override
   String get forgetDevice => '削除';
-
-  @override
-  String get forgetAllOffline => 'オフラインをすべて削除';
-
-  @override
-  String get forgetAllDevices => 'すべて削除';
 
   @override
   String get forgetDeviceConfirm =>
       'このデバイスを削除しますか？\n\n履歴から削除されます。次回接続時に新しいエントリとして表示されます。';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'オフラインのデバイスをすべて削除しますか？\n\n未接続のエントリがすべて削除されます。オンラインのデバイスは保持されます。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'キャッシュされたすべてのデバイスを削除しますか？\n\nオンラインのデバイスを含む履歴全体が削除されます。再接続時に再表示されます。';
-
-  @override
-  String get deviceForgotten => 'デバイスを削除しました';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 台のデバイスを削除',
-      one: '1 台のデバイスを削除',
-      zero: '0 件削除',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 回接続',
-      one: '1 回接続',
-      zero: '未接続',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'サーバーを再起動';
@@ -275,13 +189,7 @@ class SJa extends S {
   String get noData => 'データなし';
 
   @override
-  String get noItems => '項目なし';
-
-  @override
   String get searchHint => '検索...';
-
-  @override
-  String get filterHint => 'フィルター...';
 
   @override
   String get value => '値';
@@ -330,14 +238,6 @@ class SJa extends S {
 
   @override
   String get inProgressDots => '処理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '非表示';
 
   @override
   String get show => '表示';
@@ -477,9 +377,6 @@ class SJa extends S {
   String get tabAnimation => 'タブアニメーション';
 
   @override
-  String get tabAnimationDuration => '期間';
-
-  @override
   String get codeModeDesc =>
       'コードモードは接続されたSDKに基づいてTypeScript / Dart / Kotlinとしてエクスポートします。';
 
@@ -544,12 +441,6 @@ class SJa extends S {
 
   @override
   String get quickStart => 'クイックスタート';
-
-  @override
-  String get installSdk => 'SDKをインストール';
-
-  @override
-  String get initialize => '初期化';
 
   @override
   String get connect => '接続';
@@ -617,16 +508,6 @@ class SJa extends S {
   @override
   String clearStaleTooltip(Object count) {
     return '10分以上応答のない保留中のリクエスト$count件を削除';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '古いリクエスト$count件を削除しました (保留中 > 10分)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'メモリ保護: open-trips キャッシュから古いネットワーク エントリ $count 件を削除しました';
   }
 
   @override
@@ -749,9 +630,6 @@ class SJa extends S {
 
   @override
   String get commandsNoResponse => '応答がありません。アプリにこのコマンドは登録されていますか？';
-
-  @override
-  String get dbTables => 'テーブル';
 
   @override
   String get dbRefresh => 'テーブルを再読み込み';
@@ -877,9 +755,6 @@ class SJa extends S {
 
   @override
   String get stateSnapshotSaved => 'スナップショットを保存しました';
-
-  @override
-  String get stateRestoreSent => '状態の復元を送信しました';
 
   @override
   String get stateDispatch => 'アクションをディスパッチ';
@@ -1426,11 +1301,6 @@ class SJa extends S {
   String get closePanel => 'パネルを閉じる';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$labelログを$action';
-  }
-
-  @override
   String get errors => 'エラー';
 
   @override
@@ -1438,18 +1308,6 @@ class SJa extends S {
 
   @override
   String get clearErrors => 'エラーをクリア';
-
-  @override
-  String get totalErrors => 'エラー合計';
-
-  @override
-  String get fatalCrash => '致命的/クラッシュ';
-
-  @override
-  String get noErrorsCaptured => 'エラー未キャプチャ';
-
-  @override
-  String get errorsAppearHere => 'React NativeとFlutterのエラーがここに表示されます';
 
   @override
   String get stackTraceCopied => 'スタックトレースをコピーしました';
@@ -1474,11 +1332,6 @@ class SJa extends S {
 
   @override
   String get details => '詳細';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$labelエラーを$action';
-  }
 
   @override
   String get noStateChanges => '状態変更なし';
@@ -1738,7 +1591,7 @@ class SJa extends S {
 
   @override
   String get tipAllEventsSteps =>
-      '\"イベントを検索...\"に入力して、メッセージ、URL パス、アクション、ストレージのキー、タグで絞り込み\n\"LOG\"、\"API\"、\"STATE\"、\"STORE\"のチップで種類を切り替え。\"ERRORS\"はエラーと失敗したリクエストのみ表示\n行をクリックして詳細を表示。\"全体\"または\"Tab\"で詳細を画像として保存\n下部のバーでデバイス、または\"すべて\"を選び、表示するイベントの対象を決める\n\"古い順\"/\"新しい順\"で並び順を切り替え、\"自動スクロール\"で新しいイベントに追従';
+      '\"イベントを検索...\"に入力して、メッセージ、URL パス、アクション、ストレージのキー、タグで絞り込み\n\"LOG\"、\"API\"、\"STATE\"、\"STORE\"のチップで種類を切り替え。\"ERRORS\"はエラーと失敗したリクエストのみ表示\n行をクリックして詳細を表示。\"全体\"または\"タブ\"で詳細を画像として保存\n下部のバーでデバイス、または\"すべて\"を選び、表示するイベントの対象を決める\n\"古い順\"/\"新しい順\"で並び順を切り替え、\"自動スクロール\"で新しいイベントに追従';
 
   @override
   String get tipAllEventsTip =>
@@ -1753,7 +1606,7 @@ class SJa extends S {
 
   @override
   String get tipNetworkSteps =>
-      'リクエストをクリックして、\"Headers\"、\"Request\"、\"Response\"、\"Timing\"のタブを表示\nメソッドや\"2xx\"/\"3xx\"/\"エラー\"で絞り込むか、\"URLをフィルター...\"に URL の一部を入力\n\"リクエスト/レスポンスのボディも検索\"をオンにすると、ペイロードの中も検索\nパネルの\"cURLをコピー\"で curl コマンドを取得。行を右クリックして\"リクエストを再送\"も選べる\n\"Protocols\"で GraphQL、WebSocket、gRPC を、\"Mock Audit\"でモックされたリクエストを表示';
+      'リクエストをクリックして、\"ヘッダー\"、\"リクエスト\"、\"レスポンス\"、\"タイミング\"のタブを表示\nメソッドや\"2xx\"/\"3xx\"/\"エラー\"で絞り込むか、\"URLをフィルター...\"に URL の一部を入力\n\"リクエスト/レスポンスのボディも検索\"をオンにすると、ペイロードの中も検索\nパネルの\"cURLをコピー\"で curl コマンドを取得。行を右クリックして\"リクエストを再送\"も選べる\n\"プロトコル\"で GraphQL、WebSocket、gRPC を、\"モック履歴\"でモックされたリクエストを表示';
 
   @override
   String get tipNetworkTip =>
@@ -1798,11 +1651,11 @@ class SJa extends S {
 
   @override
   String get tipStorageSteps =>
-      '\"履歴\"で\"読み取り\"、\"書き込み\"、\"削除\"を選び、\"AS\"や\"SP\"などのストアのチップを切り替え\n\"キーをフィルター...\"にキーを入力すると、そのキーに対するすべての操作を表示（値も検索対象）\n行をクリックして、その操作の値、サイズ、ストア、時刻を表示\n\"Key-Value\"を開いてストアの現在のキーを表示し、\"キーを追加\"、\"値を編集\"、\"キーを削除\"を使う\n\"再読み込み\"を押して、アプリから最新の内容を取得';
+      '\"履歴\"で\"読み取り\"、\"書き込み\"、\"削除\"を選び、\"AS\"や\"SP\"などのストアのチップを切り替え\n\"キーをフィルター...\"にキーを入力すると、そのキーに対するすべての操作を表示（値も検索対象）\n行をクリックして、その操作の値、サイズ、ストア、時刻を表示\n\"キー・値\"を開いてストアの現在のキーを表示し、\"キーを追加\"、\"値を編集\"、\"キーを削除\"を使う\n\"再読み込み\"を押して、アプリから最新の内容を取得';
 
   @override
   String get tipStorageTip =>
-      '\"履歴\"の\"すべてクリア\"はこのログを空にするだけですが、\"Key-Value\"の\"すべてクリア\"はアプリのストアからすべてのキーを削除します。';
+      '\"履歴\"の\"すべてクリア\"はこのログを空にするだけですが、\"キー・値\"の\"すべてクリア\"はアプリのストアからすべてのキーを削除します。';
 
   @override
   String get tipDatabaseTitle => 'SQLite データベース';
@@ -1828,7 +1681,7 @@ class SJa extends S {
 
   @override
   String get tipPerformanceSteps =>
-      '下部のバーでデバイスを 1 つ選ぶ。\"すべて\"を選ぶと、チャートにはすべてのアプリのサンプルが混ざる\nツールバーにある\"FPS\"、\"MEM\"、\"CPU\"、\"SLOW\"のライブ値を確認\nチャートにカーソルを合わせると、正確な値と、受信からの経過時間を確認できる\n\"システム状態\"で、起動時間、バッテリー消費、熱状態、ディスク I/O、ANR を確認\n\"画像としてキャプチャ\"でチャートを PNG として保存し、\"クリア\"でやり直し';
+      '下部のバーでデバイスを 1 つ選ぶ。\"すべて\"を選ぶと、チャートにはすべてのアプリのサンプルが混ざる\nツールバーにある\"FPS\"、\"MEM\"、\"CPU\"、\"低速\"のライブ値を確認\nチャートにカーソルを合わせると、正確な値と、受信からの経過時間を確認できる\n\"システム状態\"で、起動時間、バッテリー消費、熱状態、ディスク I/O、ANR を確認\n\"画像としてキャプチャ\"でチャートを PNG として保存し、\"クリア\"でやり直し';
 
   @override
   String get tipPerformanceTip =>
@@ -1873,7 +1726,7 @@ class SJa extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：DevConnect.initAndRunApp でアプリを起動（通常の init ではエラーフックは入らない）\n\"JS\"、\"Native\"、\"Android\"、\"iOS\"のチップをクリックして、プラットフォームの表示/非表示を切り替え\n\"エラーを検索...\"に入力して、メッセージ、ソース、スタックトレースで絞り込み\nエラーをクリックして、\"Message\"、\"Stack Trace\"、\"Details\"のタブを開く\nReact Native のスタックでは\"シンボル化\"を押すと、Metro 経由でフレームをソースに対応付け';
+      'Flutter：DevConnect.initAndRunApp でアプリを起動（通常の init ではエラーフックは入らない）\n\"JS\"、\"ネイティブ\"、\"Android\"、\"iOS\"のチップをクリックして、プラットフォームの表示/非表示を切り替え\n\"エラーを検索...\"に入力して、メッセージ、ソース、スタックトレースで絞り込み\nエラーをクリックして、\"メッセージ\"、\"スタックトレース\"、\"詳細\"のタブを開く\nReact Native のスタックでは\"シンボル化\"を押すと、Metro 経由でフレームをソースに対応付け';
 
   @override
   String get tipErrorsTip =>
@@ -1888,7 +1741,7 @@ class SJa extends S {
 
   @override
   String get tipMockSteps =>
-      'Android：まず OkHttpClient に DevConnect.mockServerInterceptor() を追加\nデバイスを 1 つ選び、\"Add rule\"を押して項目を入力し、\"Save changes\"を押す\n\"Push all\"を押す。以降の編集、スイッチの切り替え、削除は自動でデバイスに反映される\nルールのスイッチを切り替えて一時停止、またはルールを開いて\"Hold to delete\"を長押しして削除（Undo で元に戻せる）\n\"Clear device\"を押すと、デバイスからすべてのルールを削除して同期を停止';
+      'Android：まず OkHttpClient に DevConnect.mockServerInterceptor() を追加\nデバイスを 1 つ選び、\"ルールを追加\"を押して項目を入力し、\"変更を保存\"を押す\n\"すべて送信\"を押す。以降の編集、スイッチの切り替え、削除は自動でデバイスに反映される\nルールのスイッチを切り替えて一時停止、またはルールを開いて\"長押しで削除\"を長押しして削除（Undo で元に戻せる）\n\"デバイスから消去\"を押すと、デバイスからすべてのルールを削除して同期を停止';
 
   @override
   String get tipMockTip =>
@@ -1918,7 +1771,7 @@ class SJa extends S {
 
   @override
   String get tipDisplaySteps =>
-      '名前と、任意の value、preview、metadata を指定して DevConnect.display を呼ぶ\n新しい順に並ぶ行を確認：各行に名前、プレビュー、時刻が表示される\n行をクリックして、\"Preview\"、JSON 形式の\"Value\"、\"Metadata\"を表示\n\"Clear all\"を押して一覧を空にする';
+      '名前と、任意の value、preview、metadata を指定して DevConnect.display を呼ぶ\n新しい順に並ぶ行を確認：各行に名前、プレビュー、時刻が表示される\n行をクリックして、\"プレビュー\"、JSON 形式の\"値\"、\"メタデータ\"を表示\n\"すべてクリア\"を押して一覧を空にする';
 
   @override
   String get tipDisplayTip =>
@@ -1933,11 +1786,11 @@ class SJa extends S {
 
   @override
   String get tipAsyncSteps =>
-      '種類、説明、ステータス（start、resolve、reject）を指定して reportAsyncOperation を呼ぶ\nReact Native では、promise を trackAsync で包むと、開始から完了までを報告できる\nバッジの色を確認：オレンジは開始、緑は resolve、赤は reject\n行をクリックして、詳細、\"Result\"、\"Metadata\"を表示\n\"Clear all\"を押して一覧を空にする';
+      '種類、説明、ステータス（start、resolve、reject）を指定して reportAsyncOperation を呼ぶ\nReact Native では、promise を trackAsync で包むと、開始から完了までを報告できる\nバッジの色を確認：オレンジは開始、緑は resolve、赤は reject\n行をクリックして、詳細、\"結果\"、\"メタデータ\"を表示\n\"すべてクリア\"を押して一覧を空にする';
 
   @override
   String get tipAsyncTip =>
-      '関連する呼び出しには同じ sagaName を付けてください。そのうち 1 つを選ぶと、グループ全体が\"Saga timeline\"に表示されます。';
+      '関連する呼び出しには同じ sagaName を付けてください。そのうち 1 つを選ぶと、グループ全体が\"Saga タイムライン\"に表示されます。';
 
   @override
   String get tipLayoutTitle => 'Layout インスペクター';
@@ -2233,7 +2086,7 @@ class SJa extends S {
 
   @override
   String get guideMockApiSteps =>
-      '下部のバーでデバイスを選び、\"Mock Server\"を開いて\"Add rule\"を押す\n\"Method\"、\"Status\"、\"URL pattern\"（URL のどこかに一致する正規表現）、ボディを設定\n\"Save changes\"を押してから\"Push all\"を押す（ルール一覧全体を送信し、以降の保存は自動でデバイスに反映される）\nNetwork › \"Mock Audit\"で、ルールが応答したリクエストを確認\nルールのスイッチで一時停止、または\"Clear device\"ですべてのルールを削除';
+      '下部のバーでデバイスを選び、\"Mock Server\"を開いて\"ルールを追加\"を押す\n\"メソッド\"、\"ステータス\"、\"URL パターン\"（URL のどこかに一致する正規表現）、ボディを設定\n\"変更を保存\"を押してから\"すべて送信\"を押す（ルール一覧全体を送信し、以降の保存は自動でデバイスに反映される）\nNetwork › \"モック履歴\"で、ルールが応答したリクエストを確認\nルールのスイッチで一時停止、または\"デバイスから消去\"ですべてのルールを削除';
 
   @override
   String get guideMockApiTip =>
@@ -2248,7 +2101,7 @@ class SJa extends S {
 
   @override
   String get guideStateControlsSteps =>
-      '下部のバーでデバイスを 1 つ選び、State Inspector を開いて\"Controls\"タブに切り替える\nSubscriptions：auth.user.name のようなパスをピン留め（アプリ側のコード不要、全プラットフォーム対応）\nSnapshots：\"Take snapshot\"で最新の state を保存し、アプリが onStateRestore を処理していれば\"Restore\"で送り返せる\nDispatch action：\"type\" に \"LOGOUT\" などを指定した JSON オブジェクトを入力して\"Dispatch\"を押す（React Native は connectReduxStore(store)、Flutter と Android は onReduxDispatch が必要）\nこれらによる変更は、アプリの state ライブラリが報告すれば\"Timeline\"に表示される';
+      '下部のバーでデバイスを 1 つ選び、State Inspector を開いて\"コントロール\"タブに切り替える\nSubscriptions：auth.user.name のようなパスをピン留め（アプリ側のコード不要、全プラットフォーム対応）\nSnapshots：\"スナップショットを撮る\"で最新の state を保存し、アプリが onStateRestore を処理していれば\"復元\"で送り返せる\nDispatch action：\"種類\" に \"LOGOUT\" などを指定した JSON オブジェクトを入力して\"ディスパッチ\"を押す（React Native は connectReduxStore(store)、Flutter と Android は onReduxDispatch が必要）\nこれらによる変更は、アプリの state ライブラリが報告すれば\"Timeline\"に表示される';
 
   @override
   String get guideStateControlsTip =>
@@ -2297,7 +2150,7 @@ class SJa extends S {
 
   @override
   String get guideHarExportTip =>
-      '保存されるのは HTTP の一覧に表示されているものだけなので、フィルターがファイルの内容を決めます。\"Protocols\"のエントリは含まれません。';
+      '保存されるのは HTTP の一覧に表示されているものだけなので、フィルターがファイルの内容を決めます。\"プロトコル\"のエントリは含まれません。';
 
   @override
   String get guideDatabaseQueryTitle => 'アプリのデータベースを照会';
@@ -2323,7 +2176,7 @@ class SJa extends S {
 
   @override
   String get guideBigJsonSteps =>
-      '長い Tree リストの下にある\"さらに … 件表示\"をクリックすると、次の 200 件を読み込む\nTree の長い文字列では\"値をコピー\"を使う（Tree には先頭 2,000 文字しか表示されない）\nJSON に切り替えると、文書全体をスクロール・検索できる\nそこで\"Copy JSON\"または\"Save as file\"を使う（どちらも本文全体が対象）\n20,000 文字を超える JSON の行は先頭だけ表示される。全体はコピーまたは保存で取得';
+      '長い Tree リストの下にある\"さらに … 件表示\"をクリックすると、次の 200 件を読み込む\nTree の長い文字列では\"値をコピー\"を使う（Tree には先頭 2,000 文字しか表示されない）\nJSON に切り替えると、文書全体をスクロール・検索できる\nそこで\"JSON をコピー\"または\"ファイルとして保存\"を使う（どちらも本文全体が対象）\n20,000 文字を超える JSON の行は先頭だけ表示される。全体はコピーまたは保存で取得';
 
   @override
   String get guideBigJsonTip =>
@@ -2499,16 +2352,6 @@ class SJa extends S {
 
   @override
   String get eventsNextState => '変更後の状態';
-
-  @override
-  String eventsShapeMap(int count) {
-    return 'Map · $count 個のキー';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    return 'List · $count 件';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · 空';
@@ -3962,4 +3805,7 @@ class SJa extends S {
 
   @override
   String get quickStartPairing => 'Wi‑Fi の実機では SDK にこれを渡す';
+
+  @override
+  String get timeStart => '開始';
 }

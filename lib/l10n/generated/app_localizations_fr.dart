@@ -39,9 +39,6 @@ class SFr extends S {
   String get on => 'Activé';
 
   @override
-  String get off => 'Désactivé';
-
-  @override
   String get autoScroll => 'Défilement auto';
 
   @override
@@ -54,28 +51,6 @@ class SFr extends S {
   String get clearAll => 'Tout effacer';
 
   @override
-  String get maintenance => 'Maintenance';
-
-  @override
-  String get clearAllCache => 'Vider tout le cache';
-
-  @override
-  String get clearAllCacheDesc =>
-      'Déconnecter tous les appareils et effacer toutes les données en mémoire (logs, captures réseau, état, performances, etc.). Vos paramètres (thème, langue, port) sont conservés.';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'Vider tout le cache ?\n\nCela déconnectera tous les appareils connectés et effacera tous les logs, captures réseau, changements d\'état, métriques de performance et benchmarks en mémoire.\n\nVos paramètres (thème, langue, port) seront conservés.';
-
-  @override
-  String get cacheCleared => 'Cache vidé. Paramètres conservés.';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'Échec du vidage du cache : $error';
-  }
-
-  @override
   String get deviceHistory => 'Appareils en cache';
 
   @override
@@ -84,10 +59,6 @@ class SFr extends S {
 
   @override
   String get noDeviceHistory => 'Aucun appareil ne s\'est encore connecté';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'Connectez un appareil via le SDK et il apparaîtra ici. Les entrées persistent entre les redémarrages.';
 
   @override
   String get restarting => 'Redémarrage…';
@@ -105,68 +76,11 @@ class SFr extends S {
   String get markOffline => 'Marquer hors ligne';
 
   @override
-  String get deviceOnline => 'En ligne';
-
-  @override
-  String get deviceOffline => 'Hors ligne';
-
-  @override
-  String lastSeen(Object time) {
-    return 'Vu pour la dernière fois $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return 'Vu pour la première fois $time';
-  }
-
-  @override
   String get forgetDevice => 'Oublier';
-
-  @override
-  String get forgetAllOffline => 'Oublier tous les hors ligne';
-
-  @override
-  String get forgetAllDevices => 'Tout oublier';
 
   @override
   String get forgetDeviceConfirm =>
       'Oublier cet appareil ?\n\nIl sera supprimé de l\'historique. À la prochaine connexion, il apparaîtra comme une nouvelle entrée.';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'Oublier tous les appareils hors ligne ?\n\nCela supprime toutes les entrées non connectées. Les appareils en ligne sont conservés.';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'Oublier tous les appareils en cache ?\n\nCela efface tout l\'historique, y compris les appareils en ligne. Ils réapparaîtront à la reconnexion.';
-
-  @override
-  String get deviceForgotten => 'Appareil oublié';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count appareils oubliés',
-      one: '1 appareil oublié',
-      zero: 'Aucun appareil oublié',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count connexions',
-      one: '1 connexion',
-      zero: 'jamais connecté',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'Redémarrer le serveur';
@@ -275,13 +189,7 @@ class SFr extends S {
   String get noData => 'Aucune donnée';
 
   @override
-  String get noItems => 'Aucun élément';
-
-  @override
   String get searchHint => 'Rechercher...';
-
-  @override
-  String get filterHint => 'Filtrer...';
 
   @override
   String get value => 'Valeur';
@@ -330,14 +238,6 @@ class SFr extends S {
 
   @override
   String get inProgressDots => 'En cours...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => 'Masquer';
 
   @override
   String get show => 'Afficher';
@@ -480,9 +380,6 @@ class SFr extends S {
   String get tabAnimation => 'Animation d\'onglet';
 
   @override
-  String get tabAnimationDuration => 'Durée';
-
-  @override
   String get codeModeDesc =>
       'Le mode code exporte en TypeScript / Dart / Kotlin selon le SDK connecté.';
 
@@ -551,12 +448,6 @@ class SFr extends S {
   String get quickStart => 'Démarrage rapide';
 
   @override
-  String get installSdk => 'Installer le SDK';
-
-  @override
-  String get initialize => 'Initialiser';
-
-  @override
   String get connect => 'Connecter';
 
   @override
@@ -623,16 +514,6 @@ class SFr extends S {
   @override
   String clearStaleTooltip(Object count) {
     return 'Supprimer $count requêtes en attente sans réponse depuis plus de 10 minutes';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '$count requête(s) obsolète(s) supprimée(s) (en attente > 10 min)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'Sécurité mémoire: $count entrée(s) réseau obsolète(s) supprimée(s) du cache open-trips';
   }
 
   @override
@@ -720,7 +601,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$count appareils',
-      one: '1 appareil',
+      one: '$count appareil',
     );
     return '$_temp0';
   }
@@ -762,9 +643,6 @@ class SFr extends S {
       'Pas de réponse. La commande est-elle enregistrée dans l\'app ?';
 
   @override
-  String get dbTables => 'Tables';
-
-  @override
   String get dbRefresh => 'Recharger les tables';
 
   @override
@@ -799,7 +677,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$countString lignes',
-      one: '1 ligne',
+      one: '$countString ligne',
     );
     return '$_temp0';
   }
@@ -828,7 +706,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$countString colonnes',
-      one: '1 colonne',
+      one: '$countString colonne',
     );
     return '$_temp0';
   }
@@ -879,7 +757,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$count clés',
-      one: '1 clé',
+      one: '$count clé',
     );
     return '$_temp0';
   }
@@ -895,9 +773,6 @@ class SFr extends S {
 
   @override
   String get stateSnapshotSaved => 'Instantané enregistré';
-
-  @override
-  String get stateRestoreSent => 'Restauration de l\'état envoyée';
 
   @override
   String get stateDispatch => 'Dispatcher une action';
@@ -1355,7 +1230,7 @@ class SFr extends S {
 
   @override
   String noLabel(Object label) {
-    return 'Aucun $label';
+    return 'Pas de $label';
   }
 
   @override
@@ -1456,11 +1331,6 @@ class SFr extends S {
   String get closePanel => 'Fermer le panneau';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action les journaux $label';
-  }
-
-  @override
   String get errors => 'Erreurs';
 
   @override
@@ -1468,19 +1338,6 @@ class SFr extends S {
 
   @override
   String get clearErrors => 'Effacer les erreurs';
-
-  @override
-  String get totalErrors => 'Total des erreurs';
-
-  @override
-  String get fatalCrash => 'Fatal/Plantage';
-
-  @override
-  String get noErrorsCaptured => 'Aucune erreur capturée';
-
-  @override
-  String get errorsAppearHere =>
-      'Les erreurs de React Native et Flutter apparaîtront ici';
 
   @override
   String get stackTraceCopied => 'Pile d\'exécution copiée';
@@ -1505,11 +1362,6 @@ class SFr extends S {
 
   @override
   String get details => 'Détails';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action les erreurs $label';
-  }
 
   @override
   String get noStateChanges => 'Aucun changement d\'état';
@@ -1775,7 +1627,7 @@ class SFr extends S {
 
   @override
   String get tipAllEventsSteps =>
-      'Saisissez dans \"Rechercher des événements...\" pour trouver des messages, chemins d\'URL, actions, clés de stockage ou tags\nBasculez les puces \"LOG\", \"API\", \"STATE\" et \"STORE\" ; \"ERRORS\" ne garde que les erreurs et les requêtes en échec\nCliquez sur une ligne pour voir les détails ; \"Complet\" ou \"Tab\" les enregistre en image\nChoisissez un appareil, ou \"Tous\", dans la barre du bas pour définir quels événements s\'affichent\nUtilisez \"Plus ancien d\'abord\"/\"Plus récent d\'abord\" pour inverser l\'ordre et \"Défilement auto\" pour suivre les nouveaux événements';
+      'Saisissez dans \"Rechercher des événements...\" pour trouver des messages, chemins d\'URL, actions, clés de stockage ou tags\nBasculez les puces \"LOG\", \"API\", \"STATE\" et \"STORE\" ; \"ERRORS\" ne garde que les erreurs et les requêtes en échec\nCliquez sur une ligne pour voir les détails ; \"Complet\" ou \"Onglet\" les enregistre en image\nChoisissez un appareil, ou \"Tous\", dans la barre du bas pour définir quels événements s\'affichent\nUtilisez \"Plus ancien d\'abord\"/\"Plus récent d\'abord\" pour inverser l\'ordre et \"Défilement auto\" pour suivre les nouveaux événements';
 
   @override
   String get tipAllEventsTip =>
@@ -1790,7 +1642,7 @@ class SFr extends S {
 
   @override
   String get tipNetworkSteps =>
-      'Cliquez sur une requête pour ouvrir ses onglets \"Headers\", \"Request\", \"Response\" et \"Timing\"\nFiltrez par méthode, \"2xx\"/\"3xx\"/\"Erreurs\", ou saisissez une partie d\'URL dans \"Filtrer les URL...\"\nActivez \"Chercher aussi dans les corps de requête et de réponse\" pour fouiller le contenu des payloads\nAppuyez sur \"Copier cURL\" dans le panneau pour obtenir une commande curl ; clic droit sur une ligne pour \"Rejouer la requête\"\nOuvrez \"Protocols\" pour GraphQL, WebSocket et gRPC, ou \"Mock Audit\" pour les requêtes mockées';
+      'Cliquez sur une requête pour ouvrir ses onglets \"En-têtes\", \"Requête\", \"Réponse\" et \"Chronométrage\"\nFiltrez par méthode, \"2xx\"/\"3xx\"/\"Erreurs\", ou saisissez une partie d\'URL dans \"Filtrer les URL...\"\nActivez \"Chercher aussi dans les corps de requête et de réponse\" pour fouiller le contenu des payloads\nAppuyez sur \"Copier cURL\" dans le panneau pour obtenir une commande curl ; clic droit sur une ligne pour \"Rejouer la requête\"\nOuvrez \"Protocoles\" pour GraphQL, WebSocket et gRPC, ou \"Journal des mocks\" pour les requêtes mockées';
 
   @override
   String get tipNetworkTip =>
@@ -1835,11 +1687,11 @@ class SFr extends S {
 
   @override
   String get tipStorageSteps =>
-      'Dans \"Historique\", choisissez \"LECTURE\", \"ÉCRITURE\" ou \"SUPPRESSION\", et basculez les puces de store comme \"AS\" ou \"SP\"\nSaisissez une clé dans \"Filtrer les clés...\" pour voir toutes les opérations qui la concernent ; les valeurs sont aussi recherchées\nCliquez sur une ligne pour voir la valeur, la taille, le store et l\'heure de cette opération\nOuvrez \"Key-Value\" pour les clés actuelles d\'un store, puis \"Ajouter une clé\", \"Modifier la valeur\" ou \"Supprimer la clé\"\nAppuyez sur \"Recharger\" pour récupérer le contenu le plus récent de l\'appli';
+      'Dans \"Historique\", choisissez \"LECTURE\", \"ÉCRITURE\" ou \"SUPPRESSION\", et basculez les puces de store comme \"AS\" ou \"SP\"\nSaisissez une clé dans \"Filtrer les clés...\" pour voir toutes les opérations qui la concernent ; les valeurs sont aussi recherchées\nCliquez sur une ligne pour voir la valeur, la taille, le store et l\'heure de cette opération\nOuvrez \"Clé-valeur\" pour les clés actuelles d\'un store, puis \"Ajouter une clé\", \"Modifier la valeur\" ou \"Supprimer la clé\"\nAppuyez sur \"Recharger\" pour récupérer le contenu le plus récent de l\'appli';
 
   @override
   String get tipStorageTip =>
-      '\"Tout effacer\" dans \"Historique\" ne vide que ce journal ; \"Tout effacer\" dans \"Key-Value\" supprime toutes les clés du store de l\'appli.';
+      '\"Tout effacer\" dans \"Historique\" ne vide que ce journal ; \"Tout effacer\" dans \"Clé-valeur\" supprime toutes les clés du store de l\'appli.';
 
   @override
   String get tipDatabaseTitle => 'Bases de données SQLite';
@@ -1865,7 +1717,7 @@ class SFr extends S {
 
   @override
   String get tipPerformanceSteps =>
-      'Sélectionnez un appareil dans la barre du bas — avec \"Tous\" sélectionné, les graphiques mélangent les échantillons de toutes les applis\nLisez les pastilles \"FPS\", \"MEM\", \"CPU\" et \"SLOW\" en direct dans la barre d\'outils\nSurvolez un graphique pour lire la valeur exacte et le temps écoulé depuis sa réception\nConsultez \"État du système\" pour le temps de démarrage, la consommation de batterie, l\'état thermique, les E/S disque et les ANR\nUtilisez \"Capturer en image\" pour enregistrer les graphiques en PNG, et \"Effacer\" pour repartir de zéro';
+      'Sélectionnez un appareil dans la barre du bas — avec \"Tous\" sélectionné, les graphiques mélangent les échantillons de toutes les applis\nLisez les pastilles \"FPS\", \"MEM\", \"CPU\" et \"LENT\" en direct dans la barre d\'outils\nSurvolez un graphique pour lire la valeur exacte et le temps écoulé depuis sa réception\nConsultez \"État du système\" pour le temps de démarrage, la consommation de batterie, l\'état thermique, les E/S disque et les ANR\nUtilisez \"Capturer en image\" pour enregistrer les graphiques en PNG, et \"Effacer\" pour repartir de zéro';
 
   @override
   String get tipPerformanceTip =>
@@ -1910,7 +1762,7 @@ class SFr extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter : démarrez l\'appli avec DevConnect.initAndRunApp — un simple init n\'installe aucun hook d\'erreur\nCliquez sur les puces \"JS\", \"Native\", \"Android\" et \"iOS\" pour afficher ou masquer une plateforme\nSaisissez dans \"Rechercher des erreurs...\" pour filtrer par message, source ou stack trace\nCliquez sur une erreur pour ouvrir ses onglets \"Message\", \"Stack Trace\" et \"Details\"\nSur une stack trace React Native, appuyez sur \"Symboliser\" pour faire correspondre les frames à votre source via Metro';
+      'Flutter : démarrez l\'appli avec DevConnect.initAndRunApp — un simple init n\'installe aucun hook d\'erreur\nCliquez sur les puces \"JS\", \"Natif\", \"Android\" et \"iOS\" pour afficher ou masquer une plateforme\nSaisissez dans \"Rechercher des erreurs...\" pour filtrer par message, source ou stack trace\nCliquez sur une erreur pour ouvrir ses onglets \"Message\", \"Pile d\'exécution\" et \"Détails\"\nSur une stack trace React Native, appuyez sur \"Symboliser\" pour faire correspondre les frames à votre source via Metro';
 
   @override
   String get tipErrorsTip =>
@@ -1925,7 +1777,7 @@ class SFr extends S {
 
   @override
   String get tipMockSteps =>
-      'Android : ajoutez d\'abord DevConnect.mockServerInterceptor() à votre OkHttpClient\nSélectionnez un appareil, appuyez sur \"Add rule\", remplissez les champs puis appuyez sur \"Save changes\"\nAppuyez sur \"Push all\" — les modifications, interrupteurs et suppressions qui suivent parviennent ensuite tout seuls à l\'appareil\nBasculez l\'interrupteur d\'une règle pour la mettre en pause, ou ouvrez-la et maintenez \"Hold to delete\" pour la supprimer (Undo la rétablit)\nAppuyez sur \"Clear device\" pour retirer toutes les règles de l\'appareil et arrêter la synchronisation';
+      'Android : ajoutez d\'abord DevConnect.mockServerInterceptor() à votre OkHttpClient\nSélectionnez un appareil, appuyez sur \"Ajouter une règle\", remplissez les champs puis appuyez sur \"Enregistrer\"\nAppuyez sur \"Tout envoyer\" — les modifications, interrupteurs et suppressions qui suivent parviennent ensuite tout seuls à l\'appareil\nBasculez l\'interrupteur d\'une règle pour la mettre en pause, ou ouvrez-la et maintenez \"Maintenir pour supprimer\" pour la supprimer (Undo la rétablit)\nAppuyez sur \"Vider l\'appareil\" pour retirer toutes les règles de l\'appareil et arrêter la synchronisation';
 
   @override
   String get tipMockTip =>
@@ -1955,7 +1807,7 @@ class SFr extends S {
 
   @override
   String get tipDisplaySteps =>
-      'Appelez DevConnect.display avec un nom et, en option, une valeur, un aperçu et des métadonnées\nParcourez les lignes, les plus récentes en premier : chacune affiche le nom, l\'aperçu et l\'heure\nCliquez sur une ligne pour voir \"Preview\", \"Value\" au format JSON et \"Metadata\"\nAppuyez sur \"Clear all\" pour vider la liste';
+      'Appelez DevConnect.display avec un nom et, en option, une valeur, un aperçu et des métadonnées\nParcourez les lignes, les plus récentes en premier : chacune affiche le nom, l\'aperçu et l\'heure\nCliquez sur une ligne pour voir \"Aperçu\", \"Valeur\" au format JSON et \"Métadonnées\"\nAppuyez sur \"Tout effacer\" pour vider la liste';
 
   @override
   String get tipDisplayTip =>
@@ -1970,11 +1822,11 @@ class SFr extends S {
 
   @override
   String get tipAsyncSteps =>
-      'Appelez reportAsyncOperation avec un type, une description et le statut start, resolve ou reject\nSur React Native, enveloppez une promise dans trackAsync pour la signaler du début à la fin\nLisez la couleur du badge : orange = démarrée, vert = résolue, rouge = rejetée\nCliquez sur une ligne pour voir ses détails, \"Result\" et \"Metadata\"\nAppuyez sur \"Clear all\" pour vider la liste';
+      'Appelez reportAsyncOperation avec un type, une description et le statut start, resolve ou reject\nSur React Native, enveloppez une promise dans trackAsync pour la signaler du début à la fin\nLisez la couleur du badge : orange = démarrée, vert = résolue, rouge = rejetée\nCliquez sur une ligne pour voir ses détails, \"Résultat\" et \"Métadonnées\"\nAppuyez sur \"Tout effacer\" pour vider la liste';
 
   @override
   String get tipAsyncTip =>
-      'Donnez le même sagaName aux appels liés — sélectionner l\'un d\'eux affiche tout le groupe sous \"Saga timeline\".';
+      'Donnez le même sagaName aux appels liés — sélectionner l\'un d\'eux affiche tout le groupe sous \"Chronologie de la saga\".';
 
   @override
   String get tipLayoutTitle => 'Inspecteur de Layout';
@@ -2273,7 +2125,7 @@ class SFr extends S {
 
   @override
   String get guideMockApiSteps =>
-      'Sélectionnez un appareil dans la barre du bas, ouvrez \"Mock Server\" et appuyez sur \"Add rule\"\nRenseignez \"Method\", \"Status\", \"URL pattern\" (une regex appliquée n\'importe où dans l\'URL) et le corps\nAppuyez sur \"Save changes\", puis sur \"Push all\" — toute la liste de règles est envoyée, et les enregistrements suivants parviennent seuls à l\'appareil\nConsultez Network › \"Mock Audit\" pour voir les requêtes auxquelles une règle a répondu\nUtilisez l\'interrupteur d\'une règle pour la mettre en pause, ou \"Clear device\" pour retirer toutes les règles';
+      'Sélectionnez un appareil dans la barre du bas, ouvrez \"Mock Server\" et appuyez sur \"Ajouter une règle\"\nRenseignez \"Méthode\", \"Statut\", \"Motif d\'URL\" (une regex appliquée n\'importe où dans l\'URL) et le corps\nAppuyez sur \"Enregistrer\", puis sur \"Tout envoyer\" — toute la liste de règles est envoyée, et les enregistrements suivants parviennent seuls à l\'appareil\nConsultez Network › \"Journal des mocks\" pour voir les requêtes auxquelles une règle a répondu\nUtilisez l\'interrupteur d\'une règle pour la mettre en pause, ou \"Vider l\'appareil\" pour retirer toutes les règles';
 
   @override
   String get guideMockApiTip =>
@@ -2288,7 +2140,7 @@ class SFr extends S {
 
   @override
   String get guideStateControlsSteps =>
-      'Choisissez un appareil dans la barre du bas, ouvrez State Inspector puis l\'onglet \"Controls\"\nSubscriptions : épinglez un chemin comme auth.user.name ; fonctionne sur toutes les plateformes sans code dans l\'app\nSnapshots : \"Take snapshot\" enregistre le dernier état ; \"Restore\" le renvoie dès que l\'app gère onStateRestore\nDispatch action : saisissez un objet JSON avec un \"type\" comme \"LOGOUT\" puis appuyez sur \"Dispatch\" ; React Native nécessite connectReduxStore(store), Flutter et Android onReduxDispatch\nLes changements qu\'ils provoquent apparaissent dans \"Timeline\" quand la bibliothèque de state de l\'app les signale';
+      'Choisissez un appareil dans la barre du bas, ouvrez State Inspector puis l\'onglet \"Contrôles\"\nSubscriptions : épinglez un chemin comme auth.user.name ; fonctionne sur toutes les plateformes sans code dans l\'app\nSnapshots : \"Prendre un instantané\" enregistre le dernier état ; \"Restaurer\" le renvoie dès que l\'app gère onStateRestore\nDispatch action : saisissez un objet JSON avec un \"type\" comme \"LOGOUT\" puis appuyez sur \"Dispatcher\" ; React Native nécessite connectReduxStore(store), Flutter et Android onReduxDispatch\nLes changements qu\'ils provoquent apparaissent dans \"Timeline\" quand la bibliothèque de state de l\'app les signale';
 
   @override
   String get guideStateControlsTip =>
@@ -2337,7 +2189,7 @@ class SFr extends S {
 
   @override
   String get guideHarExportTip =>
-      'Seul ce que la liste HTTP affiche est enregistré : vos filtres déterminent donc le contenu du fichier ; les entrées \"Protocols\" ne sont pas incluses.';
+      'Seul ce que la liste HTTP affiche est enregistré : vos filtres déterminent donc le contenu du fichier ; les entrées \"Protocoles\" ne sont pas incluses.';
 
   @override
   String get guideDatabaseQueryTitle => 'Interroger la base de l\'appli';
@@ -2363,7 +2215,7 @@ class SFr extends S {
 
   @override
   String get guideBigJsonSteps =>
-      'Cliquez sur \"Afficher … de plus\" sous une longue liste Tree pour charger les 200 éléments suivants\nUtilisez \"Copier la valeur\" sur les longues chaînes de Tree — Tree n\'en affiche que les 2 000 premiers caractères\nPassez à JSON pour faire défiler et rechercher dans tout le document\nUtilisez \"Copy JSON\" ou \"Save as file\" à cet endroit — les deux prennent le corps complet\nLes lignes JSON de plus de 20 000 caractères n\'affichent que leur début ; copiez ou enregistrez pour tout obtenir';
+      'Cliquez sur \"Afficher … de plus\" sous une longue liste Tree pour charger les 200 éléments suivants\nUtilisez \"Copier la valeur\" sur les longues chaînes de Tree — Tree n\'en affiche que les 2 000 premiers caractères\nPassez à JSON pour faire défiler et rechercher dans tout le document\nUtilisez \"Copier le JSON\" ou \"Enregistrer dans un fichier\" à cet endroit — les deux prennent le corps complet\nLes lignes JSON de plus de 20 000 caractères n\'affichent que leur début ; copiez ou enregistrez pour tout obtenir';
 
   @override
   String get guideBigJsonTip =>
@@ -2476,7 +2328,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: 'Chronologie de la saga ($count opérations)',
-      one: 'Chronologie de la saga (1 opération)',
+      one: 'Chronologie de la saga ($count opération)',
     );
     return '$_temp0';
   }
@@ -2497,7 +2349,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$count étapes',
-      one: '1 étape',
+      one: '$count étape',
     );
     return '$_temp0';
   }
@@ -2557,28 +2409,6 @@ class SFr extends S {
 
   @override
   String get eventsNextState => 'État suivant';
-
-  @override
-  String eventsShapeMap(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count clés',
-      one: '1 clé',
-    );
-    return 'Map · $_temp0';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count éléments',
-      one: '1 élément',
-    );
-    return 'List · $_temp0';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · vide';
@@ -2968,7 +2798,7 @@ class SFr extends S {
       bytes,
       locale: localeName,
       other: 'Payload $type ($bytes octets) — binaire, impossible à inspecter.',
-      one: 'Payload $type (1 octet) — binaire, impossible à inspecter.',
+      one: 'Payload $type ($bytes octet) — binaire, impossible à inspecter.',
     );
     return '$_temp0';
   }
@@ -2985,7 +2815,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$count requêtes obsolètes supprimées (en attente > 10 min)',
-      one: '1 requête obsolète supprimée (en attente > 10 min)',
+      one: '$count requête obsolète supprimée (en attente > 10 min)',
     );
     return '$_temp0';
   }
@@ -4173,4 +4003,7 @@ class SFr extends S {
 
   @override
   String get quickStartPairing => 'Téléphone en Wi‑Fi : démarrez le SDK avec';
+
+  @override
+  String get timeStart => 'Début';
 }

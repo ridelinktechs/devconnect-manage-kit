@@ -39,9 +39,6 @@ class SVi extends S {
   String get on => 'Bật';
 
   @override
-  String get off => 'Tắt';
-
-  @override
   String get autoScroll => 'Tự động cuộn';
 
   @override
@@ -54,28 +51,6 @@ class SVi extends S {
   String get clearAll => 'Xóa tất cả';
 
   @override
-  String get maintenance => 'Bảo trì';
-
-  @override
-  String get clearAllCache => 'Xóa Toàn Bộ Cache';
-
-  @override
-  String get clearAllCacheDesc =>
-      'Ngắt kết nối tất cả thiết bị và xóa mọi dữ liệu trong bộ nhớ (logs, network captures, state, performance, v.v.). Cài đặt của bạn (theme, ngôn ngữ, port) được giữ nguyên.';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'Xóa toàn bộ cache?\n\nThao tác này sẽ ngắt kết nối mọi thiết bị đang kết nối và xóa toàn bộ log, network capture, state change, performance metric và benchmark trong bộ nhớ.\n\nCài đặt của bạn (theme, ngôn ngữ, port) sẽ được giữ lại.';
-
-  @override
-  String get cacheCleared => 'Đã xóa toàn bộ cache. Cài đặt được giữ nguyên.';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'Lỗi khi xóa cache: $error';
-  }
-
-  @override
   String get deviceHistory => 'Thiết bị đã cache';
 
   @override
@@ -84,10 +59,6 @@ class SVi extends S {
 
   @override
   String get noDeviceHistory => 'Chưa có thiết bị nào kết nối';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'Kết nối thiết bị qua SDK và thiết bị sẽ xuất hiện ở đây. Lưu xuyên suốt các lần restart.';
 
   @override
   String get restarting => 'Đang khởi động lại…';
@@ -105,68 +76,11 @@ class SVi extends S {
   String get markOffline => 'Đánh dấu ngoại tuyến';
 
   @override
-  String get deviceOnline => 'Đang online';
-
-  @override
-  String get deviceOffline => 'Offline';
-
-  @override
-  String lastSeen(Object time) {
-    return 'Lần cuối thấy $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return 'Lần đầu $time';
-  }
-
-  @override
   String get forgetDevice => 'Quên';
-
-  @override
-  String get forgetAllOffline => 'Quên tất cả offline';
-
-  @override
-  String get forgetAllDevices => 'Quên tất cả';
 
   @override
   String get forgetDeviceConfirm =>
       'Quên thiết bị này?\n\nSẽ bị xóa khỏi lịch sử. Lần kết nối tiếp theo nó sẽ xuất hiện lại như một entry mới.';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'Quên tất cả thiết bị đang offline?\n\nXóa mọi entry không đang kết nối. Các thiết bị online được giữ lại.';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'Quên tất cả thiết bị đã cache?\n\nXóa toàn bộ lịch sử, kể cả thiết bị đang online. Chúng sẽ xuất hiện lại khi (re)connect.';
-
-  @override
-  String get deviceForgotten => 'Đã quên thiết bị';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Đã quên $count thiết bị',
-      one: 'Đã quên 1 thiết bị',
-      zero: 'Không quên thiết bị nào',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lần kết nối',
-      one: '1 lần kết nối',
-      zero: 'chưa từng kết nối',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'Khởi động lại server';
@@ -275,13 +189,7 @@ class SVi extends S {
   String get noData => 'Không có dữ liệu';
 
   @override
-  String get noItems => 'Không có mục nào';
-
-  @override
   String get searchHint => 'Tìm kiếm...';
-
-  @override
-  String get filterHint => 'Lọc...';
 
   @override
   String get value => 'Giá trị';
@@ -330,14 +238,6 @@ class SVi extends S {
 
   @override
   String get inProgressDots => 'Đang xử lý...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => 'Ẩn';
 
   @override
   String get show => 'Hiện';
@@ -480,9 +380,6 @@ class SVi extends S {
   String get tabAnimation => 'Hoạt ảnh tab';
 
   @override
-  String get tabAnimationDuration => 'Thời lượng';
-
-  @override
   String get codeModeDesc =>
       'Chế độ mã xuất dưới dạng TypeScript / Dart / Kotlin dựa trên SDK đã kết nối.';
 
@@ -548,12 +445,6 @@ class SVi extends S {
 
   @override
   String get quickStart => 'Bắt đầu nhanh';
-
-  @override
-  String get installSdk => 'Cài đặt SDK';
-
-  @override
-  String get initialize => 'Khởi tạo';
 
   @override
   String get connect => 'Kết nối';
@@ -622,16 +513,6 @@ class SVi extends S {
   @override
   String clearStaleTooltip(Object count) {
     return 'Xóa $count yêu cầu đang chờ không có phản hồi trên 10 phút';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return 'Đã xóa $count yêu cầu cũ (chờ > 10 phút)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'An toàn bộ nhớ: đã loại $count mục mạng cũ khỏi bộ nhớ đệm open-trips';
   }
 
   @override
@@ -756,9 +637,6 @@ class SVi extends S {
   @override
   String get commandsNoResponse =>
       'Không có phản hồi. App đã đăng ký lệnh này chưa?';
-
-  @override
-  String get dbTables => 'Bảng';
 
   @override
   String get dbRefresh => 'Tải lại danh sách bảng';
@@ -886,9 +764,6 @@ class SVi extends S {
 
   @override
   String get stateSnapshotSaved => 'Đã lưu snapshot';
-
-  @override
-  String get stateRestoreSent => 'Đã gửi lệnh khôi phục state';
 
   @override
   String get stateDispatch => 'Dispatch action';
@@ -1414,7 +1289,7 @@ class SVi extends S {
   String get tag => 'Thẻ';
 
   @override
-  String get message => 'Tin nhắn';
+  String get message => 'Thông điệp';
 
   @override
   String get stackTrace => 'Dấu vết ngăn xếp';
@@ -1445,11 +1320,6 @@ class SVi extends S {
   String get closePanel => 'Đóng bảng';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label nhật ký';
-  }
-
-  @override
   String get errors => 'Lỗi';
 
   @override
@@ -1457,19 +1327,6 @@ class SVi extends S {
 
   @override
   String get clearErrors => 'Xóa lỗi';
-
-  @override
-  String get totalErrors => 'Tổng lỗi';
-
-  @override
-  String get fatalCrash => 'Nghiêm trọng/Sự cố';
-
-  @override
-  String get noErrorsCaptured => 'Chưa có lỗi nào được ghi nhận';
-
-  @override
-  String get errorsAppearHere =>
-      'Lỗi từ React Native và Flutter sẽ xuất hiện ở đây';
 
   @override
   String get stackTraceCopied => 'Đã sao chép dấu vết ngăn xếp';
@@ -1494,11 +1351,6 @@ class SVi extends S {
 
   @override
   String get details => 'Chi tiết';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label lỗi';
-  }
 
   @override
   String get noStateChanges => 'Không có thay đổi trạng thái';
@@ -1779,7 +1631,7 @@ class SVi extends S {
 
   @override
   String get tipNetworkSteps =>
-      'Nhấn một request để xem các tab \"Headers\", \"Request\", \"Response\" và \"Timing\"\nLọc theo method, \"2xx\"/\"3xx\"/\"Lỗi\", hoặc gõ một phần URL vào \"Lọc URL...\"\nBật \"Tìm cả trong body request & response\" để tìm cả trong payload\nBấm \"Sao chép cURL\" trong panel để lấy lệnh curl; nhấn chuột phải một dòng để \"Gửi lại request\"\nMở \"Protocols\" để xem GraphQL, WebSocket, gRPC, hoặc \"Mock Audit\" để xem request bị mock';
+      'Nhấn một request để xem các tab \"Tiêu đề\", \"Yêu cầu\", \"Phản hồi\" và \"Thời gian\"\nLọc theo method, \"2xx\"/\"3xx\"/\"Lỗi\", hoặc gõ một phần URL vào \"Lọc URL...\"\nBật \"Tìm cả trong body request & response\" để tìm cả trong payload\nBấm \"Sao chép cURL\" trong panel để lấy lệnh curl; nhấn chuột phải một dòng để \"Gửi lại request\"\nMở \"Giao thức\" để xem GraphQL, WebSocket, gRPC, hoặc \"Nhật ký mock\" để xem request bị mock';
 
   @override
   String get tipNetworkTip =>
@@ -1854,7 +1706,7 @@ class SVi extends S {
 
   @override
   String get tipPerformanceSteps =>
-      'Chọn một thiết bị ở thanh dưới cùng — chọn \"Tất cả\" thì biểu đồ trộn mẫu của mọi app\nXem các pill \"FPS\", \"MEM\", \"CPU\" và \"SLOW\" trên thanh công cụ\nRê chuột lên biểu đồ để xem giá trị chính xác và thời điểm nhận\nXem \"Trạng thái hệ thống\" để biết thời gian khởi động, mức hao pin, nhiệt độ, I/O ổ đĩa và ANR\nDùng \"Chụp dưới dạng ảnh\" để lưu biểu đồ thành PNG, và \"Xóa\" để bắt đầu lại';
+      'Chọn một thiết bị ở thanh dưới cùng — chọn \"Tất cả\" thì biểu đồ trộn mẫu của mọi app\nXem các pill \"FPS\", \"MEM\", \"CPU\" và \"CHẬM\" trên thanh công cụ\nRê chuột lên biểu đồ để xem giá trị chính xác và thời điểm nhận\nXem \"Trạng thái hệ thống\" để biết thời gian khởi động, mức hao pin, nhiệt độ, I/O ổ đĩa và ANR\nDùng \"Chụp dưới dạng ảnh\" để lưu biểu đồ thành PNG, và \"Xóa\" để bắt đầu lại';
 
   @override
   String get tipPerformanceTip =>
@@ -1899,7 +1751,7 @@ class SVi extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter: khởi động app bằng DevConnect.initAndRunApp — init thường không cài hook bắt lỗi\nNhấn các chip \"JS\", \"Native\", \"Android\" và \"iOS\" để hiện hoặc ẩn từng nền tảng\nGõ vào \"Tìm kiếm lỗi...\" để tìm trong nội dung, nguồn hoặc stack trace\nNhấn một lỗi để mở các tab \"Message\", \"Stack Trace\" và \"Details\"\nVới stack React Native, bấm \"Giải mã\" để map frame về mã nguồn qua Metro';
+      'Flutter: khởi động app bằng DevConnect.initAndRunApp — init thường không cài hook bắt lỗi\nNhấn các chip \"JS\", \"Native\", \"Android\" và \"iOS\" để hiện hoặc ẩn từng nền tảng\nGõ vào \"Tìm kiếm lỗi...\" để tìm trong nội dung, nguồn hoặc stack trace\nNhấn một lỗi để mở các tab \"Tin nhắn\", \"Dấu vết ngăn xếp\" và \"Chi tiết\"\nVới stack React Native, bấm \"Giải mã\" để map frame về mã nguồn qua Metro';
 
   @override
   String get tipErrorsTip =>
@@ -1914,7 +1766,7 @@ class SVi extends S {
 
   @override
   String get tipMockSteps =>
-      'Android: thêm DevConnect.mockServerInterceptor() vào OkHttpClient trước\nChọn một thiết bị, bấm \"Add rule\", điền các trường rồi bấm \"Save changes\"\nBấm \"Push all\" — sau đó mọi chỉnh sửa, bật/tắt và xóa tự đồng bộ xuống thiết bị\nGạt công tắc của rule để tạm tắt, hoặc mở rule rồi nhấn giữ \"Hold to delete\" để xóa (Undo khôi phục lại)\nBấm \"Clear device\" để gỡ mọi rule khỏi thiết bị và ngừng đồng bộ';
+      'Android: thêm DevConnect.mockServerInterceptor() vào OkHttpClient trước\nChọn một thiết bị, bấm \"Thêm rule\", điền các trường rồi bấm \"Lưu thay đổi\"\nBấm \"Đẩy tất cả\" — sau đó mọi chỉnh sửa, bật/tắt và xóa tự đồng bộ xuống thiết bị\nGạt công tắc của rule để tạm tắt, hoặc mở rule rồi nhấn giữ \"Giữ để xóa\" để xóa (Undo khôi phục lại)\nBấm \"Xóa trên thiết bị\" để gỡ mọi rule khỏi thiết bị và ngừng đồng bộ';
 
   @override
   String get tipMockTip =>
@@ -1944,7 +1796,7 @@ class SVi extends S {
 
   @override
   String get tipDisplaySteps =>
-      'Gọi DevConnect.display với một tên cùng value, preview, metadata tùy chọn\nXem các dòng, mới nhất ở trên: mỗi dòng có tên, đoạn xem trước và thời gian\nNhấn một dòng để xem \"Preview\", \"Value\" dạng JSON và \"Metadata\"\nBấm \"Clear all\" để xóa cả danh sách';
+      'Gọi DevConnect.display với một tên cùng value, preview, metadata tùy chọn\nXem các dòng, mới nhất ở trên: mỗi dòng có tên, đoạn xem trước và thời gian\nNhấn một dòng để xem \"Xem trước\", \"Giá trị\" dạng JSON và \"Siêu dữ liệu\"\nBấm \"Xóa tất cả\" để xóa cả danh sách';
 
   @override
   String get tipDisplayTip =>
@@ -1959,11 +1811,11 @@ class SVi extends S {
 
   @override
   String get tipAsyncSteps =>
-      'Gọi reportAsyncOperation với loại, mô tả và trạng thái start, resolve hoặc reject\nTrên React Native, bọc promise bằng trackAsync để báo từ lúc bắt đầu tới khi xong\nXem màu huy hiệu: cam là đang chạy, xanh lá là resolve, đỏ là reject\nNhấn một dòng để xem chi tiết, \"Result\" và \"Metadata\"\nBấm \"Clear all\" để xóa cả danh sách';
+      'Gọi reportAsyncOperation với loại, mô tả và trạng thái start, resolve hoặc reject\nTrên React Native, bọc promise bằng trackAsync để báo từ lúc bắt đầu tới khi xong\nXem màu huy hiệu: cam là đang chạy, xanh lá là resolve, đỏ là reject\nNhấn một dòng để xem chi tiết, \"Kết quả\" và \"Siêu dữ liệu\"\nBấm \"Xóa tất cả\" để xóa cả danh sách';
 
   @override
   String get tipAsyncTip =>
-      'Đặt cùng sagaName cho các lệnh liên quan — chọn bất kỳ lệnh nào cũng hiện cả nhóm trong \"Saga timeline\".';
+      'Đặt cùng sagaName cho các lệnh liên quan — chọn bất kỳ lệnh nào cũng hiện cả nhóm trong \"Dòng thời gian saga\".';
 
   @override
   String get tipLayoutTitle => 'Layout inspector';
@@ -2264,7 +2116,7 @@ class SVi extends S {
 
   @override
   String get guideMockApiSteps =>
-      'Chọn một thiết bị ở thanh dưới cùng, mở \"Mock Server\" rồi bấm \"Add rule\"\nĐặt \"Method\", \"Status\", \"URL pattern\" (regex, khớp ở bất kỳ đâu trong URL) và body\nBấm \"Save changes\" rồi \"Push all\" — toàn bộ danh sách rule được gửi, các lần lưu sau tự đồng bộ xuống thiết bị\nXem Network › \"Mock Audit\" để biết những request nào được rule trả lời\nGạt công tắc của rule để tạm tắt, hoặc bấm \"Clear device\" để gỡ mọi rule';
+      'Chọn một thiết bị ở thanh dưới cùng, mở \"Mock Server\" rồi bấm \"Thêm rule\"\nĐặt \"Phương thức\", \"Status\", \"Mẫu URL\" (regex, khớp ở bất kỳ đâu trong URL) và body\nBấm \"Lưu thay đổi\" rồi \"Đẩy tất cả\" — toàn bộ danh sách rule được gửi, các lần lưu sau tự đồng bộ xuống thiết bị\nXem Network › \"Nhật ký mock\" để biết những request nào được rule trả lời\nGạt công tắc của rule để tạm tắt, hoặc bấm \"Xóa trên thiết bị\" để gỡ mọi rule';
 
   @override
   String get guideMockApiTip =>
@@ -2279,7 +2131,7 @@ class SVi extends S {
 
   @override
   String get guideStateControlsSteps =>
-      'Chọn một thiết bị ở thanh dưới cùng, mở State Inspector rồi chuyển sang tab \"Controls\"\nSubscriptions: ghim một đường dẫn như auth.user.name; chạy trên mọi nền tảng, không cần code trong app\nSnapshots: \"Take snapshot\" lưu state mới nhất; \"Restore\" gửi lại khi app đã xử lý onStateRestore\nDispatch action: nhập một object JSON có \"type\", ví dụ \"LOGOUT\", rồi bấm \"Dispatch\"; React Native cần connectReduxStore(store), Flutter và Android cần onReduxDispatch\nThay đổi do chúng gây ra sẽ hiện trong \"Timeline\" nếu thư viện state của app báo lên';
+      'Chọn một thiết bị ở thanh dưới cùng, mở State Inspector rồi chuyển sang tab \"Điều khiển\"\nSubscriptions: ghim một đường dẫn như auth.user.name; chạy trên mọi nền tảng, không cần code trong app\nSnapshots: \"Chụp state\" lưu state mới nhất; \"Khôi phục\" gửi lại khi app đã xử lý onStateRestore\nDispatch action: nhập một object JSON có \"loại\", ví dụ \"LOGOUT\", rồi bấm \"Dispatch\"; React Native cần connectReduxStore(store), Flutter và Android cần onReduxDispatch\nThay đổi do chúng gây ra sẽ hiện trong \"Timeline\" nếu thư viện state của app báo lên';
 
   @override
   String get guideStateControlsTip =>
@@ -2328,7 +2180,7 @@ class SVi extends S {
 
   @override
   String get guideHarExportTip =>
-      'Chỉ những gì danh sách HTTP đang hiện mới được lưu, nên bộ lọc quyết định nội dung file; mục \"Protocols\" không được xuất.';
+      'Chỉ những gì danh sách HTTP đang hiện mới được lưu, nên bộ lọc quyết định nội dung file; mục \"Giao thức\" không được xuất.';
 
   @override
   String get guideDatabaseQueryTitle => 'Truy vấn database của app';
@@ -2354,7 +2206,7 @@ class SVi extends S {
 
   @override
   String get guideBigJsonSteps =>
-      'Nhấn \"Hiện thêm …\" dưới một danh sách dài trong Tree để tải thêm 200 phần tử\nDùng \"Copy giá trị\" với chuỗi dài trong Tree — Tree chỉ hiện 2.000 ký tự đầu\nChuyển sang JSON để cuộn và tìm trên toàn bộ tài liệu\nDùng \"Copy JSON\" hoặc \"Save as file\" ở đó — cả hai đều lấy đủ body\nDòng JSON dài hơn 20.000 ký tự chỉ hiện phần đầu; copy hoặc lưu file để lấy đủ';
+      'Nhấn \"Hiện thêm …\" dưới một danh sách dài trong Tree để tải thêm 200 phần tử\nDùng \"Copy giá trị\" với chuỗi dài trong Tree — Tree chỉ hiện 2.000 ký tự đầu\nChuyển sang JSON để cuộn và tìm trên toàn bộ tài liệu\nDùng \"Sao chép JSON\" hoặc \"Lưu thành file\" ở đó — cả hai đều lấy đủ body\nDòng JSON dài hơn 20.000 ký tự chỉ hiện phần đầu; copy hoặc lưu file để lấy đủ';
 
   @override
   String get guideBigJsonTip =>
@@ -2533,16 +2385,6 @@ class SVi extends S {
 
   @override
   String get eventsNextState => 'Trạng thái sau';
-
-  @override
-  String eventsShapeMap(int count) {
-    return 'Map · $count key';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    return 'List · $count phần tử';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · rỗng';
@@ -4016,4 +3858,7 @@ class SVi extends S {
 
   @override
   String get quickStartPairing => 'Điện thoại qua Wi‑Fi: khởi động SDK với';
+
+  @override
+  String get timeStart => 'Bắt đầu';
 }

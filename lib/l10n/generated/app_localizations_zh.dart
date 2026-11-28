@@ -39,9 +39,6 @@ class SZh extends S {
   String get on => '开启';
 
   @override
-  String get off => '关闭';
-
-  @override
   String get autoScroll => '自动滚动';
 
   @override
@@ -54,28 +51,6 @@ class SZh extends S {
   String get clearAll => '全部清除';
 
   @override
-  String get maintenance => '维护';
-
-  @override
-  String get clearAllCache => '清除所有缓存';
-
-  @override
-  String get clearAllCacheDesc =>
-      '断开所有设备并清除所有内存数据（日志、网络捕获、状态、性能等）。您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      '清除所有缓存？\n\n这将断开所有已连接的设备并清除内存中的所有日志、网络捕获、状态变更、性能指标和基准测试结果。\n\n您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get cacheCleared => '已清除所有缓存。设置已保留。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return '清除缓存失败：$error';
-  }
-
-  @override
   String get deviceHistory => '已缓存的设备';
 
   @override
@@ -83,9 +58,6 @@ class SZh extends S {
 
   @override
   String get noDeviceHistory => '尚无设备连接';
-
-  @override
-  String get deviceHistoryEmptyHint => '通过 SDK 连接设备后,设备将显示在此处。条目跨重启持久保存。';
 
   @override
   String get restarting => '正在重启…';
@@ -103,66 +75,10 @@ class SZh extends S {
   String get markOffline => '标记为离线';
 
   @override
-  String get deviceOnline => '在线';
-
-  @override
-  String get deviceOffline => '离线';
-
-  @override
-  String lastSeen(Object time) {
-    return '最后在线 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '首次连接 $time';
-  }
-
-  @override
   String get forgetDevice => '忘记';
 
   @override
-  String get forgetAllOffline => '忘记所有离线';
-
-  @override
-  String get forgetAllDevices => '全部忘记';
-
-  @override
   String get forgetDeviceConfirm => '忘记此设备?\n\n将从历史记录中删除。下次连接时会作为新条目重新出现。';
-
-  @override
-  String get forgetAllOfflineConfirm => '忘记所有离线设备?\n\n将删除所有未连接的条目。在线设备会保留。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      '忘记所有已缓存的设备?\n\n将清除整个历史记录,包括在线设备。它们会在重新连接时再次出现。';
-
-  @override
-  String get deviceForgotten => '设备已忘记';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忘记 $count 台设备',
-      one: '已忘记 1 台设备',
-      zero: '未忘记任何设备',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '连接 $count 次',
-      one: '连接 1 次',
-      zero: '从未连接',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => '重启服务器';
@@ -271,13 +187,7 @@ class SZh extends S {
   String get noData => '无数据';
 
   @override
-  String get noItems => '无项目';
-
-  @override
   String get searchHint => '搜索...';
-
-  @override
-  String get filterHint => '筛选...';
 
   @override
   String get value => '值';
@@ -326,14 +236,6 @@ class SZh extends S {
 
   @override
   String get inProgressDots => '处理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '隐藏';
 
   @override
   String get show => '显示';
@@ -470,9 +372,6 @@ class SZh extends S {
   String get tabAnimation => '标签页动画';
 
   @override
-  String get tabAnimationDuration => '持续时间';
-
-  @override
   String get codeModeDesc => '代码模式根据已连接的 SDK 导出为 TypeScript / Dart / Kotlin。';
 
   @override
@@ -534,12 +433,6 @@ class SZh extends S {
 
   @override
   String get quickStart => '快速入门';
-
-  @override
-  String get installSdk => '安装 SDK';
-
-  @override
-  String get initialize => '初始化';
 
   @override
   String get connect => '连接';
@@ -607,16 +500,6 @@ class SZh extends S {
   @override
   String clearStaleTooltip(Object count) {
     return '清除 $count 个超过 10 分钟未响应的挂起请求';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return '内存安全: 已从 open-trips 缓存中丢弃 $count 个过期网络条目';
   }
 
   @override
@@ -738,9 +621,6 @@ class SZh extends S {
 
   @override
   String get commandsNoResponse => '无响应。应用是否注册了该命令？';
-
-  @override
-  String get dbTables => '表';
 
   @override
   String get dbRefresh => '重新加载表';
@@ -866,9 +746,6 @@ class SZh extends S {
 
   @override
   String get stateSnapshotSaved => '快照已保存';
-
-  @override
-  String get stateRestoreSent => '已发送状态恢复';
 
   @override
   String get stateDispatch => '派发 action';
@@ -1412,11 +1289,6 @@ class SZh extends S {
   String get closePanel => '关闭面板';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label 日志';
-  }
-
-  @override
   String get errors => '错误';
 
   @override
@@ -1424,18 +1296,6 @@ class SZh extends S {
 
   @override
   String get clearErrors => '清除错误';
-
-  @override
-  String get totalErrors => '错误总数';
-
-  @override
-  String get fatalCrash => '致命/崩溃';
-
-  @override
-  String get noErrorsCaptured => '未捕获到错误';
-
-  @override
-  String get errorsAppearHere => '来自 React Native 和 Flutter 的错误将显示在这里';
 
   @override
   String get stackTraceCopied => '已复制堆栈跟踪';
@@ -1460,11 +1320,6 @@ class SZh extends S {
 
   @override
   String get details => '详细信息';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label 错误';
-  }
 
   @override
   String get noStateChanges => '无状态变更';
@@ -1722,7 +1577,7 @@ class SZh extends S {
 
   @override
   String get tipAllEventsSteps =>
-      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"Tab\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
+      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"标签页\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
 
   @override
   String get tipAllEventsTip =>
@@ -1737,7 +1592,7 @@ class SZh extends S {
 
   @override
   String get tipNetworkSteps =>
-      '点击某个请求，查看其\"Headers\"、\"Request\"、\"Response\"和\"Timing\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"Protocols\"查看 GraphQL、WebSocket 和 gRPC，或打开\"Mock Audit\"查看被模拟的请求';
+      '点击某个请求，查看其\"标头\"、\"请求\"、\"响应\"和\"计时\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"协议\"查看 GraphQL、WebSocket 和 gRPC，或打开\"模拟记录\"查看被模拟的请求';
 
   @override
   String get tipNetworkTip =>
@@ -1782,11 +1637,11 @@ class SZh extends S {
 
   @override
   String get tipStorageSteps =>
-      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"Key-Value\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
+      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"键值\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
 
   @override
   String get tipStorageTip =>
-      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"Key-Value\"中，\"全部清除\"会删除应用存储中的所有键。';
+      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"键值\"中，\"全部清除\"会删除应用存储中的所有键。';
 
   @override
   String get tipDatabaseTitle => 'SQLite 数据库';
@@ -1811,7 +1666,7 @@ class SZh extends S {
 
   @override
   String get tipPerformanceSteps =>
-      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"SLOW\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
+      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"慢帧\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
 
   @override
   String get tipPerformanceTip =>
@@ -1855,7 +1710,7 @@ class SZh extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"Native\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"Message\"、\"Stack Trace\"和\"Details\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
+      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"原生\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"消息\"、\"堆栈跟踪\"和\"详细信息\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
 
   @override
   String get tipErrorsTip =>
@@ -1870,7 +1725,7 @@ class SZh extends S {
 
   @override
   String get tipMockSteps =>
-      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"Add rule\"，填写各字段，再点击\"Save changes\"\n点击\"Push all\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"Hold to delete\"删除它（Undo 可恢复）\n点击\"Clear device\"，移除设备上的所有规则并停止同步';
+      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"添加规则\"，填写各字段，再点击\"保存更改\"\n点击\"全部推送\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"按住删除\"删除它（Undo 可恢复）\n点击\"从设备清除\"，移除设备上的所有规则并停止同步';
 
   @override
   String get tipMockTip =>
@@ -1900,7 +1755,7 @@ class SZh extends S {
 
   @override
   String get tipDisplaySteps =>
-      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"Preview\"、JSON 格式的\"Value\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"预览\"、JSON 格式的\"值\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipDisplayTip => '每次调用都会新增一行，而不是替换上一行——重复使用同一个名称即可形成时间线。';
@@ -1914,11 +1769,11 @@ class SZh extends S {
 
   @override
   String get tipAsyncSteps =>
-      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"Result\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"结果\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipAsyncTip =>
-      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga timeline\"下。';
+      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga 时间线\"下。';
 
   @override
   String get tipLayoutTitle => 'Layout 检查器';
@@ -2208,7 +2063,7 @@ class SZh extends S {
 
   @override
   String get guideMockApiSteps =>
-      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"Add rule\"\n设置\"Method\"、\"Status\"、\"URL pattern\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"Save changes\"，再点击\"Push all\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"Mock Audit\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"Clear device\"移除所有规则';
+      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"添加规则\"\n设置\"方法\"、\"状态码\"、\"URL 模式\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"保存更改\"，再点击\"全部推送\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"模拟记录\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"从设备清除\"移除所有规则';
 
   @override
   String get guideMockApiTip =>
@@ -2223,7 +2078,7 @@ class SZh extends S {
 
   @override
   String get guideStateControlsSteps =>
-      '在底部栏选择一台设备，打开 State Inspector 并切换到\"Controls\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"Take snapshot\"保存最新的 state；应用处理 onStateRestore 后，\"Restore\"即可把它发回\nDispatch action：输入带 \"type\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"Dispatch\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
+      '在底部栏选择一台设备，打开 State Inspector 并切换到\"控制\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"拍摄快照\"保存最新的 state；应用处理 onStateRestore 后，\"恢复\"即可把它发回\nDispatch action：输入带 \"类型\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"派发\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
 
   @override
   String get guideStateControlsTip =>
@@ -2272,7 +2127,7 @@ class SZh extends S {
 
   @override
   String get guideHarExportTip =>
-      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"Protocols\"中的条目不包含在内。';
+      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"协议\"中的条目不包含在内。';
 
   @override
   String get guideDatabaseQueryTitle => '查询应用的数据库';
@@ -2298,7 +2153,7 @@ class SZh extends S {
 
   @override
   String get guideBigJsonSteps =>
-      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"Copy JSON\"或\"Save as file\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
+      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"复制 JSON\"或\"另存为文件\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
 
   @override
   String get guideBigJsonTip =>
@@ -2474,16 +2329,6 @@ class SZh extends S {
 
   @override
   String get eventsNextState => '变更后状态';
-
-  @override
-  String eventsShapeMap(int count) {
-    return 'Map · $count 个键';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    return 'List · $count 项';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · 空';
@@ -3921,6 +3766,9 @@ class SZh extends S {
 
   @override
   String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
+
+  @override
+  String get timeStart => '开始';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -3958,9 +3806,6 @@ class SZhCn extends SZh {
   String get on => '开启';
 
   @override
-  String get off => '关闭';
-
-  @override
   String get autoScroll => '自动滚动';
 
   @override
@@ -3973,28 +3818,6 @@ class SZhCn extends SZh {
   String get clearAll => '全部清除';
 
   @override
-  String get maintenance => '维护';
-
-  @override
-  String get clearAllCache => '清除所有缓存';
-
-  @override
-  String get clearAllCacheDesc =>
-      '断开所有设备并清除所有内存数据（日志、网络捕获、状态、性能等）。您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      '清除所有缓存？\n\n这将断开所有已连接的设备并清除内存中的所有日志、网络捕获、状态变更、性能指标和基准测试结果。\n\n您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get cacheCleared => '已清除所有缓存。设置已保留。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return '清除缓存失败：$error';
-  }
-
-  @override
   String get deviceHistory => '已缓存的设备';
 
   @override
@@ -4002,9 +3825,6 @@ class SZhCn extends SZh {
 
   @override
   String get noDeviceHistory => '尚无设备连接';
-
-  @override
-  String get deviceHistoryEmptyHint => '通过 SDK 连接设备后,设备将显示在此处。条目跨重启持久保存。';
 
   @override
   String get restarting => '正在重启…';
@@ -4022,66 +3842,10 @@ class SZhCn extends SZh {
   String get markOffline => '标记为离线';
 
   @override
-  String get deviceOnline => '在线';
-
-  @override
-  String get deviceOffline => '离线';
-
-  @override
-  String lastSeen(Object time) {
-    return '最后在线 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '首次连接 $time';
-  }
-
-  @override
   String get forgetDevice => '忘记';
 
   @override
-  String get forgetAllOffline => '忘记所有离线';
-
-  @override
-  String get forgetAllDevices => '全部忘记';
-
-  @override
   String get forgetDeviceConfirm => '忘记此设备?\n\n将从历史记录中删除。下次连接时会作为新条目重新出现。';
-
-  @override
-  String get forgetAllOfflineConfirm => '忘记所有离线设备?\n\n将删除所有未连接的条目。在线设备会保留。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      '忘记所有已缓存的设备?\n\n将清除整个历史记录,包括在线设备。它们会在重新连接时再次出现。';
-
-  @override
-  String get deviceForgotten => '设备已忘记';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忘记 $count 台设备',
-      one: '已忘记 1 台设备',
-      zero: '未忘记任何设备',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '连接 $count 次',
-      one: '连接 1 次',
-      zero: '从未连接',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => '重启服务器';
@@ -4190,13 +3954,7 @@ class SZhCn extends SZh {
   String get noData => '无数据';
 
   @override
-  String get noItems => '无项目';
-
-  @override
   String get searchHint => '搜索...';
-
-  @override
-  String get filterHint => '筛选...';
 
   @override
   String get value => '值';
@@ -4245,14 +4003,6 @@ class SZhCn extends SZh {
 
   @override
   String get inProgressDots => '处理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '隐藏';
 
   @override
   String get show => '显示';
@@ -4389,9 +4139,6 @@ class SZhCn extends SZh {
   String get tabAnimation => '标签页动画';
 
   @override
-  String get tabAnimationDuration => '持续时间';
-
-  @override
   String get codeModeDesc => '代码模式根据已连接的 SDK 导出为 TypeScript / Dart / Kotlin。';
 
   @override
@@ -4453,12 +4200,6 @@ class SZhCn extends SZh {
 
   @override
   String get quickStart => '快速入门';
-
-  @override
-  String get installSdk => '安装 SDK';
-
-  @override
-  String get initialize => '初始化';
 
   @override
   String get connect => '连接';
@@ -4526,16 +4267,6 @@ class SZhCn extends SZh {
   @override
   String clearStaleTooltip(Object count) {
     return '清除 $count 个超过 10 分钟未响应的挂起请求';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return '内存安全: 已从 open-trips 缓存中丢弃 $count 个过期网络条目';
   }
 
   @override
@@ -4657,9 +4388,6 @@ class SZhCn extends SZh {
 
   @override
   String get commandsNoResponse => '无响应。应用是否注册了该命令？';
-
-  @override
-  String get dbTables => '表';
 
   @override
   String get dbRefresh => '重新加载表';
@@ -4785,9 +4513,6 @@ class SZhCn extends SZh {
 
   @override
   String get stateSnapshotSaved => '快照已保存';
-
-  @override
-  String get stateRestoreSent => '已发送状态恢复';
 
   @override
   String get stateDispatch => '派发 action';
@@ -5331,11 +5056,6 @@ class SZhCn extends SZh {
   String get closePanel => '关闭面板';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label 日志';
-  }
-
-  @override
   String get errors => '错误';
 
   @override
@@ -5343,18 +5063,6 @@ class SZhCn extends SZh {
 
   @override
   String get clearErrors => '清除错误';
-
-  @override
-  String get totalErrors => '错误总数';
-
-  @override
-  String get fatalCrash => '致命/崩溃';
-
-  @override
-  String get noErrorsCaptured => '未捕获到错误';
-
-  @override
-  String get errorsAppearHere => '来自 React Native 和 Flutter 的错误将显示在这里';
 
   @override
   String get stackTraceCopied => '已复制堆栈跟踪';
@@ -5379,11 +5087,6 @@ class SZhCn extends SZh {
 
   @override
   String get details => '详细信息';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label 错误';
-  }
 
   @override
   String get noStateChanges => '无状态变更';
@@ -5641,7 +5344,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipAllEventsSteps =>
-      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"Tab\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
+      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"标签页\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
 
   @override
   String get tipAllEventsTip =>
@@ -5656,7 +5359,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipNetworkSteps =>
-      '点击某个请求，查看其\"Headers\"、\"Request\"、\"Response\"和\"Timing\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"Protocols\"查看 GraphQL、WebSocket 和 gRPC，或打开\"Mock Audit\"查看被模拟的请求';
+      '点击某个请求，查看其\"标头\"、\"请求\"、\"响应\"和\"计时\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"协议\"查看 GraphQL、WebSocket 和 gRPC，或打开\"模拟记录\"查看被模拟的请求';
 
   @override
   String get tipNetworkTip =>
@@ -5701,11 +5404,11 @@ class SZhCn extends SZh {
 
   @override
   String get tipStorageSteps =>
-      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"Key-Value\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
+      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"键值\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
 
   @override
   String get tipStorageTip =>
-      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"Key-Value\"中，\"全部清除\"会删除应用存储中的所有键。';
+      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"键值\"中，\"全部清除\"会删除应用存储中的所有键。';
 
   @override
   String get tipDatabaseTitle => 'SQLite 数据库';
@@ -5730,7 +5433,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipPerformanceSteps =>
-      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"SLOW\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
+      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"慢帧\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
 
   @override
   String get tipPerformanceTip =>
@@ -5774,7 +5477,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"Native\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"Message\"、\"Stack Trace\"和\"Details\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
+      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"原生\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"消息\"、\"堆栈跟踪\"和\"详细信息\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
 
   @override
   String get tipErrorsTip =>
@@ -5789,7 +5492,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipMockSteps =>
-      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"Add rule\"，填写各字段，再点击\"Save changes\"\n点击\"Push all\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"Hold to delete\"删除它（Undo 可恢复）\n点击\"Clear device\"，移除设备上的所有规则并停止同步';
+      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"添加规则\"，填写各字段，再点击\"保存更改\"\n点击\"全部推送\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"按住删除\"删除它（Undo 可恢复）\n点击\"从设备清除\"，移除设备上的所有规则并停止同步';
 
   @override
   String get tipMockTip =>
@@ -5819,7 +5522,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipDisplaySteps =>
-      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"Preview\"、JSON 格式的\"Value\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"预览\"、JSON 格式的\"值\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipDisplayTip => '每次调用都会新增一行，而不是替换上一行——重复使用同一个名称即可形成时间线。';
@@ -5833,11 +5536,11 @@ class SZhCn extends SZh {
 
   @override
   String get tipAsyncSteps =>
-      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"Result\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"结果\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipAsyncTip =>
-      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga timeline\"下。';
+      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga 时间线\"下。';
 
   @override
   String get tipLayoutTitle => 'Layout 检查器';
@@ -6127,7 +5830,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideMockApiSteps =>
-      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"Add rule\"\n设置\"Method\"、\"Status\"、\"URL pattern\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"Save changes\"，再点击\"Push all\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"Mock Audit\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"Clear device\"移除所有规则';
+      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"添加规则\"\n设置\"方法\"、\"状态码\"、\"URL 模式\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"保存更改\"，再点击\"全部推送\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"模拟记录\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"从设备清除\"移除所有规则';
 
   @override
   String get guideMockApiTip =>
@@ -6142,7 +5845,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideStateControlsSteps =>
-      '在底部栏选择一台设备，打开 State Inspector 并切换到\"Controls\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"Take snapshot\"保存最新的 state；应用处理 onStateRestore 后，\"Restore\"即可把它发回\nDispatch action：输入带 \"type\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"Dispatch\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
+      '在底部栏选择一台设备，打开 State Inspector 并切换到\"控制\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"拍摄快照\"保存最新的 state；应用处理 onStateRestore 后，\"恢复\"即可把它发回\nDispatch action：输入带 \"类型\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"派发\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
 
   @override
   String get guideStateControlsTip =>
@@ -6191,7 +5894,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideHarExportTip =>
-      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"Protocols\"中的条目不包含在内。';
+      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"协议\"中的条目不包含在内。';
 
   @override
   String get guideDatabaseQueryTitle => '查询应用的数据库';
@@ -6217,7 +5920,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideBigJsonSteps =>
-      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"Copy JSON\"或\"Save as file\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
+      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"复制 JSON\"或\"另存为文件\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
 
   @override
   String get guideBigJsonTip =>
@@ -6393,16 +6096,6 @@ class SZhCn extends SZh {
 
   @override
   String get eventsNextState => '变更后状态';
-
-  @override
-  String eventsShapeMap(int count) {
-    return 'Map · $count 个键';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    return 'List · $count 项';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · 空';
@@ -7840,6 +7533,9 @@ class SZhCn extends SZh {
 
   @override
   String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
+
+  @override
+  String get timeStart => '开始';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7877,9 +7573,6 @@ class SZhTw extends SZh {
   String get on => '開啟';
 
   @override
-  String get off => '關閉';
-
-  @override
   String get autoScroll => '自動捲動';
 
   @override
@@ -7892,28 +7585,6 @@ class SZhTw extends SZh {
   String get clearAll => '全部清除';
 
   @override
-  String get maintenance => '維護';
-
-  @override
-  String get clearAllCache => '清除所有快取';
-
-  @override
-  String get clearAllCacheDesc =>
-      '斷開所有設備並清除所有記憶體數據（日誌、網路擷取、狀態、效能等）。您的設定（主題、語言、連接埠）將被保留。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      '清除所有快取？\n\n這將斷開所有已連接的設備並清除記憶體中的所有日誌、網路擷取、狀態變更、效能指標和基準測試結果。\n\n您的設定（主題、語言、連接埠）將被保留。';
-
-  @override
-  String get cacheCleared => '已清除所有快取。設定已保留。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return '清除快取失敗：$error';
-  }
-
-  @override
   String get deviceHistory => '已快取的裝置';
 
   @override
@@ -7921,9 +7592,6 @@ class SZhTw extends SZh {
 
   @override
   String get noDeviceHistory => '尚無裝置連線';
-
-  @override
-  String get deviceHistoryEmptyHint => '透過 SDK 連線裝置後,裝置將顯示在此處。條目跨重啟持久保存。';
 
   @override
   String get restarting => '正在重新啟動…';
@@ -7941,66 +7609,10 @@ class SZhTw extends SZh {
   String get markOffline => '標記為離線';
 
   @override
-  String get deviceOnline => '線上';
-
-  @override
-  String get deviceOffline => '離線';
-
-  @override
-  String lastSeen(Object time) {
-    return '最後上線 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '首次連線 $time';
-  }
-
-  @override
   String get forgetDevice => '忘記';
 
   @override
-  String get forgetAllOffline => '忘記所有離線';
-
-  @override
-  String get forgetAllDevices => '全部忘記';
-
-  @override
   String get forgetDeviceConfirm => '忘記此裝置?\n\n將從歷史記錄中刪除。下次連線時會作為新條目重新出現。';
-
-  @override
-  String get forgetAllOfflineConfirm => '忘記所有離線裝置?\n\n將刪除所有未連線的條目。在線裝置會保留。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      '忘記所有已快取的裝置?\n\n將清除整個歷史記錄,包括在線裝置。它們會在重新連線時再次出現。';
-
-  @override
-  String get deviceForgotten => '裝置已忘記';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忘記 $count 台裝置',
-      one: '已忘記 1 台裝置',
-      zero: '未忘記任何裝置',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '連線 $count 次',
-      one: '連線 1 次',
-      zero: '從未連線',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => '重新啟動伺服器';
@@ -8109,13 +7721,7 @@ class SZhTw extends SZh {
   String get noData => '無資料';
 
   @override
-  String get noItems => '無項目';
-
-  @override
   String get searchHint => '搜尋...';
-
-  @override
-  String get filterHint => '篩選...';
 
   @override
   String get value => '值';
@@ -8164,14 +7770,6 @@ class SZhTw extends SZh {
 
   @override
   String get inProgressDots => '處理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '隱藏';
 
   @override
   String get show => '顯示';
@@ -8308,9 +7906,6 @@ class SZhTw extends SZh {
   String get tabAnimation => '分頁動畫';
 
   @override
-  String get tabAnimationDuration => '持續時間';
-
-  @override
   String get codeModeDesc => '程式碼模式根據已連線的 SDK 匯出為 TypeScript / Dart / Kotlin。';
 
   @override
@@ -8372,12 +7967,6 @@ class SZhTw extends SZh {
 
   @override
   String get quickStart => '快速入門';
-
-  @override
-  String get installSdk => '安裝 SDK';
-
-  @override
-  String get initialize => '初始化';
 
   @override
   String get connect => '連線';
@@ -8445,16 +8034,6 @@ class SZhTw extends SZh {
   @override
   String clearStaleTooltip(Object count) {
     return '清除 $count 個超過 10 分鐘未回應的掛起請求';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '已清除 $count 個過期請求 (掛起 > 10 分鐘)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return '記憶體安全: 已從 open-trips 快取中丟棄 $count 個過期網路條目';
   }
 
   @override
@@ -8576,9 +8155,6 @@ class SZhTw extends SZh {
 
   @override
   String get commandsNoResponse => '無回應。應用是否註冊了此指令？';
-
-  @override
-  String get dbTables => '資料表';
 
   @override
   String get dbRefresh => '重新載入資料表';
@@ -8704,9 +8280,6 @@ class SZhTw extends SZh {
 
   @override
   String get stateSnapshotSaved => '快照已儲存';
-
-  @override
-  String get stateRestoreSent => '已送出狀態還原';
 
   @override
   String get stateDispatch => '派發 action';
@@ -9251,11 +8824,6 @@ class SZhTw extends SZh {
   String get closePanel => '關閉面板';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label 日誌';
-  }
-
-  @override
   String get errors => '錯誤';
 
   @override
@@ -9263,18 +8831,6 @@ class SZhTw extends SZh {
 
   @override
   String get clearErrors => '清除錯誤';
-
-  @override
-  String get totalErrors => '錯誤總數';
-
-  @override
-  String get fatalCrash => '致命/當機';
-
-  @override
-  String get noErrorsCaptured => '未擷取到錯誤';
-
-  @override
-  String get errorsAppearHere => '來自 React Native 和 Flutter 的錯誤將顯示在這裡';
 
   @override
   String get stackTraceCopied => '已複製堆疊追蹤';
@@ -9299,11 +8855,6 @@ class SZhTw extends SZh {
 
   @override
   String get details => '詳細資訊';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label 錯誤';
-  }
 
   @override
   String get noStateChanges => '無狀態變更';
@@ -9561,7 +9112,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipAllEventsSteps =>
-      '在\"搜尋事件...\"中輸入，比對訊息、URL 路徑、action、儲存鍵或標籤\n切換\"LOG\"、\"API\"、\"STATE\"與\"STORE\"篩選按鈕；\"ERRORS\"只保留錯誤與失敗的請求\n點擊某一列查看詳情；\"完整\"或\"Tab\"可將詳情儲存為圖片\n在底部列選擇一台裝置或\"全部\"，決定顯示哪台裝置的事件\n用\"最舊優先\"/\"最新優先\"切換順序，用\"自動捲動\"跟隨新事件';
+      '在\"搜尋事件...\"中輸入，比對訊息、URL 路徑、action、儲存鍵或標籤\n切換\"LOG\"、\"API\"、\"STATE\"與\"STORE\"篩選按鈕；\"ERRORS\"只保留錯誤與失敗的請求\n點擊某一列查看詳情；\"完整\"或\"分頁\"可將詳情儲存為圖片\n在底部列選擇一台裝置或\"全部\"，決定顯示哪台裝置的事件\n用\"最舊優先\"/\"最新優先\"切換順序，用\"自動捲動\"跟隨新事件';
 
   @override
   String get tipAllEventsTip =>
@@ -9576,7 +9127,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipNetworkSteps =>
-      '點擊某個請求，查看其\"Headers\"、\"Request\"、\"Response\"與\"Timing\"分頁\n依方法、\"2xx\"/\"3xx\"/\"錯誤\"篩選，或在\"篩選 URL...\"中輸入部分 URL\n開啟\"同時搜尋請求與回應內文\"，即可在 payload 內部一併搜尋\n點擊面板中的\"複製 cURL\"取得 curl 指令；在某一列按右鍵可選擇\"重送請求\"\n開啟\"Protocols\"查看 GraphQL、WebSocket 與 gRPC，或開啟\"Mock Audit\"查看被模擬的請求';
+      '點擊某個請求，查看其\"標頭\"、\"請求\"、\"回應\"與\"計時\"分頁\n依方法、\"2xx\"/\"3xx\"/\"錯誤\"篩選，或在\"篩選 URL...\"中輸入部分 URL\n開啟\"同時搜尋請求與回應內文\"，即可在 payload 內部一併搜尋\n點擊面板中的\"複製 cURL\"取得 curl 指令；在某一列按右鍵可選擇\"重送請求\"\n開啟\"協定\"查看 GraphQL、WebSocket 與 gRPC，或開啟\"模擬紀錄\"查看被模擬的請求';
 
   @override
   String get tipNetworkTip =>
@@ -9621,11 +9172,11 @@ class SZhTw extends SZh {
 
   @override
   String get tipStorageSteps =>
-      '在\"歷史記錄\"中選擇\"讀取\"、\"寫入\"或\"刪除\"，並切換\"AS\"、\"SP\"等儲存篩選按鈕\n在\"篩選鍵...\"中輸入一個鍵，查看對它的所有操作；值也會被比對\n點擊某一列，查看該操作的值、大小、儲存與時間\n開啟\"Key-Value\"查看某個儲存的目前鍵，再使用\"新增鍵\"、\"編輯值\"或\"刪除鍵\"\n點擊\"重新載入\"，從應用程式取得最新內容';
+      '在\"歷史記錄\"中選擇\"讀取\"、\"寫入\"或\"刪除\"，並切換\"AS\"、\"SP\"等儲存篩選按鈕\n在\"篩選鍵...\"中輸入一個鍵，查看對它的所有操作；值也會被比對\n點擊某一列，查看該操作的值、大小、儲存與時間\n開啟\"鍵值\"查看某個儲存的目前鍵，再使用\"新增鍵\"、\"編輯值\"或\"刪除鍵\"\n點擊\"重新載入\"，從應用程式取得最新內容';
 
   @override
   String get tipStorageTip =>
-      '在\"歷史記錄\"中，\"全部清除\"只清空這份日誌；在\"Key-Value\"中，\"全部清除\"會刪除應用程式儲存中的所有鍵。';
+      '在\"歷史記錄\"中，\"全部清除\"只清空這份日誌；在\"鍵值\"中，\"全部清除\"會刪除應用程式儲存中的所有鍵。';
 
   @override
   String get tipDatabaseTitle => 'SQLite 資料庫';
@@ -9650,7 +9201,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipPerformanceSteps =>
-      '在底部列選擇一台裝置——選擇\"全部\"時，圖表會混合所有應用程式的取樣資料\n查看工具列中即時的\"FPS\"、\"MEM\"、\"CPU\"與\"SLOW\"指標\n將滑鼠停在圖表上，查看精確數值以及它是多久之前收到的\n在\"系統狀態\"中查看啟動時間、電池消耗、溫度狀態、磁碟 I/O 與 ANR\n用\"截圖為圖片\"把圖表儲存為 PNG，用\"清除\"重新開始';
+      '在底部列選擇一台裝置——選擇\"全部\"時，圖表會混合所有應用程式的取樣資料\n查看工具列中即時的\"FPS\"、\"MEM\"、\"CPU\"與\"慢幀\"指標\n將滑鼠停在圖表上，查看精確數值以及它是多久之前收到的\n在\"系統狀態\"中查看啟動時間、電池消耗、溫度狀態、磁碟 I/O 與 ANR\n用\"截圖為圖片\"把圖表儲存為 PNG，用\"清除\"重新開始';
 
   @override
   String get tipPerformanceTip =>
@@ -9695,7 +9246,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：用 DevConnect.initAndRunApp 啟動應用程式——僅呼叫 init 不會安裝錯誤擷取掛鉤\n點擊\"JS\"、\"Native\"、\"Android\"與\"iOS\"按鈕，顯示或隱藏對應平台\n在\"搜尋錯誤...\"中輸入，比對訊息、來源或堆疊追蹤\n點擊某個錯誤，開啟其\"Message\"、\"Stack Trace\"與\"Details\"分頁\n對於 React Native 的堆疊，點擊\"符號化\"，透過 Metro 把堆疊框架對應到你的原始碼';
+      'Flutter：用 DevConnect.initAndRunApp 啟動應用程式——僅呼叫 init 不會安裝錯誤擷取掛鉤\n點擊\"JS\"、\"原生\"、\"Android\"與\"iOS\"按鈕，顯示或隱藏對應平台\n在\"搜尋錯誤...\"中輸入，比對訊息、來源或堆疊追蹤\n點擊某個錯誤，開啟其\"訊息\"、\"堆疊追蹤\"與\"詳細資訊\"分頁\n對於 React Native 的堆疊，點擊\"符號化\"，透過 Metro 把堆疊框架對應到你的原始碼';
 
   @override
   String get tipErrorsTip =>
@@ -9710,7 +9261,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipMockSteps =>
-      'Android：先把 DevConnect.mockServerInterceptor() 加到你的 OkHttpClient\n選擇一台裝置，點擊\"Add rule\"，填寫各欄位，再點擊\"Save changes\"\n點擊\"Push all\"——此後的編輯、開關切換與刪除會自動同步到裝置\n撥動規則的開關可暫停它，或開啟規則並按住\"Hold to delete\"刪除它（Undo 可復原）\n點擊\"Clear device\"，移除裝置上的所有規則並停止同步';
+      'Android：先把 DevConnect.mockServerInterceptor() 加到你的 OkHttpClient\n選擇一台裝置，點擊\"新增規則\"，填寫各欄位，再點擊\"儲存變更\"\n點擊\"全部推送\"——此後的編輯、開關切換與刪除會自動同步到裝置\n撥動規則的開關可暫停它，或開啟規則並按住\"按住刪除\"刪除它（Undo 可復原）\n點擊\"從裝置清除\"，移除裝置上的所有規則並停止同步';
 
   @override
   String get tipMockTip =>
@@ -9740,7 +9291,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipDisplaySteps =>
-      '呼叫 DevConnect.display，傳入名稱，以及可選的值、預覽與中繼資料\n瀏覽各列，最新的在最前：每列顯示名稱、預覽與時間\n點擊某一列，查看其\"Preview\"、JSON 格式的\"Value\"與\"Metadata\"\n點擊\"Clear all\"清空清單';
+      '呼叫 DevConnect.display，傳入名稱，以及可選的值、預覽與中繼資料\n瀏覽各列，最新的在最前：每列顯示名稱、預覽與時間\n點擊某一列，查看其\"預覽\"、JSON 格式的\"值\"與\"中繼資料\"\n點擊\"全部清除\"清空清單';
 
   @override
   String get tipDisplayTip => '每次呼叫都會新增一列，而不是取代上一列——重複使用同一個名稱即可形成時間軸。';
@@ -9754,11 +9305,11 @@ class SZhTw extends SZh {
 
   @override
   String get tipAsyncSteps =>
-      '呼叫 reportAsyncOperation，傳入類型、描述以及狀態 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包住 promise，即可從開始到結束自動回報\n看徽章顏色：橘色表示已開始，綠色表示已 resolve，紅色表示已 reject\n點擊某一列，查看其詳情、\"Result\"與\"Metadata\"\n點擊\"Clear all\"清空清單';
+      '呼叫 reportAsyncOperation，傳入類型、描述以及狀態 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包住 promise，即可從開始到結束自動回報\n看徽章顏色：橘色表示已開始，綠色表示已 resolve，紅色表示已 reject\n點擊某一列，查看其詳情、\"結果\"與\"中繼資料\"\n點擊\"全部清除\"清空清單';
 
   @override
   String get tipAsyncTip =>
-      '給相關的呼叫設定相同的 sagaName——選取其中任何一個，整組呼叫都會列在\"Saga timeline\"下。';
+      '給相關的呼叫設定相同的 sagaName——選取其中任何一個，整組呼叫都會列在\"Saga 時間軸\"下。';
 
   @override
   String get tipLayoutTitle => 'Layout 檢查器';
@@ -10050,7 +9601,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideMockApiSteps =>
-      '在底部列選擇一台裝置，開啟\"Mock Server\"，點擊\"Add rule\"\n設定\"Method\"、\"Status\"、\"URL pattern\"（在 URL 任意位置比對的正規表示式）與內文\n點擊\"Save changes\"，再點擊\"Push all\"——會傳送完整的規則清單，之後的儲存會自動同步到裝置\n在 Network › \"Mock Audit\"中查看被規則回應的請求\n用規則的開關暫停它，或用\"Clear device\"移除所有規則';
+      '在底部列選擇一台裝置，開啟\"Mock Server\"，點擊\"新增規則\"\n設定\"方法\"、\"狀態碼\"、\"URL 模式\"（在 URL 任意位置比對的正規表示式）與內文\n點擊\"儲存變更\"，再點擊\"全部推送\"——會傳送完整的規則清單，之後的儲存會自動同步到裝置\n在 Network › \"模擬紀錄\"中查看被規則回應的請求\n用規則的開關暫停它，或用\"從裝置清除\"移除所有規則';
 
   @override
   String get guideMockApiTip =>
@@ -10065,7 +9616,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideStateControlsSteps =>
-      '在底部列選擇一台裝置，開啟 State Inspector 並切換到\"Controls\"分頁\nSubscriptions：固定 auth.user.name 這樣的路徑；所有平台都可用，無需在應用程式中寫程式碼\nSnapshots：\"Take snapshot\"儲存最新的 state；應用程式處理 onStateRestore 後，\"Restore\"即可把它傳回\nDispatch action：輸入帶 \"type\"（例如 \"LOGOUT\"）的 JSON 物件並點擊\"Dispatch\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它們引起的變更會在應用程式的 state 函式庫回報後出現在\"Timeline\"中';
+      '在底部列選擇一台裝置，開啟 State Inspector 並切換到\"控制\"分頁\nSubscriptions：固定 auth.user.name 這樣的路徑；所有平台都可用，無需在應用程式中寫程式碼\nSnapshots：\"拍攝快照\"儲存最新的 state；應用程式處理 onStateRestore 後，\"還原\"即可把它傳回\nDispatch action：輸入帶 \"類型\"（例如 \"LOGOUT\"）的 JSON 物件並點擊\"派發\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它們引起的變更會在應用程式的 state 函式庫回報後出現在\"Timeline\"中';
 
   @override
   String get guideStateControlsTip =>
@@ -10114,7 +9665,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideHarExportTip =>
-      '只會儲存 HTTP 清單中顯示的內容，所以篩選條件決定檔案內容；\"Protocols\"中的項目不包含在內。';
+      '只會儲存 HTTP 清單中顯示的內容，所以篩選條件決定檔案內容；\"協定\"中的項目不包含在內。';
 
   @override
   String get guideDatabaseQueryTitle => '查詢應用程式的資料庫';
@@ -10140,7 +9691,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideBigJsonSteps =>
-      '點擊長 Tree 清單下方的\"再顯示 … 項\"，載入接下來的 200 項\n對 Tree 中的長字串使用\"複製值\"——Tree 只顯示其前 2,000 個字元\n切換到 JSON，即可捲動並搜尋整份文件\n在 JSON 中使用\"Copy JSON\"或\"Save as file\"——兩者都會包含完整的內文\n超過 20,000 個字元的 JSON 行只顯示開頭；複製或儲存即可取得全部內容';
+      '點擊長 Tree 清單下方的\"再顯示 … 項\"，載入接下來的 200 項\n對 Tree 中的長字串使用\"複製值\"——Tree 只顯示其前 2,000 個字元\n切換到 JSON，即可捲動並搜尋整份文件\n在 JSON 中使用\"複製 JSON\"或\"另存為檔案\"——兩者都會包含完整的內文\n超過 20,000 個字元的 JSON 行只顯示開頭；複製或儲存即可取得全部內容';
 
   @override
   String get guideBigJsonTip =>
@@ -10316,16 +9867,6 @@ class SZhTw extends SZh {
 
   @override
   String get eventsNextState => '變更後狀態';
-
-  @override
-  String eventsShapeMap(int count) {
-    return 'Map · $count 個鍵';
-  }
-
-  @override
-  String eventsShapeList(int count) {
-    return 'List · $count 項';
-  }
 
   @override
   String get eventsShapeEmptyString => 'String · 空';
@@ -11766,4 +11307,7 @@ class SZhTw extends SZh {
 
   @override
   String get quickStartPairing => 'Wi‑Fi 實體裝置啟動 SDK 時傳入';
+
+  @override
+  String get timeStart => '開始';
 }

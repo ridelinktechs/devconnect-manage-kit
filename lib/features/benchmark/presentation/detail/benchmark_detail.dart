@@ -192,7 +192,7 @@ class _BenchmarkDetailState extends State<BenchmarkDetail> {
                       isDark: isDark,
                       children: [
                         BenchmarkInfoRow(
-                          label: S.of(context).start,
+                          label: S.of(context).timeStart,
                           value: startTime,
                         ),
                         if (endTime != null)
