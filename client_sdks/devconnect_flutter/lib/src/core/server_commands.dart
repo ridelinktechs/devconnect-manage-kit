@@ -104,10 +104,10 @@ Future<Map<String, dynamic>> runDatabaseQuery(
   final stopwatch = Stopwatch()..start();
   final result = <String, dynamic>{'database': database};
   try {
-    final query = databases[database] ?? databases.values.firstOrNull;
+    final query = databases[database];
     if (query == null) {
-      throw StateError(
-          'No database registered with DevConnect.registerDatabase');
+      throw StateError("No database named '$database' is registered with "
+          'DevConnect.registerDatabase');
     }
     final select =
         RegExp(r'^\s*(select|with)\b', caseSensitive: false).hasMatch(sql);

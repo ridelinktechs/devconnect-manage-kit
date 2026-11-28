@@ -86,4 +86,13 @@ void main() {
     expect(queries.last, 'WITH x AS (SELECT 1) DELETE FROM t');
     expect(delete['error'], isNull);
   });
+
+  test('a query for a database the app did not register fails', () async {
+    final before = queries.length;
+    final result = await ask('server:database:query',
+        {'database': 'other.db', 'sql': 'DELETE FROM t'});
+    expect(result['error'],
+        "Bad state: No database named 'other.db' is registered with DevConnect.registerDatabase");
+    expect(queries.length, before);
+  });
 }
