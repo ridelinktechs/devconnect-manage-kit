@@ -102,11 +102,19 @@ internal object CrashStore {
         }
         if (signal <= 0) return null
         val maps = lines.asSequence().mapNotNull(::parseMapping).toList()
+        val apks = mutableMapOf<String, List<ApkEntry>>()
         val stack = pcs.mapIndexed { i, pc ->
             val mapping = maps.firstOrNull { pc >= it.start && pc < it.end }
             val frame = "#%02d pc ".format(i)
-            if (mapping == null) frame + "%016x".format(pc)
-            else frame + "%016x  %s".format(pc - mapping.start + mapping.offset, mapping.path)
+            if (mapping == null) return@mapIndexed frame + "%016x".format(pc)
+            val offset = pc - mapping.start + mapping.offset
+            val lib = if (mapping.path.endsWith(".apk")) {
+                apks.getOrPut(mapping.path) { storedLibraries(mapping.path) }.firstOrNull { offset >= it.start && offset < it.end }
+            } else {
+                null
+            }
+            if (lib == null) frame + "%016x  %s".format(offset, mapping.path)
+            else frame + "%016x  %s!%s".format(offset - lib.start, mapping.path, lib.name)
         }
         val name = SIGNAL_NAMES[signal] ?: "signal $signal"
         return JSONObject()
@@ -141,6 +149,44 @@ internal object CrashStore {
     }
 
     private fun parseHex(text: String?): Long? = text?.let { runCatching { java.lang.Long.parseUnsignedLong(it, 16) }.getOrNull() }
+
+    /** A library stored uncompressed in an APK: its entry name and where its bytes are in the APK. */
+    private class ApkEntry(val name: String, val start: Long, val end: Long)
+
+    /**
+     * The `.so` entries stored uncompressed in the APK at [path], which the
+     * app maps from the APK itself (the default packaging), read from the
+     * zip's central directory. shortcut: no zip64, which only APKs over 4 GB need.
+     */
+    private fun storedLibraries(path: String): List<ApkEntry> = try {
+        java.io.RandomAccessFile(path, "r").use { file ->
+            fun read(at: Long, size: Int): java.nio.ByteBuffer {
+                val bytes = ByteArray(size)
+                file.seek(at)
+                file.readFully(bytes)
+                return java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            }
+            val tailSize = minOf(file.length(), 22L + 0xFFFF).toInt()
+            val tail = read(file.length() - tailSize, tailSize)
+            val end = (tailSize - 22 downTo 0).first { tail.getInt(it) == 0x06054b50 }
+            var at = tail.getInt(end + 16).toLong() and 0xFFFFFFFFL
+            List(tail.getShort(end + 10).toInt() and 0xFFFF) {
+                val header = read(at, 46)
+                val nameLength = header.getShort(28).toInt() and 0xFFFF
+                val name = String(read(at + 46, nameLength).array(), Charsets.UTF_8)
+                val local = header.getInt(42).toLong() and 0xFFFFFFFFL
+                val size = header.getInt(20).toLong() and 0xFFFFFFFFL
+                val stored = header.getShort(10).toInt() == 0 && name.endsWith(".so")
+                at += 46 + nameLength + (header.getShort(30).toInt() and 0xFFFF) + (header.getShort(32).toInt() and 0xFFFF)
+                if (!stored) return@List null
+                val localHeader = read(local, 30)
+                val start = local + 30 + (localHeader.getShort(26).toInt() and 0xFFFF) + (localHeader.getShort(28).toInt() and 0xFFFF)
+                ApkEntry(name, start, start + size)
+            }.filterNotNull()
+        }
+    } catch (_: Exception) {
+        emptyList()
+    }
 
     private val SIGNAL_NAMES = mapOf(
         4 to "SIGILL", 5 to "SIGTRAP", 6 to "SIGABRT", 7 to "SIGBUS", 8 to "SIGFPE", 11 to "SIGSEGV", 31 to "SIGSYS",

@@ -80,6 +80,44 @@ class CrashStoreTest {
         assertTrue(dir.listFiles().orEmpty().isEmpty())
     }
 
+    /** Libraries stored uncompressed are mapped from base.apk itself: frames named the APK, not the library. */
+    @Test
+    fun `a library mapped from inside the APK is named, with the pc in that library`() {
+        val apkDir = Files.createTempDirectory("app").toFile()
+        val apk = File(apkDir, "base.apk")
+        val library = ByteArray(0x3000).also { "\u007fELF-libgame".toByteArray().copyInto(it) }
+        java.util.zip.ZipOutputStream(apk.outputStream()).use { zip ->
+            zip.putNextEntry(java.util.zip.ZipEntry("AndroidManifest.xml"))
+            zip.write(ByteArray(500) { 7 })
+            zip.closeEntry()
+            zip.putNextEntry(java.util.zip.ZipEntry("lib/arm64-v8a/libgame.so").apply {
+                method = java.util.zip.ZipEntry.STORED
+                size = library.size.toLong()
+                crc = java.util.zip.CRC32().apply { update(library) }.value
+            })
+            zip.write(library)
+            zip.closeEntry()
+        }
+        val libraryStart = String(apk.readBytes(), Charsets.ISO_8859_1).indexOf("\u007fELF-libgame")
+        File(dir, "native.crash").writeText(
+            """
+            signal=6
+            pc=${"0x%x".format(0x7b00000000L + libraryStart + 0x1234)}
+            maps
+            7b00000000-7b00100000 r-xp 00000000 fd:00 42   ${apk.path}
+            """.trimIndent()
+        )
+
+        CrashStore.init(dir)
+        CrashStore.sendPending()
+
+        assertEquals(
+            "#00 pc 0000000000001234  ${apk.path}!lib/arm64-v8a/libgame.so",
+            TestDevConnect.payloads("client:crash").single().getString("stackTrace"),
+        )
+        apkDir.deleteRecursively()
+    }
+
     @Test
     fun `an unreadable record is dropped`() {
         File(dir, "pending-1-x.crash").writeText("not json")
