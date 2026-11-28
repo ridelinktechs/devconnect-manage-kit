@@ -3078,6 +3078,365 @@ class SZh extends S {
   String storageKvDeleted(Object key) {
     return '已删除“$key”';
   }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => '不是 JSON，按文本发送';
+
+  @override
+  String get mockFormat => '格式化';
+
+  @override
+  String get mockIndentJson => '缩进 JSON';
+
+  @override
+  String get mockHoldToDelete => '按住删除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '按住删除 $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String get mockErrorStatus => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get mockErrorDelay => '请输入 0 或更大的整数毫秒';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '第 $line 行需要是 key: value 格式';
+  }
+
+  @override
+  String get mockErrorExpires => '请使用 ISO-8601 格式，例如 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return '请先修正 $count 个字段';
+  }
+
+  @override
+  String get mockRuleName => '规则名称';
+
+  @override
+  String get mockWhenAppSends => '当应用发送时';
+
+  @override
+  String get mockUrlPattern => 'URL 模式';
+
+  @override
+  String get mockUrlPatternHelper => '在 URL 任意位置匹配的正则表达式，例如 /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => '返回的响应';
+
+  @override
+  String get mockStatus => '状态码';
+
+  @override
+  String get mockDelayMs => '延迟 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => '立即响应';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 后响应';
+  }
+
+  @override
+  String get mockDelayNone => '无';
+
+  @override
+  String get mockResponseHeaders => '响应标头';
+
+  @override
+  String get mockHeadersHelper => '每行一个，格式为 key: value';
+
+  @override
+  String get mockLimits => '限制';
+
+  @override
+  String get mockOptional => '可选';
+
+  @override
+  String get mockOnlyOnDeviceIds => '仅限设备 ID';
+
+  @override
+  String get mockDeviceIdsHelper => '以逗号分隔；留空表示推送了规则的所有设备';
+
+  @override
+  String get mockExpiresAt => '过期时间';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 格式，例如 2026-12-31T23:59:59Z；留空表示永不过期';
+
+  @override
+  String get mockUnnamedRule => '（未命名规则）';
+
+  @override
+  String get mockSummaryPaused => '已暂停';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '返回 $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 后';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '截至 $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '请先保存或放弃';
+
+  @override
+  String get mockSaved => '已保存';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未保存的更改：$count';
+  }
+
+  @override
+  String get mockDiscard => '放弃';
+
+  @override
+  String get mockSaveChanges => '保存更改';
+
+  @override
+  String get mockEmptyTitle => '还没有模拟规则';
+
+  @override
+  String get mockEmptyBody => '选择一个模板，无需服务器即可自行响应应用的请求。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => '服务器错误';
+
+  @override
+  String get mockTemplateSlow => '慢速';
+
+  @override
+  String get mockNewSuccessRule => '新建成功规则';
+
+  @override
+  String get mockNewServerErrorRule => '新建服务器错误规则';
+
+  @override
+  String get mockNewSlowRule => '新建慢速规则';
+
+  @override
+  String get mockDeletedHint => '选择其他规则，或点击\"添加规则\"';
+
+  @override
+  String get mockRuleDeleted => '规则已删除';
+
+  @override
+  String get mockUndo => '撤销';
+
+  @override
+  String mockImportTitle(int count) {
+    return '导入 $count 条规则';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return '已有 $count 条规则。\"合并\"会保留它们，只替换 id 相同的规则；\"替换\"会先删除它们。';
+  }
+
+  @override
+  String get mockReplace => '替换';
+
+  @override
+  String get mockMerge => '合并';
+
+  @override
+  String get mockAllDevicesPickOne => '所有设备：请选择一台';
+
+  @override
+  String get mockNoDeviceSelected => '未选择设备';
+
+  @override
+  String get mockPickDeviceTip => '在底部栏选择一台设备，即可把规则推送到该设备';
+
+  @override
+  String get mockSyncNotPushed => '未推送';
+
+  @override
+  String get mockNotPushedTip => '\"全部推送\"会发送所有规则；之后的保存、开关和删除会自动同步到设备';
+
+  @override
+  String get mockSendingTip => '正在等待设备确认规则';
+
+  @override
+  String get mockNoAnswerTip => '设备已接收规则但未确认：旧版 SDK 的应用从不应答。保存、开关和删除仍会发送到该设备';
+
+  @override
+  String get mockLiveTip => '保存、开关和删除会自动同步到此设备；设备重新连接时会取回规则';
+
+  @override
+  String get mockClearDevice => '从设备清除';
+
+  @override
+  String get mockPushAll => '全部推送';
+
+  @override
+  String get mockImportRules => '导入规则…';
+
+  @override
+  String get mockExportRules => '导出规则…';
+
+  @override
+  String get mockImportExportTip => '导入或导出规则';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '暂停 $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '开启 $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '已于 $time 过期：不再响应';
+  }
+
+  @override
+  String get mockExpired => '已过期';
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '响应至 $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '命中 $count 次',
+      zero: '未命中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNoHitsTip => '设备尚未用此规则响应任何请求';
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '上次响应于 $time';
+  }
+
+  @override
+  String get mockRulesEyebrow => '规则';
+
+  @override
+  String mockRulesOn(int count) {
+    return '启用 $count 条';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '暂停 $count 条';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '已推送 $count 条规则';
+  }
+
+  @override
+  String get mockCleared => '已清除设备上的规则';
+
+  @override
+  String get mockRulesFileType => '模拟规则';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '无法导入 $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file 中没有规则';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '已导入 $count 条规则';
+  }
+
+  @override
+  String get mockPickRule => '选择要编辑的规则';
+
+  @override
+  String get mockPickRuleHint => '或点击\"添加规则\"新建一条。';
+
+  @override
+  String get mockImportNoList => '文件中没有规则列表';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '有两条规则的 id 都是 \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return '第 $index 条规则没有 id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return '第 $index 条规则有字段类型不正确';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return '第 $index 条规则（$name）：$error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '被拒绝：$reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新规则';
+
+  @override
+  String get mockDefaultUsersList => '用户列表';
+
+  @override
+  String get mockDefaultSlowNetwork => '慢速网络';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -6154,6 +6513,365 @@ class SZhCn extends SZh {
   String storageKvDeleted(Object key) {
     return '已删除“$key”';
   }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => '不是 JSON，按文本发送';
+
+  @override
+  String get mockFormat => '格式化';
+
+  @override
+  String get mockIndentJson => '缩进 JSON';
+
+  @override
+  String get mockHoldToDelete => '按住删除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '按住删除 $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String get mockErrorStatus => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get mockErrorDelay => '请输入 0 或更大的整数毫秒';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '第 $line 行需要是 key: value 格式';
+  }
+
+  @override
+  String get mockErrorExpires => '请使用 ISO-8601 格式，例如 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return '请先修正 $count 个字段';
+  }
+
+  @override
+  String get mockRuleName => '规则名称';
+
+  @override
+  String get mockWhenAppSends => '当应用发送时';
+
+  @override
+  String get mockUrlPattern => 'URL 模式';
+
+  @override
+  String get mockUrlPatternHelper => '在 URL 任意位置匹配的正则表达式，例如 /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => '返回的响应';
+
+  @override
+  String get mockStatus => '状态码';
+
+  @override
+  String get mockDelayMs => '延迟 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => '立即响应';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 后响应';
+  }
+
+  @override
+  String get mockDelayNone => '无';
+
+  @override
+  String get mockResponseHeaders => '响应标头';
+
+  @override
+  String get mockHeadersHelper => '每行一个，格式为 key: value';
+
+  @override
+  String get mockLimits => '限制';
+
+  @override
+  String get mockOptional => '可选';
+
+  @override
+  String get mockOnlyOnDeviceIds => '仅限设备 ID';
+
+  @override
+  String get mockDeviceIdsHelper => '以逗号分隔；留空表示推送了规则的所有设备';
+
+  @override
+  String get mockExpiresAt => '过期时间';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 格式，例如 2026-12-31T23:59:59Z；留空表示永不过期';
+
+  @override
+  String get mockUnnamedRule => '（未命名规则）';
+
+  @override
+  String get mockSummaryPaused => '已暂停';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '返回 $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 后';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '截至 $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '请先保存或放弃';
+
+  @override
+  String get mockSaved => '已保存';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未保存的更改：$count';
+  }
+
+  @override
+  String get mockDiscard => '放弃';
+
+  @override
+  String get mockSaveChanges => '保存更改';
+
+  @override
+  String get mockEmptyTitle => '还没有模拟规则';
+
+  @override
+  String get mockEmptyBody => '选择一个模板，无需服务器即可自行响应应用的请求。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => '服务器错误';
+
+  @override
+  String get mockTemplateSlow => '慢速';
+
+  @override
+  String get mockNewSuccessRule => '新建成功规则';
+
+  @override
+  String get mockNewServerErrorRule => '新建服务器错误规则';
+
+  @override
+  String get mockNewSlowRule => '新建慢速规则';
+
+  @override
+  String get mockDeletedHint => '选择其他规则，或点击\"添加规则\"';
+
+  @override
+  String get mockRuleDeleted => '规则已删除';
+
+  @override
+  String get mockUndo => '撤销';
+
+  @override
+  String mockImportTitle(int count) {
+    return '导入 $count 条规则';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return '已有 $count 条规则。\"合并\"会保留它们，只替换 id 相同的规则；\"替换\"会先删除它们。';
+  }
+
+  @override
+  String get mockReplace => '替换';
+
+  @override
+  String get mockMerge => '合并';
+
+  @override
+  String get mockAllDevicesPickOne => '所有设备：请选择一台';
+
+  @override
+  String get mockNoDeviceSelected => '未选择设备';
+
+  @override
+  String get mockPickDeviceTip => '在底部栏选择一台设备，即可把规则推送到该设备';
+
+  @override
+  String get mockSyncNotPushed => '未推送';
+
+  @override
+  String get mockNotPushedTip => '\"全部推送\"会发送所有规则；之后的保存、开关和删除会自动同步到设备';
+
+  @override
+  String get mockSendingTip => '正在等待设备确认规则';
+
+  @override
+  String get mockNoAnswerTip => '设备已接收规则但未确认：旧版 SDK 的应用从不应答。保存、开关和删除仍会发送到该设备';
+
+  @override
+  String get mockLiveTip => '保存、开关和删除会自动同步到此设备；设备重新连接时会取回规则';
+
+  @override
+  String get mockClearDevice => '从设备清除';
+
+  @override
+  String get mockPushAll => '全部推送';
+
+  @override
+  String get mockImportRules => '导入规则…';
+
+  @override
+  String get mockExportRules => '导出规则…';
+
+  @override
+  String get mockImportExportTip => '导入或导出规则';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '暂停 $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '开启 $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '已于 $time 过期：不再响应';
+  }
+
+  @override
+  String get mockExpired => '已过期';
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '响应至 $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '命中 $count 次',
+      zero: '未命中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNoHitsTip => '设备尚未用此规则响应任何请求';
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '上次响应于 $time';
+  }
+
+  @override
+  String get mockRulesEyebrow => '规则';
+
+  @override
+  String mockRulesOn(int count) {
+    return '启用 $count 条';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '暂停 $count 条';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '已推送 $count 条规则';
+  }
+
+  @override
+  String get mockCleared => '已清除设备上的规则';
+
+  @override
+  String get mockRulesFileType => '模拟规则';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '无法导入 $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file 中没有规则';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '已导入 $count 条规则';
+  }
+
+  @override
+  String get mockPickRule => '选择要编辑的规则';
+
+  @override
+  String get mockPickRuleHint => '或点击\"添加规则\"新建一条。';
+
+  @override
+  String get mockImportNoList => '文件中没有规则列表';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '有两条规则的 id 都是 \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return '第 $index 条规则没有 id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return '第 $index 条规则有字段类型不正确';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return '第 $index 条规则（$name）：$error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '被拒绝：$reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新规则';
+
+  @override
+  String get mockDefaultUsersList => '用户列表';
+
+  @override
+  String get mockDefaultSlowNetwork => '慢速网络';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -9237,4 +9955,363 @@ class SZhTw extends SZh {
   String storageKvDeleted(Object key) {
     return '已刪除「$key」';
   }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => '不是 JSON，以純文字傳送';
+
+  @override
+  String get mockFormat => '格式化';
+
+  @override
+  String get mockIndentJson => '縮排 JSON';
+
+  @override
+  String get mockHoldToDelete => '按住刪除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '按住刪除 $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => '請輸入模式；.* 比對所有 URL';
+
+  @override
+  String get mockErrorStatus => '請使用 100 到 599 之間的狀態碼';
+
+  @override
+  String get mockErrorDelay => '請輸入 0 或更大的整數毫秒';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '第 $line 行需要是 key: value 格式';
+  }
+
+  @override
+  String get mockErrorExpires => '請使用 ISO-8601 格式，例如 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return '請先修正 $count 個欄位';
+  }
+
+  @override
+  String get mockRuleName => '規則名稱';
+
+  @override
+  String get mockWhenAppSends => '當應用程式送出時';
+
+  @override
+  String get mockUrlPattern => 'URL 模式';
+
+  @override
+  String get mockUrlPatternHelper => '在 URL 任意位置比對的正規表示式，例如 /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => '回傳的回應';
+
+  @override
+  String get mockStatus => '狀態碼';
+
+  @override
+  String get mockDelayMs => '延遲 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => '立即回應';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 後回應';
+  }
+
+  @override
+  String get mockDelayNone => '無';
+
+  @override
+  String get mockResponseHeaders => '回應標頭';
+
+  @override
+  String get mockHeadersHelper => '每行一個，格式為 key: value';
+
+  @override
+  String get mockLimits => '限制';
+
+  @override
+  String get mockOptional => '選填';
+
+  @override
+  String get mockOnlyOnDeviceIds => '僅限裝置 ID';
+
+  @override
+  String get mockDeviceIdsHelper => '以逗號分隔；留空表示推送了規則的所有裝置';
+
+  @override
+  String get mockExpiresAt => '到期時間';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 格式，例如 2026-12-31T23:59:59Z；留空表示永不到期';
+
+  @override
+  String get mockUnnamedRule => '（未命名規則）';
+
+  @override
+  String get mockSummaryPaused => '已暫停';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '回傳 $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 後';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '僅限 $count 台裝置';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '截至 $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '請先儲存或捨棄';
+
+  @override
+  String get mockSaved => '已儲存';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未儲存的變更：$count';
+  }
+
+  @override
+  String get mockDiscard => '捨棄';
+
+  @override
+  String get mockSaveChanges => '儲存變更';
+
+  @override
+  String get mockEmptyTitle => '還沒有模擬規則';
+
+  @override
+  String get mockEmptyBody => '選擇一個範本，不需伺服器即可自行回應應用程式的請求。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => '伺服器錯誤';
+
+  @override
+  String get mockTemplateSlow => '慢速';
+
+  @override
+  String get mockNewSuccessRule => '新增成功規則';
+
+  @override
+  String get mockNewServerErrorRule => '新增伺服器錯誤規則';
+
+  @override
+  String get mockNewSlowRule => '新增慢速規則';
+
+  @override
+  String get mockDeletedHint => '選擇其他規則，或點擊\"新增規則\"';
+
+  @override
+  String get mockRuleDeleted => '規則已刪除';
+
+  @override
+  String get mockUndo => '復原';
+
+  @override
+  String mockImportTitle(int count) {
+    return '匯入 $count 條規則';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return '已有 $count 條規則。\"合併\"會保留它們，只取代 id 相同的規則；\"取代\"會先刪除它們。';
+  }
+
+  @override
+  String get mockReplace => '取代';
+
+  @override
+  String get mockMerge => '合併';
+
+  @override
+  String get mockAllDevicesPickOne => '所有裝置：請選擇一台';
+
+  @override
+  String get mockNoDeviceSelected => '未選擇裝置';
+
+  @override
+  String get mockPickDeviceTip => '在底部列選擇一台裝置，即可把規則推送到該裝置';
+
+  @override
+  String get mockSyncNotPushed => '未推送';
+
+  @override
+  String get mockNotPushedTip => '\"全部推送\"會傳送所有規則；之後的儲存、開關與刪除會自動同步到裝置';
+
+  @override
+  String get mockSendingTip => '正在等待裝置確認規則';
+
+  @override
+  String get mockNoAnswerTip => '裝置已接收規則但未確認：舊版 SDK 的應用程式從不回應。儲存、開關與刪除仍會傳送到該裝置';
+
+  @override
+  String get mockLiveTip => '儲存、開關與刪除會自動同步到此裝置；裝置重新連線時會取回規則';
+
+  @override
+  String get mockClearDevice => '從裝置清除';
+
+  @override
+  String get mockPushAll => '全部推送';
+
+  @override
+  String get mockImportRules => '匯入規則…';
+
+  @override
+  String get mockExportRules => '匯出規則…';
+
+  @override
+  String get mockImportExportTip => '匯入或匯出規則';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '暫停 $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '開啟 $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '僅限 $count 台裝置';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '已於 $time 到期：不再回應';
+  }
+
+  @override
+  String get mockExpired => '已到期';
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '回應至 $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '命中 $count 次',
+      zero: '未命中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNoHitsTip => '裝置尚未用此規則回應任何請求';
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '上次回應於 $time';
+  }
+
+  @override
+  String get mockRulesEyebrow => '規則';
+
+  @override
+  String mockRulesOn(int count) {
+    return '啟用 $count 條';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '暫停 $count 條';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '已推送 $count 條規則';
+  }
+
+  @override
+  String get mockCleared => '已清除裝置上的規則';
+
+  @override
+  String get mockRulesFileType => '模擬規則';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '無法匯入 $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file 中沒有規則';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '已匯入 $count 條規則';
+  }
+
+  @override
+  String get mockPickRule => '選擇要編輯的規則';
+
+  @override
+  String get mockPickRuleHint => '或點擊\"新增規則\"新建一條。';
+
+  @override
+  String get mockImportNoList => '檔案中沒有規則清單';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '有兩條規則的 id 都是 \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return '第 $index 條規則沒有 id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return '第 $index 條規則有欄位型別不正確';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return '第 $index 條規則（$name）：$error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '被拒絕：$reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新規則';
+
+  @override
+  String get mockDefaultUsersList => '使用者清單';
+
+  @override
+  String get mockDefaultSlowNetwork => '慢速網路';
 }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 
 enum _Mode { hidden, dirty, warn, saved }
@@ -80,7 +81,7 @@ class _UnsavedBarState extends State<UnsavedBar>
 
   void _onNudge() {
     if (widget.changes == 0) return;
-    _warn('Save or discard first');
+    _warn(S.of(context).mockSaveOrDiscard);
     _saveNode.requestFocus();
   }
 
@@ -142,8 +143,8 @@ class _UnsavedBarState extends State<UnsavedBar>
         mode,
         switch (mode) {
           _Mode.warn => _warning!,
-          _Mode.saved => 'Saved',
-          _ => 'Unsaved changes: ${widget.changes}',
+          _Mode.saved => S.of(context).mockSaved,
+          _ => S.of(context).mockUnsavedChanges(widget.changes),
         },
       );
     }
@@ -189,7 +190,7 @@ class _UnsavedBarState extends State<UnsavedBar>
               child: Row(
                 children: [
                   _BarButton(
-                    label: 'Discard',
+                    label: S.of(context).mockDiscard,
                     fill: fg.withValues(alpha: 0.14),
                     ink: fg,
                     style: base,
@@ -197,7 +198,7 @@ class _UnsavedBarState extends State<UnsavedBar>
                   ),
                   const SizedBox(width: 6),
                   _BarButton(
-                    label: 'Save changes',
+                    label: S.of(context).mockSaveChanges,
                     fill: p.surface,
                     ink: p.text,
                     style: base,

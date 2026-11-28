@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../components/feedback/command_feedback.dart';
 import '../../../core/constants/ws_constants.dart';
 import '../../../server/providers/server_providers.dart';
 
@@ -52,6 +51,9 @@ class CommandRun {
   /// What the app's handler returned.
   final Object? result;
   final String? error;
+
+  /// Why the app refused to run it, as the SDK said; null unless it did.
+  final String? refusal;
   final Duration? took;
 
   const CommandRun({
@@ -63,10 +65,11 @@ class CommandRun {
     this.status = CommandRunStatus.pending,
     this.result,
     this.error,
+    this.refusal,
     this.took,
   });
 
-  CommandRun settle(CommandRunStatus status, {Object? result, String? error}) =>
+  CommandRun settle(CommandRunStatus status, {Object? result, String? error, String? refusal}) =>
       CommandRun(
         id: id,
         deviceId: deviceId,
@@ -76,6 +79,7 @@ class CommandRun {
         status: status,
         result: result,
         error: error,
+        refusal: refusal,
         took: DateTime.now().difference(sentAt),
       );
 }
@@ -107,7 +111,7 @@ class CommandRunsNotifier extends Notifier<List<CommandRun>> {
         state = [...state]
           ..[i] = state[i].settle(
             CommandRunStatus.error,
-            error: 'Refused: ${rejectionText(r.reason)}',
+            refusal: r.reason,
           );
       }),
     ];

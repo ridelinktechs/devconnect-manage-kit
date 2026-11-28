@@ -3109,4 +3109,366 @@ class SJa extends S {
   String storageKvDeleted(Object key) {
     return '「$key」を削除しました';
   }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => 'JSON ではないため、テキストとして送信';
+
+  @override
+  String get mockFormat => '整形';
+
+  @override
+  String get mockIndentJson => 'JSON をインデント';
+
+  @override
+  String get mockHoldToDelete => '長押しで削除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '長押しで $name を削除';
+  }
+
+  @override
+  String get mockErrorNoPattern => 'パターンを入力してください。.* はすべての URL に一致します';
+
+  @override
+  String get mockErrorStatus => '100〜599 のステータスコードを入力してください';
+
+  @override
+  String get mockErrorDelay => '0 以上の整数（ミリ秒）を入力してください';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '$line 行目は key: value の形式にしてください';
+  }
+
+  @override
+  String get mockErrorExpires =>
+      'ISO-8601 形式で入力してください（例: 2026-12-31T23:59:59Z）';
+
+  @override
+  String mockFixFields(int count) {
+    return '先に $count 件の項目を修正してください';
+  }
+
+  @override
+  String get mockRuleName => 'ルール名';
+
+  @override
+  String get mockWhenAppSends => 'アプリが送信したとき';
+
+  @override
+  String get mockUrlPattern => 'URL パターン';
+
+  @override
+  String get mockUrlPatternHelper => 'URL のどこかに一致する正規表現（例: /api/users/\\d+）';
+
+  @override
+  String get mockAnswerWith => '返す応答';
+
+  @override
+  String get mockStatus => 'ステータス';
+
+  @override
+  String get mockDelayMs => '遅延 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => 'すぐに応答します';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 後に応答します';
+  }
+
+  @override
+  String get mockDelayNone => 'なし';
+
+  @override
+  String get mockResponseHeaders => 'レスポンスヘッダー';
+
+  @override
+  String get mockHeadersHelper => '1 行に 1 つ、key: value の形式';
+
+  @override
+  String get mockLimits => '制限';
+
+  @override
+  String get mockOptional => '任意';
+
+  @override
+  String get mockOnlyOnDeviceIds => '対象のデバイス ID';
+
+  @override
+  String get mockDeviceIdsHelper => 'カンマ区切り。空欄なら、ルールを送信したすべてのデバイスが対象です';
+
+  @override
+  String get mockExpiresAt => '有効期限';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 形式（例: 2026-12-31T23:59:59Z）。空欄なら無期限';
+
+  @override
+  String get mockUnnamedRule => '(名前のないルール)';
+
+  @override
+  String get mockSummaryPaused => '一時停止中';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '$status を返す';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 後';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '$count 台のデバイスのみ';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '$time まで';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '先に保存または破棄してください';
+
+  @override
+  String get mockSaved => '保存しました';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未保存の変更: $count';
+  }
+
+  @override
+  String get mockDiscard => '破棄';
+
+  @override
+  String get mockSaveChanges => '変更を保存';
+
+  @override
+  String get mockEmptyTitle => 'モックルールはまだありません';
+
+  @override
+  String get mockEmptyBody => 'テンプレートを選ぶと、サーバーなしでアプリのリクエストに自分で応答できます。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => 'サーバーエラー';
+
+  @override
+  String get mockTemplateSlow => '低速';
+
+  @override
+  String get mockNewSuccessRule => '新しい成功ルール';
+
+  @override
+  String get mockNewServerErrorRule => '新しいサーバーエラールール';
+
+  @override
+  String get mockNewSlowRule => '新しい低速ルール';
+
+  @override
+  String get mockDeletedHint => '別のルールを選ぶか、\"ルールを追加\"を押してください';
+
+  @override
+  String get mockRuleDeleted => 'ルールを削除しました';
+
+  @override
+  String get mockUndo => '元に戻す';
+
+  @override
+  String mockImportTitle(int count) {
+    return '$count 件のルールをインポート';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return 'すでに $count 件のルールがあります。\"マージ\"は既存のルールを残し、同じ id のルールだけを置き換えます。\"置き換え\"は既存のルールを先に削除します。';
+  }
+
+  @override
+  String get mockReplace => '置き換え';
+
+  @override
+  String get mockMerge => 'マージ';
+
+  @override
+  String get mockAllDevicesPickOne => 'すべてのデバイス: 1 台を選択';
+
+  @override
+  String get mockNoDeviceSelected => 'デバイス未選択';
+
+  @override
+  String get mockPickDeviceTip => '下部バーでデバイスを 1 台選ぶと、そのデバイスにルールを送信できます';
+
+  @override
+  String get mockSyncNotPushed => '未送信';
+
+  @override
+  String get mockNotPushedTip =>
+      '\"すべて送信\"ですべてのルールを送信します。以降の保存・切り替え・削除は自動でデバイスに反映されます';
+
+  @override
+  String get mockSendingTip => 'デバイスがルールを確認するのを待っています';
+
+  @override
+  String get mockNoAnswerTip =>
+      'デバイスは確認なしでルールを受け取りました。古い SDK のアプリは応答しません。保存・切り替え・削除は引き続き送信されます';
+
+  @override
+  String get mockLiveTip => '保存・切り替え・削除はこのデバイスに自動で反映されます。再接続時にはルールを取り戻します';
+
+  @override
+  String get mockClearDevice => 'デバイスから消去';
+
+  @override
+  String get mockPushAll => 'すべて送信';
+
+  @override
+  String get mockImportRules => 'ルールをインポート…';
+
+  @override
+  String get mockExportRules => 'ルールをエクスポート…';
+
+  @override
+  String get mockImportExportTip => 'ルールのインポート/エクスポート';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '$name を一時停止';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '$name をオンにする';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '$count 台のデバイスのみ';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '$time に期限切れ: もう応答しません';
+  }
+
+  @override
+  String get mockExpired => '期限切れ';
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '$time まで応答します';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 回ヒット',
+      zero: 'ヒットなし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNoHitsTip => 'このルールで応答したリクエストはまだありません';
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '最終応答: $time';
+  }
+
+  @override
+  String get mockRulesEyebrow => 'ルール';
+
+  @override
+  String mockRulesOn(int count) {
+    return 'オン $count 件';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '停止中 $count 件';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '$count 件のルールを送信しました';
+  }
+
+  @override
+  String get mockCleared => 'デバイスのルールを消去しました';
+
+  @override
+  String get mockRulesFileType => 'モックルール';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '$file をインポートできません';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file にルールがありません';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '$count 件のルールをインポートしました';
+  }
+
+  @override
+  String get mockPickRule => '編集するルールを選んでください';
+
+  @override
+  String get mockPickRuleHint => 'または\"ルールを追加\"を押して新しく作成します。';
+
+  @override
+  String get mockImportNoList => 'ファイルにルールの一覧がありません';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '2 つのルールが同じ id \"$id\" を使っています';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return 'ルール $index に id がありません';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return 'ルール $index に型の正しくないフィールドがあります';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return 'ルール $index（$name）: $error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '拒否されました: $reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新しいルール';
+
+  @override
+  String get mockDefaultUsersList => 'ユーザー一覧';
+
+  @override
+  String get mockDefaultSlowNetwork => '低速ネットワーク';
 }

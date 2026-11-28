@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/labels/tag_label.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/round/mock_entry.dart';
 import '../../../settings/presentation/controls/stretch_switch.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
@@ -56,6 +57,7 @@ class _RuleCardState extends State<RuleCard> {
   @override
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
+    final loc = S.of(context);
     final rule = widget.rule;
     final on = rule.enabled;
     final accent = p.isDark ? ColorTokens.primaryLight : ColorTokens.primary;
@@ -69,7 +71,7 @@ class _RuleCardState extends State<RuleCard> {
     final expires = md['expiresAt'] is String
         ? DateTime.tryParse(md['expiresAt'] as String)
         : null;
-    final name = rule.name.trim().isEmpty ? '(unnamed rule)' : rule.name;
+    final name = rule.name.trim().isEmpty ? loc.mockUnnamedRule : rule.name;
     final base = DefaultTextStyle.of(context).style;
     final dim = on ? 1.0 : 0.5;
 
@@ -117,7 +119,7 @@ class _RuleCardState extends State<RuleCard> {
                 StretchSwitch(
                   value: on,
                   onChanged: widget.onToggle,
-                  label: '${on ? 'Pause' : 'Turn on'} $name',
+                  label: on ? loc.mockPauseRule(name) : loc.mockTurnOnRule(name),
                 ),
               ],
             ),
@@ -157,7 +159,7 @@ class _RuleCardState extends State<RuleCard> {
                           if (delay > 0)
                             (
                               64.0,
-                              'Answers after ${formatDelay(delay)}',
+                              loc.mockAnswersAfter(formatDelay(delay)),
                               TagLabel(
                                 icon: LucideIcons.timer,
                                 text: formatDelay(delay),
@@ -169,7 +171,7 @@ class _RuleCardState extends State<RuleCard> {
                           if (ids > 0)
                             (
                               44.0,
-                              'Only on $ids device${ids == 1 ? '' : 's'}',
+                              loc.mockOnlyOnDevices(ids),
                               TagLabel(
                                 icon: LucideIcons.smartphone,
                                 text: '$ids',
@@ -182,11 +184,10 @@ class _RuleCardState extends State<RuleCard> {
                             expires.isBefore(DateTime.now())
                                 ? (
                                     72.0,
-                                    'Expired at ${md['expiresAt']}: it no '
-                                        'longer answers',
+                                    loc.mockExpiredTip(md['expiresAt']),
                                     TagLabel(
                                       icon: LucideIcons.clock3,
-                                      text: 'expired',
+                                      text: loc.mockExpired,
                                       color: mockDanger(p.isDark),
                                       fill: p.selected,
                                       edge: p.border.withValues(alpha: 0.6),
@@ -194,7 +195,7 @@ class _RuleCardState extends State<RuleCard> {
                                   )
                                 : (
                                     28.0,
-                                    'Answers until ${md['expiresAt']}',
+                                    loc.mockAnswersUntil(md['expiresAt']),
                                     TagLabel(
                                       icon: LucideIcons.clock3,
                                       text: '',
@@ -300,11 +301,11 @@ class _Hits extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
     final at = lastHitAt;
-    final text = hits == 0 ? 'no hits' : '$hits hit${hits == 1 ? '' : 's'}';
+    final text = S.of(context).mockHits(hits);
     return Tooltip(
       message: at == null
-          ? 'The device hasn\'t answered a request with this rule yet'
-          : 'Last answered at ${_time.format(DateTime.fromMillisecondsSinceEpoch(at))}',
+          ? S.of(context).mockNoHitsTip
+          : S.of(context).mockLastHitAt(_time.format(DateTime.fromMillisecondsSinceEpoch(at))),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

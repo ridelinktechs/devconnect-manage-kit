@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/round/mock_entry.dart';
 import '../presentation/editor/rule_draft.dart';
 
@@ -13,37 +14,40 @@ String encodeMockRules(List<MockRule> rules) =>
 
 /// The rules in [text]: an export, or a bare list of rules. Each must
 /// pass the editor's checks; a [FormatException] says which doesn't.
-List<MockRule> decodeMockRules(String text) {
+List<MockRule> decodeMockRules(S loc, String text) {
   final decoded = jsonDecode(text);
   final list = decoded is Map ? decoded['rules'] : decoded;
   if (list is! List) {
-    throw const FormatException('No list of rules in the file');
+    throw FormatException(loc.mockImportNoList);
   }
-  final rules = [for (final (i, item) in list.indexed) _rule(item, i + 1)];
+  final rules = [for (final (i, item) in list.indexed) _rule(loc, item, i + 1)];
   final ids = <String>{};
   for (final r in rules) {
     if (!ids.add(r.id)) {
-      throw FormatException('Two rules have the id "${r.id}"');
+      throw FormatException(loc.mockImportDuplicateId(r.id));
     }
   }
   return rules;
 }
 
-MockRule _rule(Object? item, int n) {
+MockRule _rule(S loc, Object? item, int n) {
   if (item is! Map || item['id'] is! String || '${item['id']}'.isEmpty) {
-    throw FormatException('Rule $n has no id');
+    throw FormatException(loc.mockImportNoId(n));
   }
   final MockRule rule;
   try {
     rule = MockRule.fromJson(item.cast<String, dynamic>());
   } catch (_) {
-    throw FormatException('Rule $n has a field of the wrong type');
+    throw FormatException(loc.mockImportWrongType(n));
   }
   final draft = RuleDraft.of(rule);
-  for (final field in draft.invalid) {
+  for (final field in draft.invalid(loc)) {
     throw FormatException(
-      'Rule $n (${rule.name.isEmpty ? rule.id : rule.name}): '
-      '${draft.errorOf(field)}',
+      loc.mockImportBadRule(
+        n,
+        rule.name.isEmpty ? rule.id : rule.name,
+        '${draft.errorOf(loc, field)}',
+      ),
     );
   }
   return rule;

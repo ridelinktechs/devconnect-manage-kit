@@ -1,12 +1,16 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
 import 'package:devconnect_manage_tool/features/mock_server/export/mock_rules_file.dart';
 import 'package:devconnect_manage_tool/features/round/provider/round_providers.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
 import 'package:devconnect_manage_tool/models/round/mock_entry.dart';
+
+final en = lookupS(const Locale('en'));
 
 MockRule _rule(String id, {String url = '/users', int status = 200}) =>
     MockRule(
@@ -60,13 +64,13 @@ void main() {
 
   test('an export imports back as the same rules', () {
     final rules = [_rule('a'), _rule('b', url: r'/orders/\d+', status: 503)];
-    final back = decodeMockRules(encodeMockRules(rules));
+    final back = decodeMockRules(en, encodeMockRules(rules));
     expect(
       back.map((r) => r.toJson()).toList(),
       rules.map((r) => r.toJson()).toList(),
     );
     expect(
-      decodeMockRules(jsonEncode([_rule('c').toJson()])).single.id,
+      decodeMockRules(en, jsonEncode([_rule('c').toJson()])).single.id,
       'c',
       reason: 'a bare list of rules reads too',
     );
@@ -76,13 +80,13 @@ void main() {
     Matcher says(String text) => throwsA(
       isA<FormatException>().having((e) => e.message, 'message', text),
     );
-    expect(() => decodeMockRules('not json'), throwsFormatException);
+    expect(() => decodeMockRules(en, 'not json'), throwsFormatException);
     expect(
-      () => decodeMockRules('{"rules": 3}'),
+      () => decodeMockRules(en, '{"rules": 3}'),
       says('No list of rules in the file'),
     );
     expect(
-      () => decodeMockRules(
+      () => decodeMockRules(en, 
         jsonEncode([
           {'name': 'x'},
         ]),
@@ -90,7 +94,7 @@ void main() {
       says('Rule 1 has no id'),
     );
     expect(
-      () => decodeMockRules(jsonEncode([_rule('a', url: '/users/(').toJson()])),
+      () => decodeMockRules(en, jsonEncode([_rule('a', url: '/users/(').toJson()])),
       throwsA(
         isA<FormatException>().having(
           (e) => e.message,
@@ -100,11 +104,11 @@ void main() {
       ),
     );
     expect(
-      () => decodeMockRules(jsonEncode([_rule('a', status: 42).toJson()])),
+      () => decodeMockRules(en, jsonEncode([_rule('a', status: 42).toJson()])),
       says('Rule 1 (Rule a): Use a status code from 100 to 599'),
     );
     expect(
-      () => decodeMockRules(
+      () => decodeMockRules(en, 
         jsonEncode([_rule('a').toJson(), _rule('a').toJson()]),
       ),
       says('Two rules have the id "a"'),

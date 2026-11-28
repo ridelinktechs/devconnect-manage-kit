@@ -87,7 +87,7 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     final run = container.read(commandRunsProvider).single;
     expect(run.status, CommandRunStatus.error);
-    expect(run.error, 'Refused: The app has nothing set up to handle it');
+    expect(run.refusal, 'no_handler');
   });
 
   // testWidgets for its fake clock.

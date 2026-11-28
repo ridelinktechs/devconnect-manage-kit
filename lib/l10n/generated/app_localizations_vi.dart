@@ -3151,4 +3151,370 @@ class SVi extends S {
   String storageKvDeleted(Object key) {
     return 'Đã xóa \"$key\"';
   }
+
+  @override
+  String get mockBodyEmpty => 'Trống';
+
+  @override
+  String get mockBodyNotJson => 'Không phải JSON, gửi dạng text';
+
+  @override
+  String get mockFormat => 'Định dạng';
+
+  @override
+  String get mockIndentJson => 'Thụt lề JSON';
+
+  @override
+  String get mockHoldToDelete => 'Giữ để xóa';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return 'Giữ để xóa $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => 'Nhập một mẫu; .* khớp với mọi URL';
+
+  @override
+  String get mockErrorStatus => 'Dùng status code từ 100 đến 599';
+
+  @override
+  String get mockErrorDelay => 'Dùng số mili giây nguyên, từ 0 trở lên';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return 'Dòng $line cần có dạng key: value';
+  }
+
+  @override
+  String get mockErrorExpires => 'Dùng ISO-8601, ví dụ 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return 'Hãy sửa $count trường trước';
+  }
+
+  @override
+  String get mockRuleName => 'Tên rule';
+
+  @override
+  String get mockWhenAppSends => 'Khi app gửi';
+
+  @override
+  String get mockUrlPattern => 'Mẫu URL';
+
+  @override
+  String get mockUrlPatternHelper =>
+      'Regex khớp ở bất kỳ đâu trong URL, ví dụ /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => 'Trả lời bằng';
+
+  @override
+  String get mockStatus => 'Status';
+
+  @override
+  String get mockDelayMs => 'Độ trễ (ms)';
+
+  @override
+  String get mockAnswersAtOnce => 'Trả lời ngay';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return 'Trả lời sau $delay';
+  }
+
+  @override
+  String get mockDelayNone => 'Không';
+
+  @override
+  String get mockResponseHeaders => 'Header response';
+
+  @override
+  String get mockHeadersHelper => 'Mỗi dòng một header, dạng key: value';
+
+  @override
+  String get mockLimits => 'Giới hạn';
+
+  @override
+  String get mockOptional => 'tùy chọn';
+
+  @override
+  String get mockOnlyOnDeviceIds => 'Chỉ trên các device ID';
+
+  @override
+  String get mockDeviceIdsHelper =>
+      'Cách nhau bằng dấu phẩy; để trống là mọi thiết bị được đẩy rule';
+
+  @override
+  String get mockExpiresAt => 'Hết hạn lúc';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601, ví dụ 2026-12-31T23:59:59Z; để trống là không bao giờ hết hạn';
+
+  @override
+  String get mockUnnamedRule => '(rule chưa đặt tên)';
+
+  @override
+  String get mockSummaryPaused => 'Đang tạm dừng';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return 'Trả về $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return 'sau $delay';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return 'chỉ trên $count thiết bị';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return 'đến $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => 'Hãy lưu hoặc hủy trước';
+
+  @override
+  String get mockSaved => 'Đã lưu';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return 'Thay đổi chưa lưu: $count';
+  }
+
+  @override
+  String get mockDiscard => 'Hủy bỏ';
+
+  @override
+  String get mockSaveChanges => 'Lưu thay đổi';
+
+  @override
+  String get mockEmptyTitle => 'Chưa có mock rule nào';
+
+  @override
+  String get mockEmptyBody =>
+      'Chọn một mẫu để tự trả lời request của app, không cần server.';
+
+  @override
+  String get mockTemplateSuccess => 'Thành công';
+
+  @override
+  String get mockTemplateServerError => 'Lỗi server';
+
+  @override
+  String get mockTemplateSlow => 'Chậm';
+
+  @override
+  String get mockNewSuccessRule => 'Rule thành công mới';
+
+  @override
+  String get mockNewServerErrorRule => 'Rule lỗi server mới';
+
+  @override
+  String get mockNewSlowRule => 'Rule chậm mới';
+
+  @override
+  String get mockDeletedHint => 'Chọn rule khác, hoặc bấm \"Thêm rule\"';
+
+  @override
+  String get mockRuleDeleted => 'Đã xóa rule';
+
+  @override
+  String get mockUndo => 'Hoàn tác';
+
+  @override
+  String mockImportTitle(int count) {
+    return 'Nhập $count rule';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return 'Bạn đã có $count rule. \"Gộp\" giữ chúng lại, chỉ thay các rule trùng id; \"Thay thế\" xóa chúng trước.';
+  }
+
+  @override
+  String get mockReplace => 'Thay thế';
+
+  @override
+  String get mockMerge => 'Gộp';
+
+  @override
+  String get mockAllDevicesPickOne => 'Tất cả thiết bị: hãy chọn một';
+
+  @override
+  String get mockNoDeviceSelected => 'Chưa chọn thiết bị';
+
+  @override
+  String get mockPickDeviceTip =>
+      'Chọn một thiết bị ở thanh dưới để đẩy rule lên đó';
+
+  @override
+  String get mockSyncNotPushed => 'chưa đẩy';
+
+  @override
+  String get mockNotPushedTip =>
+      '\"Đẩy tất cả\" gửi mọi rule; sau đó các lần lưu, bật/tắt và xóa tự đến thiết bị';
+
+  @override
+  String get mockSendingTip => 'Đang chờ thiết bị xác nhận rule';
+
+  @override
+  String get mockNoAnswerTip =>
+      'Thiết bị đã nhận rule mà không xác nhận: app dùng SDK cũ không bao giờ phản hồi. Các lần lưu, bật/tắt và xóa vẫn được gửi tới';
+
+  @override
+  String get mockLiveTip =>
+      'Các lần lưu, bật/tắt và xóa tự đến thiết bị này; thiết bị sẽ nhận lại rule khi kết nối lại';
+
+  @override
+  String get mockClearDevice => 'Xóa trên thiết bị';
+
+  @override
+  String get mockPushAll => 'Đẩy tất cả';
+
+  @override
+  String get mockImportRules => 'Nhập rule…';
+
+  @override
+  String get mockExportRules => 'Xuất rule…';
+
+  @override
+  String get mockImportExportTip => 'Nhập hoặc xuất rule';
+
+  @override
+  String mockPauseRule(Object name) {
+    return 'Tạm dừng $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return 'Bật $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return 'Chỉ trên $count thiết bị';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return 'Đã hết hạn lúc $time: rule không còn trả lời nữa';
+  }
+
+  @override
+  String get mockExpired => 'hết hạn';
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return 'Trả lời đến $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lần khớp',
+      zero: 'chưa khớp lần nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNoHitsTip => 'Thiết bị chưa trả lời request nào bằng rule này';
+
+  @override
+  String mockLastHitAt(Object time) {
+    return 'Trả lời lần cuối lúc $time';
+  }
+
+  @override
+  String get mockRulesEyebrow => 'RULE';
+
+  @override
+  String mockRulesOn(int count) {
+    return '$count đang bật';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '$count tạm dừng';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return 'Đã đẩy $count rule';
+  }
+
+  @override
+  String get mockCleared => 'Đã xóa rule trên thiết bị';
+
+  @override
+  String get mockRulesFileType => 'Mock rule';
+
+  @override
+  String mockImportFailed(Object file) {
+    return 'Không nhập được $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file không có rule nào';
+  }
+
+  @override
+  String mockImported(int count) {
+    return 'Đã nhập $count rule';
+  }
+
+  @override
+  String get mockPickRule => 'Chọn một rule để sửa';
+
+  @override
+  String get mockPickRuleHint => 'Hoặc bấm \"Thêm rule\" để tạo rule mới.';
+
+  @override
+  String get mockImportNoList => 'File không có danh sách rule';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return 'Có hai rule cùng id \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return 'Rule $index không có id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return 'Rule $index có trường sai kiểu dữ liệu';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return 'Rule $index ($name): $error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return 'Bị từ chối: $reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => 'Quy tắc mới';
+
+  @override
+  String get mockDefaultUsersList => 'Danh sách người dùng';
+
+  @override
+  String get mockDefaultSlowNetwork => 'Mạng chậm';
 }

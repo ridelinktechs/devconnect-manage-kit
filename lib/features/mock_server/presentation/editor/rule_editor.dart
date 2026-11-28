@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/round/mock_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../../round/provider/round_providers.dart';
@@ -128,13 +129,12 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
 
   String? _save() {
     final draft = _draft;
-    final bad = draft.invalid;
+    final loc = S.of(context);
+    final bad = draft.invalid(loc);
     if (bad.isNotEmpty) {
       setState(() => _reveal++);
       _nodes[bad.first]?.requestFocus();
-      return bad.length == 1
-          ? 'Fix 1 field first'
-          : 'Fix ${bad.length} fields first';
+      return loc.mockFixFields(bad.length);
     }
     final rule = _rule;
     if (rule == null) return null;
@@ -167,6 +167,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
     );
     if (rule == null) return const SizedBox.shrink();
     final p = ChromePalette.of(context);
+    final loc = S.of(context);
     final draft = _draft;
     final changes = draft.changesFrom(_saved);
     final target = ref.watch(roundActionTargetProvider);
@@ -179,7 +180,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                   ?.deviceName ??
               target;
     final status = int.tryParse(draft.status.trim());
-    final validStatus = draft.errorOf(RuleField.status) == null ? status : null;
+    final validStatus = draft.errorOf(loc, RuleField.status) == null ? status : null;
     final delay = int.tryParse(draft.delay.trim());
     final devices = [
       for (final id in draft.devices.split(','))
@@ -200,7 +201,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
       controller: _boxes[f]!,
       focusNode: _nodes[f],
       label: label,
-      error: draft.errorOf(f),
+      error: draft.errorOf(loc, f),
       helper: helper,
       check: check,
       mono: mono,
@@ -245,7 +246,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
             expires: draft.expires.trim(),
             enabled: rule.enabled,
             action: HoldToDelete(
-              semanticLabel: 'Hold to delete ${rule.name}',
+              semanticLabel: loc.mockHoldToDeleteRule(rule.name),
               onDeleted: () => widget.onDelete(rule),
             ),
           ),
@@ -260,11 +261,11 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      field(RuleField.name, 'Rule name'),
+                      field(RuleField.name, loc.mockRuleName),
                       const SizedBox(height: 14),
                       FormSection(
                         icon: LucideIcons.arrowUpRight,
-                        title: 'When the app sends',
+                        title: loc.mockWhenAppSends,
                         children: [
                           SegmentedPicker<String>(
                             segments: [
@@ -279,25 +280,25 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                           ),
                           field(
                             RuleField.url,
-                            'URL pattern',
+                            loc.mockUrlPattern,
                             mono: true,
                             check:
-                                draft.errorOf(RuleField.url) == null &&
+                                draft.errorOf(loc, RuleField.url) == null &&
                                 draft.url.trim().isNotEmpty,
                             helper:
-                                r'A regex found anywhere in the URL, e.g. /api/users/\d+',
+                                loc.mockUrlPatternHelper,
                           ),
                         ],
                       ),
                       const SizedBox(height: 14),
                       FormSection(
                         icon: LucideIcons.reply,
-                        title: 'Answer with',
+                        title: loc.mockAnswerWith,
                         children: [
                           withPresets(
                             field(
                               RuleField.status,
-                              'Status',
+                              loc.mockStatus,
                               mono: true,
                               keyboardType: TextInputType.number,
                               helper: validStatus == null
@@ -324,12 +325,12 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                           withPresets(
                             field(
                               RuleField.delay,
-                              'Delay (ms)',
+                              loc.mockDelayMs,
                               mono: true,
                               keyboardType: TextInputType.number,
                               helper: delay == null || delay <= 0
-                                  ? 'Answers at once'
-                                  : 'Answers after ${formatDelay(delay)}',
+                                  ? loc.mockAnswersAtOnce
+                                  : loc.mockAnswersAfter(formatDelay(delay)),
                             ),
                             PresetChips(
                               current: delay == 0 ? '' : draft.delay,
@@ -337,7 +338,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                                 for (final ms in _delayPresets)
                                   (
                                     value: ms == 0 ? '' : '$ms',
-                                    label: ms == 0 ? 'None' : formatDelay(ms),
+                                    label: ms == 0 ? loc.mockDelayNone : formatDelay(ms),
                                     tooltip: null,
                                   ),
                               ],
@@ -348,11 +349,11 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                           ),
                           field(
                             RuleField.headers,
-                            'Response headers',
+                            loc.mockResponseHeaders,
                             mono: true,
                             minLines: 2,
                             maxLines: 6,
-                            helper: 'One per line, key: value',
+                            helper: loc.mockHeadersHelper,
                           ),
                           BodyField(
                             controller: _boxes[RuleField.body]!,
@@ -365,15 +366,15 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                       const SizedBox(height: 14),
                       FormSection(
                         icon: LucideIcons.shieldCheck,
-                        title: 'Limits',
-                        note: 'optional',
+                        title: loc.mockLimits,
+                        note: loc.mockOptional,
                         children: [
                           field(
                             RuleField.devices,
-                            'Only on device IDs',
+                            loc.mockOnlyOnDeviceIds,
                             mono: true,
                             helper:
-                                'Comma-separated; empty means every device the rules are pushed to',
+                                loc.mockDeviceIdsHelper,
                           ),
                           if (target != null && !devices.contains(target))
                             Align(
@@ -397,13 +398,13 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
                             ),
                           field(
                             RuleField.expires,
-                            'Expires at',
+                            loc.mockExpiresAt,
                             mono: true,
                             check:
                                 draft.expires.trim().isNotEmpty &&
-                                draft.errorOf(RuleField.expires) == null,
+                                draft.errorOf(loc, RuleField.expires) == null,
                             helper:
-                                'ISO-8601 such as 2026-12-31T23:59:59Z; empty means never',
+                                loc.mockExpiresHelper,
                           ),
                         ],
                       ),

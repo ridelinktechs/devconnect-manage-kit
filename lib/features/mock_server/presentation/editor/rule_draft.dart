@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/round/mock_entry.dart';
 
 /// A box of the rule editor.
@@ -98,33 +99,33 @@ class RuleDraft {
   };
 
   /// Why [field] can't be saved as it is, or null when it can.
-  String? errorOf(RuleField field) {
+  String? errorOf(S loc, RuleField field) {
     switch (field) {
       case RuleField.url:
         final pattern = url.trim();
-        if (pattern.isEmpty) return 'Enter a pattern; .* matches every URL';
+        if (pattern.isEmpty) return loc.mockErrorNoPattern;
         try {
           RegExp(pattern);
         } on FormatException catch (e) {
-          return 'Not a valid regex: ${e.message}';
+          return loc.breakpointPatternInvalid(e.message);
         }
         return null;
       case RuleField.status:
         final code = int.tryParse(status.trim());
         return code == null || code < 100 || code > 599
-            ? 'Use a status code from 100 to 599'
+            ? loc.mockErrorStatus
             : null;
       case RuleField.delay:
         final ms = delay.trim();
         if (ms.isEmpty) return null;
         final n = int.tryParse(ms);
-        return n == null || n < 0 ? 'Use whole milliseconds, 0 or more' : null;
+        return n == null || n < 0 ? loc.mockErrorDelay : null;
       case RuleField.headers:
         final lines = headers.split('\n');
         for (var i = 0; i < lines.length; i++) {
           final line = lines[i].trim();
           if (line.isEmpty) continue;
-          if (line.indexOf(':') <= 0) return 'Line ${i + 1} needs key: value';
+          if (line.indexOf(':') <= 0) return loc.mockErrorHeaderLine(i + 1);
         }
         return null;
       case RuleField.expires:
@@ -132,7 +133,7 @@ class RuleDraft {
         if (at.isEmpty) return null;
         return _isRealIsoTime(at)
             ? null
-            : 'Use ISO-8601, e.g. 2026-12-31T23:59:59Z';
+            : loc.mockErrorExpires;
       case RuleField.name ||
           RuleField.method ||
           RuleField.body ||
@@ -142,9 +143,9 @@ class RuleDraft {
   }
 
   /// The boxes that can't be saved yet, top to bottom.
-  List<RuleField> get invalid => [
+  List<RuleField> invalid(S loc) => [
     for (final f in RuleField.values)
-      if (errorOf(f) != null) f,
+      if (errorOf(loc, f) != null) f,
   ];
 
   /// [rule] with this draft's values. Metadata the editor doesn't show,

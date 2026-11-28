@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/rule_draft.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/shared/rule_templates.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
 import 'package:devconnect_manage_tool/models/network/network_entry.dart';
 
 NetworkEntry _response({Object? body = const {'id': 42}}) => NetworkEntry(
@@ -49,7 +51,7 @@ void main() {
     });
     expect(rule.body, '{\n  "id": 42\n}');
     expect(rule.enabled, isFalse);
-    expect(RuleDraft.of(rule).invalid, isEmpty);
+    expect(RuleDraft.of(rule).invalid(lookupS(const Locale('en'))), isEmpty);
   });
 
   test('a binary body, known only as a placeholder, is left empty', () {

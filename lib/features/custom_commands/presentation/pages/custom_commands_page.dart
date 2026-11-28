@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../core/theme/chrome_palette.dart';
@@ -491,7 +492,7 @@ class _RunTile extends StatelessWidget {
       ),
       CommandRunStatus.error => (
         Icon(LucideIcons.circleX, size: 14, color: ColorTokens.error),
-        run.error,
+        run.refusal == null ? run.error : loc.commandsRefused(rejectionText(run.refusal)),
         ColorTokens.error,
       ),
       CommandRunStatus.noResponse => (

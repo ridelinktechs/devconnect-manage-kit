@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../../../server/ws_message_handler.dart';
 import '../../../../components/feedback/command_feedback.dart';
@@ -34,6 +35,7 @@ class MockToolbar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final loc = S.of(context);
     final p = ChromePalette.of(context);
     final rules = ref.watch(mockRulesProvider);
     final target = ref.watch(roundActionTargetProvider);
@@ -56,18 +58,17 @@ class MockToolbar extends ConsumerWidget {
         StatusChip(
           color: p.textMuted,
           icon: LucideIcons.smartphone,
-          label: allDevices ? 'All devices: pick one' : 'No device selected',
+          label: allDevices ? loc.mockAllDevicesPickOne : loc.mockNoDeviceSelected,
         ),
-        'Pick one device in the bottom bar to push the rules to it',
+        loc.mockPickDeviceTip,
       ),
       (_, false, _) => (
-        StatusChip(color: amber, label: '$name · not pushed'),
-        '"Push all" sends every rule; after that, saves, switches and '
-            'deletes reach the device on their own',
+        StatusChip(color: amber, label: '$name · ${loc.mockSyncNotPushed}'),
+        loc.mockNotPushedTip,
       ),
       (_, true, null) => (
-        StatusChip(color: p.textMuted, label: '$name · sending…'),
-        'Waiting for the device to confirm the rules',
+        StatusChip(color: p.textMuted, label: '$name · ${loc.breakpointSyncSending}'),
+        loc.mockSendingTip,
       ),
       (_, true, CommandStatus.rejected) => (
         StatusChip(
@@ -77,14 +78,12 @@ class MockToolbar extends ConsumerWidget {
         rejectionText(answer!.reason),
       ),
       (_, true, CommandStatus.timedOut) => (
-        StatusChip(color: amber, label: '$name · no answer'),
-        'The device took the rules without confirming: apps on an older '
-            'SDK never answer. Saves, switches and deletes still go to it',
+        StatusChip(color: amber, label: '$name · ${loc.breakpointSyncNoAnswer}'),
+        loc.mockNoAnswerTip,
       ),
       (_, true, _) => (
-        StatusChip(color: p.success, pulse: true, label: '$name · live'),
-        'Saves, switches and deletes reach this device on their own; it '
-            'gets the rules back when it reconnects',
+        StatusChip(color: p.success, pulse: true, label: '$name · ${loc.breakpointSyncLive}'),
+        loc.mockLiveTip,
       ),
     };
     final live =
@@ -113,7 +112,7 @@ class MockToolbar extends ConsumerWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Mock Server',
+                          loc.tipMockTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium,
@@ -139,14 +138,14 @@ class MockToolbar extends ConsumerWidget {
           ),
           const SizedBox(width: 12),
           ActionButton(
-            label: 'Clear device',
+            label: loc.mockClearDevice,
             icon: LucideIcons.eraser,
             color: mockDanger(p.isDark),
             onTap: target == null ? null : onClear,
           ),
           const SizedBox(width: 8),
           ActionButton(
-            label: 'Push all',
+            label: loc.mockPushAll,
             icon: LucideIcons.send,
             color: live ? mockAccent(p.isDark) : ColorTokens.primary,
             filled: !live,
@@ -154,7 +153,7 @@ class MockToolbar extends ConsumerWidget {
           ),
           const SizedBox(width: 8),
           ActionButton(
-            label: 'Add rule',
+            label: loc.breakpointAddRule,
             icon: LucideIcons.plus,
             color: rules.isEmpty ? ColorTokens.primary : mockAccent(p.isDark),
             filled: rules.isEmpty,
@@ -166,16 +165,16 @@ class MockToolbar extends ConsumerWidget {
               MenuItemButton(
                 leadingIcon: const Icon(LucideIcons.fileUp, size: 14),
                 onPressed: onImport,
-                child: const Text('Import rules…'),
+                child: Text(loc.mockImportRules),
               ),
               MenuItemButton(
                 leadingIcon: const Icon(LucideIcons.fileDown, size: 14),
                 onPressed: rules.isEmpty ? null : onExport,
-                child: const Text('Export rules…'),
+                child: Text(loc.mockExportRules),
               ),
             ],
             builder: (context, menu, _) => IconButton(
-              tooltip: 'Import or export rules',
+              tooltip: loc.mockImportExportTip,
               icon: Icon(LucideIcons.ellipsisVertical, size: 16, color: p.textMuted),
               onPressed: () => menu.isOpen ? menu.close() : menu.open(),
             ),

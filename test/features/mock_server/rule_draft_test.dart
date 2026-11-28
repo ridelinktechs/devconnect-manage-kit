@@ -1,7 +1,11 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/rule_draft.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
 import 'package:devconnect_manage_tool/models/round/mock_entry.dart';
+
+final en = lookupS(const Locale('en'));
 
 MockRule _rule({String body = '{"a":1}', Map<String, dynamic>? md}) => MockRule(
   id: 'r',
@@ -79,13 +83,13 @@ void main() {
       ('/users/(\\d+', 'Not a valid regex'),
     ]) {
       test('URL pattern "$url"', () {
-        expect(_draft(url: url).errorOf(RuleField.url), startsWith(why));
+        expect(_draft(url: url).errorOf(en, RuleField.url), startsWith(why));
       });
     }
     for (final status in ['', 'abc', '99', '600', '2OO', '20.5']) {
       test('status "$status"', () {
         expect(
-          _draft(status: status).errorOf(RuleField.status),
+          _draft(status: status).errorOf(en, RuleField.status),
           'Use a status code from 100 to 599',
         );
       });
@@ -93,7 +97,7 @@ void main() {
     for (final delay in ['-1', '1.5', 'soon']) {
       test('delay "$delay"', () {
         expect(
-          _draft(delay: delay).errorOf(RuleField.delay),
+          _draft(delay: delay).errorOf(en, RuleField.delay),
           'Use whole milliseconds, 0 or more',
         );
       });
@@ -105,7 +109,7 @@ void main() {
     ]) {
       test('headers ${headers.replaceAll('\n', r'\n')}', () {
         expect(
-          _draft(headers: headers).errorOf(RuleField.headers),
+          _draft(headers: headers).errorOf(en, RuleField.headers),
           'Line $line needs key: value',
         );
       });
@@ -122,7 +126,7 @@ void main() {
     ]) {
       test('expiry "$at"', () {
         expect(
-          _draft(expires: at).errorOf(RuleField.expires),
+          _draft(expires: at).errorOf(en, RuleField.expires),
           'Use ISO-8601, e.g. 2026-12-31T23:59:59Z',
         );
       });
@@ -137,19 +141,19 @@ void main() {
       headers: 'A: 1\n\nB:2 ',
       expires: '2026-12-31T23:59',
     );
-    expect(ok.invalid, isEmpty);
+    expect(ok.invalid(en), isEmpty);
     for (final at in [
       '2026-12-31T23:59:59Z',
       '2026-12-31T23:59:59.250+07:00',
       '2026-12-31T23:59:59',
     ]) {
       expect(
-        _draft(expires: at).errorOf(RuleField.expires),
+        _draft(expires: at).errorOf(en, RuleField.expires),
         isNull,
         reason: at,
       );
     }
-    expect(_draft(status: '599').errorOf(RuleField.status), isNull);
+    expect(_draft(status: '599').errorOf(en, RuleField.status), isNull);
   });
 
   test('saving trims, parses, and keeps metadata the editor doesn\'t show', () {

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../round/provider/round_providers.dart';
 import 'rule_card.dart';
 
@@ -55,7 +56,7 @@ class _RuleListState extends ConsumerState<RuleList> {
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
           child: Row(
             children: [
-              Text('RULES', style: eyebrow),
+              Text(S.of(context).mockRulesEyebrow, style: eyebrow),
               const SizedBox(width: 6),
               Text(
                 '${rules.length}',
@@ -68,7 +69,7 @@ class _RuleListState extends ConsumerState<RuleList> {
               ),
               const Spacer(),
               Text(
-                '$on on · ${rules.length - on} paused',
+                '${S.of(context).mockRulesOn(on)} · ${S.of(context).mockRulesPaused(rules.length - on)}',
                 style: eyebrow.copyWith(
                   fontWeight: FontWeight.w500,
                   letterSpacing: 0,

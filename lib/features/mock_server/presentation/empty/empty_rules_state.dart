@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 import '../shared/rule_templates.dart';
 
@@ -244,7 +245,7 @@ class _EmptyRulesStateState extends State<EmptyRulesState>
                   art,
                   const SizedBox(height: 12),
                   Text(
-                    'No mock rules yet',
+                    S.of(context).mockEmptyTitle,
                     style: base.copyWith(
                       fontSize: 18.5,
                       height: 1.3,
@@ -257,8 +258,7 @@ class _EmptyRulesStateState extends State<EmptyRulesState>
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 340),
                     child: Text(
-                      'Pick a template to answer the app\'s requests '
-                      'yourself, without a server.',
+                      S.of(context).mockEmptyBody,
                       textAlign: TextAlign.center,
                       style: base.copyWith(
                         fontSize: 13.5,
@@ -379,7 +379,7 @@ class _TemplateButtonState extends State<_TemplateButton> {
           child: FocusRing(
             onTap: widget.onTap,
             radius: 13,
-            label: 'New ${t.label.toLowerCase()} rule',
+            label: t.newRuleLabel(S.of(context)),
             onHover: (v) {
               setState(() => _hover = v);
               widget.onHover(v);
@@ -406,7 +406,7 @@ class _TemplateButtonState extends State<_TemplateButton> {
                   ),
                   const SizedBox(width: 7),
                   Text(
-                    t.label,
+                    t.label(S.of(context)),
                     style: DefaultTextStyle.of(context).style.copyWith(
                       fontSize: 13,
                       height: 1.2,

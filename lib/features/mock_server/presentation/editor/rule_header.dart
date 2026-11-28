@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../shared/mock_look.dart';
 
 /// The top of the rule editor as Lucian #072's inline alert, like the
@@ -34,13 +35,13 @@ class RuleHeader extends StatelessWidget {
     required this.action,
   });
 
-  String get _summary => [
-    if (!enabled) 'Paused',
+  String _summary(S loc) => [
+    if (!enabled) loc.mockSummaryPaused,
     if (status case final code?)
-      'Answers ${'$code ${statusReason(code)}'.trim()}',
-    if (delayMs case final ms? when ms > 0) 'after ${formatDelay(ms)}',
-    if (devices > 0) 'only on $devices device${devices == 1 ? '' : 's'}',
-    if (expires.isNotEmpty) 'until $expires',
+      loc.mockSummaryAnswers('$code ${statusReason(code)}'.trim()),
+    if (delayMs case final ms? when ms > 0) loc.mockSummaryAfter(formatDelay(ms)),
+    if (devices > 0) loc.mockSummaryOnlyOn(devices),
+    if (expires.isNotEmpty) loc.mockSummaryUntil(expires),
   ].join(' · ');
 
   @override
@@ -52,6 +53,7 @@ class RuleHeader extends StatelessWidget {
         ? Colors.white
         : const Color(0xFF1F2328);
     final base = DefaultTextStyle.of(context).style;
+    final summary = _summary(S.of(context));
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Container(
@@ -104,7 +106,7 @@ class RuleHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        name.trim().isEmpty ? '(unnamed rule)' : name.trim(),
+                        name.trim().isEmpty ? S.of(context).mockUnnamedRule : name.trim(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: base.copyWith(
@@ -137,9 +139,9 @@ class RuleHeader extends StatelessWidget {
                           color: p.textMuted,
                         ),
                       ),
-                      if (_summary.isNotEmpty)
+                      if (summary.isNotEmpty)
                         Text(
-                          _summary,
+                          summary,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: base.copyWith(

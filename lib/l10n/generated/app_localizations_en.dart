@@ -3200,4 +3200,416 @@ class SEn extends S {
   String storageKvDeleted(Object key) {
     return 'Deleted \"$key\"';
   }
+
+  @override
+  String get mockBodyEmpty => 'Empty';
+
+  @override
+  String get mockBodyNotJson => 'Not JSON, sent as text';
+
+  @override
+  String get mockFormat => 'Format';
+
+  @override
+  String get mockIndentJson => 'Indent the JSON';
+
+  @override
+  String get mockHoldToDelete => 'Hold to delete';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return 'Hold to delete $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => 'Enter a pattern; .* matches every URL';
+
+  @override
+  String get mockErrorStatus => 'Use a status code from 100 to 599';
+
+  @override
+  String get mockErrorDelay => 'Use whole milliseconds, 0 or more';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return 'Line $line needs key: value';
+  }
+
+  @override
+  String get mockErrorExpires => 'Use ISO-8601, e.g. 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fix $count fields first',
+      one: 'Fix 1 field first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockRuleName => 'Rule name';
+
+  @override
+  String get mockWhenAppSends => 'When the app sends';
+
+  @override
+  String get mockUrlPattern => 'URL pattern';
+
+  @override
+  String get mockUrlPatternHelper =>
+      'A regex found anywhere in the URL, e.g. /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => 'Answer with';
+
+  @override
+  String get mockStatus => 'Status';
+
+  @override
+  String get mockDelayMs => 'Delay (ms)';
+
+  @override
+  String get mockAnswersAtOnce => 'Answers at once';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return 'Answers after $delay';
+  }
+
+  @override
+  String get mockDelayNone => 'None';
+
+  @override
+  String get mockResponseHeaders => 'Response headers';
+
+  @override
+  String get mockHeadersHelper => 'One per line, key: value';
+
+  @override
+  String get mockLimits => 'Limits';
+
+  @override
+  String get mockOptional => 'optional';
+
+  @override
+  String get mockOnlyOnDeviceIds => 'Only on device IDs';
+
+  @override
+  String get mockDeviceIdsHelper =>
+      'Comma-separated; empty means every device the rules are pushed to';
+
+  @override
+  String get mockExpiresAt => 'Expires at';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 such as 2026-12-31T23:59:59Z; empty means never';
+
+  @override
+  String get mockUnnamedRule => '(unnamed rule)';
+
+  @override
+  String get mockSummaryPaused => 'Paused';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return 'Answers $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return 'after $delay';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'only on $count devices',
+      one: 'only on 1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return 'until $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => 'Save or discard first';
+
+  @override
+  String get mockSaved => 'Saved';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return 'Unsaved changes: $count';
+  }
+
+  @override
+  String get mockDiscard => 'Discard';
+
+  @override
+  String get mockSaveChanges => 'Save changes';
+
+  @override
+  String get mockEmptyTitle => 'No mock rules yet';
+
+  @override
+  String get mockEmptyBody =>
+      'Pick a template to answer the app\'s requests yourself, without a server.';
+
+  @override
+  String get mockTemplateSuccess => 'Success';
+
+  @override
+  String get mockTemplateServerError => 'Server error';
+
+  @override
+  String get mockTemplateSlow => 'Slow';
+
+  @override
+  String get mockNewSuccessRule => 'New success rule';
+
+  @override
+  String get mockNewServerErrorRule => 'New server error rule';
+
+  @override
+  String get mockNewSlowRule => 'New slow rule';
+
+  @override
+  String get mockDeletedHint => 'Pick another rule, or press Add rule';
+
+  @override
+  String get mockRuleDeleted => 'Rule deleted';
+
+  @override
+  String get mockUndo => 'Undo';
+
+  @override
+  String mockImportTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count rules',
+      one: 'Import 1 rule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You have $count rules already. Merge keeps them, replacing only rules with the same id; Replace removes them first.',
+      one:
+          'You have 1 rule already. Merge keeps it, replacing only rules with the same id; Replace removes it first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockReplace => 'Replace';
+
+  @override
+  String get mockMerge => 'Merge';
+
+  @override
+  String get mockAllDevicesPickOne => 'All devices: pick one';
+
+  @override
+  String get mockNoDeviceSelected => 'No device selected';
+
+  @override
+  String get mockPickDeviceTip =>
+      'Pick one device in the bottom bar to push the rules to it';
+
+  @override
+  String get mockSyncNotPushed => 'not pushed';
+
+  @override
+  String get mockNotPushedTip =>
+      '\"Push all\" sends every rule; after that, saves, switches and deletes reach the device on their own';
+
+  @override
+  String get mockSendingTip => 'Waiting for the device to confirm the rules';
+
+  @override
+  String get mockNoAnswerTip =>
+      'The device took the rules without confirming: apps on an older SDK never answer. Saves, switches and deletes still go to it';
+
+  @override
+  String get mockLiveTip =>
+      'Saves, switches and deletes reach this device on their own; it gets the rules back when it reconnects';
+
+  @override
+  String get mockClearDevice => 'Clear device';
+
+  @override
+  String get mockPushAll => 'Push all';
+
+  @override
+  String get mockImportRules => 'Import rules…';
+
+  @override
+  String get mockExportRules => 'Export rules…';
+
+  @override
+  String get mockImportExportTip => 'Import or export rules';
+
+  @override
+  String mockPauseRule(Object name) {
+    return 'Pause $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return 'Turn on $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Only on $count devices',
+      one: 'Only on 1 device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return 'Expired at $time: it no longer answers';
+  }
+
+  @override
+  String get mockExpired => 'expired';
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return 'Answers until $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hits',
+      one: '1 hit',
+      zero: 'no hits',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockNoHitsTip =>
+      'The device hasn\'t answered a request with this rule yet';
+
+  @override
+  String mockLastHitAt(Object time) {
+    return 'Last answered at $time';
+  }
+
+  @override
+  String get mockRulesEyebrow => 'RULES';
+
+  @override
+  String mockRulesOn(int count) {
+    return '$count on';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '$count paused';
+  }
+
+  @override
+  String mockPushed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pushed $count rules',
+      one: 'Pushed 1 rule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockCleared => 'Cleared the rules on the device';
+
+  @override
+  String get mockRulesFileType => 'Mock rules';
+
+  @override
+  String mockImportFailed(Object file) {
+    return 'Can\'t import $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return 'No rules in $file';
+  }
+
+  @override
+  String mockImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Imported $count rules',
+      one: 'Imported 1 rule',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockPickRule => 'Pick a rule to edit';
+
+  @override
+  String get mockPickRuleHint => 'Or press Add rule to make a new one.';
+
+  @override
+  String get mockImportNoList => 'No list of rules in the file';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return 'Two rules have the id \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return 'Rule $index has no id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return 'Rule $index has a field of the wrong type';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return 'Rule $index ($name): $error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return 'Refused: $reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => 'New rule';
+
+  @override
+  String get mockDefaultUsersList => 'Users list';
+
+  @override
+  String get mockDefaultSlowNetwork => 'Slow network';
 }

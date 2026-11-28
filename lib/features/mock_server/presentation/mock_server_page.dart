@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../core/utils/files/save_file.dart';
 import '../../../core/utils/ui/toast_utils.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../../components/feedback/command_feedback.dart';
@@ -61,7 +62,7 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
 
   void _add([RuleTemplate? template]) {
     if (!_canLeave()) return;
-    final rule = newMockRule(template);
+    final rule = newMockRule(S.of(context), template);
     ref.read(mockRulesProvider.notifier).add(rule);
     ref.read(selectedMockRuleIdProvider.notifier).set(rule.id);
     setState(() => _deleted = null);
@@ -97,6 +98,7 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
   Future<void> _push() async {
     final target = ref.read(roundActionTargetProvider);
     if (target == null || !_canLeave()) return;
+    final loc = S.of(context);
     final count = ref.read(mockRulesProvider).length;
     final name = _deviceName(target);
     final result = await ref.read(mockRulesSyncProvider.notifier).push(target);
@@ -104,7 +106,7 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
     showCommandResult(
       context,
       result,
-      done: 'Pushed $count rule${count == 1 ? '' : 's'}',
+      done: loc.mockPushed(count),
       subtitle: name,
     );
   }
@@ -112,13 +114,14 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
   Future<void> _clear() async {
     final target = ref.read(roundActionTargetProvider);
     if (target == null) return;
+    final loc = S.of(context);
     final name = _deviceName(target);
     final result = await ref.read(mockRulesSyncProvider.notifier).clear(target);
     if (!mounted) return;
     showCommandResult(
       context,
       result,
-      done: 'Cleared the rules on the device',
+      done: loc.mockCleared,
       subtitle: name,
     );
   }
@@ -126,27 +129,28 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
   Future<void> _export() => saveTextFile(
     context,
     suggestedName: exportFileName('mock-rules', 'json'),
-    typeLabel: 'Mock rules',
+    typeLabel: S.of(context).mockRulesFileType,
     extension: 'json',
     content: encodeMockRules(ref.read(mockRulesProvider)),
   );
 
   Future<void> _import() async {
     if (!_canLeave()) return;
+    final loc = S.of(context);
     final file = await openFile(
-      acceptedTypeGroups: const [
-        XTypeGroup(label: 'Mock rules', extensions: ['json']),
+      acceptedTypeGroups: [
+        XTypeGroup(label: loc.mockRulesFileType, extensions: const ['json']),
       ],
     );
     if (file == null || !mounted) return;
     final List<MockRule> imported;
     try {
-      imported = decodeMockRules(await file.readAsString());
+      imported = decodeMockRules(loc, await file.readAsString());
     } catch (e) {
       if (mounted) {
         showErrorToast(
           context,
-          message: "Can't import ${file.name}",
+          message: loc.mockImportFailed(file.name),
           error: e is FormatException ? e.message : '$e',
         );
       }
@@ -154,7 +158,7 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
     }
     if (!mounted) return;
     if (imported.isEmpty) {
-      showInfoToast(context, message: 'No rules in ${file.name}');
+      showInfoToast(context, message: loc.mockImportEmpty(file.name));
       return;
     }
     final current = ref.read(mockRulesProvider);
@@ -177,8 +181,7 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
     setState(() => _deleted = null);
     showSuccessToast(
       context,
-      message:
-          'Imported ${imported.length} rule${imported.length == 1 ? '' : 's'}',
+      message: loc.mockImported(imported.length),
       subtitle: file.name,
     );
   }
@@ -237,10 +240,10 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
                               nudge: _nudge,
                               onDelete: _delete,
                             )
-                          : const EmptyStateWithPulse(
+                          : EmptyStateWithPulse(
                               icon: LucideIcons.mousePointerClick,
-                              title: 'Pick a rule to edit',
-                              subtitle: 'Or press Add rule to make a new one.',
+                              title: S.of(context).mockPickRule,
+                              subtitle: S.of(context).mockPickRuleHint,
                             ),
                     ),
                   ],

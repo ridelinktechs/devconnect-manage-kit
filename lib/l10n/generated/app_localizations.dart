@@ -5498,6 +5498,594 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Deleted \"{key}\"'**
   String storageKvDeleted(Object key);
+
+  /// No description provided for @mockBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get mockBodyEmpty;
+
+  /// No description provided for @mockBodyNotJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Not JSON, sent as text'**
+  String get mockBodyNotJson;
+
+  /// No description provided for @mockFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get mockFormat;
+
+  /// No description provided for @mockIndentJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Indent the JSON'**
+  String get mockIndentJson;
+
+  /// No description provided for @mockHoldToDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to delete'**
+  String get mockHoldToDelete;
+
+  /// No description provided for @mockHoldToDeleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to delete {name}'**
+  String mockHoldToDeleteRule(Object name);
+
+  /// No description provided for @mockErrorNoPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a pattern; .* matches every URL'**
+  String get mockErrorNoPattern;
+
+  /// No description provided for @mockErrorStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a status code from 100 to 599'**
+  String get mockErrorStatus;
+
+  /// No description provided for @mockErrorDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Use whole milliseconds, 0 or more'**
+  String get mockErrorDelay;
+
+  /// No description provided for @mockErrorHeaderLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line} needs key: value'**
+  String mockErrorHeaderLine(int line);
+
+  /// No description provided for @mockErrorExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Use ISO-8601, e.g. 2026-12-31T23:59:59Z'**
+  String get mockErrorExpires;
+
+  /// No description provided for @mockFixFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Fix 1 field first} other{Fix {count} fields first}}'**
+  String mockFixFields(int count);
+
+  /// No description provided for @mockRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule name'**
+  String get mockRuleName;
+
+  /// No description provided for @mockWhenAppSends.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app sends'**
+  String get mockWhenAppSends;
+
+  /// No description provided for @mockUrlPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'URL pattern'**
+  String get mockUrlPattern;
+
+  /// No description provided for @mockUrlPatternHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'A regex found anywhere in the URL, e.g. /api/users/\\d+'**
+  String get mockUrlPatternHelper;
+
+  /// No description provided for @mockAnswerWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer with'**
+  String get mockAnswerWith;
+
+  /// No description provided for @mockStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get mockStatus;
+
+  /// No description provided for @mockDelayMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (ms)'**
+  String get mockDelayMs;
+
+  /// No description provided for @mockAnswersAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers at once'**
+  String get mockAnswersAtOnce;
+
+  /// No description provided for @mockAnswersAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers after {delay}'**
+  String mockAnswersAfter(Object delay);
+
+  /// No description provided for @mockDelayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get mockDelayNone;
+
+  /// No description provided for @mockResponseHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Response headers'**
+  String get mockResponseHeaders;
+
+  /// No description provided for @mockHeadersHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, key: value'**
+  String get mockHeadersHelper;
+
+  /// No description provided for @mockLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get mockLimits;
+
+  /// No description provided for @mockOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get mockOptional;
+
+  /// No description provided for @mockOnlyOnDeviceIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on device IDs'**
+  String get mockOnlyOnDeviceIds;
+
+  /// No description provided for @mockDeviceIdsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated; empty means every device the rules are pushed to'**
+  String get mockDeviceIdsHelper;
+
+  /// No description provided for @mockExpiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at'**
+  String get mockExpiresAt;
+
+  /// No description provided for @mockExpiresHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO-8601 such as 2026-12-31T23:59:59Z; empty means never'**
+  String get mockExpiresHelper;
+
+  /// No description provided for @mockUnnamedRule.
+  ///
+  /// In en, this message translates to:
+  /// **'(unnamed rule)'**
+  String get mockUnnamedRule;
+
+  /// No description provided for @mockSummaryPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get mockSummaryPaused;
+
+  /// No description provided for @mockSummaryAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers {status}'**
+  String mockSummaryAnswers(Object status);
+
+  /// No description provided for @mockSummaryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'after {delay}'**
+  String mockSummaryAfter(Object delay);
+
+  /// No description provided for @mockSummaryOnlyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{only on 1 device} other{only on {count} devices}}'**
+  String mockSummaryOnlyOn(int count);
+
+  /// No description provided for @mockSummaryUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String mockSummaryUntil(Object time);
+
+  /// No description provided for @mockSaveOrDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or discard first'**
+  String get mockSaveOrDiscard;
+
+  /// No description provided for @mockSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get mockSaved;
+
+  /// No description provided for @mockUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes: {count}'**
+  String mockUnsavedChanges(int count);
+
+  /// No description provided for @mockDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get mockDiscard;
+
+  /// No description provided for @mockSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get mockSaveChanges;
+
+  /// No description provided for @mockEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No mock rules yet'**
+  String get mockEmptyTitle;
+
+  /// No description provided for @mockEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a template to answer the app\'s requests yourself, without a server.'**
+  String get mockEmptyBody;
+
+  /// No description provided for @mockTemplateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get mockTemplateSuccess;
+
+  /// No description provided for @mockTemplateServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error'**
+  String get mockTemplateServerError;
+
+  /// No description provided for @mockTemplateSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get mockTemplateSlow;
+
+  /// No description provided for @mockNewSuccessRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New success rule'**
+  String get mockNewSuccessRule;
+
+  /// No description provided for @mockNewServerErrorRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New server error rule'**
+  String get mockNewServerErrorRule;
+
+  /// No description provided for @mockNewSlowRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New slow rule'**
+  String get mockNewSlowRule;
+
+  /// No description provided for @mockDeletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another rule, or press Add rule'**
+  String get mockDeletedHint;
+
+  /// No description provided for @mockRuleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule deleted'**
+  String get mockRuleDeleted;
+
+  /// No description provided for @mockUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get mockUndo;
+
+  /// No description provided for @mockImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 rule} other{Import {count} rules}}'**
+  String mockImportTitle(int count);
+
+  /// No description provided for @mockImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You have 1 rule already. Merge keeps it, replacing only rules with the same id; Replace removes it first.} other{You have {count} rules already. Merge keeps them, replacing only rules with the same id; Replace removes them first.}}'**
+  String mockImportBody(int count);
+
+  /// No description provided for @mockReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get mockReplace;
+
+  /// No description provided for @mockMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get mockMerge;
+
+  /// No description provided for @mockAllDevicesPickOne.
+  ///
+  /// In en, this message translates to:
+  /// **'All devices: pick one'**
+  String get mockAllDevicesPickOne;
+
+  /// No description provided for @mockNoDeviceSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No device selected'**
+  String get mockNoDeviceSelected;
+
+  /// No description provided for @mockPickDeviceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one device in the bottom bar to push the rules to it'**
+  String get mockPickDeviceTip;
+
+  /// No description provided for @mockSyncNotPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'not pushed'**
+  String get mockSyncNotPushed;
+
+  /// No description provided for @mockNotPushedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Push all\" sends every rule; after that, saves, switches and deletes reach the device on their own'**
+  String get mockNotPushedTip;
+
+  /// No description provided for @mockSendingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the device to confirm the rules'**
+  String get mockSendingTip;
+
+  /// No description provided for @mockNoAnswerTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The device took the rules without confirming: apps on an older SDK never answer. Saves, switches and deletes still go to it'**
+  String get mockNoAnswerTip;
+
+  /// No description provided for @mockLiveTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves, switches and deletes reach this device on their own; it gets the rules back when it reconnects'**
+  String get mockLiveTip;
+
+  /// No description provided for @mockClearDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear device'**
+  String get mockClearDevice;
+
+  /// No description provided for @mockPushAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Push all'**
+  String get mockPushAll;
+
+  /// No description provided for @mockImportRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Import rules…'**
+  String get mockImportRules;
+
+  /// No description provided for @mockExportRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Export rules…'**
+  String get mockExportRules;
+
+  /// No description provided for @mockImportExportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import or export rules'**
+  String get mockImportExportTip;
+
+  /// No description provided for @mockPauseRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {name}'**
+  String mockPauseRule(Object name);
+
+  /// No description provided for @mockTurnOnRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {name}'**
+  String mockTurnOnRule(Object name);
+
+  /// No description provided for @mockOnlyOnDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only on 1 device} other{Only on {count} devices}}'**
+  String mockOnlyOnDevices(int count);
+
+  /// No description provided for @mockExpiredTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired at {time}: it no longer answers'**
+  String mockExpiredTip(Object time);
+
+  /// No description provided for @mockExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'expired'**
+  String get mockExpired;
+
+  /// No description provided for @mockAnswersUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers until {time}'**
+  String mockAnswersUntil(Object time);
+
+  /// No description provided for @mockHits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no hits} =1{1 hit} other{{count} hits}}'**
+  String mockHits(int count);
+
+  /// No description provided for @mockNoHitsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The device hasn\'t answered a request with this rule yet'**
+  String get mockNoHitsTip;
+
+  /// No description provided for @mockLastHitAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last answered at {time}'**
+  String mockLastHitAt(Object time);
+
+  /// No description provided for @mockRulesEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'RULES'**
+  String get mockRulesEyebrow;
+
+  /// No description provided for @mockRulesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on'**
+  String mockRulesOn(int count);
+
+  /// No description provided for @mockRulesPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} paused'**
+  String mockRulesPaused(int count);
+
+  /// No description provided for @mockPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pushed 1 rule} other{Pushed {count} rules}}'**
+  String mockPushed(int count);
+
+  /// No description provided for @mockCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared the rules on the device'**
+  String get mockCleared;
+
+  /// No description provided for @mockRulesFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock rules'**
+  String get mockRulesFileType;
+
+  /// No description provided for @mockImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t import {file}'**
+  String mockImportFailed(Object file);
+
+  /// No description provided for @mockImportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules in {file}'**
+  String mockImportEmpty(Object file);
+
+  /// No description provided for @mockImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported 1 rule} other{Imported {count} rules}}'**
+  String mockImported(int count);
+
+  /// No description provided for @mockPickRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a rule to edit'**
+  String get mockPickRule;
+
+  /// No description provided for @mockPickRuleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or press Add rule to make a new one.'**
+  String get mockPickRuleHint;
+
+  /// No description provided for @mockImportNoList.
+  ///
+  /// In en, this message translates to:
+  /// **'No list of rules in the file'**
+  String get mockImportNoList;
+
+  /// No description provided for @mockImportDuplicateId.
+  ///
+  /// In en, this message translates to:
+  /// **'Two rules have the id \"{id}\"'**
+  String mockImportDuplicateId(Object id);
+
+  /// No description provided for @mockImportNoId.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {index} has no id'**
+  String mockImportNoId(int index);
+
+  /// No description provided for @mockImportWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {index} has a field of the wrong type'**
+  String mockImportWrongType(int index);
+
+  /// No description provided for @mockImportBadRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {index} ({name}): {error}'**
+  String mockImportBadRule(int index, String name, String error);
+
+  /// No description provided for @commandsRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: {reason}'**
+  String commandsRefused(Object reason);
+
+  /// No description provided for @mockDefaultRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get mockDefaultRuleName;
+
+  /// No description provided for @mockDefaultUsersList.
+  ///
+  /// In en, this message translates to:
+  /// **'Users list'**
+  String get mockDefaultUsersList;
+
+  /// No description provided for @mockDefaultSlowNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow network'**
+  String get mockDefaultSlowNetwork;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

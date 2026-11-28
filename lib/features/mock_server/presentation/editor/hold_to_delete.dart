@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../shared/mock_look.dart';
 
 /// Lucian #003's delete button: a red fill rises only while it is held
@@ -122,7 +123,7 @@ class _HoldToDeleteState extends State<HoldToDelete>
       children: [
         Icon(LucideIcons.trash2, size: 15, color: color),
         const SizedBox(width: 8),
-        Text('Hold to delete', style: style.copyWith(color: color)),
+        Text(S.of(context).mockHoldToDelete, style: style.copyWith(color: color)),
       ],
     );
 
