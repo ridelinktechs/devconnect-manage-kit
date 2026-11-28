@@ -23,11 +23,11 @@ import 'key_value_row.dart';
 /// A store as people read it — `async_storage` is AsyncStorage,
 /// `mmkv:settings` is MMKV · settings — or as the SDK sent it when the app
 /// doesn't know the storage.
-String _storeName(String raw) {
+String _storeName(S loc, String raw) {
   final (:storageType, :storeId) = parseStorageTypeAndStoreId(raw);
   final base = raw.split(':').first.toLowerCase().replaceAll('_', '');
   return storageType != StorageType.custom || base == 'custom'
-      ? storageLabel(storageType, storeId)
+      ? storageLabel(loc, storageType, storeId)
       : raw;
 }
 
@@ -70,6 +70,7 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
     String? key,
     Object? original,
   }) async {
+    final loc = S.of(context);
     final result = await showDialog<(String, String)>(
       context: context,
       builder: (context) => EditKeyDialog(
@@ -87,7 +88,7 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
             result.$1,
             parseStorageEdit(result.$2, original),
           ),
-      'Saved "${result.$1}"',
+      loc.storageKvSaved(result.$1),
     );
   }
 
@@ -116,7 +117,7 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
         ref
             .read(wsMessageHandlerProvider)
             .clearStorage(device.deviceId, storageType),
-        'Cleared ${_storeName(storageType)}',
+        loc.storageKvCleared(_storeName(loc, storageType)),
       );
     }
   }
@@ -182,7 +183,7 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                               for (final name in names)
                                 SegmentedTab(
                                   icon: LucideIcons.database,
-                                  label: _storeName(name),
+                                  label: _storeName(loc, name),
                                   count: stores[name]!.entries.length,
                                 ),
                             ],
@@ -342,7 +343,7 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                                           storageType,
                                           key,
                                         ),
-                                    'Deleted "$key"',
+                                    loc.storageKvDeleted(key),
                                   ),
                                 );
                               },

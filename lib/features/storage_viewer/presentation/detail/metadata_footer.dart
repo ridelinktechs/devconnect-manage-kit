@@ -27,13 +27,14 @@ class MetadataFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = S.of(context);
     final p = ChromePalette.of(context);
     final rows = [
-      ('Storage', storageLabel(entry.storageType, entry.storeId)),
-      ('Operation', entry.operation),
-      ('Shape', storageShapeOf(entry.value)),
-      ('Size', size),
-      ('Device', source ?? entry.deviceId),
+      (loc.storage, storageLabel(loc, entry.storageType, entry.storeId)),
+      (loc.storageOperation, entry.operation),
+      (loc.eventsShape, storageShapeOf(loc, entry.value)),
+      (loc.eventsSize, size),
+      (loc.eventsDevice, source ?? entry.deviceId),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

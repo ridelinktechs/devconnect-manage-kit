@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 
 /// Tinted accent color for each storage backend. Centralized here so
@@ -84,7 +85,7 @@ Color storageOpAccentColor(String op) {
 }
 
 /// [type] as its library spells it, for labels people read.
-String storageTypeName(StorageType type) => switch (type) {
+String storageTypeName(S loc, StorageType type) => switch (type) {
   StorageType.asyncStorage => 'AsyncStorage',
   StorageType.sharedPreferences => 'SharedPreferences',
   StorageType.hive => 'Hive',
@@ -103,13 +104,14 @@ String storageTypeName(StorageType type) => switch (type) {
   StorageType.datastore => 'DataStore',
   StorageType.room => 'Room',
   StorageType.userDefaults => 'UserDefaults',
-  StorageType.custom => 'Custom',
+  StorageType.custom => loc.custom,
 };
 
 /// [type] and its [storeId] (an MMKV instance, say) as one label.
-String storageLabel(StorageType type, String? storeId) => storeId == null
-    ? storageTypeName(type)
-    : '${storageTypeName(type)} · $storeId';
+String storageLabel(S loc, StorageType type, String? storeId) =>
+    storeId == null
+    ? storageTypeName(loc, type)
+    : '${storageTypeName(loc, type)} · $storeId';
 
 /// [color] made dark or light enough to read as text on its own tint.
 Color storageInk(Color color, bool isDark) {

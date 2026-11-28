@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../components/viewers/json_viewer.dart';
 import '../../../../../core/theme/chrome_palette.dart';
 import '../../../../../core/theme/color_tokens.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../models/round/protocol_entry.dart';
 import '../shared/code_block.dart';
 import '../shared/meta_chip.dart';
@@ -21,9 +22,10 @@ class _GraphqlDetailState extends State<GraphqlDetail> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = S.of(context);
     final theme = Theme.of(context);
     final e = widget.entry;
-    final tabs = const ['Variables', 'Response', 'Errors'];
+    final tabs = [loc.protocolVariables, loc.response, loc.errors];
     final showErrors = e.errors != null && e.errors!.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -51,23 +53,27 @@ class _GraphqlDetailState extends State<GraphqlDetail> {
                 spacing: 8,
                 children: [
                   MetaChip(
-                    label: 'type',
+                    label: loc.protocolMetaType,
                     value: e.type,
                     color: ColorTokens.primary,
                   ),
                   MetaChip(
-                    label: 'latency',
+                    label: loc.protocolMetaLatency,
                     value: '${e.latencyMs ?? '—'} ms',
                     color: const Color(0xFF74B9FF),
                   ),
                   MetaChip(
-                    label: 'cache',
-                    value: e.cacheHit ? 'hit' : 'miss',
+                    label: loc.protocolMetaCache,
+                    value: e.cacheHit
+                        ? loc.protocolCacheHit
+                        : loc.protocolCacheMiss,
                     color: e.cacheHit ? const Color(0xFF10B981) : Colors.grey,
                   ),
                   MetaChip(
-                    label: 'status',
-                    value: e.isComplete ? 'complete' : 'pending',
+                    label: loc.protocolMetaStatus,
+                    value: e.isComplete
+                        ? loc.protocolStatusComplete
+                        : loc.protocolStatusPending,
                     color: e.isComplete
                         ? const Color(0xFF10B981)
                         : const Color(0xFFFDAA5E),
@@ -104,26 +110,27 @@ class _GraphqlDetailState extends State<GraphqlDetail> {
   }
 
   Widget _buildBody() {
+    final loc = S.of(context);
     final e = widget.entry;
     switch (_tab) {
       case 0:
         return e.variables.isEmpty
-            ? const Center(child: Text('No variables'))
+            ? Center(child: Text(loc.protocolNoVariables))
             : JsonPrettyViewer(data: e.variables);
       case 1:
         if (!e.isComplete) {
-          return const Center(child: Text('Awaiting response...'));
+          return Center(child: Text(loc.protocolAwaitingResponse));
         }
         // A transport failure (no GraphQL result at all).
         if (e.data == null && e.error != null) {
           return CodeBlock(text: e.error!);
         }
         return e.data == null
-            ? const Center(child: Text('No data'))
+            ? Center(child: Text(loc.noData))
             : JsonPrettyViewer(data: e.data!);
       case 2:
         return e.errors == null || e.errors!.isEmpty
-            ? const Center(child: Text('No errors'))
+            ? Center(child: Text(loc.protocolNoErrors))
             : ListView(
                 children: [
                   for (final err in e.errors!)
@@ -141,7 +148,8 @@ class _GraphqlDetailState extends State<GraphqlDetail> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            err['message']?.toString() ?? '(no message)',
+                            err['message']?.toString() ??
+                                loc.protocolNoMessage,
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
                           if (err['path'] != null)

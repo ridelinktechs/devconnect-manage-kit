@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/chrome_palette.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../mock_server/presentation/shared/mock_look.dart';
@@ -21,6 +22,7 @@ class MockAuditDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final loc = S.of(context);
     final p = ChromePalette.of(context);
     final device =
         ref
@@ -32,10 +34,10 @@ class MockAuditDetail extends ConsumerWidget {
     final at = DateTime.fromMillisecondsSinceEpoch(entry.timestamp);
     final delay = entry.delayMs;
     final rows = [
-      ('Method', entry.method, true),
+      (loc.eventsMethod, entry.method, true),
       ('URL', entry.url.isEmpty ? '—' : entry.url, true),
       (
-        'Rule',
+        loc.protocolAuditRule,
         entry.matchedRuleName.isNotEmpty
             ? entry.matchedRuleName
             : entry.matchedRuleId.isEmpty
@@ -43,21 +45,29 @@ class MockAuditDetail extends ConsumerWidget {
             : entry.matchedRuleId,
         false,
       ),
-      ('Matched pattern', entry.matchedPattern ?? 'not known', true),
       (
-        'Status',
+        loc.protocolAuditMatchedPattern,
+        entry.matchedPattern ?? loc.protocolAuditNotKnown,
+        true,
+      ),
+      (
+        loc.asyncMetaStatus,
         '${entry.statusCode} ${statusReason(entry.statusCode)}'.trim(),
         true,
       ),
       (
-        'Delay',
+        loc.protocolAuditDelay,
         delay == null
-            ? 'not known'
-            : (delay <= 0 ? 'none' : formatDelay(delay)),
+            ? loc.protocolAuditNotKnown
+            : (delay <= 0 ? loc.protocolAuditNone : formatDelay(delay)),
         false,
       ),
-      ('Time', DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(at), true),
-      ('Device', device, false),
+      (
+        loc.protocolAuditTime,
+        DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(at),
+        true,
+      ),
+      (loc.eventsDevice, device, false),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,12 +80,12 @@ class MockAuditDetail extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Mocked request',
+                  loc.protocolAuditMockedRequest,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
               IconButton(
-                tooltip: 'Close',
+                tooltip: loc.close,
                 icon: const Icon(LucideIcons.x, size: 15),
                 onPressed: onClose,
               ),

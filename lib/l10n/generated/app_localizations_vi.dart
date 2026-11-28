@@ -2934,4 +2934,221 @@ class SVi extends S {
 
   @override
   String get networkHarExportFailed => 'Xuất HAR thất bại';
+
+  @override
+  String get protocolAuditRule => 'Rule';
+
+  @override
+  String get protocolAuditMatchedPattern => 'Pattern khớp';
+
+  @override
+  String get protocolAuditNotKnown => 'không rõ';
+
+  @override
+  String get protocolAuditDelay => 'Độ trễ';
+
+  @override
+  String get protocolAuditNone => 'không có';
+
+  @override
+  String get protocolAuditTime => 'Thời gian';
+
+  @override
+  String get protocolAuditMockedRequest => 'Request được mock';
+
+  @override
+  String get protocolAuditEmptyTitle => 'Nhật ký mock đang trống';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'Các request được app trả lời bằng rule của Mock Server thay cho mạng sẽ hiện ở đây.';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return 'khớp: $rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'không có rule → mạng thật';
+
+  @override
+  String get protocolVariables => 'Biến';
+
+  @override
+  String get protocolMetaType => 'loại';
+
+  @override
+  String get protocolMetaLatency => 'độ trễ';
+
+  @override
+  String get protocolMetaCache => 'cache';
+
+  @override
+  String get protocolCacheHit => 'hit';
+
+  @override
+  String get protocolCacheMiss => 'miss';
+
+  @override
+  String get protocolMetaStatus => 'trạng thái';
+
+  @override
+  String get protocolStatusComplete => 'hoàn tất';
+
+  @override
+  String get protocolStatusPending => 'đang chờ';
+
+  @override
+  String get protocolNoVariables => 'Không có biến';
+
+  @override
+  String get protocolAwaitingResponse => 'Đang chờ response...';
+
+  @override
+  String get protocolNoErrors => 'Không có lỗi';
+
+  @override
+  String get protocolNoMessage => '(không có thông báo)';
+
+  @override
+  String get protocolPendingDots => 'đang chờ...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'Chưa có operation GraphQL nào';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'Các sự kiện client:graphql_operation / client:graphql_response sẽ hiện ở đây.';
+
+  @override
+  String get protocolGraphqlSelect => 'Chọn một operation';
+
+  @override
+  String get protocolGraphqlSelectHint =>
+      'Chọn một dòng để xem biến, response và lỗi.';
+
+  @override
+  String get protocolMetaCode => 'mã';
+
+  @override
+  String get protocolMetaReq => 'req';
+
+  @override
+  String get protocolMetaRes => 'res';
+
+  @override
+  String get protocolNoResponseYet => '(chưa có response)';
+
+  @override
+  String get protocolNoError => '(không có lỗi)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes byte — nội dung message không được ghi lại)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(không được ghi lại)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'Chưa có lời gọi gRPC nào';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'Các lời gọi gRPC từ SDK Android (client:grpc_call_start / _end) sẽ hiện ở đây.';
+
+  @override
+  String get protocolGrpcSelect => 'Chọn một lời gọi';
+
+  @override
+  String get protocolGrpcSelectHint =>
+      'Chọn một dòng để xem request và response.';
+
+  @override
+  String get protocolEmpty => '(trống)';
+
+  @override
+  String get protocolNoMatchTitle => 'Không có mục nào khớp với tìm kiếm';
+
+  @override
+  String get protocolNoMatchSubtitle =>
+      'Tìm kiếm đang ẩn mọi mục của thiết bị này.';
+
+  @override
+  String get protocolWsEmptyTitle => 'Chưa có frame WebSocket nào';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'Các sự kiện client:ws_open / ws_frame / ws_close sẽ hiện ở đây: các kết nối và mọi frame gửi hoặc nhận.';
+
+  @override
+  String get protocolWsSelect => 'Chọn một frame';
+
+  @override
+  String get protocolWsSelectHint => 'Chọn một dòng để xem payload thô.';
+
+  @override
+  String get protocolNoUrl => '(không có URL)';
+
+  @override
+  String get protocolFrameCopied => 'Đã sao chép frame';
+
+  @override
+  String get protocolMetaDirection => 'hướng';
+
+  @override
+  String get protocolMetaSize => 'kích thước';
+
+  @override
+  String get protocolMetaAt => 'lúc';
+
+  @override
+  String get protocolWsSent => 'gửi';
+
+  @override
+  String get protocolWsReceived => 'nhận';
+
+  @override
+  String get protocolWsOpen => 'mở';
+
+  @override
+  String get protocolWsClose => 'đóng';
+
+  @override
+  String get protocolError => 'lỗi';
+
+  @override
+  String get protocolGrpcOk => 'ok';
+
+  @override
+  String get protocolGrpcCancelled => 'đã hủy';
+
+  @override
+  String get protocolGrpcUnknown => 'không rõ';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'App đã từ chối chụp: $reason';
+  }
+
+  @override
+  String get storageOperation => 'Thao tác';
+
+  @override
+  String get storageNoKey => '(không có key)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return 'Đã lưu \"$key\"';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return 'Đã xóa hết $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return 'Đã xóa \"$key\"';
+  }
 }

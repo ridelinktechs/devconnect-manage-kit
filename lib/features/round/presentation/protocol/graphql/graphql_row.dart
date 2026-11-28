@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../../core/theme/color_tokens.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../models/round/protocol_entry.dart';
 
 class GraphqlRow extends StatelessWidget {
@@ -83,7 +84,9 @@ class GraphqlRow extends StatelessWidget {
                     maxLines: 1,
                   ),
                   Text(
-                    isComplete ? '${entry.latencyMs ?? '?'} ms' : 'pending...',
+                    isComplete
+                        ? '${entry.latencyMs ?? '?'} ms'
+                        : S.of(context).protocolPendingDots,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(

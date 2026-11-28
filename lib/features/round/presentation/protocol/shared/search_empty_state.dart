@@ -17,8 +17,8 @@ class SearchEmptyState extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (total == 0) return empty;
     return NoMatchState(
-      title: 'Nothing matches the search',
-      subtitle: 'The search hides every entry from this device.',
+      title: S.of(context).protocolNoMatchTitle,
+      subtitle: S.of(context).protocolNoMatchSubtitle,
       fixes: [
         (
           drops: '"${ref.watch(networkSearchProvider)}"',

@@ -123,7 +123,7 @@ class _StorageDetailPanelState extends ConsumerState<StorageDetailPanel> {
                     children: [
                       _ValueHeading(
                         size: size,
-                        shape: storageShapeOf(entry.value),
+                        shape: storageShapeOf(S.of(context), entry.value),
                       ),
                       const SizedBox(height: 8),
                       if (!isJson)

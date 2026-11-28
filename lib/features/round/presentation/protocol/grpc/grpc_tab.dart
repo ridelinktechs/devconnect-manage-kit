@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../../components/feedback/empty_state.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../provider/round_providers.dart';
 import '../shared/search_empty_state.dart';
 import 'grpc_detail.dart';
@@ -25,9 +26,8 @@ class GrpcTab extends ConsumerWidget {
         total: page.device.length,
         empty: EmptyState(
           icon: LucideIcons.server,
-          title: 'No gRPC calls',
-          subtitle:
-              'gRPC calls from the Android SDK (client:grpc_call_start / _end) appear here.',
+          title: S.of(context).protocolGrpcEmptyTitle,
+          subtitle: S.of(context).protocolGrpcEmptySubtitle,
         ),
       );
     }
@@ -57,8 +57,8 @@ class GrpcTab extends ConsumerWidget {
           child: selected == null
               ? EmptyState(
                   icon: LucideIcons.mousePointerClick,
-                  title: 'Select a call',
-                  subtitle: 'Pick a row to inspect request + response.',
+                  title: S.of(context).protocolGrpcSelect,
+                  subtitle: S.of(context).protocolGrpcSelectHint,
                 )
               : GrpcDetail(entry: selected),
         ),

@@ -232,7 +232,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
     final withoutSearch = mine.where((e) => opOk(e) && typeOk(e)).length;
     final hiddenTypes = {
       for (final e in mine)
-        if (!typeOk(e)) storageTypeName(e.storageType),
+        if (!typeOk(e)) storageTypeName(loc, e.storageType),
     };
     String drops(Iterable<String> names) => names.length <= 2
         ? names.join(' · ')

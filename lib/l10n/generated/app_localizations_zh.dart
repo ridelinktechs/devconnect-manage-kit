@@ -2865,6 +2865,219 @@ class SZh extends S {
 
   @override
   String get networkHarExportFailed => 'HAR 导出失败';
+
+  @override
+  String get protocolAuditRule => '规则';
+
+  @override
+  String get protocolAuditMatchedPattern => '匹配的模式';
+
+  @override
+  String get protocolAuditNotKnown => '未知';
+
+  @override
+  String get protocolAuditDelay => '延迟';
+
+  @override
+  String get protocolAuditNone => '无';
+
+  @override
+  String get protocolAuditTime => '时间';
+
+  @override
+  String get protocolAuditMockedRequest => '被模拟的请求';
+
+  @override
+  String get protocolAuditEmptyTitle => '暂无模拟记录';
+
+  @override
+  String get protocolAuditEmptySubtitle => '应用用 Mock Server 规则代替网络响应的请求会显示在这里。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '匹配：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => '无规则 → 真实网络';
+
+  @override
+  String get protocolVariables => '变量';
+
+  @override
+  String get protocolMetaType => '类型';
+
+  @override
+  String get protocolMetaLatency => '延迟';
+
+  @override
+  String get protocolMetaCache => '缓存';
+
+  @override
+  String get protocolCacheHit => '命中';
+
+  @override
+  String get protocolCacheMiss => '未命中';
+
+  @override
+  String get protocolMetaStatus => '状态';
+
+  @override
+  String get protocolStatusComplete => '已完成';
+
+  @override
+  String get protocolStatusPending => '等待中';
+
+  @override
+  String get protocolNoVariables => '无变量';
+
+  @override
+  String get protocolAwaitingResponse => '等待响应...';
+
+  @override
+  String get protocolNoErrors => '无错误';
+
+  @override
+  String get protocolNoMessage => '(无消息)';
+
+  @override
+  String get protocolPendingDots => '等待中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => '暂无 GraphQL 操作';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response 事件会显示在这里。';
+
+  @override
+  String get protocolGraphqlSelect => '选择一个操作';
+
+  @override
+  String get protocolGraphqlSelectHint => '选择一行以查看变量、响应和错误。';
+
+  @override
+  String get protocolMetaCode => '代码';
+
+  @override
+  String get protocolMetaReq => '请求';
+
+  @override
+  String get protocolMetaRes => '响应';
+
+  @override
+  String get protocolNoResponseYet => '(尚无响应)';
+
+  @override
+  String get protocolNoError => '(无错误)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes 字节 — 不记录消息正文)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(未记录)';
+
+  @override
+  String get protocolGrpcEmptyTitle => '暂无 gRPC 调用';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      '来自 Android SDK 的 gRPC 调用（client:grpc_call_start / _end）会显示在这里。';
+
+  @override
+  String get protocolGrpcSelect => '选择一个调用';
+
+  @override
+  String get protocolGrpcSelectHint => '选择一行以查看请求和响应。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '没有与搜索匹配的条目';
+
+  @override
+  String get protocolNoMatchSubtitle => '搜索条件隐藏了此设备的所有条目。';
+
+  @override
+  String get protocolWsEmptyTitle => '暂无 WebSocket 帧';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close 事件会显示在这里：连接以及每个收发的帧。';
+
+  @override
+  String get protocolWsSelect => '选择一个帧';
+
+  @override
+  String get protocolWsSelectHint => '选择一行以查看原始负载。';
+
+  @override
+  String get protocolNoUrl => '(无 URL)';
+
+  @override
+  String get protocolFrameCopied => '已复制帧';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => '大小';
+
+  @override
+  String get protocolMetaAt => '时间';
+
+  @override
+  String get protocolWsSent => '发送';
+
+  @override
+  String get protocolWsReceived => '接收';
+
+  @override
+  String get protocolWsOpen => '打开';
+
+  @override
+  String get protocolWsClose => '关闭';
+
+  @override
+  String get protocolError => '错误';
+
+  @override
+  String get protocolGrpcOk => '成功';
+
+  @override
+  String get protocolGrpcCancelled => '已取消';
+
+  @override
+  String get protocolGrpcUnknown => '未知';
+
+  @override
+  String layoutRefused(Object reason) {
+    return '应用拒绝了捕获：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(无键)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '已保存“$key”';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '已清空 $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '已删除“$key”';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -5728,6 +5941,219 @@ class SZhCn extends SZh {
 
   @override
   String get networkHarExportFailed => 'HAR 导出失败';
+
+  @override
+  String get protocolAuditRule => '规则';
+
+  @override
+  String get protocolAuditMatchedPattern => '匹配的模式';
+
+  @override
+  String get protocolAuditNotKnown => '未知';
+
+  @override
+  String get protocolAuditDelay => '延迟';
+
+  @override
+  String get protocolAuditNone => '无';
+
+  @override
+  String get protocolAuditTime => '时间';
+
+  @override
+  String get protocolAuditMockedRequest => '被模拟的请求';
+
+  @override
+  String get protocolAuditEmptyTitle => '暂无模拟记录';
+
+  @override
+  String get protocolAuditEmptySubtitle => '应用用 Mock Server 规则代替网络响应的请求会显示在这里。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '匹配：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => '无规则 → 真实网络';
+
+  @override
+  String get protocolVariables => '变量';
+
+  @override
+  String get protocolMetaType => '类型';
+
+  @override
+  String get protocolMetaLatency => '延迟';
+
+  @override
+  String get protocolMetaCache => '缓存';
+
+  @override
+  String get protocolCacheHit => '命中';
+
+  @override
+  String get protocolCacheMiss => '未命中';
+
+  @override
+  String get protocolMetaStatus => '状态';
+
+  @override
+  String get protocolStatusComplete => '已完成';
+
+  @override
+  String get protocolStatusPending => '等待中';
+
+  @override
+  String get protocolNoVariables => '无变量';
+
+  @override
+  String get protocolAwaitingResponse => '等待响应...';
+
+  @override
+  String get protocolNoErrors => '无错误';
+
+  @override
+  String get protocolNoMessage => '(无消息)';
+
+  @override
+  String get protocolPendingDots => '等待中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => '暂无 GraphQL 操作';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response 事件会显示在这里。';
+
+  @override
+  String get protocolGraphqlSelect => '选择一个操作';
+
+  @override
+  String get protocolGraphqlSelectHint => '选择一行以查看变量、响应和错误。';
+
+  @override
+  String get protocolMetaCode => '代码';
+
+  @override
+  String get protocolMetaReq => '请求';
+
+  @override
+  String get protocolMetaRes => '响应';
+
+  @override
+  String get protocolNoResponseYet => '(尚无响应)';
+
+  @override
+  String get protocolNoError => '(无错误)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes 字节 — 不记录消息正文)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(未记录)';
+
+  @override
+  String get protocolGrpcEmptyTitle => '暂无 gRPC 调用';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      '来自 Android SDK 的 gRPC 调用（client:grpc_call_start / _end）会显示在这里。';
+
+  @override
+  String get protocolGrpcSelect => '选择一个调用';
+
+  @override
+  String get protocolGrpcSelectHint => '选择一行以查看请求和响应。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '没有与搜索匹配的条目';
+
+  @override
+  String get protocolNoMatchSubtitle => '搜索条件隐藏了此设备的所有条目。';
+
+  @override
+  String get protocolWsEmptyTitle => '暂无 WebSocket 帧';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close 事件会显示在这里：连接以及每个收发的帧。';
+
+  @override
+  String get protocolWsSelect => '选择一个帧';
+
+  @override
+  String get protocolWsSelectHint => '选择一行以查看原始负载。';
+
+  @override
+  String get protocolNoUrl => '(无 URL)';
+
+  @override
+  String get protocolFrameCopied => '已复制帧';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => '大小';
+
+  @override
+  String get protocolMetaAt => '时间';
+
+  @override
+  String get protocolWsSent => '发送';
+
+  @override
+  String get protocolWsReceived => '接收';
+
+  @override
+  String get protocolWsOpen => '打开';
+
+  @override
+  String get protocolWsClose => '关闭';
+
+  @override
+  String get protocolError => '错误';
+
+  @override
+  String get protocolGrpcOk => '成功';
+
+  @override
+  String get protocolGrpcCancelled => '已取消';
+
+  @override
+  String get protocolGrpcUnknown => '未知';
+
+  @override
+  String layoutRefused(Object reason) {
+    return '应用拒绝了捕获：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(无键)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '已保存“$key”';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '已清空 $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '已删除“$key”';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -8597,4 +9023,218 @@ class SZhTw extends SZh {
 
   @override
   String get networkHarExportFailed => 'HAR 匯出失敗';
+
+  @override
+  String get protocolAuditRule => '規則';
+
+  @override
+  String get protocolAuditMatchedPattern => '符合的模式';
+
+  @override
+  String get protocolAuditNotKnown => '未知';
+
+  @override
+  String get protocolAuditDelay => '延遲';
+
+  @override
+  String get protocolAuditNone => '無';
+
+  @override
+  String get protocolAuditTime => '時間';
+
+  @override
+  String get protocolAuditMockedRequest => '被模擬的請求';
+
+  @override
+  String get protocolAuditEmptyTitle => '尚無模擬紀錄';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      '應用程式以 Mock Server 規則代替網路回應的請求會顯示在這裡。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '符合：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => '無規則 → 真實網路';
+
+  @override
+  String get protocolVariables => '變數';
+
+  @override
+  String get protocolMetaType => '類型';
+
+  @override
+  String get protocolMetaLatency => '延遲';
+
+  @override
+  String get protocolMetaCache => '快取';
+
+  @override
+  String get protocolCacheHit => '命中';
+
+  @override
+  String get protocolCacheMiss => '未命中';
+
+  @override
+  String get protocolMetaStatus => '狀態';
+
+  @override
+  String get protocolStatusComplete => '已完成';
+
+  @override
+  String get protocolStatusPending => '等待中';
+
+  @override
+  String get protocolNoVariables => '無變數';
+
+  @override
+  String get protocolAwaitingResponse => '等待回應...';
+
+  @override
+  String get protocolNoErrors => '無錯誤';
+
+  @override
+  String get protocolNoMessage => '(無訊息)';
+
+  @override
+  String get protocolPendingDots => '等待中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => '尚無 GraphQL 操作';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response 事件會顯示在這裡。';
+
+  @override
+  String get protocolGraphqlSelect => '選擇一個操作';
+
+  @override
+  String get protocolGraphqlSelectHint => '選擇一列以檢視變數、回應與錯誤。';
+
+  @override
+  String get protocolMetaCode => '代碼';
+
+  @override
+  String get protocolMetaReq => '請求';
+
+  @override
+  String get protocolMetaRes => '回應';
+
+  @override
+  String get protocolNoResponseYet => '(尚無回應)';
+
+  @override
+  String get protocolNoError => '(無錯誤)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes 位元組 — 不記錄訊息內容)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(未記錄)';
+
+  @override
+  String get protocolGrpcEmptyTitle => '尚無 gRPC 呼叫';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      '來自 Android SDK 的 gRPC 呼叫（client:grpc_call_start / _end）會顯示在這裡。';
+
+  @override
+  String get protocolGrpcSelect => '選擇一個呼叫';
+
+  @override
+  String get protocolGrpcSelectHint => '選擇一列以檢視請求與回應。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '沒有符合搜尋的項目';
+
+  @override
+  String get protocolNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有項目。';
+
+  @override
+  String get protocolWsEmptyTitle => '尚無 WebSocket 訊框';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close 事件會顯示在這裡：連線以及每個收發的訊框。';
+
+  @override
+  String get protocolWsSelect => '選擇一個訊框';
+
+  @override
+  String get protocolWsSelectHint => '選擇一列以檢視原始承載。';
+
+  @override
+  String get protocolNoUrl => '(無 URL)';
+
+  @override
+  String get protocolFrameCopied => '已複製訊框';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => '大小';
+
+  @override
+  String get protocolMetaAt => '時間';
+
+  @override
+  String get protocolWsSent => '傳送';
+
+  @override
+  String get protocolWsReceived => '接收';
+
+  @override
+  String get protocolWsOpen => '開啟';
+
+  @override
+  String get protocolWsClose => '關閉';
+
+  @override
+  String get protocolError => '錯誤';
+
+  @override
+  String get protocolGrpcOk => '成功';
+
+  @override
+  String get protocolGrpcCancelled => '已取消';
+
+  @override
+  String get protocolGrpcUnknown => '未知';
+
+  @override
+  String layoutRefused(Object reason) {
+    return '應用程式拒絕了擷取：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(無鍵)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '已儲存「$key」';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '已清空 $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '已刪除「$key」';
+  }
 }

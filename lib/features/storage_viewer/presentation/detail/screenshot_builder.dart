@@ -13,6 +13,7 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/files/screenshot_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../shared/storage_preview.dart';
@@ -30,6 +31,7 @@ Widget buildStorageScreenshot({
   required bool full,
   required bool isDark,
 }) {
+  final loc = S.of(context);
   final value = entry.value;
   final isAlreadyJson = value is Map || value is List;
   dynamic parsedJson;
@@ -174,7 +176,7 @@ Widget buildStorageScreenshot({
     ),
     const SizedBox(height: 16),
     // ── KEY section ───────────────────────────────────────────
-    TextComponent('KEY',
+    TextComponent(loc.storageKvKey.toUpperCase(),
         style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
@@ -194,7 +196,7 @@ Widget buildStorageScreenshot({
     Container(height: 1, color: divider),
     const SizedBox(height: 18),
     // ── VALUE section ─────────────────────────────────────────
-    TextComponent('VALUE',
+    TextComponent(loc.storageKvValue.toUpperCase(),
         style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
@@ -241,15 +243,27 @@ Widget buildStorageScreenshot({
 
     children.addAll([
       const SizedBox(height: 22),
-      TextComponent('METADATA', style: metaLabelStyle),
+      TextComponent(loc.metadata.toUpperCase(), style: metaLabelStyle),
       const SizedBox(height: 10),
       // Row 1: SHAPE / SIZE
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: metaCell('SHAPE', storageShapeOf(value), monoPrimary)),
+          Expanded(
+            child: metaCell(
+              loc.eventsShape.toUpperCase(),
+              storageShapeOf(loc, value),
+              monoPrimary,
+            ),
+          ),
           const SizedBox(width: 12),
-          Expanded(child: metaCell('SIZE', _sizeLabel(value), monoPrimary)),
+          Expanded(
+            child: metaCell(
+              loc.eventsSize.toUpperCase(),
+              _sizeLabel(value),
+              monoPrimary,
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 12),
@@ -258,10 +272,20 @@ Widget buildStorageScreenshot({
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: metaCell('DEVICE', entry.deviceId, monoSecondary),
+            child: metaCell(
+              loc.eventsDevice.toUpperCase(),
+              entry.deviceId,
+              monoSecondary,
+            ),
           ),
           const SizedBox(width: 12),
-          Expanded(child: metaCell('CAPTURED', capturedAt, monoPrimary)),
+          Expanded(
+            child: metaCell(
+              loc.eventsCaptured.toUpperCase(),
+              capturedAt,
+              monoPrimary,
+            ),
+          ),
         ],
       ),
     ]);

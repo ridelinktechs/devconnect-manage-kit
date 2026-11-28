@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 import '../../provider/storage_providers.dart';
 import '../shared/storage_tokens.dart';
@@ -76,7 +77,7 @@ class _StorageFilterRowState extends ConsumerState<StorageFilterRow> {
               Padding(
                 padding: const EdgeInsets.only(right: 6),
                 child: StorageFilterChip(
-                  label: storageTypeName(type),
+                  label: storageTypeName(S.of(context), type),
                   color: storageTypeColor(type),
                   count: facets.types[type]!,
                   isActive: shownTypes.contains(type),

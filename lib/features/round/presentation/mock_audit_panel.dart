@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/feedback/empty_state.dart';
 import '../../../core/utils/ui/toast_utils.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/round/mock_entry.dart';
 import '../provider/round_providers.dart';
 import 'mock_audit_detail.dart';
@@ -38,9 +39,8 @@ class _MockAuditPanelState extends ConsumerState<MockAuditPanel> {
             total: page.device.length,
             empty: EmptyState(
               icon: LucideIcons.scrollText,
-              title: 'No audit entries',
-              subtitle:
-                  'Requests the app answered with a Mock Server rule instead of the network appear here.',
+              title: S.of(context).protocolAuditEmptyTitle,
+              subtitle: S.of(context).protocolAuditEmptySubtitle,
             ),
           )
         : Row(
@@ -147,8 +147,10 @@ class _AuditRow extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Text(
                         matched
-                            ? 'matched: ${rule?.name ?? entry.matchedRuleId}'
-                            : 'no rule → real network',
+                            ? S.of(context).protocolAuditMatched(
+                                rule?.name ?? entry.matchedRuleId,
+                              )
+                            : S.of(context).protocolAuditNoRule,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: matched
                               ? tcolor
@@ -179,11 +181,11 @@ class _AuditRow extends ConsumerWidget {
             ),
             const SizedBox(width: 4),
             IconButton(
-              tooltip: 'Copy URL',
+              tooltip: S.of(context).copyUrl,
               icon: const Icon(LucideIcons.copy, size: 14),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: entry.url));
-                showCopiedToast(context, label: 'URL copied');
+                showCopiedToast(context, label: S.of(context).urlCopied);
               },
             ),
           ],

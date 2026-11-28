@@ -2983,4 +2983,221 @@ class SEn extends S {
 
   @override
   String get networkHarExportFailed => 'HAR export failed';
+
+  @override
+  String get protocolAuditRule => 'Rule';
+
+  @override
+  String get protocolAuditMatchedPattern => 'Matched pattern';
+
+  @override
+  String get protocolAuditNotKnown => 'not known';
+
+  @override
+  String get protocolAuditDelay => 'Delay';
+
+  @override
+  String get protocolAuditNone => 'none';
+
+  @override
+  String get protocolAuditTime => 'Time';
+
+  @override
+  String get protocolAuditMockedRequest => 'Mocked request';
+
+  @override
+  String get protocolAuditEmptyTitle => 'No audit entries';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'Requests the app answered with a Mock Server rule instead of the network appear here.';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return 'matched: $rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'no rule → real network';
+
+  @override
+  String get protocolVariables => 'Variables';
+
+  @override
+  String get protocolMetaType => 'type';
+
+  @override
+  String get protocolMetaLatency => 'latency';
+
+  @override
+  String get protocolMetaCache => 'cache';
+
+  @override
+  String get protocolCacheHit => 'hit';
+
+  @override
+  String get protocolCacheMiss => 'miss';
+
+  @override
+  String get protocolMetaStatus => 'status';
+
+  @override
+  String get protocolStatusComplete => 'complete';
+
+  @override
+  String get protocolStatusPending => 'pending';
+
+  @override
+  String get protocolNoVariables => 'No variables';
+
+  @override
+  String get protocolAwaitingResponse => 'Awaiting response...';
+
+  @override
+  String get protocolNoErrors => 'No errors';
+
+  @override
+  String get protocolNoMessage => '(no message)';
+
+  @override
+  String get protocolPendingDots => 'pending...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'No GraphQL operations';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response events appear here.';
+
+  @override
+  String get protocolGraphqlSelect => 'Select an operation';
+
+  @override
+  String get protocolGraphqlSelectHint =>
+      'Pick a row to inspect variables + response + errors.';
+
+  @override
+  String get protocolMetaCode => 'code';
+
+  @override
+  String get protocolMetaReq => 'req';
+
+  @override
+  String get protocolMetaRes => 'res';
+
+  @override
+  String get protocolNoResponseYet => '(no response yet)';
+
+  @override
+  String get protocolNoError => '(no error)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes bytes — message bodies are not captured)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(not captured)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'No gRPC calls';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'gRPC calls from the Android SDK (client:grpc_call_start / _end) appear here.';
+
+  @override
+  String get protocolGrpcSelect => 'Select a call';
+
+  @override
+  String get protocolGrpcSelectHint =>
+      'Pick a row to inspect request + response.';
+
+  @override
+  String get protocolEmpty => '(empty)';
+
+  @override
+  String get protocolNoMatchTitle => 'Nothing matches the search';
+
+  @override
+  String get protocolNoMatchSubtitle =>
+      'The search hides every entry from this device.';
+
+  @override
+  String get protocolWsEmptyTitle => 'No WebSocket frames';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close events appear here: connections and every frame sent or received.';
+
+  @override
+  String get protocolWsSelect => 'Select a frame';
+
+  @override
+  String get protocolWsSelectHint => 'Pick a row to inspect the raw payload.';
+
+  @override
+  String get protocolNoUrl => '(no url)';
+
+  @override
+  String get protocolFrameCopied => 'Frame copied';
+
+  @override
+  String get protocolMetaDirection => 'dir';
+
+  @override
+  String get protocolMetaSize => 'size';
+
+  @override
+  String get protocolMetaAt => 'at';
+
+  @override
+  String get protocolWsSent => 'sent';
+
+  @override
+  String get protocolWsReceived => 'received';
+
+  @override
+  String get protocolWsOpen => 'open';
+
+  @override
+  String get protocolWsClose => 'close';
+
+  @override
+  String get protocolError => 'error';
+
+  @override
+  String get protocolGrpcOk => 'ok';
+
+  @override
+  String get protocolGrpcCancelled => 'cancelled';
+
+  @override
+  String get protocolGrpcUnknown => 'unknown';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'The app refused the capture: $reason';
+  }
+
+  @override
+  String get storageOperation => 'Operation';
+
+  @override
+  String get storageNoKey => '(no key)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return 'Saved \"$key\"';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return 'Cleared $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return 'Deleted \"$key\"';
+  }
 }

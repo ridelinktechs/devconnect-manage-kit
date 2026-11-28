@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../../core/theme/color_tokens.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../models/round/protocol_entry.dart';
 
 class WsRow extends StatelessWidget {
@@ -66,7 +67,7 @@ class WsRow extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                entry.url.isEmpty ? '(no url)' : entry.url,
+                entry.url.isEmpty ? S.of(context).protocolNoUrl : entry.url,
                 style: theme.textTheme.bodyMedium,
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,

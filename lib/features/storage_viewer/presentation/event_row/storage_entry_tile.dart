@@ -8,6 +8,7 @@ import '../../../../components/labels/source_label.dart';
 import '../../../../components/labels/tag_label.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../shared/storage_preview.dart';
@@ -47,6 +48,7 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = S.of(context);
     final p = ChromePalette.of(context);
     final entry = widget.entry;
     final selected = widget.isSelected;
@@ -85,7 +87,7 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
                       const SizedBox(width: 6),
                       Flexible(
                         child: TagLabel(
-                          text: storageLabel(entry.storageType, entry.storeId),
+                          text: storageLabel(loc, entry.storageType, entry.storeId),
                           color: storageInk(typeColor, p.isDark),
                           fill: typeColor.withValues(
                             alpha: p.isDark ? 0.16 : 0.12,
@@ -121,7 +123,7 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
               children: [
                 Expanded(
                   child: Text(
-                    entry.key.isEmpty ? '(no key)' : entry.key,
+                    entry.key.isEmpty ? loc.storageNoKey : entry.key,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: chromeMono(
@@ -134,7 +136,7 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
                 ),
                 if (entry.value != null) ...[
                   const SizedBox(width: 8),
-                  Text(storageShapeOf(entry.value), style: muted),
+                  Text(storageShapeOf(loc, entry.value), style: muted),
                 ],
               ],
             ),
@@ -175,7 +177,7 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
         button: true,
         selected: selected,
         label:
-            '${op.toUpperCase()} ${storageTypeName(entry.storageType)} '
+            '${op.toUpperCase()} ${storageTypeName(loc, entry.storageType)} '
             '${entry.key}',
         child: FocusableTap(
           onTap: widget.onTap,

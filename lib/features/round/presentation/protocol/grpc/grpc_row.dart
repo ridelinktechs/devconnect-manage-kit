@@ -3,7 +3,18 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../../core/theme/color_tokens.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../models/round/protocol_entry.dart';
+
+/// A call's [status] (`ok`, `error`, `cancelled`, `unknown`) as a word in
+/// the UI's language; any other the SDK sends shows as is.
+String grpcStatusLabel(S loc, String? status) => switch (status) {
+  'ok' => loc.protocolGrpcOk,
+  'error' => loc.protocolError,
+  'cancelled' => loc.protocolGrpcCancelled,
+  'unknown' => loc.protocolGrpcUnknown,
+  _ => status ?? '—',
+};
 
 class GrpcRow extends StatelessWidget {
   final GrpcCallEntry entry;
@@ -67,8 +78,9 @@ class GrpcRow extends StatelessWidget {
                   ),
                   Text(
                     entry.latencyMs != null
-                        ? '${entry.latencyMs} ms · ${entry.status ?? '—'}'
-                        : 'pending...',
+                        ? '${entry.latencyMs} ms · '
+                              '${grpcStatusLabel(S.of(context), entry.status)}'
+                        : S.of(context).protocolPendingDots,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(

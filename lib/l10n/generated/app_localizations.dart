@@ -5102,6 +5102,402 @@ abstract class S {
   /// In en, this message translates to:
   /// **'HAR export failed'**
   String get networkHarExportFailed;
+
+  /// No description provided for @protocolAuditRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get protocolAuditRule;
+
+  /// No description provided for @protocolAuditMatchedPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched pattern'**
+  String get protocolAuditMatchedPattern;
+
+  /// No description provided for @protocolAuditNotKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'not known'**
+  String get protocolAuditNotKnown;
+
+  /// No description provided for @protocolAuditDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get protocolAuditDelay;
+
+  /// No description provided for @protocolAuditNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get protocolAuditNone;
+
+  /// No description provided for @protocolAuditTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get protocolAuditTime;
+
+  /// No description provided for @protocolAuditMockedRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Mocked request'**
+  String get protocolAuditMockedRequest;
+
+  /// No description provided for @protocolAuditEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit entries'**
+  String get protocolAuditEmptyTitle;
+
+  /// No description provided for @protocolAuditEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests the app answered with a Mock Server rule instead of the network appear here.'**
+  String get protocolAuditEmptySubtitle;
+
+  /// No description provided for @protocolAuditMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'matched: {rule}'**
+  String protocolAuditMatched(Object rule);
+
+  /// No description provided for @protocolAuditNoRule.
+  ///
+  /// In en, this message translates to:
+  /// **'no rule → real network'**
+  String get protocolAuditNoRule;
+
+  /// No description provided for @protocolVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get protocolVariables;
+
+  /// No description provided for @protocolMetaType.
+  ///
+  /// In en, this message translates to:
+  /// **'type'**
+  String get protocolMetaType;
+
+  /// No description provided for @protocolMetaLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'latency'**
+  String get protocolMetaLatency;
+
+  /// No description provided for @protocolMetaCache.
+  ///
+  /// In en, this message translates to:
+  /// **'cache'**
+  String get protocolMetaCache;
+
+  /// No description provided for @protocolCacheHit.
+  ///
+  /// In en, this message translates to:
+  /// **'hit'**
+  String get protocolCacheHit;
+
+  /// No description provided for @protocolCacheMiss.
+  ///
+  /// In en, this message translates to:
+  /// **'miss'**
+  String get protocolCacheMiss;
+
+  /// No description provided for @protocolMetaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get protocolMetaStatus;
+
+  /// No description provided for @protocolStatusComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'complete'**
+  String get protocolStatusComplete;
+
+  /// No description provided for @protocolStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get protocolStatusPending;
+
+  /// No description provided for @protocolNoVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'No variables'**
+  String get protocolNoVariables;
+
+  /// No description provided for @protocolAwaitingResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting response...'**
+  String get protocolAwaitingResponse;
+
+  /// No description provided for @protocolNoErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors'**
+  String get protocolNoErrors;
+
+  /// No description provided for @protocolNoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'(no message)'**
+  String get protocolNoMessage;
+
+  /// No description provided for @protocolPendingDots.
+  ///
+  /// In en, this message translates to:
+  /// **'pending...'**
+  String get protocolPendingDots;
+
+  /// No description provided for @protocolGraphqlEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No GraphQL operations'**
+  String get protocolGraphqlEmptyTitle;
+
+  /// No description provided for @protocolGraphqlEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:graphql_operation / client:graphql_response events appear here.'**
+  String get protocolGraphqlEmptySubtitle;
+
+  /// No description provided for @protocolGraphqlSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an operation'**
+  String get protocolGraphqlSelect;
+
+  /// No description provided for @protocolGraphqlSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a row to inspect variables + response + errors.'**
+  String get protocolGraphqlSelectHint;
+
+  /// No description provided for @protocolMetaCode.
+  ///
+  /// In en, this message translates to:
+  /// **'code'**
+  String get protocolMetaCode;
+
+  /// No description provided for @protocolMetaReq.
+  ///
+  /// In en, this message translates to:
+  /// **'req'**
+  String get protocolMetaReq;
+
+  /// No description provided for @protocolMetaRes.
+  ///
+  /// In en, this message translates to:
+  /// **'res'**
+  String get protocolMetaRes;
+
+  /// No description provided for @protocolNoResponseYet.
+  ///
+  /// In en, this message translates to:
+  /// **'(no response yet)'**
+  String get protocolNoResponseYet;
+
+  /// No description provided for @protocolNoError.
+  ///
+  /// In en, this message translates to:
+  /// **'(no error)'**
+  String get protocolNoError;
+
+  /// No description provided for @protocolGrpcBodyNotCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'({bytes} bytes — message bodies are not captured)'**
+  String protocolGrpcBodyNotCaptured(Object bytes);
+
+  /// No description provided for @protocolNotCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'(not captured)'**
+  String get protocolNotCaptured;
+
+  /// No description provided for @protocolGrpcEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No gRPC calls'**
+  String get protocolGrpcEmptyTitle;
+
+  /// No description provided for @protocolGrpcEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'gRPC calls from the Android SDK (client:grpc_call_start / _end) appear here.'**
+  String get protocolGrpcEmptySubtitle;
+
+  /// No description provided for @protocolGrpcSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a call'**
+  String get protocolGrpcSelect;
+
+  /// No description provided for @protocolGrpcSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a row to inspect request + response.'**
+  String get protocolGrpcSelectHint;
+
+  /// No description provided for @protocolEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get protocolEmpty;
+
+  /// No description provided for @protocolNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches the search'**
+  String get protocolNoMatchTitle;
+
+  /// No description provided for @protocolNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every entry from this device.'**
+  String get protocolNoMatchSubtitle;
+
+  /// No description provided for @protocolWsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No WebSocket frames'**
+  String get protocolWsEmptyTitle;
+
+  /// No description provided for @protocolWsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:ws_open / ws_frame / ws_close events appear here: connections and every frame sent or received.'**
+  String get protocolWsEmptySubtitle;
+
+  /// No description provided for @protocolWsSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a frame'**
+  String get protocolWsSelect;
+
+  /// No description provided for @protocolWsSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a row to inspect the raw payload.'**
+  String get protocolWsSelectHint;
+
+  /// No description provided for @protocolNoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'(no url)'**
+  String get protocolNoUrl;
+
+  /// No description provided for @protocolFrameCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame copied'**
+  String get protocolFrameCopied;
+
+  /// No description provided for @protocolMetaDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'dir'**
+  String get protocolMetaDirection;
+
+  /// No description provided for @protocolMetaSize.
+  ///
+  /// In en, this message translates to:
+  /// **'size'**
+  String get protocolMetaSize;
+
+  /// No description provided for @protocolMetaAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at'**
+  String get protocolMetaAt;
+
+  /// No description provided for @protocolWsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'sent'**
+  String get protocolWsSent;
+
+  /// No description provided for @protocolWsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'received'**
+  String get protocolWsReceived;
+
+  /// No description provided for @protocolWsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get protocolWsOpen;
+
+  /// No description provided for @protocolWsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'close'**
+  String get protocolWsClose;
+
+  /// No description provided for @protocolError.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get protocolError;
+
+  /// No description provided for @protocolGrpcOk.
+  ///
+  /// In en, this message translates to:
+  /// **'ok'**
+  String get protocolGrpcOk;
+
+  /// No description provided for @protocolGrpcCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get protocolGrpcCancelled;
+
+  /// No description provided for @protocolGrpcUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get protocolGrpcUnknown;
+
+  /// No description provided for @layoutRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The app refused the capture: {reason}'**
+  String layoutRefused(Object reason);
+
+  /// No description provided for @storageOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get storageOperation;
+
+  /// No description provided for @storageNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'(no key)'**
+  String get storageNoKey;
+
+  /// No description provided for @storageKvSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{key}\"'**
+  String storageKvSaved(Object key);
+
+  /// No description provided for @storageKvCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared {storage}'**
+  String storageKvCleared(Object storage);
+
+  /// No description provided for @storageKvDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted \"{key}\"'**
+  String storageKvDeleted(Object key);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

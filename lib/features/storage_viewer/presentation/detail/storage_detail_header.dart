@@ -96,7 +96,7 @@ class StorageDetailHeader extends StatelessWidget {
                     children: [
                       Text(
                         '${entry.operation.toUpperCase()} · '
-                        '${storageLabel(entry.storageType, entry.storeId)}',
+                        '${storageLabel(loc, entry.storageType, entry.storeId)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -108,7 +108,7 @@ class StorageDetailHeader extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       SelectableText(
-                        entry.key.isEmpty ? '(no key)' : entry.key,
+                        entry.key.isEmpty ? loc.storageNoKey : entry.key,
                         minLines: 1,
                         maxLines: 2,
                         style: chromeMono(

@@ -239,7 +239,7 @@ class _LayoutInspectorPageState extends ConsumerState<LayoutInspectorPage> {
         target != null && notifier.pending.contains(target.deviceId);
     final refusal = target == null ? null : notifier.refused[target.deviceId];
     final problem = refusal != null
-        ? 'The app refused the capture: $refusal'
+        ? loc.layoutRefused(refusal)
         : target != null && notifier.unanswered.contains(target.deviceId)
         ? loc.layoutNoAnswer
         : null;

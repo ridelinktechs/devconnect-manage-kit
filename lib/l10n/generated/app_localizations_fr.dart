@@ -2998,4 +2998,222 @@ class SFr extends S {
 
   @override
   String get networkHarExportFailed => 'Échec de l\'export HAR';
+
+  @override
+  String get protocolAuditRule => 'Règle';
+
+  @override
+  String get protocolAuditMatchedPattern => 'Motif correspondant';
+
+  @override
+  String get protocolAuditNotKnown => 'inconnu';
+
+  @override
+  String get protocolAuditDelay => 'Délai';
+
+  @override
+  String get protocolAuditNone => 'aucun';
+
+  @override
+  String get protocolAuditTime => 'Heure';
+
+  @override
+  String get protocolAuditMockedRequest => 'Requête mockée';
+
+  @override
+  String get protocolAuditEmptyTitle => 'Journal des mocks vide';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'Les requêtes auxquelles l\'app a répondu avec une règle du Mock Server au lieu du réseau apparaissent ici.';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return 'correspondance : $rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'aucune règle → vrai réseau';
+
+  @override
+  String get protocolVariables => 'Variables';
+
+  @override
+  String get protocolMetaType => 'type';
+
+  @override
+  String get protocolMetaLatency => 'latence';
+
+  @override
+  String get protocolMetaCache => 'cache';
+
+  @override
+  String get protocolCacheHit => 'succès';
+
+  @override
+  String get protocolCacheMiss => 'défaut';
+
+  @override
+  String get protocolMetaStatus => 'statut';
+
+  @override
+  String get protocolStatusComplete => 'terminé';
+
+  @override
+  String get protocolStatusPending => 'en attente';
+
+  @override
+  String get protocolNoVariables => 'Aucune variable';
+
+  @override
+  String get protocolAwaitingResponse => 'En attente de la réponse...';
+
+  @override
+  String get protocolNoErrors => 'Aucune erreur';
+
+  @override
+  String get protocolNoMessage => '(aucun message)';
+
+  @override
+  String get protocolPendingDots => 'en attente...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'Aucune opération GraphQL';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'Les événements client:graphql_operation / client:graphql_response apparaissent ici.';
+
+  @override
+  String get protocolGraphqlSelect => 'Sélectionnez une opération';
+
+  @override
+  String get protocolGraphqlSelectHint =>
+      'Choisissez une ligne pour voir les variables, la réponse et les erreurs.';
+
+  @override
+  String get protocolMetaCode => 'code';
+
+  @override
+  String get protocolMetaReq => 'req';
+
+  @override
+  String get protocolMetaRes => 'rép';
+
+  @override
+  String get protocolNoResponseYet => '(pas encore de réponse)';
+
+  @override
+  String get protocolNoError => '(aucune erreur)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes octets — le corps des messages n\'est pas capturé)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(non capturé)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'Aucun appel gRPC';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'Les appels gRPC du SDK Android (client:grpc_call_start / _end) apparaissent ici.';
+
+  @override
+  String get protocolGrpcSelect => 'Sélectionnez un appel';
+
+  @override
+  String get protocolGrpcSelectHint =>
+      'Choisissez une ligne pour voir la requête et la réponse.';
+
+  @override
+  String get protocolEmpty => '(vide)';
+
+  @override
+  String get protocolNoMatchTitle => 'Rien ne correspond à la recherche';
+
+  @override
+  String get protocolNoMatchSubtitle =>
+      'La recherche masque toutes les entrées de cet appareil.';
+
+  @override
+  String get protocolWsEmptyTitle => 'Aucune trame WebSocket';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'Les événements client:ws_open / ws_frame / ws_close apparaissent ici : les connexions et chaque trame envoyée ou reçue.';
+
+  @override
+  String get protocolWsSelect => 'Sélectionnez une trame';
+
+  @override
+  String get protocolWsSelectHint =>
+      'Choisissez une ligne pour voir le payload brut.';
+
+  @override
+  String get protocolNoUrl => '(aucune URL)';
+
+  @override
+  String get protocolFrameCopied => 'Trame copiée';
+
+  @override
+  String get protocolMetaDirection => 'sens';
+
+  @override
+  String get protocolMetaSize => 'taille';
+
+  @override
+  String get protocolMetaAt => 'à';
+
+  @override
+  String get protocolWsSent => 'envoi';
+
+  @override
+  String get protocolWsReceived => 'réception';
+
+  @override
+  String get protocolWsOpen => 'ouverture';
+
+  @override
+  String get protocolWsClose => 'fermeture';
+
+  @override
+  String get protocolError => 'erreur';
+
+  @override
+  String get protocolGrpcOk => 'ok';
+
+  @override
+  String get protocolGrpcCancelled => 'annulé';
+
+  @override
+  String get protocolGrpcUnknown => 'inconnu';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'L\'app a refusé la capture : $reason';
+  }
+
+  @override
+  String get storageOperation => 'Opération';
+
+  @override
+  String get storageNoKey => '(aucune clé)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return 'Clé « $key » enregistrée';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '$storage vidé';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return 'Clé « $key » supprimée';
+  }
 }

@@ -2895,4 +2895,218 @@ class SJa extends S {
 
   @override
   String get networkHarExportFailed => 'HAR の書き出しに失敗しました';
+
+  @override
+  String get protocolAuditRule => 'ルール';
+
+  @override
+  String get protocolAuditMatchedPattern => '一致したパターン';
+
+  @override
+  String get protocolAuditNotKnown => '不明';
+
+  @override
+  String get protocolAuditDelay => '遅延';
+
+  @override
+  String get protocolAuditNone => 'なし';
+
+  @override
+  String get protocolAuditTime => '時刻';
+
+  @override
+  String get protocolAuditMockedRequest => 'モックされたリクエスト';
+
+  @override
+  String get protocolAuditEmptyTitle => 'モック履歴はありません';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'ネットワークの代わりにモックサーバーのルールで応答したリクエストがここに表示されます。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '一致：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'ルールなし → 実際のネットワーク';
+
+  @override
+  String get protocolVariables => '変数';
+
+  @override
+  String get protocolMetaType => '種類';
+
+  @override
+  String get protocolMetaLatency => 'レイテンシ';
+
+  @override
+  String get protocolMetaCache => 'キャッシュ';
+
+  @override
+  String get protocolCacheHit => 'ヒット';
+
+  @override
+  String get protocolCacheMiss => 'ミス';
+
+  @override
+  String get protocolMetaStatus => '状態';
+
+  @override
+  String get protocolStatusComplete => '完了';
+
+  @override
+  String get protocolStatusPending => '待機中';
+
+  @override
+  String get protocolNoVariables => '変数なし';
+
+  @override
+  String get protocolAwaitingResponse => 'レスポンス待ち...';
+
+  @override
+  String get protocolNoErrors => 'エラーなし';
+
+  @override
+  String get protocolNoMessage => '(メッセージなし)';
+
+  @override
+  String get protocolPendingDots => '待機中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'GraphQL 操作はありません';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response イベントがここに表示されます。';
+
+  @override
+  String get protocolGraphqlSelect => '操作を選択';
+
+  @override
+  String get protocolGraphqlSelectHint => '行を選ぶと、変数・レスポンス・エラーを確認できます。';
+
+  @override
+  String get protocolMetaCode => 'コード';
+
+  @override
+  String get protocolMetaReq => 'リクエスト';
+
+  @override
+  String get protocolMetaRes => 'レスポンス';
+
+  @override
+  String get protocolNoResponseYet => '(レスポンスはまだありません)';
+
+  @override
+  String get protocolNoError => '(エラーなし)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes バイト — メッセージ本文は記録されません)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(記録されません)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'gRPC 呼び出しはありません';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'Android SDK からの gRPC 呼び出し (client:grpc_call_start / _end) がここに表示されます。';
+
+  @override
+  String get protocolGrpcSelect => '呼び出しを選択';
+
+  @override
+  String get protocolGrpcSelectHint => '行を選ぶと、リクエストとレスポンスを確認できます。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '検索に一致する項目はありません';
+
+  @override
+  String get protocolNoMatchSubtitle => '検索条件により、このデバイスの項目がすべて非表示になっています。';
+
+  @override
+  String get protocolWsEmptyTitle => 'WebSocket フレームはありません';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close イベントがここに表示されます。接続と、送受信したすべてのフレームです。';
+
+  @override
+  String get protocolWsSelect => 'フレームを選択';
+
+  @override
+  String get protocolWsSelectHint => '行を選ぶと、生のペイロードを確認できます。';
+
+  @override
+  String get protocolNoUrl => '(URL なし)';
+
+  @override
+  String get protocolFrameCopied => 'フレームをコピーしました';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => 'サイズ';
+
+  @override
+  String get protocolMetaAt => '時刻';
+
+  @override
+  String get protocolWsSent => '送信';
+
+  @override
+  String get protocolWsReceived => '受信';
+
+  @override
+  String get protocolWsOpen => 'オープン';
+
+  @override
+  String get protocolWsClose => 'クローズ';
+
+  @override
+  String get protocolError => 'エラー';
+
+  @override
+  String get protocolGrpcOk => 'OK';
+
+  @override
+  String get protocolGrpcCancelled => 'キャンセル';
+
+  @override
+  String get protocolGrpcUnknown => '不明';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'アプリがキャプチャを拒否しました：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(キーなし)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '「$key」を保存しました';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '$storage をクリアしました';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '「$key」を削除しました';
+  }
 }
