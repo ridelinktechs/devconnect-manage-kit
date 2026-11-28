@@ -3810,7 +3810,7 @@ class SEn extends S {
 
   @override
   String get commonRejectNotPaired =>
-      'Not paired: add the pairing code to DevConnect.init on this device';
+      'Not paired: add the pairing code to DevConnect.init / DevConnect.start on this device';
 
   @override
   String get commonRejectUnsupported => 'This SDK doesn\'t support it';

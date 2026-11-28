@@ -6486,7 +6486,7 @@ abstract class S {
   /// No description provided for @commonRejectNotPaired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired: add the pairing code to DevConnect.init on this device'**
+  /// **'Not paired: add the pairing code to DevConnect.init / DevConnect.start on this device'**
   String get commonRejectNotPaired;
 
   /// No description provided for @commonRejectUnsupported.

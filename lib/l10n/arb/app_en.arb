@@ -1131,7 +1131,7 @@
   "commonJumpToLatest": "Jump to latest",
   "commonNoDeviceSubtitle": "Entries show for the device picked in the bottom bar. Connect an app to pick one.",
   "commonUnlimited": "Unlimited",
-  "commonRejectNotPaired": "Not paired: add the pairing code to DevConnect.init on this device",
+  "commonRejectNotPaired": "Not paired: add the pairing code to DevConnect.init / DevConnect.start on this device",
   "commonRejectUnsupported": "This SDK doesn't support it",
   "commonRejectNoHandler": "The app has nothing set up to handle it",
   "commonRejectBodyUnavailable": "The app no longer has this request's exact body: use Edit & resend",

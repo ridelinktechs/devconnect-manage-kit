@@ -10,6 +10,7 @@ void main() {
 
   test('a refusal reads in the language it is asked for', () {
     expect(rejectionText(en, 'not_paired'), startsWith('Not paired'));
+    expect(rejectionText(en, 'not_paired'), contains('DevConnect.start'));
     expect(rejectionText(fr, 'not_paired'), startsWith('Non appairé'));
     expect(rejectionText(en, null), 'No reason given');
     expect(rejectionText(en, 'error: boom'), 'boom');

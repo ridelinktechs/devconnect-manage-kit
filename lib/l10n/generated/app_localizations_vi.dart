@@ -3720,7 +3720,7 @@ class SVi extends S {
 
   @override
   String get commonRejectNotPaired =>
-      'Chưa ghép đôi: thêm mã ghép đôi vào DevConnect.init trên thiết bị này';
+      'Chưa ghép đôi: thêm mã ghép đôi vào DevConnect.init / DevConnect.start trên thiết bị này';
 
   @override
   String get commonRejectUnsupported => 'SDK này không hỗ trợ';

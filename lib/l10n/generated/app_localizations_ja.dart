@@ -3670,7 +3670,7 @@ class SJa extends S {
 
   @override
   String get commonRejectNotPaired =>
-      '未ペアリング: このデバイスの DevConnect.init にペアリングコードを追加してください';
+      '未ペアリング: このデバイスの DevConnect.init / DevConnect.start にペアリングコードを追加してください';
 
   @override
   String get commonRejectUnsupported => 'この SDK は対応していません';

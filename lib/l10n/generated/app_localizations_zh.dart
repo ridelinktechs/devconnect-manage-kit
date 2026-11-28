@@ -3634,7 +3634,8 @@ class SZh extends S {
   String get commonUnlimited => '无限制';
 
   @override
-  String get commonRejectNotPaired => '未配对：请在此设备的 DevConnect.init 中添加配对码';
+  String get commonRejectNotPaired =>
+      '未配对：请在此设备的 DevConnect.init / DevConnect.start 中添加配对码';
 
   @override
   String get commonRejectUnsupported => '此 SDK 不支持该功能';
@@ -7401,7 +7402,8 @@ class SZhCn extends SZh {
   String get commonUnlimited => '无限制';
 
   @override
-  String get commonRejectNotPaired => '未配对：请在此设备的 DevConnect.init 中添加配对码';
+  String get commonRejectNotPaired =>
+      '未配对：请在此设备的 DevConnect.init / DevConnect.start 中添加配对码';
 
   @override
   String get commonRejectUnsupported => '此 SDK 不支持该功能';
@@ -11175,7 +11177,8 @@ class SZhTw extends SZh {
   String get commonUnlimited => '無限制';
 
   @override
-  String get commonRejectNotPaired => '未配對：請在此裝置的 DevConnect.init 中加入配對碼';
+  String get commonRejectNotPaired =>
+      '未配對：請在此裝置的 DevConnect.init / DevConnect.start 中加入配對碼';
 
   @override
   String get commonRejectUnsupported => '此 SDK 不支援此功能';

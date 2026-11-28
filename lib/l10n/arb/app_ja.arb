@@ -1063,7 +1063,7 @@
   "commonJumpToLatest": "最新へ移動",
   "commonNoDeviceSubtitle": "エントリは下部バーで選択したデバイスのものが表示されます。アプリを接続して選択してください。",
   "commonUnlimited": "無制限",
-  "commonRejectNotPaired": "未ペアリング: このデバイスの DevConnect.init にペアリングコードを追加してください",
+  "commonRejectNotPaired": "未ペアリング: このデバイスの DevConnect.init / DevConnect.start にペアリングコードを追加してください",
   "commonRejectUnsupported": "この SDK は対応していません",
   "commonRejectNoHandler": "アプリ側に処理する設定がありません",
   "commonRejectBodyUnavailable": "アプリにこのリクエストの本文がそのままの形で残っていません。「編集して再送」を使ってください",

@@ -3857,7 +3857,7 @@ class SFr extends S {
 
   @override
   String get commonRejectNotPaired =>
-      'Non appairé : ajoutez le code d\'appairage à DevConnect.init sur cet appareil';
+      'Non appairé : ajoutez le code d\'appairage à DevConnect.init / DevConnect.start sur cet appareil';
 
   @override
   String get commonRejectUnsupported => 'Ce SDK ne le prend pas en charge';

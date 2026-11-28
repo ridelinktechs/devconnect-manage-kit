@@ -1065,7 +1065,7 @@
   "commonJumpToLatest": "跳到最新",
   "commonNoDeviceSubtitle": "此处显示在底部栏中所选设备的条目。请连接应用后选择设备。",
   "commonUnlimited": "无限制",
-  "commonRejectNotPaired": "未配对：请在此设备的 DevConnect.init 中添加配对码",
+  "commonRejectNotPaired": "未配对：请在此设备的 DevConnect.init / DevConnect.start 中添加配对码",
   "commonRejectUnsupported": "此 SDK 不支持该功能",
   "commonRejectNoHandler": "应用未设置对应的处理程序",
   "commonRejectBodyUnavailable": "应用已不再保留此请求的完整正文：请使用“编辑并重发”",

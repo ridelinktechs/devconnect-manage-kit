@@ -1063,7 +1063,7 @@
   "commonJumpToLatest": "Về mới nhất",
   "commonNoDeviceSubtitle": "Các mục hiển thị theo thiết bị chọn ở thanh dưới cùng. Hãy kết nối một app để chọn.",
   "commonUnlimited": "Không giới hạn",
-  "commonRejectNotPaired": "Chưa ghép đôi: thêm mã ghép đôi vào DevConnect.init trên thiết bị này",
+  "commonRejectNotPaired": "Chưa ghép đôi: thêm mã ghép đôi vào DevConnect.init / DevConnect.start trên thiết bị này",
   "commonRejectUnsupported": "SDK này không hỗ trợ",
   "commonRejectNoHandler": "App chưa cài đặt gì để xử lý",
   "commonRejectBodyUnavailable": "App không còn giữ body chính xác của request này: hãy dùng Sửa & gửi lại",
