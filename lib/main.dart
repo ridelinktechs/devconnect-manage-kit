@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
@@ -12,13 +14,14 @@ void main() async {
 
   await windowManager.ensureInitialized();
 
-  const windowOptions = WindowOptions(
-    size: Size(1280, 800),
-    minimumSize: Size(900, 600),
+  final windowOptions = WindowOptions(
+    size: const Size(1280, 800),
+    minimumSize: const Size(900, 600),
     center: true,
     title: 'DevConnect Manage Tool',
-    titleBarStyle: TitleBarStyle.hidden,
-    backgroundColor: Color(0xFF0D1117),
+    // GTK keeps the close / minimize buttons in the header bar it would hide.
+    titleBarStyle: Platform.isLinux ? TitleBarStyle.normal : TitleBarStyle.hidden,
+    backgroundColor: const Color(0xFF0D1117),
   );
 
   windowManager.waitUntilReadyToShow(windowOptions, () async {

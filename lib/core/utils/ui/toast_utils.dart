@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../components/text/text_component.dart';
 import '../../theme/chrome_palette.dart';
 import '../../theme/color_tokens.dart';
+import '../files/reveal_file.dart';
 
 /// Show a screenshot saved toast with "Reveal in Finder" button.
 ///
@@ -148,7 +147,7 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                         GestureDetector(
                           onTap: () {
                             entry.remove();
-                            Process.run('open', ['-R', filePath]);
+                            revealFile(filePath);
                           },
                           child: MouseRegion(
                             cursor: SystemMouseCursors.click,

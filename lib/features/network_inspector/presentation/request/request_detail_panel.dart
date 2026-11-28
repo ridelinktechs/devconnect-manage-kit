@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../core/utils/files/reveal_file.dart';
 import '../../../mock_server/presentation/shared/rule_templates.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../provider/network_control.dart';
@@ -721,7 +722,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           GestureDetector(
                             onTap: () {
                               entry.remove();
-                              Process.run('open', ['-R', path]);
+                              revealFile(path);
                             },
                             child: MouseRegion(
                               cursor: SystemMouseCursors.click,

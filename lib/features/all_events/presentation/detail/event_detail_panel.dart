@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../core/utils/files/reveal_file.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -299,7 +300,7 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
                           PressableButton(
                             onTap: () {
                               entry.remove();
-                              Process.run('open', ['-R', path]);
+                              revealFile(path);
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
