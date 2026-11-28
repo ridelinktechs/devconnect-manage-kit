@@ -2367,6 +2367,94 @@ class SZh extends S {
 
   @override
   String get expand => '展开';
+
+  @override
+  String get asyncNoMatchTitle => '没有匹配的操作';
+
+  @override
+  String get asyncNoMatchSubtitle => '搜索条件隐藏了此设备的所有操作。';
+
+  @override
+  String get asyncEmptyTitle => '暂无异步操作';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation 事件会显示在这里 — 来自 SDK 的 saga 步骤、异步任务和后台作业。';
+
+  @override
+  String get asyncTitle => '异步操作';
+
+  @override
+  String get asyncSearchHint => '搜索操作';
+
+  @override
+  String get asyncNoDescription => '(无描述)';
+
+  @override
+  String get asyncMetaType => '类型';
+
+  @override
+  String get asyncMetaStatus => '状态';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '结果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga 时间线 ($count 个操作)';
+  }
+
+  @override
+  String get benchFinish => '结束';
+
+  @override
+  String get benchNoMatchTitle => '没有匹配的基准测试';
+
+  @override
+  String get benchNoMatchSubtitle => '搜索条件隐藏了此设备的所有基准测试。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count 个步骤';
+  }
+
+  @override
+  String get displayNoMatchTitle => '没有匹配的快照';
+
+  @override
+  String get displayNoMatchSubtitle => '搜索条件隐藏了此设备的所有快照。';
+
+  @override
+  String get displayEmptyTitle => '暂无显示快照';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display 事件会显示在这里 — 组件检查器快照、布局转储和图片预览。';
+
+  @override
+  String get displayTitle => '显示快照';
+
+  @override
+  String get displaySearchHint => '搜索快照';
+
+  @override
+  String get displayImage => '图片';
+
+  @override
+  String get displayPreview => '预览';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<图片: $count 个字符，不是 base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<图片: $count 字节，不是图片>';
+  }
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -4732,6 +4820,94 @@ class SZhCn extends SZh {
 
   @override
   String get expand => '展开';
+
+  @override
+  String get asyncNoMatchTitle => '没有匹配的操作';
+
+  @override
+  String get asyncNoMatchSubtitle => '搜索条件隐藏了此设备的所有操作。';
+
+  @override
+  String get asyncEmptyTitle => '暂无异步操作';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation 事件会显示在这里 — 来自 SDK 的 saga 步骤、异步任务和后台作业。';
+
+  @override
+  String get asyncTitle => '异步操作';
+
+  @override
+  String get asyncSearchHint => '搜索操作';
+
+  @override
+  String get asyncNoDescription => '(无描述)';
+
+  @override
+  String get asyncMetaType => '类型';
+
+  @override
+  String get asyncMetaStatus => '状态';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '结果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga 时间线 ($count 个操作)';
+  }
+
+  @override
+  String get benchFinish => '结束';
+
+  @override
+  String get benchNoMatchTitle => '没有匹配的基准测试';
+
+  @override
+  String get benchNoMatchSubtitle => '搜索条件隐藏了此设备的所有基准测试。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count 个步骤';
+  }
+
+  @override
+  String get displayNoMatchTitle => '没有匹配的快照';
+
+  @override
+  String get displayNoMatchSubtitle => '搜索条件隐藏了此设备的所有快照。';
+
+  @override
+  String get displayEmptyTitle => '暂无显示快照';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display 事件会显示在这里 — 组件检查器快照、布局转储和图片预览。';
+
+  @override
+  String get displayTitle => '显示快照';
+
+  @override
+  String get displaySearchHint => '搜索快照';
+
+  @override
+  String get displayImage => '图片';
+
+  @override
+  String get displayPreview => '预览';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<图片: $count 个字符，不是 base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<图片: $count 字节，不是图片>';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7101,4 +7277,92 @@ class SZhTw extends SZh {
 
   @override
   String get expand => '展開';
+
+  @override
+  String get asyncNoMatchTitle => '沒有相符的操作';
+
+  @override
+  String get asyncNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有操作。';
+
+  @override
+  String get asyncEmptyTitle => '尚無非同步操作';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation 事件會顯示在這裡 — 來自 SDK 的 saga 步驟、非同步工作與背景作業。';
+
+  @override
+  String get asyncTitle => '非同步操作';
+
+  @override
+  String get asyncSearchHint => '搜尋操作';
+
+  @override
+  String get asyncNoDescription => '(無描述)';
+
+  @override
+  String get asyncMetaType => '類型';
+
+  @override
+  String get asyncMetaStatus => '狀態';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '結果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga 時間軸 ($count 個操作)';
+  }
+
+  @override
+  String get benchFinish => '結束';
+
+  @override
+  String get benchNoMatchTitle => '沒有相符的基準測試';
+
+  @override
+  String get benchNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有基準測試。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count 個步驟';
+  }
+
+  @override
+  String get displayNoMatchTitle => '沒有相符的快照';
+
+  @override
+  String get displayNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有快照。';
+
+  @override
+  String get displayEmptyTitle => '尚無顯示快照';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display 事件會顯示在這裡 — 元件檢查器快照、版面傾印與圖片預覽。';
+
+  @override
+  String get displayTitle => '顯示快照';
+
+  @override
+  String get displaySearchHint => '搜尋快照';
+
+  @override
+  String get displayImage => '圖片';
+
+  @override
+  String get displayPreview => '預覽';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<圖片: $count 個字元，不是 base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<圖片: $count 位元組，不是圖片>';
+  }
 }

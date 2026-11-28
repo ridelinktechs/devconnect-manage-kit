@@ -2434,4 +2434,107 @@ class SFr extends S {
 
   @override
   String get expand => 'Développer';
+
+  @override
+  String get asyncNoMatchTitle => 'Aucune opération ne correspond';
+
+  @override
+  String get asyncNoMatchSubtitle =>
+      'La recherche masque toutes les opérations de cet appareil.';
+
+  @override
+  String get asyncEmptyTitle => 'Aucune opération asynchrone';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'Les événements client:async:operation s\'affichent ici : étapes de saga, tâches asynchrones et jobs en arrière-plan envoyés par le SDK.';
+
+  @override
+  String get asyncTitle => 'Opérations asynchrones';
+
+  @override
+  String get asyncSearchHint => 'Rechercher des opérations';
+
+  @override
+  String get asyncNoDescription => '(aucune description)';
+
+  @override
+  String get asyncMetaType => 'Type';
+
+  @override
+  String get asyncMetaStatus => 'Statut';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => 'Résultat';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chronologie de la saga ($count opérations)',
+      one: 'Chronologie de la saga (1 opération)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get benchFinish => 'fin';
+
+  @override
+  String get benchNoMatchTitle => 'Aucun benchmark ne correspond';
+
+  @override
+  String get benchNoMatchSubtitle =>
+      'La recherche masque tous les benchmarks de cet appareil.';
+
+  @override
+  String benchStepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étapes',
+      one: '1 étape',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get displayNoMatchTitle => 'Aucun instantané ne correspond';
+
+  @override
+  String get displayNoMatchSubtitle =>
+      'La recherche masque tous les instantanés de cet appareil.';
+
+  @override
+  String get displayEmptyTitle => 'Aucun instantané d\'affichage';
+
+  @override
+  String get displayEmptySubtitle =>
+      'Les événements client:display s\'affichent ici : instantanés de l\'inspecteur de widgets, dumps de mise en page et aperçus d\'images.';
+
+  @override
+  String get displayTitle => 'Instantanés d\'affichage';
+
+  @override
+  String get displaySearchHint => 'Rechercher des instantanés';
+
+  @override
+  String get displayImage => 'Image';
+
+  @override
+  String get displayPreview => 'Aperçu';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<image : $count caractères, pas du base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<image : $count octets, pas une image>';
+  }
 }

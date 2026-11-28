@@ -189,8 +189,8 @@ class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage>
     final mine = ref.watch(deviceAsyncOpEntriesProvider);
     if (mine.isNotEmpty) {
       return NoMatchState(
-        title: 'No operations match',
-        subtitle: 'The search hides every operation from this device.',
+        title: S.of(context).asyncNoMatchTitle,
+        subtitle: S.of(context).asyncNoMatchSubtitle,
         fixes: [
           (
             drops: '"${_search.text}"',
@@ -208,12 +208,11 @@ class _AsyncOpsPageState extends ConsumerState<AsyncOpsPage>
         ref.watch(asyncOperationEntriesProvider).isNotEmpty) {
       return const NoDeviceHint();
     }
-    return const EmptyStateWithPulse(
+    return EmptyStateWithPulse(
       icon: LucideIcons.workflow,
-      title: 'No async operations',
+      title: S.of(context).asyncEmptyTitle,
       subtitle:
-          'client:async:operation events appear here — saga hops, '
-          'async tasks, and background jobs from the SDK.',
+          S.of(context).asyncEmptySubtitle,
     );
   }
 }
@@ -255,7 +254,7 @@ class _Toolbar extends StatelessWidget {
           Icon(LucideIcons.workflow, size: 15, color: const Color(0xFF8B5CF6)),
           const SizedBox(width: 8),
           Text(
-            'Async operations',
+            S.of(context).asyncTitle,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -287,7 +286,7 @@ class _Toolbar extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 220),
                 child: SearchField(
                   controller: search,
-                  hintText: 'Search operations',
+                  hintText: S.of(context).asyncSearchHint,
                   onChanged: onSearch,
                 ),
               ),
@@ -412,7 +411,7 @@ class _AsyncOpRow extends StatelessWidget {
                 children: [
                   Text(
                     entry.description.isEmpty
-                        ? '(no description)'
+                        ? S.of(context).asyncNoDescription
                         : entry.description,
                     style: TextStyle(
                       fontSize: 12,
@@ -512,7 +511,7 @@ class _AsyncOpDetail extends StatelessWidget {
                 Expanded(
                   child: Text(
                     entry.description.isEmpty
-                        ? '(no description)'
+                        ? S.of(context).asyncNoDescription
                         : entry.description,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -539,7 +538,7 @@ class _AsyncOpDetail extends StatelessWidget {
                       size: 14,
                       color: isDark ? Colors.grey[500] : Colors.grey[600]),
                   onPressed: onClose,
-                  tooltip: 'Close',
+                  tooltip: S.of(context).close,
                   splashRadius: 14,
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
                   padding: EdgeInsets.zero,
@@ -554,19 +553,19 @@ class _AsyncOpDetail extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _MetaRow(label: 'type', value: entry.operationType.name),
-                  _MetaRow(label: 'status', value: entry.status.name),
+                  _MetaRow(label: S.of(context).asyncMetaType, value: entry.operationType.name),
+                  _MetaRow(label: S.of(context).asyncMetaStatus, value: entry.status.name),
                   if (entry.sagaName != null)
-                    _MetaRow(label: 'saga', value: entry.sagaName!),
+                    _MetaRow(label: S.of(context).asyncMetaSaga, value: entry.sagaName!),
                   if (entry.duration != null)
-                    _MetaRow(label: 'duration', value: '${entry.duration} ms'),
+                    _MetaRow(label: S.of(context).duration, value: '${entry.duration} ms'),
                   if (entry.error != null)
-                    _MetaRow(label: 'error', value: entry.error!,
+                    _MetaRow(label: S.of(context).error, value: entry.error!,
                         valueColor: const Color(0xFFEF4444)),
                   const SizedBox(height: 12),
                   if (entry.result != null) ...[
                     Text(
-                      'Result',
+                      S.of(context).asyncResult,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -581,7 +580,7 @@ class _AsyncOpDetail extends StatelessWidget {
                   ],
                   if (entry.metadata != null) ...[
                     Text(
-                      'Metadata',
+                      S.of(context).metadata,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -596,7 +595,7 @@ class _AsyncOpDetail extends StatelessWidget {
                   ],
                   if (sagaGroup.length > 1) ...[
                     Text(
-                      'Saga timeline (${sagaGroup.length} ops)',
+                      S.of(context).asyncSagaTimeline(sagaGroup.length),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,

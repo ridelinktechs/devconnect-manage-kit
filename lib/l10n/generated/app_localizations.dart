@@ -4196,6 +4196,162 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Expand'**
   String get expand;
+
+  /// No description provided for @asyncNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No operations match'**
+  String get asyncNoMatchTitle;
+
+  /// No description provided for @asyncNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every operation from this device.'**
+  String get asyncNoMatchSubtitle;
+
+  /// No description provided for @asyncEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No async operations'**
+  String get asyncEmptyTitle;
+
+  /// No description provided for @asyncEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:async:operation events appear here — saga hops, async tasks, and background jobs from the SDK.'**
+  String get asyncEmptySubtitle;
+
+  /// No description provided for @asyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Async operations'**
+  String get asyncTitle;
+
+  /// No description provided for @asyncSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search operations'**
+  String get asyncSearchHint;
+
+  /// No description provided for @asyncNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'(no description)'**
+  String get asyncNoDescription;
+
+  /// No description provided for @asyncMetaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get asyncMetaType;
+
+  /// No description provided for @asyncMetaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get asyncMetaStatus;
+
+  /// No description provided for @asyncMetaSaga.
+  ///
+  /// In en, this message translates to:
+  /// **'Saga'**
+  String get asyncMetaSaga;
+
+  /// No description provided for @asyncResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get asyncResult;
+
+  /// No description provided for @asyncSagaTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saga timeline (1 op)} other{Saga timeline ({count} ops)}}'**
+  String asyncSagaTimeline(int count);
+
+  /// No description provided for @benchFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'finish'**
+  String get benchFinish;
+
+  /// No description provided for @benchNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No benchmarks match'**
+  String get benchNoMatchTitle;
+
+  /// No description provided for @benchNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every benchmark from this device.'**
+  String get benchNoMatchSubtitle;
+
+  /// No description provided for @benchStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String benchStepCount(int count);
+
+  /// No description provided for @displayNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No snapshots match'**
+  String get displayNoMatchTitle;
+
+  /// No description provided for @displayNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every snapshot from this device.'**
+  String get displayNoMatchSubtitle;
+
+  /// No description provided for @displayEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No display snapshots'**
+  String get displayEmptyTitle;
+
+  /// No description provided for @displayEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:display events appear here — widget inspector snapshots, layout dumps, and image previews.'**
+  String get displayEmptySubtitle;
+
+  /// No description provided for @displayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display snapshots'**
+  String get displayTitle;
+
+  /// No description provided for @displaySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search snapshots'**
+  String get displaySearchHint;
+
+  /// No description provided for @displayImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get displayImage;
+
+  /// No description provided for @displayPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get displayPreview;
+
+  /// No description provided for @displayImageNotBase64.
+  ///
+  /// In en, this message translates to:
+  /// **'<image: {count} chars, not base64>'**
+  String displayImageNotBase64(Object count);
+
+  /// No description provided for @displayImageNotPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'<image: {count} bytes, not a picture>'**
+  String displayImageNotPicture(Object count);
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

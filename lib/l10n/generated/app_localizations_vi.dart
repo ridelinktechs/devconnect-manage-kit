@@ -2422,4 +2422,95 @@ class SVi extends S {
 
   @override
   String get expand => 'Mở rộng';
+
+  @override
+  String get asyncNoMatchTitle => 'Không có thao tác nào khớp';
+
+  @override
+  String get asyncNoMatchSubtitle =>
+      'Bộ lọc tìm kiếm đang ẩn mọi thao tác của thiết bị này.';
+
+  @override
+  String get asyncEmptyTitle => 'Chưa có thao tác bất đồng bộ';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'Các sự kiện client:async:operation hiện ở đây — các bước saga, tác vụ bất đồng bộ và job nền từ SDK.';
+
+  @override
+  String get asyncTitle => 'Thao tác bất đồng bộ';
+
+  @override
+  String get asyncSearchHint => 'Tìm thao tác';
+
+  @override
+  String get asyncNoDescription => '(không có mô tả)';
+
+  @override
+  String get asyncMetaType => 'Loại';
+
+  @override
+  String get asyncMetaStatus => 'Trạng thái';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => 'Kết quả';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Dòng thời gian saga ($count thao tác)';
+  }
+
+  @override
+  String get benchFinish => 'kết thúc';
+
+  @override
+  String get benchNoMatchTitle => 'Không có benchmark nào khớp';
+
+  @override
+  String get benchNoMatchSubtitle =>
+      'Bộ lọc tìm kiếm đang ẩn mọi benchmark của thiết bị này.';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count bước';
+  }
+
+  @override
+  String get displayNoMatchTitle => 'Không có snapshot nào khớp';
+
+  @override
+  String get displayNoMatchSubtitle =>
+      'Bộ lọc tìm kiếm đang ẩn mọi snapshot của thiết bị này.';
+
+  @override
+  String get displayEmptyTitle => 'Chưa có snapshot hiển thị';
+
+  @override
+  String get displayEmptySubtitle =>
+      'Các sự kiện client:display hiện ở đây — snapshot từ widget inspector, bản dump layout và ảnh xem trước.';
+
+  @override
+  String get displayTitle => 'Snapshot hiển thị';
+
+  @override
+  String get displaySearchHint => 'Tìm snapshot';
+
+  @override
+  String get displayImage => 'Hình ảnh';
+
+  @override
+  String get displayPreview => 'Xem trước';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<ảnh: $count ký tự, không phải base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<ảnh: $count byte, không phải hình ảnh>';
+  }
 }

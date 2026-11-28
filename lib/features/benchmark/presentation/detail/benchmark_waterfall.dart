@@ -3,6 +3,7 @@ import '../../../../components/text/text_component.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/benchmark_entry.dart';
 
 class BenchmarkWaterfall extends StatelessWidget {
@@ -45,7 +46,7 @@ class BenchmarkWaterfall extends StatelessWidget {
       if (remaining > 0) {
         segments.add(
           _Segment(
-            label: 'finish',
+            label: S.of(context).benchFinish,
             duration: remaining,
             fraction: remaining / totalDuration,
           ),

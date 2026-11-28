@@ -68,8 +68,8 @@ class _BenchmarkPageState extends ConsumerState<BenchmarkPage>
     ];
     if (mine.isNotEmpty) {
       return NoMatchState(
-        title: 'No benchmarks match',
-        subtitle: 'The search hides every benchmark from this device.',
+        title: S.of(context).benchNoMatchTitle,
+        subtitle: S.of(context).benchNoMatchSubtitle,
         fixes: [
           (
             drops: '"${_search.text}"',
@@ -234,7 +234,7 @@ class _Toolbar extends ConsumerWidget {
           Icon(LucideIcons.timer, size: 15, color: ColorTokens.secondary),
           const SizedBox(width: 8),
           Text(
-            'Benchmarks',
+            S.of(context).benchmarksTitle,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -452,7 +452,7 @@ class _BenchmarkRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '$time  •  ${entry.steps.length} steps',
+                    '$time  •  ${S.of(context).benchStepCount(entry.steps.length)}',
                     style: chromeMono(
                       context,
                       size: 10,

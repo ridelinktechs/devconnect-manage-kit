@@ -2424,4 +2424,107 @@ class SEn extends S {
 
   @override
   String get expand => 'Expand';
+
+  @override
+  String get asyncNoMatchTitle => 'No operations match';
+
+  @override
+  String get asyncNoMatchSubtitle =>
+      'The search hides every operation from this device.';
+
+  @override
+  String get asyncEmptyTitle => 'No async operations';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation events appear here — saga hops, async tasks, and background jobs from the SDK.';
+
+  @override
+  String get asyncTitle => 'Async operations';
+
+  @override
+  String get asyncSearchHint => 'Search operations';
+
+  @override
+  String get asyncNoDescription => '(no description)';
+
+  @override
+  String get asyncMetaType => 'Type';
+
+  @override
+  String get asyncMetaStatus => 'Status';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => 'Result';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saga timeline ($count ops)',
+      one: 'Saga timeline (1 op)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get benchFinish => 'finish';
+
+  @override
+  String get benchNoMatchTitle => 'No benchmarks match';
+
+  @override
+  String get benchNoMatchSubtitle =>
+      'The search hides every benchmark from this device.';
+
+  @override
+  String benchStepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get displayNoMatchTitle => 'No snapshots match';
+
+  @override
+  String get displayNoMatchSubtitle =>
+      'The search hides every snapshot from this device.';
+
+  @override
+  String get displayEmptyTitle => 'No display snapshots';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display events appear here — widget inspector snapshots, layout dumps, and image previews.';
+
+  @override
+  String get displayTitle => 'Display snapshots';
+
+  @override
+  String get displaySearchHint => 'Search snapshots';
+
+  @override
+  String get displayImage => 'Image';
+
+  @override
+  String get displayPreview => 'Preview';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<image: $count chars, not base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<image: $count bytes, not a picture>';
+  }
 }

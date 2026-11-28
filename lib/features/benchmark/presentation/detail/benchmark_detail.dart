@@ -165,7 +165,7 @@ class _BenchmarkDetailState extends State<BenchmarkDetail> {
                     color: isDark ? Colors.grey[500] : Colors.grey[600],
                   ),
                   onPressed: widget.onClose,
-                  tooltip: 'Close',
+                  tooltip: S.of(context).close,
                   splashRadius: 14,
                   constraints: const BoxConstraints(
                     minWidth: 28,
@@ -214,7 +214,7 @@ class _BenchmarkDetailState extends State<BenchmarkDetail> {
                     // Steps timeline
                     if (entry.steps.isNotEmpty) ...[
                       TextComponent(
-                        'Steps (${entry.steps.length})',
+                        S.of(context).stepsCount(entry.steps.length),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

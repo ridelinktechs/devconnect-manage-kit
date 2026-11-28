@@ -183,8 +183,8 @@ class _DisplayPageState extends ConsumerState<DisplayPage>
     final mine = ref.watch(deviceDisplayEntriesProvider);
     if (mine.isNotEmpty) {
       return NoMatchState(
-        title: 'No snapshots match',
-        subtitle: 'The search hides every snapshot from this device.',
+        title: S.of(context).displayNoMatchTitle,
+        subtitle: S.of(context).displayNoMatchSubtitle,
         fixes: [
           (
             drops: '"${_search.text}"',
@@ -202,12 +202,11 @@ class _DisplayPageState extends ConsumerState<DisplayPage>
         ref.watch(displayEntriesProvider).isNotEmpty) {
       return const NoDeviceHint();
     }
-    return const EmptyStateWithPulse(
+    return EmptyStateWithPulse(
       icon: LucideIcons.eye,
-      title: 'No display snapshots',
+      title: S.of(context).displayEmptyTitle,
       subtitle:
-          'client:display events appear here — widget inspector '
-          'snapshots, layout dumps, and image previews.',
+          S.of(context).displayEmptySubtitle,
     );
   }
 }
@@ -249,7 +248,7 @@ class _Toolbar extends StatelessWidget {
           Icon(LucideIcons.eye, size: 15, color: ColorTokens.primary),
           const SizedBox(width: 8),
           Text(
-            'Display snapshots',
+            S.of(context).displayTitle,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -281,7 +280,7 @@ class _Toolbar extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 220),
                 child: SearchField(
                   controller: search,
-                  hintText: 'Search snapshots',
+                  hintText: S.of(context).displaySearchHint,
                   onChanged: onSearch,
                 ),
               ),
@@ -475,7 +474,7 @@ class _DisplayDetail extends StatelessWidget {
                     color: isDark ? Colors.grey[500] : Colors.grey[600],
                   ),
                   onPressed: onClose,
-                  tooltip: 'Close',
+                  tooltip: S.of(context).close,
                   splashRadius: 14,
                   constraints: const BoxConstraints(
                     minWidth: 28,
@@ -494,7 +493,7 @@ class _DisplayDetail extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (image != null && image.isNotEmpty) ...[
-                    Text('Image', style: heading),
+                    Text(S.of(context).displayImage, style: heading),
                     const SizedBox(height: 8),
                     Container(
                       constraints: const BoxConstraints(maxHeight: 320),
@@ -516,7 +515,7 @@ class _DisplayDetail extends StatelessWidget {
                     const SizedBox(height: 16),
                   ],
                   if (preview != null && preview.isNotEmpty) ...[
-                    Text('Preview', style: heading),
+                    Text(S.of(context).displayPreview, style: heading),
                     const SizedBox(height: 4),
                     SelectableText(
                       preview,
@@ -528,12 +527,12 @@ class _DisplayDetail extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                   ],
-                  Text('Value', style: heading),
+                  Text(S.of(context).value, style: heading),
                   const SizedBox(height: 8),
                   JsonViewer(data: _tree(entry.value)),
                   if (entry.metadata != null) ...[
                     const SizedBox(height: 16),
-                    Text('Metadata', style: heading),
+                    Text(S.of(context).metadata, style: heading),
                     const SizedBox(height: 8),
                     JsonViewer(data: entry.metadata),
                   ],
@@ -591,14 +590,14 @@ class _DisplayImageState extends State<_DisplayImage> {
       style: chromeMono(context, size: 11, color: ColorTokens.mutedText(context)),
     );
     if (bytes == null || bytes.isEmpty) {
-      return note('<image: ${widget.base64.length} chars, not base64>');
+      return note(S.of(context).displayImageNotBase64(widget.base64.length));
     }
     return Image.memory(
       bytes,
       fit: BoxFit.contain,
       gaplessPlayback: true,
       errorBuilder: (_, _, _) =>
-          note('<image: ${bytes.length} bytes, not a picture>'),
+          note(S.of(context).displayImageNotPicture(bytes.length)),
     );
   }
 }

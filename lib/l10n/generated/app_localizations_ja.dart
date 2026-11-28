@@ -2391,4 +2391,92 @@ class SJa extends S {
 
   @override
   String get expand => '展開';
+
+  @override
+  String get asyncNoMatchTitle => '一致する操作はありません';
+
+  @override
+  String get asyncNoMatchSubtitle => '検索条件により、このデバイスの操作がすべて非表示になっています。';
+
+  @override
+  String get asyncEmptyTitle => '非同期操作はありません';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation イベントがここに表示されます — SDK からの saga の各ステップ、非同期タスク、バックグラウンドジョブ。';
+
+  @override
+  String get asyncTitle => '非同期操作';
+
+  @override
+  String get asyncSearchHint => '操作を検索';
+
+  @override
+  String get asyncNoDescription => '(説明なし)';
+
+  @override
+  String get asyncMetaType => '種類';
+
+  @override
+  String get asyncMetaStatus => '状態';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '結果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga タイムライン ($count 件の操作)';
+  }
+
+  @override
+  String get benchFinish => '終了';
+
+  @override
+  String get benchNoMatchTitle => '一致するベンチマークはありません';
+
+  @override
+  String get benchNoMatchSubtitle => '検索条件により、このデバイスのベンチマークがすべて非表示になっています。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count ステップ';
+  }
+
+  @override
+  String get displayNoMatchTitle => '一致するスナップショットはありません';
+
+  @override
+  String get displayNoMatchSubtitle => '検索条件により、このデバイスのスナップショットがすべて非表示になっています。';
+
+  @override
+  String get displayEmptyTitle => '表示スナップショットはありません';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display イベントがここに表示されます — ウィジェットインスペクターのスナップショット、レイアウトのダンプ、画像プレビュー。';
+
+  @override
+  String get displayTitle => '表示スナップショット';
+
+  @override
+  String get displaySearchHint => 'スナップショットを検索';
+
+  @override
+  String get displayImage => '画像';
+
+  @override
+  String get displayPreview => 'プレビュー';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<画像: $count 文字、base64 ではありません>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<画像: $count バイト、画像ではありません>';
+  }
 }
