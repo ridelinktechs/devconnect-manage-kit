@@ -21,10 +21,14 @@ class CommandRejection {
   final String command;
   final String reason;
 
+  /// The id of the command refused, when the SDK echoes it.
+  final String? correlationId;
+
   const CommandRejection({
     required this.deviceId,
     required this.command,
     required this.reason,
+    this.correlationId,
   });
 }
 

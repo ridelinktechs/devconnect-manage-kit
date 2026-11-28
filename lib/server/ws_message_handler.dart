@@ -338,6 +338,7 @@ class WsMessageHandler {
           deviceId: message.deviceId,
           command: '${message.payload['command'] ?? ''}',
           reason: _rejectionReason(message),
+          correlationId: message.correlationId,
         ));
         break;
       case WsMessageTypes.clientBreakpointHit:

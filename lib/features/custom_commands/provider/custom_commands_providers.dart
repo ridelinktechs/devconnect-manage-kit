@@ -99,14 +99,16 @@ class CommandRunsNotifier extends Notifier<List<CommandRun>> {
     final handler = ref.watch(wsMessageHandlerProvider);
     final subs = [
       handler.onCustomResult.listen(_onResult),
-      // A refusal names no run: it settles the device's oldest pending one.
+      // A refusal without the run's id settles the device's oldest pending one.
       handler.onCommandRejected.listen((r) {
         if (r.command != WsMessageTypes.serverCustomCommand) return;
-        final i = state.lastIndexWhere(
-          (run) =>
-              run.status == CommandRunStatus.pending &&
-              run.deviceId == r.deviceId,
-        );
+        final i = r.correlationId != null
+            ? state.indexWhere((run) => run.id == r.correlationId)
+            : state.lastIndexWhere(
+                (run) =>
+                    run.status == CommandRunStatus.pending &&
+                    run.deviceId == r.deviceId,
+              );
         if (i < 0) return;
         state = [...state]
           ..[i] = state[i].settle(
