@@ -3264,7 +3264,7 @@ abstract class S {
   /// No description provided for @tipLeaksBody.
   ///
   /// In en, this message translates to:
-  /// **'Leak warnings from your app: steady memory growth caught automatically by all three SDKs, more than 50 active timers on React Native, and anything you send with DevConnect.reportMemoryLeak.'**
+  /// **'Leak warnings from your app: steady memory growth caught automatically by the Flutter, React Native and Android SDKs, more than 50 active timers on React Native, and anything you send with DevConnect.reportMemoryLeak.'**
   String get tipLeaksBody;
 
   /// No description provided for @tipLeaksSteps.
@@ -3348,7 +3348,7 @@ abstract class S {
   /// No description provided for @tipMockTip.
   ///
   /// In en, this message translates to:
-  /// **'Rules live only in DevConnect\'s memory — quitting loses them, but a synced device gets them back when it reconnects.'**
+  /// **'Rules are saved on this computer and sent again to a synced device when it reconnects; the import/export button moves them to another machine as a file.'**
   String get tipMockTip;
 
   /// No description provided for @tipHistoryTitle.
@@ -3360,19 +3360,19 @@ abstract class S {
   /// No description provided for @tipHistoryBody.
   ///
   /// In en, this message translates to:
-  /// **'When a device disconnects and stays away 15 seconds, its logs, network calls, state changes and storage operations stay here as a read-only session until it reconnects or DevConnect quits.'**
+  /// **'When an app disconnects — or reloads while \"Clear data when an app reloads\" is on — its data moves here as a read-only session that keeps every event type. History is saved on disk (the newest 50 sessions, up to 200 MB), so it stays when the app reconnects or DevConnect restarts.'**
   String get tipHistoryBody;
 
   /// No description provided for @tipHistorySteps.
   ///
   /// In en, this message translates to:
-  /// **'Click a session to open its \"All\", \"Logs\", \"Network\", \"State\" and \"Storage\" tabs\nRead each tile\'s disconnect time and its event counts\nPress × on a tile to remove that session\nPress \"Clear All\" to empty the list'**
+  /// **'Click a session to open its \"All\", \"Logs\", \"Network\", \"State\" and \"Storage\" tabs\nRead each tile\'s origin, time and event counts\nExport a session as a .devconnect.json file from its tile, or the live device with \"Export session\" in the bottom bar\nPress \"Import\" to open a .devconnect.json file as a session\nPress × on a tile to remove that session, or \"Clear All\" to empty History'**
   String get tipHistorySteps;
 
   /// No description provided for @tipHistoryTip.
   ///
   /// In en, this message translates to:
-  /// **'A session disappears as soon as the same device — or any app on the same IP — reconnects, so check it before relaunching.'**
+  /// **'A reload no longer wipes anything by default: the app\'s data stays and Console and All Events mark the spot with \"── App reloaded ──\". Turn on \"Clear data when an app reloads\" in Settings › \"Display & data\" to move it here instead.'**
   String get tipHistoryTip;
 
   /// No description provided for @tipDisplayTitle.
@@ -3384,7 +3384,7 @@ abstract class S {
   /// No description provided for @tipDisplayBody.
   ///
   /// In en, this message translates to:
-  /// **'Shows what your app sends with DevConnect.display() — a name, optional preview text, a JSON value and metadata. All three SDKs have it.'**
+  /// **'Shows what your app sends with DevConnect.display() — a name, optional preview text, a JSON value and metadata. Every SDK has it.'**
   String get tipDisplayBody;
 
   /// No description provided for @tipDisplaySteps.
@@ -3804,7 +3804,7 @@ abstract class S {
   /// No description provided for @guideIosSimulatorTip.
   ///
   /// In en, this message translates to:
-  /// **'Start order doesn\'t matter: React Native and Flutter apps keep retrying, so they join a few seconds after DevConnect starts.'**
+  /// **'Start order doesn\'t matter: apps keep retrying, so they join a few seconds after DevConnect starts.'**
   String get guideIosSimulatorTip;
 
   /// No description provided for @guideIphoneTitle.
@@ -3822,7 +3822,7 @@ abstract class S {
   /// No description provided for @guideIphoneSteps.
   ///
   /// In en, this message translates to:
-  /// **'Put the iPhone and the Mac on the same Wi‑Fi — guest networks often block this\nRun the debug build and allow local network access when iOS asks\nWait a few seconds: React Native finds the Mac through Metro, Flutter through a broadcast\nNot listed? Copy the Mac\'s address from Settings › \"Connection\" › \"Network\"\nSet it as host in the SDK\'s init (code below), then restart the app'**
+  /// **'Put the iPhone and the Mac on the same Wi‑Fi — guest networks often block this\nPass the code from Settings › \"Connection\" › \"Pairing code\" to the SDK (code below) — without it commands are off and credentials are masked\nRun the debug build and allow local network access when iOS asks\nWait a few seconds: React Native finds the Mac through Metro, the other SDKs through a broadcast or a scan of the network\nStill not listed? Set the Mac\'s address from Settings › \"Connection\" › \"Network\" as host (code below), then restart the app'**
   String get guideIphoneSteps;
 
   /// No description provided for @guideIphoneTip.
@@ -3846,7 +3846,7 @@ abstract class S {
   /// No description provided for @guideTroubleshootSteps.
   ///
   /// In en, this message translates to:
-  /// **'Settings › \"Connection\" › \"Server\" shows \"Server Running\" and no port error\nThe app is a debug build; native Android also needs enabled = BuildConfig.DEBUG\nThe SDK\'s port matches the server\'s — both start at 9090\nPhones share the Mac\'s Wi‑Fi, or Android\'s port is forwarded with adb reverse\nOn Wi‑Fi, macOS lets DevConnect accept incoming connections (System Settings › Network › Firewall)'**
+  /// **'Settings › \"Connection\" › \"Server\" shows \"Server Running\" and no port error\nThe app is a debug build; native Android also needs enabled = BuildConfig.DEBUG\nThe SDK\'s port matches the server\'s — both start at 9090\nPhones share the Mac\'s Wi‑Fi, or Android\'s port is forwarded with adb reverse\nA phone on Wi‑Fi passes the current pairing code — after regenerating it, update every app\nOn Wi‑Fi, macOS lets DevConnect accept incoming connections (System Settings › Network › Firewall)'**
   String get guideTroubleshootSteps;
 
   /// No description provided for @guideTroubleshootTip.

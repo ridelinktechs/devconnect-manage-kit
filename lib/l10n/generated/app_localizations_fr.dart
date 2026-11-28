@@ -1876,7 +1876,7 @@ class SFr extends S {
 
   @override
   String get tipLeaksBody =>
-      'Avertissements de fuite de votre appli : croissance continue de la mémoire détectée automatiquement par les trois SDK, plus de 50 timers actifs sur React Native, et tout ce que vous envoyez avec DevConnect.reportMemoryLeak.';
+      'Les alertes de fuite de votre app : la croissance régulière de la mémoire, détectée automatiquement par les SDK Flutter, React Native et Android, plus de 50 timers actifs sur React Native, et tout ce que vous envoyez avec DevConnect.reportMemoryLeak.';
 
   @override
   String get tipLeaksSteps =>
@@ -1929,29 +1929,29 @@ class SFr extends S {
 
   @override
   String get tipMockTip =>
-      'Les règles ne vivent que dans la mémoire de DevConnect — quitter DevConnect les perd, mais un appareil synchronisé les récupère à sa reconnexion.';
+      'Les règles sont enregistrées sur cet ordinateur et renvoyées à un appareil synchronisé quand il se reconnecte ; le bouton d\'import/export les transfère vers une autre machine sous forme de fichier.';
 
   @override
   String get tipHistoryTitle => 'Historique des sessions';
 
   @override
   String get tipHistoryBody =>
-      'Quand un appareil se déconnecte et reste absent 15 secondes, ses logs, appels réseau, changements de state et opérations de stockage restent ici sous forme de session en lecture seule, jusqu\'à sa reconnexion ou la fermeture de DevConnect.';
+      'Quand une app se déconnecte — ou se recharge alors que \"Effacer les données au rechargement d\'une app\" est activé — ses données arrivent ici sous forme de session en lecture seule qui conserve tous les types d\'événements. L\'historique est enregistré sur le disque (les 50 sessions les plus récentes, 200 Mo au plus) : il reste quand l\'app se reconnecte ou que DevConnect redémarre.';
 
   @override
   String get tipHistorySteps =>
-      'Cliquez sur une session pour ouvrir ses onglets \"All\", \"Logs\", \"Network\", \"State\" et \"Storage\"\nLisez l\'heure de déconnexion de chaque carte et son nombre d\'événements\nAppuyez sur le × d\'une carte pour supprimer cette session\nAppuyez sur \"Clear All\" pour vider la liste';
+      'Cliquez sur une session pour ouvrir ses onglets \"Tout\", \"Logs\", \"Réseau\", \"État\" et \"Stockage\"\nLisez l\'origine, l\'heure et le nombre d\'événements de chaque tuile\nExportez une session en fichier .devconnect.json depuis sa tuile, ou l\'appareil connecté avec \"Exporter la session\" dans la barre du bas\nAppuyez sur \"Importer\" pour ouvrir un fichier .devconnect.json comme session\nAppuyez sur × sur une tuile pour retirer cette session, ou sur \"Tout effacer\" pour vider l\'historique';
 
   @override
   String get tipHistoryTip =>
-      'Une session disparaît dès que le même appareil — ou n\'importe quelle appli sur la même IP — se reconnecte ; consultez-la donc avant de relancer.';
+      'Par défaut, un rechargement n\'efface plus rien : les données de l\'app restent, et la Console et Tous les événements marquent l\'endroit avec \"── App reloaded ──\". Activez \"Effacer les données au rechargement d\'une app\" dans Paramètres › \"Affichage et données\" pour les déplacer ici à la place.';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      'Affiche ce que votre appli envoie avec DevConnect.display() — un nom, un texte d\'aperçu facultatif, une valeur JSON et des métadonnées. Les trois SDK l\'offrent.';
+      'Affiche ce que votre app envoie avec DevConnect.display() — un nom, un texte d\'aperçu facultatif, une valeur JSON et des métadonnées. Tous les SDK le proposent.';
 
   @override
   String get tipDisplaySteps =>
@@ -2196,7 +2196,7 @@ class SFr extends S {
 
   @override
   String get guideIosSimulatorTip =>
-      'L\'ordre de démarrage n\'a pas d\'importance : les applis React Native et Flutter réessaient en boucle, donc elles se connectent quelques secondes après le démarrage de DevConnect.';
+      'L\'ordre de démarrage n\'a pas d\'importance : les apps réessaient sans cesse et se connectent quelques secondes après le démarrage de DevConnect.';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2207,7 +2207,7 @@ class SFr extends S {
 
   @override
   String get guideIphoneSteps =>
-      'Mettez l\'iPhone et le Mac sur le même Wi‑Fi — les réseaux invités bloquent souvent cela\nLancez la version debug et autorisez l\'accès au réseau local quand iOS le demande\nPatientez quelques secondes : React Native trouve le Mac via Metro, Flutter par diffusion réseau\nAbsente de la liste ? Copiez l\'adresse du Mac depuis Paramètres › \"Connexion\" › \"Réseau\"\nIndiquez-la comme host dans l\'init du SDK (code ci-dessous), puis redémarrez l\'appli';
+      'Mettez l\'iPhone et le Mac sur le même Wi‑Fi — les réseaux invités bloquent souvent cela\nPassez au SDK le code de Paramètres › \"Connexion\" › \"Code d\'appairage\" (code ci-dessous) — sans lui, les commandes sont désactivées et les identifiants masqués\nLancez la version debug et autorisez l\'accès au réseau local quand iOS le demande\nPatientez quelques secondes : React Native trouve le Mac via Metro, les autres SDK par diffusion ou en scannant le réseau\nToujours absente ? Indiquez comme host l\'adresse du Mac prise dans Paramètres › \"Connexion\" › \"Réseau\" (code ci-dessous), puis redémarrez l\'appli';
 
   @override
   String get guideIphoneTip =>
@@ -2222,7 +2222,7 @@ class SFr extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      'Paramètres › \"Connexion\" › \"Serveur\" affiche \"Serveur en cours\" et aucune erreur de port\nL\'appli est une version debug ; Android natif exige aussi enabled = BuildConfig.DEBUG\nLe port du SDK correspond à celui du serveur — les deux commencent à 9090\nLes téléphones sont sur le même Wi‑Fi que le Mac, ou le port d\'Android est redirigé avec adb reverse\nSur Wi‑Fi, macOS autorise DevConnect à accepter les connexions entrantes (Réglages Système › Réseau › Pare-feu)';
+      'Paramètres › \"Connexion\" › \"Serveur\" affiche \"Serveur en cours\" et aucune erreur de port\nL\'appli est une version debug ; Android natif exige aussi enabled = BuildConfig.DEBUG\nLe port du SDK correspond à celui du serveur — les deux commencent à 9090\nLes téléphones sont sur le même Wi‑Fi que le Mac, ou le port d\'Android est redirigé avec adb reverse\nUn téléphone en Wi‑Fi passe le code d\'appairage actuel — après l\'avoir régénéré, mettez à jour chaque appli\nSur Wi‑Fi, macOS autorise DevConnect à accepter les connexions entrantes (Réglages Système › Réseau › Pare-feu)';
 
   @override
   String get guideTroubleshootTip =>

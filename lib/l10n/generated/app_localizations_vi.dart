@@ -1865,7 +1865,7 @@ class SVi extends S {
 
   @override
   String get tipLeaksBody =>
-      'Cảnh báo rò rỉ từ app: bộ nhớ tăng đều được cả ba SDK tự phát hiện, hơn 50 timer đang chạy trên React Native, và mọi thứ bạn gửi bằng DevConnect.reportMemoryLeak.';
+      'Cảnh báo rò rỉ từ app: bộ nhớ tăng đều được SDK Flutter, React Native và Android tự phát hiện, hơn 50 timer đang chạy trên React Native, và mọi thứ bạn gửi bằng DevConnect.reportMemoryLeak.';
 
   @override
   String get tipLeaksSteps =>
@@ -1918,29 +1918,29 @@ class SVi extends S {
 
   @override
   String get tipMockTip =>
-      'Rule chỉ nằm trong bộ nhớ của DevConnect — thoát app là mất, nhưng thiết bị đã đồng bộ sẽ nhận lại rule khi kết nối lại.';
+      'Rule được lưu trên máy này và được gửi lại cho thiết bị đã đồng bộ khi nó kết nối lại; nút nhập/xuất giúp chuyển rule sang máy khác dưới dạng file.';
 
   @override
   String get tipHistoryTitle => 'Lịch sử phiên';
 
   @override
   String get tipHistoryBody =>
-      'Khi một thiết bị ngắt kết nối và vắng quá 15 giây, log, request mạng, thay đổi state và thao tác storage của nó được giữ ở đây thành phiên chỉ đọc, cho tới khi thiết bị kết nối lại hoặc DevConnect thoát.';
+      'Khi một app ngắt kết nối — hoặc tải lại trong lúc bật \"Xóa dữ liệu khi app tải lại\" — dữ liệu của nó được chuyển vào đây thành một phiên chỉ đọc, giữ đủ mọi loại sự kiện. Lịch sử được lưu trên đĩa (50 phiên mới nhất, tối đa 200 MB), nên vẫn còn khi app kết nối lại hoặc DevConnect khởi động lại.';
 
   @override
   String get tipHistorySteps =>
-      'Nhấn một phiên để mở các tab \"All\", \"Logs\", \"Network\", \"State\" và \"Storage\"\nXem thời điểm ngắt kết nối và số sự kiện trên từng thẻ\nBấm × trên một thẻ để xóa phiên đó\nBấm \"Clear All\" để xóa cả danh sách';
+      'Bấm vào một phiên để mở các tab \"Tất cả\", \"Log\", \"Mạng\", \"Trạng thái\" và \"Lưu trữ\"\nXem nguồn gốc, thời điểm và số sự kiện trên mỗi ô\nXuất một phiên thành file .devconnect.json từ ô của nó, hoặc xuất thiết bị đang kết nối bằng \"Xuất phiên\" ở thanh dưới cùng\nBấm \"Nhập\" để mở một file .devconnect.json thành một phiên\nBấm × trên một ô để xóa phiên đó, hoặc \"Xóa tất cả\" để làm trống Lịch sử';
 
   @override
   String get tipHistoryTip =>
-      'Phiên biến mất ngay khi chính thiết bị đó — hoặc bất kỳ app nào cùng IP — kết nối lại, nên hãy xem trước khi mở lại app.';
+      'Mặc định, tải lại không còn xóa gì: dữ liệu của app được giữ, Console và Tất cả sự kiện đánh dấu chỗ đó bằng \"── App reloaded ──\". Bật \"Xóa dữ liệu khi app tải lại\" trong Cài đặt › \"Hiển thị & dữ liệu\" để chuyển dữ liệu vào đây.';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      'Hiện những gì app gửi bằng DevConnect.display() — một cái tên, đoạn xem trước tùy chọn, một giá trị JSON và metadata. Cả ba SDK đều có lệnh này.';
+      'Hiển thị những gì app gửi bằng DevConnect.display() — tên, văn bản xem trước tùy chọn, một giá trị JSON và metadata. SDK nào cũng có.';
 
   @override
   String get tipDisplaySteps =>
@@ -2187,7 +2187,7 @@ class SVi extends S {
 
   @override
   String get guideIosSimulatorTip =>
-      'Mở cái nào trước cũng được: app React Native và Flutter tự thử lại, nên vài giây sau khi DevConnect chạy là kết nối.';
+      'Thứ tự khởi động không quan trọng: app sẽ tự thử lại, nên vài giây sau khi DevConnect chạy là kết nối được.';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2198,7 +2198,7 @@ class SVi extends S {
 
   @override
   String get guideIphoneSteps =>
-      'Cho iPhone và Mac vào cùng một Wi‑Fi — mạng khách thường chặn việc này\nChạy bản debug và cho phép truy cập mạng cục bộ khi iOS hỏi\nChờ vài giây: React Native tìm Mac qua Metro, Flutter qua tín hiệu quảng bá\nChưa thấy app? Copy địa chỉ của Mac ở Cài đặt › \"Kết nối\" › \"Mạng\"\nĐặt địa chỉ đó làm host trong lệnh init của SDK (code bên dưới), rồi khởi động lại app';
+      'Cho iPhone và Mac vào cùng một Wi‑Fi — mạng khách thường chặn việc này\nTruyền mã ở Cài đặt › \"Kết nối\" › \"Mã ghép nối\" vào SDK (code bên dưới) — thiếu mã thì lệnh bị tắt và thông tin xác thực bị che\nChạy bản debug và cho phép truy cập mạng cục bộ khi iOS hỏi\nChờ vài giây: React Native tìm Mac qua Metro, các SDK khác qua tín hiệu quảng bá hoặc quét mạng\nVẫn chưa thấy? Đặt địa chỉ của Mac ở Cài đặt › \"Kết nối\" › \"Mạng\" làm host (code bên dưới), rồi khởi động lại app';
 
   @override
   String get guideIphoneTip =>
@@ -2213,7 +2213,7 @@ class SVi extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      'Cài đặt › \"Kết nối\" › \"Máy chủ\" hiện \"Máy chủ đang chạy\" và không báo lỗi port\nApp là bản debug; Android native cần thêm enabled = BuildConfig.DEBUG\nPort của SDK khớp với máy chủ — cả hai đều bắt đầu ở 9090\nĐiện thoại dùng chung Wi‑Fi với Mac, hoặc Android đã chuyển port bằng adb reverse\nKhi dùng Wi‑Fi, macOS cho DevConnect nhận kết nối đến (System Settings › Network › Firewall)';
+      'Cài đặt › \"Kết nối\" › \"Máy chủ\" hiện \"Máy chủ đang chạy\" và không báo lỗi port\nApp là bản debug; Android native cần thêm enabled = BuildConfig.DEBUG\nPort của SDK khớp với máy chủ — cả hai đều bắt đầu ở 9090\nĐiện thoại dùng chung Wi‑Fi với Mac, hoặc Android đã chuyển port bằng adb reverse\nĐiện thoại dùng Wi‑Fi truyền đúng mã ghép nối hiện tại — sau khi tạo mã mới, hãy cập nhật mọi app\nKhi dùng Wi‑Fi, macOS cho DevConnect nhận kết nối đến (System Settings › Network › Firewall)';
 
   @override
   String get guideTroubleshootTip =>

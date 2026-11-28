@@ -1822,7 +1822,7 @@ class SZh extends S {
 
   @override
   String get tipLeaksBody =>
-      '来自应用的泄漏警告：三个 SDK 都会自动检测到的内存持续增长、React Native 上超过 50 个活跃的 timer，以及你用 DevConnect.reportMemoryLeak 上报的任何内容。';
+      '来自应用的泄漏警告：Flutter、React Native 和 Android SDK 自动检测到的内存持续增长、React Native 上超过 50 个活动计时器，以及你通过 DevConnect.reportMemoryLeak 发送的内容。';
 
   @override
   String get tipLeaksSteps =>
@@ -1874,29 +1874,29 @@ class SZh extends S {
 
   @override
   String get tipMockTip =>
-      '规则只保存在 DevConnect 的内存中——退出后就会丢失，但已同步的设备重新连接时会把规则拿回来。';
+      '规则会保存在这台电脑上，已同步的设备重新连接时会再次收到；用导入/导出按钮可以把规则以文件形式带到其他电脑。';
 
   @override
   String get tipHistoryTitle => '会话历史';
 
   @override
   String get tipHistoryBody =>
-      '设备断开连接并持续 15 秒未重新连接后，它的日志、网络调用、state 变更和存储操作会作为只读会话保留在这里，直到它重新连接或 DevConnect 退出。';
+      '当应用断开连接，或在开启\"应用重新加载时清除数据\"时重新加载，其数据会作为只读会话移到这里，并保留所有事件类型。历史记录保存在磁盘上(最新 50 个会话，最多 200 MB)，应用重新连接或 DevConnect 重启后仍会保留。';
 
   @override
   String get tipHistorySteps =>
-      '点击某个会话，打开其\"All\"、\"Logs\"、\"Network\"、\"State\"和\"Storage\"标签页\n查看每张卡片上的断开时间和事件数量\n点击卡片上的 × 即可移除该会话\n点击\"Clear All\"清空列表';
+      '点击会话打开其\"全部\"、\"日志\"、\"网络\"、\"状态\"和\"存储\"标签页\n查看每个卡片的来源、时间和事件数\n从卡片把会话导出为 .devconnect.json 文件，或在底部栏用\"导出会话\"导出当前连接的设备\n按\"导入\"把 .devconnect.json 文件作为会话打开\n按卡片上的 × 移除该会话，或按\"全部清除\"清空历史记录';
 
   @override
   String get tipHistoryTip =>
-      '同一台设备——或同一 IP 上的任何应用——一重新连接，会话就会消失，所以请在重新启动应用之前先查看。';
+      '默认情况下，重新加载不再清除任何内容：应用的数据会保留，控制台和所有事件会在该处标记\"── App reloaded ──\"。要改为移到这里，请在设置 › \"显示与数据\"中开启\"应用重新加载时清除数据\"。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。三个 SDK 都支持。';
+      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。所有 SDK 都支持。';
 
   @override
   String get tipDisplaySteps =>
@@ -2134,8 +2134,7 @@ class SZh extends S {
       '确认设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"\n在模拟器中运行应用的调试版本\n在窗口底部的设备栏中找到它';
 
   @override
-  String get guideIosSimulatorTip =>
-      '启动顺序无所谓：React Native 和 Flutter 应用会不断重试，所以在 DevConnect 启动几秒后就会连上。';
+  String get guideIosSimulatorTip => '启动顺序无关紧要：应用会不断重试，DevConnect 启动几秒后就会连上。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2146,7 +2145,7 @@ class SZh extends S {
 
   @override
   String get guideIphoneSteps =>
-      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，Flutter 通过广播找到\n没有出现？从设置 › \"连接\" › \"网络\"中复制 Mac 的地址\n在 SDK 的 init 中把它设为 host（代码见下方），然后重启应用';
+      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n把设置 › \"连接\" › \"配对码\"中的配对码传给 SDK(代码见下方)——没有它，命令会被禁用，凭据会被遮蔽\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，其他 SDK 通过广播或扫描网络找到\n还是没有出现？把设置 › \"连接\" › \"网络\"中 Mac 的地址设为 host(代码见下方)，然后重启应用';
 
   @override
   String get guideIphoneTip => '只插 USB 数据线无法让 iPhone 上的应用连接——手机必须通过网络访问 Mac。';
@@ -2159,7 +2158,7 @@ class SZh extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
+      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\nWi‑Fi 下的手机传入的是当前配对码——重新生成后，要更新每个应用\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
 
   @override
   String get guideTroubleshootTip =>
@@ -5721,7 +5720,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipLeaksBody =>
-      '来自应用的泄漏警告：三个 SDK 都会自动检测到的内存持续增长、React Native 上超过 50 个活跃的 timer，以及你用 DevConnect.reportMemoryLeak 上报的任何内容。';
+      '来自应用的泄漏警告：Flutter、React Native 和 Android SDK 自动检测到的内存持续增长、React Native 上超过 50 个活动计时器，以及你通过 DevConnect.reportMemoryLeak 发送的内容。';
 
   @override
   String get tipLeaksSteps =>
@@ -5773,29 +5772,29 @@ class SZhCn extends SZh {
 
   @override
   String get tipMockTip =>
-      '规则只保存在 DevConnect 的内存中——退出后就会丢失，但已同步的设备重新连接时会把规则拿回来。';
+      '规则会保存在这台电脑上，已同步的设备重新连接时会再次收到；用导入/导出按钮可以把规则以文件形式带到其他电脑。';
 
   @override
   String get tipHistoryTitle => '会话历史';
 
   @override
   String get tipHistoryBody =>
-      '设备断开连接并持续 15 秒未重新连接后，它的日志、网络调用、state 变更和存储操作会作为只读会话保留在这里，直到它重新连接或 DevConnect 退出。';
+      '当应用断开连接，或在开启\"应用重新加载时清除数据\"时重新加载，其数据会作为只读会话移到这里，并保留所有事件类型。历史记录保存在磁盘上(最新 50 个会话，最多 200 MB)，应用重新连接或 DevConnect 重启后仍会保留。';
 
   @override
   String get tipHistorySteps =>
-      '点击某个会话，打开其\"All\"、\"Logs\"、\"Network\"、\"State\"和\"Storage\"标签页\n查看每张卡片上的断开时间和事件数量\n点击卡片上的 × 即可移除该会话\n点击\"Clear All\"清空列表';
+      '点击会话打开其\"全部\"、\"日志\"、\"网络\"、\"状态\"和\"存储\"标签页\n查看每个卡片的来源、时间和事件数\n从卡片把会话导出为 .devconnect.json 文件，或在底部栏用\"导出会话\"导出当前连接的设备\n按\"导入\"把 .devconnect.json 文件作为会话打开\n按卡片上的 × 移除该会话，或按\"全部清除\"清空历史记录';
 
   @override
   String get tipHistoryTip =>
-      '同一台设备——或同一 IP 上的任何应用——一重新连接，会话就会消失，所以请在重新启动应用之前先查看。';
+      '默认情况下，重新加载不再清除任何内容：应用的数据会保留，控制台和所有事件会在该处标记\"── App reloaded ──\"。要改为移到这里，请在设置 › \"显示与数据\"中开启\"应用重新加载时清除数据\"。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。三个 SDK 都支持。';
+      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。所有 SDK 都支持。';
 
   @override
   String get tipDisplaySteps =>
@@ -6033,8 +6032,7 @@ class SZhCn extends SZh {
       '确认设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"\n在模拟器中运行应用的调试版本\n在窗口底部的设备栏中找到它';
 
   @override
-  String get guideIosSimulatorTip =>
-      '启动顺序无所谓：React Native 和 Flutter 应用会不断重试，所以在 DevConnect 启动几秒后就会连上。';
+  String get guideIosSimulatorTip => '启动顺序无关紧要：应用会不断重试，DevConnect 启动几秒后就会连上。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -6045,7 +6043,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideIphoneSteps =>
-      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，Flutter 通过广播找到\n没有出现？从设置 › \"连接\" › \"网络\"中复制 Mac 的地址\n在 SDK 的 init 中把它设为 host（代码见下方），然后重启应用';
+      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n把设置 › \"连接\" › \"配对码\"中的配对码传给 SDK(代码见下方)——没有它，命令会被禁用，凭据会被遮蔽\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，其他 SDK 通过广播或扫描网络找到\n还是没有出现？把设置 › \"连接\" › \"网络\"中 Mac 的地址设为 host(代码见下方)，然后重启应用';
 
   @override
   String get guideIphoneTip => '只插 USB 数据线无法让 iPhone 上的应用连接——手机必须通过网络访问 Mac。';
@@ -6058,7 +6056,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideTroubleshootSteps =>
-      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
+      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\nWi‑Fi 下的手机传入的是当前配对码——重新生成后，要更新每个应用\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
 
   @override
   String get guideTroubleshootTip =>
@@ -9621,7 +9619,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipLeaksBody =>
-      '來自應用程式的洩漏警告：三個 SDK 都會自動偵測到的記憶體持續增長、React Native 上超過 50 個作用中的 timer，以及你用 DevConnect.reportMemoryLeak 回報的任何內容。';
+      '來自應用程式的洩漏警告：Flutter、React Native 與 Android SDK 自動偵測到的記憶體持續增長、React Native 上超過 50 個作用中的計時器，以及你透過 DevConnect.reportMemoryLeak 傳送的內容。';
 
   @override
   String get tipLeaksSteps =>
@@ -9674,29 +9672,29 @@ class SZhTw extends SZh {
 
   @override
   String get tipMockTip =>
-      '規則只儲存在 DevConnect 的記憶體中——結束後就會遺失，但已同步的裝置重新連線時會把規則拿回來。';
+      '規則會儲存在這台電腦上，已同步的裝置重新連線時會再次收到；用匯入/匯出按鈕可以把規則以檔案形式帶到其他電腦。';
 
   @override
   String get tipHistoryTitle => '工作階段歷史';
 
   @override
   String get tipHistoryBody =>
-      '裝置中斷連線並持續 15 秒未重新連線後，它的日誌、網路呼叫、state 變更與儲存操作會以唯讀工作階段的形式保留在這裡，直到它重新連線或 DevConnect 結束。';
+      '當應用程式中斷連線，或在開啟\"應用程式重新載入時清除資料\"時重新載入，其資料會以唯讀工作階段的形式移到這裡，並保留所有事件類型。歷史記錄儲存在磁碟上(最新 50 個工作階段，最多 200 MB)，應用程式重新連線或 DevConnect 重新啟動後仍會保留。';
 
   @override
   String get tipHistorySteps =>
-      '點擊某個工作階段，開啟其\"All\"、\"Logs\"、\"Network\"、\"State\"與\"Storage\"分頁\n查看每張卡片上的中斷連線時間與事件數量\n點擊卡片上的 × 即可移除該工作階段\n點擊\"Clear All\"清空清單';
+      '點擊工作階段以開啟其\"全部\"、\"日誌\"、\"網路\"、\"狀態\"和\"儲存\"分頁\n查看每張卡片的來源、時間與事件數\n從卡片把工作階段匯出為 .devconnect.json 檔案，或在底部列用\"匯出工作階段\"匯出目前連線的裝置\n按\"匯入\"把 .devconnect.json 檔案作為工作階段開啟\n按卡片上的 × 移除該工作階段，或按\"全部清除\"清空歷史記錄';
 
   @override
   String get tipHistoryTip =>
-      '同一台裝置——或同一 IP 上的任何應用程式——一重新連線，工作階段就會消失，所以請在重新啟動應用程式前先查看。';
+      '預設情況下，重新載入不再清除任何內容：應用程式的資料會保留，主控台與所有事件會在該處標記\"── App reloaded ──\"。若要改為移到這裡，請在設定 › \"顯示與資料\"中開啟\"應用程式重新載入時清除資料\"。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      '顯示應用程式透過 DevConnect.display() 傳送的內容——名稱、可選的預覽文字、JSON 值與中繼資料。三個 SDK 都支援。';
+      '顯示應用程式透過 DevConnect.display() 傳送的內容——名稱、選用的預覽文字、JSON 值與中繼資料。所有 SDK 都支援。';
 
   @override
   String get tipDisplaySteps =>
@@ -9935,8 +9933,7 @@ class SZhTw extends SZh {
       '確認設定 › \"連線\" › \"伺服器\"顯示\"伺服器運行中\"\n在模擬器中執行應用程式的除錯版本\n在視窗底部的裝置列中找到它';
 
   @override
-  String get guideIosSimulatorTip =>
-      '啟動順序無所謂：React Native 與 Flutter 應用程式會不斷重試，所以在 DevConnect 啟動幾秒後就會連上。';
+  String get guideIosSimulatorTip => '啟動順序無關緊要：應用程式會持續重試，DevConnect 啟動幾秒後就會連上。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -9947,7 +9944,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideIphoneSteps =>
-      '讓 iPhone 和 Mac 連上同一個 Wi‑Fi——訪客網路通常會阻擋這一點\n執行除錯版本，iOS 詢問時允許存取區域網路\n等待幾秒：React Native 透過 Metro 找到 Mac，Flutter 透過廣播找到\n沒有出現？從設定 › \"連線\" › \"網路\"中複製 Mac 的位址\n在 SDK 的 init 中把它設為 host（程式碼見下方），然後重新啟動應用程式';
+      '讓 iPhone 和 Mac 連上同一個 Wi‑Fi——訪客網路通常會阻擋這一點\n把設定 › \"連線\" › \"配對碼\"中的配對碼傳給 SDK(程式碼見下方)——沒有它，指令會被停用，憑證會被遮蔽\n執行除錯版本，iOS 詢問時允許存取區域網路\n等待幾秒：React Native 透過 Metro 找到 Mac，其他 SDK 透過廣播或掃描網路找到\n還是沒有出現？把設定 › \"連線\" › \"網路\"中 Mac 的位址設為 host(程式碼見下方)，然後重新啟動應用程式';
 
   @override
   String get guideIphoneTip => '只插 USB 傳輸線無法讓 iPhone 上的應用程式連線——手機必須透過網路連到 Mac。';
@@ -9960,7 +9957,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideTroubleshootSteps =>
-      '設定 › \"連線\" › \"伺服器\"顯示\"伺服器運行中\"，且沒有連接埠錯誤\n應用程式是除錯版本；原生 Android 還需要 enabled = BuildConfig.DEBUG\nSDK 的連接埠與伺服器的連接埠一致——兩者預設都是 9090\n手機與 Mac 在同一個 Wi‑Fi 下，或 Android 的連接埠已透過 adb reverse 轉送\n使用 Wi‑Fi 時，macOS 允許 DevConnect 接受傳入連線（系統設定 › 網路 › 防火牆）';
+      '設定 › \"連線\" › \"伺服器\"顯示\"伺服器運行中\"，且沒有連接埠錯誤\n應用程式是除錯版本；原生 Android 還需要 enabled = BuildConfig.DEBUG\nSDK 的連接埠與伺服器的連接埠一致——兩者預設都是 9090\n手機與 Mac 在同一個 Wi‑Fi 下，或 Android 的連接埠已透過 adb reverse 轉送\nWi‑Fi 下的手機傳入的是目前的配對碼——重新產生後，要更新每個應用程式\n使用 Wi‑Fi 時，macOS 允許 DevConnect 接受傳入連線（系統設定 › 網路 › 防火牆）';
 
   @override
   String get guideTroubleshootTip =>

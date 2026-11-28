@@ -1839,7 +1839,7 @@ class SJa extends S {
 
   @override
   String get tipLeaksBody =>
-      'アプリからのリーク警告を表示します。3 つの SDK すべてが自動検出するメモリの継続的な増加、React Native で 50 個を超えるアクティブなタイマー、DevConnect.reportMemoryLeak で送信した内容が対象です。';
+      'アプリからのリーク警告: Flutter、React Native、Android の SDK が自動検出するメモリの継続的な増加、React Native で 50 を超えるアクティブなタイマー、そして DevConnect.reportMemoryLeak で送ったもの。';
 
   @override
   String get tipLeaksSteps =>
@@ -1892,29 +1892,29 @@ class SJa extends S {
 
   @override
   String get tipMockTip =>
-      'ルールは DevConnect のメモリ上にだけあり、終了すると失われます。ただし、同期済みのデバイスは再接続時にルールを取り戻します。';
+      'ルールはこのコンピューターに保存され、同期済みのデバイスが再接続すると再送されます。別のマシンへはインポート/エクスポートボタンでファイルとして移せます。';
 
   @override
   String get tipHistoryTitle => 'セッション履歴';
 
   @override
   String get tipHistoryBody =>
-      'デバイスが切断されて 15 秒戻らないと、そのログ、ネットワーク呼び出し、state 変更、ストレージ操作が、読み取り専用のセッションとしてここに残ります。再接続するか DevConnect を終了するまで保持されます。';
+      'アプリが切断したとき、または \"アプリの再読み込み時にデータを消去\" がオンの状態で再読み込みしたとき、そのデータはすべてのイベント種別を保ったまま読み取り専用のセッションとしてここに移ります。履歴はディスクに保存され (最新 50 セッション、最大 200 MB)、アプリの再接続や DevConnect の再起動後も残ります。';
 
   @override
   String get tipHistorySteps =>
-      'セッションをクリックして、\"All\"、\"Logs\"、\"Network\"、\"State\"、\"Storage\"のタブを開く\n各タイルの切断時刻とイベント数を確認\nタイルの × を押すと、そのセッションを削除\n\"Clear All\"を押して一覧を空にする';
+      'セッションをクリックして \"すべて\"、\"ログ\"、\"ネットワーク\"、\"状態\"、\"ストレージ\" のタブを開く\n各タイルの発生元、時刻、イベント数を確認\nタイルからセッションを .devconnect.json ファイルとして書き出す (接続中のデバイスは下部バーの \"セッションを書き出す\" から)\n\"インポート\" を押して .devconnect.json ファイルをセッションとして開く\nタイルの × でそのセッションを削除、\"すべてクリア\" で履歴を空にする';
 
   @override
   String get tipHistoryTip =>
-      '同じデバイス（または同じ IP のどのアプリ）が再接続すると、セッションはすぐに消えます。アプリを起動し直す前に確認してください。';
+      '既定では再読み込みしても何も消えません。アプリのデータは残り、コンソールとすべてのイベントのその位置に \"── App reloaded ──\" が入ります。代わりにここへ移すには、設定 › \"表示とデータ\" で \"アプリの再読み込み時にデータを消去\" をオンにします。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      'アプリが DevConnect.display() で送信した内容（名前、任意のプレビューテキスト、JSON の値、メタデータ）を表示します。3 つの SDK すべてで使えます。';
+      'アプリが DevConnect.display() で送った内容 (名前、任意のプレビューテキスト、JSON 値、メタデータ) を表示します。すべての SDK で使えます。';
 
   @override
   String get tipDisplaySteps =>
@@ -2156,7 +2156,7 @@ class SJa extends S {
 
   @override
   String get guideIosSimulatorTip =>
-      '起動順は関係ありません。React Native と Flutter のアプリは再試行を続けるため、DevConnect の起動から数秒後に接続されます。';
+      '起動順は関係ありません。アプリは再試行を続けるので、DevConnect の起動から数秒で接続します。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2167,7 +2167,7 @@ class SJa extends S {
 
   @override
   String get guideIphoneSteps =>
-      'iPhone と Mac を同じ Wi‑Fi に接続（ゲストネットワークでは遮断されることが多い）\nデバッグビルドを実行し、iOS から確認されたらローカルネットワークへのアクセスを許可\n数秒待つ：React Native は Metro 経由で、Flutter はブロードキャストで Mac を見つける\n一覧に表示されない場合は、設定 › \"接続\" › \"ネットワーク\"から Mac のアドレスをコピー\nSDK の init の host にそのアドレスを設定し（コードは下記）、アプリを再起動';
+      'iPhone と Mac を同じ Wi‑Fi に接続 (ゲストネットワークでは遮断されることが多い)\n設定 › \"接続\" › \"ペアリングコード\" のコードを SDK に渡す (コードは下記)。ないとコマンドは無効になり、認証情報はマスクされる\nデバッグビルドを実行し、iOS から確認されたらローカルネットワークへのアクセスを許可\n数秒待つ: React Native は Metro 経由で、その他の SDK はブロードキャストかネットワークのスキャンで Mac を見つける\nそれでも表示されない場合は、設定 › \"接続\" › \"ネットワーク\" にある Mac のアドレスを host に設定し (コードは下記)、アプリを再起動';
 
   @override
   String get guideIphoneTip =>
@@ -2182,7 +2182,7 @@ class SJa extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      '設定 › \"接続\" › \"サーバー\"に\"サーバー実行中\"と表示され、ポートのエラーがない\nアプリがデバッグビルドである（ネイティブ Android では enabled = BuildConfig.DEBUG も必要）\nSDK のポートがサーバーのポートと一致している（どちらも 9090 から始まる）\n端末が Mac と同じ Wi‑Fi にいるか、Android のポートが adb reverse で転送されている\nWi‑Fi 利用時は、macOS が DevConnect の受信接続を許可している（システム設定 › ネットワーク › ファイアウォール）';
+      '設定 › \"接続\" › \"サーバー\"に\"サーバー実行中\"と表示され、ポートのエラーがない\nアプリがデバッグビルドである（ネイティブ Android では enabled = BuildConfig.DEBUG も必要）\nSDK のポートがサーバーのポートと一致している（どちらも 9090 から始まる）\n端末が Mac と同じ Wi‑Fi にいるか、Android のポートが adb reverse で転送されている\nWi‑Fi の端末が現在のペアリングコードを渡している（再生成したらすべてのアプリを更新）\nWi‑Fi 利用時は、macOS が DevConnect の受信接続を許可している（システム設定 › ネットワーク › ファイアウォール）';
 
   @override
   String get guideTroubleshootTip =>
