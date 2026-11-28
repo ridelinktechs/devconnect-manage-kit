@@ -109,7 +109,9 @@ class WsServer {
     if (_server != null) return;
 
     _server = await HttpServer.bind(InternetAddress.anyIPv4, port);
-    _server!.listen(_handleRequest);
+    // A client resetting mid-accept (errno 22) shouldn't surface as an
+    // uncaught error; the server keeps accepting either way.
+    _server!.listen(_handleRequest, onError: (Object _) {});
 
     // Start UDP broadcast beacon so clients can auto-discover us
     _startBeacon(port);
