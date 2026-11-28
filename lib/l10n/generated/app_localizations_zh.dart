@@ -2623,6 +2623,248 @@ class SZh extends S {
   String eventsShapeListItems(int count) {
     return 'List · $count 项';
   }
+
+  @override
+  String get breakpointLetGo => '已放行请求';
+
+  @override
+  String get breakpointPausedTitle => '已暂停的请求';
+
+  @override
+  String get breakpointPausedEmpty => '被规则拦下的请求会在此等待，直到你放行，或一分钟后由应用自动放行。';
+
+  @override
+  String get breakpointNothingPaused => '没有已暂停的请求';
+
+  @override
+  String get breakpointNothingPausedHint => '被断点规则拦下的请求会在此打开，可在放行前编辑。';
+
+  @override
+  String get breakpointStatusInvalid => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get breakpointUrlInvalid => '请输入完整的 URL';
+
+  @override
+  String get breakpointPausedAtResponse => '收到响应后已暂停';
+
+  @override
+  String get breakpointPausedAtRequest => '发送前已暂停';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return '二进制正文 ($body)：将按应用中的原样继续。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '继续';
+
+  @override
+  String get breakpointContinueWithEdits => '带修改继续';
+
+  @override
+  String get breakpointRequestTag => '请求';
+
+  @override
+  String get breakpointResponseTag => '响应';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return '$seconds 秒后自动放行';
+  }
+
+  @override
+  String get breakpointResuming => '正在自动放行';
+
+  @override
+  String get breakpointAnyMethod => '任意';
+
+  @override
+  String get breakpointPatternHint => 'URL 正则，例如 /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => '删除规则';
+
+  @override
+  String get breakpointStageBoth => '两者';
+
+  @override
+  String get breakpointSyncNotPaired => '未配对';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK 不支持断点';
+
+  @override
+  String get breakpointSyncNotSent => '未发送';
+
+  @override
+  String get breakpointSyncSending => '发送中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '无应答';
+
+  @override
+  String get breakpointSyncLive => '已生效';
+
+  @override
+  String get breakpointRulesTitle => '断点规则';
+
+  @override
+  String get breakpointAddRule => '添加规则';
+
+  @override
+  String get breakpointRulesEmpty => '添加规则后，可在受信任的设备上于发送前或收到响应后暂停匹配的请求。';
+
+  @override
+  String get breakpointPatternEmpty => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '无效的正则表达式：$error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '已复制$label';
+  }
+
+  @override
+  String get networkTruncated => '已截断';
+
+  @override
+  String get networkTruncatedHint => '应用已按大小上限截断捕获的正文 (maxBodyBytes，默认 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request 的重放';
+  }
+
+  @override
+  String get networkHeaderHint => '标头';
+
+  @override
+  String get networkRemoveHeader => '移除标头';
+
+  @override
+  String get networkAddHeader => '添加标头';
+
+  @override
+  String get networkTabProtocols => '协议';
+
+  @override
+  String get networkTabMockAudit => '模拟记录';
+
+  @override
+  String get networkTabBreakpoints => '断点';
+
+  @override
+  String get networkTabBreakpointsHint => '暂停请求的规则，以及各设备上已暂停的请求';
+
+  @override
+  String get networkUrlInvalid => '请输入完整的 URL，例如 https://api.example.com/users';
+
+  @override
+  String get networkEditResend => '编辑并重发';
+
+  @override
+  String get networkResendBodyNote => '捕获的正文不是应用发送的内容（被截断或为二进制）：应用将改为发送下方文本。';
+
+  @override
+  String get networkRequestBodyLabel => '请求正文';
+
+  @override
+  String get networkResponseBodyLabel => '响应正文';
+
+  @override
+  String get networkSend => '发送';
+
+  @override
+  String get networkShowEveryMethod => '显示所有方法';
+
+  @override
+  String get networkShowEverySource => '显示所有来源';
+
+  @override
+  String get networkShowEveryStatus => '显示所有状态';
+
+  @override
+  String get networkNoMatchTitle => '没有匹配的请求';
+
+  @override
+  String get networkNoMatchSubtitle => '筛选或搜索条件隐藏了所有请求。';
+
+  @override
+  String get networkSourceApp => '应用';
+
+  @override
+  String get networkSourceLibrary => '库';
+
+  @override
+  String get networkSourceSystem => '系统';
+
+  @override
+  String get networkSourceAppTag => '应用';
+
+  @override
+  String get networkSourceLibTag => '库';
+
+  @override
+  String get networkSourceSysTag => '系统';
+
+  @override
+  String get networkReplayUnavailable =>
+      '无法原样重放：捕获的正文不是应用发送的内容（被截断或为二进制）。请使用“编辑并重发”';
+
+  @override
+  String get networkCreateMock => '根据此响应创建模拟规则';
+
+  @override
+  String get networkCreateMockUnavailable => '没有可用于创建模拟规则的响应';
+
+  @override
+  String networkMockAdded(Object name) {
+    return '已添加模拟规则“$name”，处于关闭状态';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => '其二进制正文已留空。';
+
+  @override
+  String get networkMockBodyCut => '应用截断了正文：请检查结尾。';
+
+  @override
+  String get networkMockSaveEditingFirst => '请先保存或放弃正在编辑的规则，再打开它。';
+
+  @override
+  String get networkMockCheckThenEnable => '请检查后再开启。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type 负载（$bytes 字节）— 二进制，无法查看。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '筛选操作、URL、调用';
+
+  @override
+  String get networkMockAuditSearchHint => '筛选 URL 和规则';
+
+  @override
+  String networkClearedStale(int count) {
+    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
+  }
+
+  @override
+  String get networkClearProtocols => '清除 GraphQL、WebSocket 和 gRPC';
+
+  @override
+  String get networkClearMockAudit => '清除模拟记录';
+
+  @override
+  String get networkHarExportFailed => 'HAR 导出失败';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -5244,6 +5486,248 @@ class SZhCn extends SZh {
   String eventsShapeListItems(int count) {
     return 'List · $count 项';
   }
+
+  @override
+  String get breakpointLetGo => '已放行请求';
+
+  @override
+  String get breakpointPausedTitle => '已暂停的请求';
+
+  @override
+  String get breakpointPausedEmpty => '被规则拦下的请求会在此等待，直到你放行，或一分钟后由应用自动放行。';
+
+  @override
+  String get breakpointNothingPaused => '没有已暂停的请求';
+
+  @override
+  String get breakpointNothingPausedHint => '被断点规则拦下的请求会在此打开，可在放行前编辑。';
+
+  @override
+  String get breakpointStatusInvalid => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get breakpointUrlInvalid => '请输入完整的 URL';
+
+  @override
+  String get breakpointPausedAtResponse => '收到响应后已暂停';
+
+  @override
+  String get breakpointPausedAtRequest => '发送前已暂停';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return '二进制正文 ($body)：将按应用中的原样继续。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '继续';
+
+  @override
+  String get breakpointContinueWithEdits => '带修改继续';
+
+  @override
+  String get breakpointRequestTag => '请求';
+
+  @override
+  String get breakpointResponseTag => '响应';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return '$seconds 秒后自动放行';
+  }
+
+  @override
+  String get breakpointResuming => '正在自动放行';
+
+  @override
+  String get breakpointAnyMethod => '任意';
+
+  @override
+  String get breakpointPatternHint => 'URL 正则，例如 /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => '删除规则';
+
+  @override
+  String get breakpointStageBoth => '两者';
+
+  @override
+  String get breakpointSyncNotPaired => '未配对';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK 不支持断点';
+
+  @override
+  String get breakpointSyncNotSent => '未发送';
+
+  @override
+  String get breakpointSyncSending => '发送中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '无应答';
+
+  @override
+  String get breakpointSyncLive => '已生效';
+
+  @override
+  String get breakpointRulesTitle => '断点规则';
+
+  @override
+  String get breakpointAddRule => '添加规则';
+
+  @override
+  String get breakpointRulesEmpty => '添加规则后，可在受信任的设备上于发送前或收到响应后暂停匹配的请求。';
+
+  @override
+  String get breakpointPatternEmpty => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '无效的正则表达式：$error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '已复制$label';
+  }
+
+  @override
+  String get networkTruncated => '已截断';
+
+  @override
+  String get networkTruncatedHint => '应用已按大小上限截断捕获的正文 (maxBodyBytes，默认 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request 的重放';
+  }
+
+  @override
+  String get networkHeaderHint => '标头';
+
+  @override
+  String get networkRemoveHeader => '移除标头';
+
+  @override
+  String get networkAddHeader => '添加标头';
+
+  @override
+  String get networkTabProtocols => '协议';
+
+  @override
+  String get networkTabMockAudit => '模拟记录';
+
+  @override
+  String get networkTabBreakpoints => '断点';
+
+  @override
+  String get networkTabBreakpointsHint => '暂停请求的规则，以及各设备上已暂停的请求';
+
+  @override
+  String get networkUrlInvalid => '请输入完整的 URL，例如 https://api.example.com/users';
+
+  @override
+  String get networkEditResend => '编辑并重发';
+
+  @override
+  String get networkResendBodyNote => '捕获的正文不是应用发送的内容（被截断或为二进制）：应用将改为发送下方文本。';
+
+  @override
+  String get networkRequestBodyLabel => '请求正文';
+
+  @override
+  String get networkResponseBodyLabel => '响应正文';
+
+  @override
+  String get networkSend => '发送';
+
+  @override
+  String get networkShowEveryMethod => '显示所有方法';
+
+  @override
+  String get networkShowEverySource => '显示所有来源';
+
+  @override
+  String get networkShowEveryStatus => '显示所有状态';
+
+  @override
+  String get networkNoMatchTitle => '没有匹配的请求';
+
+  @override
+  String get networkNoMatchSubtitle => '筛选或搜索条件隐藏了所有请求。';
+
+  @override
+  String get networkSourceApp => '应用';
+
+  @override
+  String get networkSourceLibrary => '库';
+
+  @override
+  String get networkSourceSystem => '系统';
+
+  @override
+  String get networkSourceAppTag => '应用';
+
+  @override
+  String get networkSourceLibTag => '库';
+
+  @override
+  String get networkSourceSysTag => '系统';
+
+  @override
+  String get networkReplayUnavailable =>
+      '无法原样重放：捕获的正文不是应用发送的内容（被截断或为二进制）。请使用“编辑并重发”';
+
+  @override
+  String get networkCreateMock => '根据此响应创建模拟规则';
+
+  @override
+  String get networkCreateMockUnavailable => '没有可用于创建模拟规则的响应';
+
+  @override
+  String networkMockAdded(Object name) {
+    return '已添加模拟规则“$name”，处于关闭状态';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => '其二进制正文已留空。';
+
+  @override
+  String get networkMockBodyCut => '应用截断了正文：请检查结尾。';
+
+  @override
+  String get networkMockSaveEditingFirst => '请先保存或放弃正在编辑的规则，再打开它。';
+
+  @override
+  String get networkMockCheckThenEnable => '请检查后再开启。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type 负载（$bytes 字节）— 二进制，无法查看。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '筛选操作、URL、调用';
+
+  @override
+  String get networkMockAuditSearchHint => '筛选 URL 和规则';
+
+  @override
+  String networkClearedStale(int count) {
+    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
+  }
+
+  @override
+  String get networkClearProtocols => '清除 GraphQL、WebSocket 和 gRPC';
+
+  @override
+  String get networkClearMockAudit => '清除模拟记录';
+
+  @override
+  String get networkHarExportFailed => 'HAR 导出失败';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -7869,4 +8353,248 @@ class SZhTw extends SZh {
   String eventsShapeListItems(int count) {
     return 'List · $count 項';
   }
+
+  @override
+  String get breakpointLetGo => '已放行請求';
+
+  @override
+  String get breakpointPausedTitle => '已暫停的請求';
+
+  @override
+  String get breakpointPausedEmpty => '被規則攔下的請求會在此等待，直到你放行，或一分鐘後由應用程式自動放行。';
+
+  @override
+  String get breakpointNothingPaused => '沒有已暫停的請求';
+
+  @override
+  String get breakpointNothingPausedHint => '被中斷點規則攔下的請求會在此開啟，可在放行前編輯。';
+
+  @override
+  String get breakpointStatusInvalid => '請使用 100 到 599 之間的狀態碼';
+
+  @override
+  String get breakpointUrlInvalid => '請輸入完整的 URL';
+
+  @override
+  String get breakpointPausedAtResponse => '收到回應後已暫停';
+
+  @override
+  String get breakpointPausedAtRequest => '送出前已暫停';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return '二進位內文 ($body)：將依應用程式中的原樣繼續。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '繼續';
+
+  @override
+  String get breakpointContinueWithEdits => '帶修改繼續';
+
+  @override
+  String get breakpointRequestTag => '請求';
+
+  @override
+  String get breakpointResponseTag => '回應';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return '$seconds 秒後自動放行';
+  }
+
+  @override
+  String get breakpointResuming => '正在自動放行';
+
+  @override
+  String get breakpointAnyMethod => '任意';
+
+  @override
+  String get breakpointPatternHint => 'URL 正規表示式，例如 /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => '刪除規則';
+
+  @override
+  String get breakpointStageBoth => '兩者';
+
+  @override
+  String get breakpointSyncNotPaired => '未配對';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK 不支援中斷點';
+
+  @override
+  String get breakpointSyncNotSent => '未送出';
+
+  @override
+  String get breakpointSyncSending => '送出中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '無回應';
+
+  @override
+  String get breakpointSyncLive => '已生效';
+
+  @override
+  String get breakpointRulesTitle => '中斷點規則';
+
+  @override
+  String get breakpointAddRule => '新增規則';
+
+  @override
+  String get breakpointRulesEmpty => '新增規則後，可在受信任的裝置上於送出前或收到回應後暫停相符的請求。';
+
+  @override
+  String get breakpointPatternEmpty => '請輸入模式；.* 符合所有 URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '無效的正規表示式：$error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '已複製$label';
+  }
+
+  @override
+  String get networkTruncated => '已截斷';
+
+  @override
+  String get networkTruncatedHint =>
+      '應用程式已依大小上限截斷擷取的內文 (maxBodyBytes，預設 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request 的重送';
+  }
+
+  @override
+  String get networkHeaderHint => '標頭';
+
+  @override
+  String get networkRemoveHeader => '移除標頭';
+
+  @override
+  String get networkAddHeader => '新增標頭';
+
+  @override
+  String get networkTabProtocols => '協定';
+
+  @override
+  String get networkTabMockAudit => '模擬紀錄';
+
+  @override
+  String get networkTabBreakpoints => '中斷點';
+
+  @override
+  String get networkTabBreakpointsHint => '暫停請求的規則，以及各裝置上已暫停的請求';
+
+  @override
+  String get networkUrlInvalid => '請輸入完整的 URL，例如 https://api.example.com/users';
+
+  @override
+  String get networkEditResend => '編輯並重送';
+
+  @override
+  String get networkResendBodyNote =>
+      '擷取的內文不是應用程式送出的內容（被截斷或為二進位）：應用程式將改為送出下方文字。';
+
+  @override
+  String get networkRequestBodyLabel => '請求內文';
+
+  @override
+  String get networkResponseBodyLabel => '回應內文';
+
+  @override
+  String get networkSend => '送出';
+
+  @override
+  String get networkShowEveryMethod => '顯示所有方法';
+
+  @override
+  String get networkShowEverySource => '顯示所有來源';
+
+  @override
+  String get networkShowEveryStatus => '顯示所有狀態';
+
+  @override
+  String get networkNoMatchTitle => '沒有相符的請求';
+
+  @override
+  String get networkNoMatchSubtitle => '篩選或搜尋條件隱藏了所有請求。';
+
+  @override
+  String get networkSourceApp => '應用程式';
+
+  @override
+  String get networkSourceLibrary => '函式庫';
+
+  @override
+  String get networkSourceSystem => '系統';
+
+  @override
+  String get networkSourceAppTag => '應用';
+
+  @override
+  String get networkSourceLibTag => '函式庫';
+
+  @override
+  String get networkSourceSysTag => '系統';
+
+  @override
+  String get networkReplayUnavailable =>
+      '無法原樣重送：擷取的內文不是應用程式送出的內容（被截斷或為二進位）。請使用「編輯並重送」';
+
+  @override
+  String get networkCreateMock => '根據此回應建立模擬規則';
+
+  @override
+  String get networkCreateMockUnavailable => '沒有可用於建立模擬規則的回應';
+
+  @override
+  String networkMockAdded(Object name) {
+    return '已新增模擬規則「$name」，目前為關閉';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => '其二進位內文已留空。';
+
+  @override
+  String get networkMockBodyCut => '應用程式截斷了內文：請檢查結尾。';
+
+  @override
+  String get networkMockSaveEditingFirst => '請先儲存或捨棄正在編輯的規則，再開啟它。';
+
+  @override
+  String get networkMockCheckThenEnable => '請檢查後再開啟。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type 承載（$bytes 位元組）— 二進位，無法檢視。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '篩選操作、URL、呼叫';
+
+  @override
+  String get networkMockAuditSearchHint => '篩選 URL 與規則';
+
+  @override
+  String networkClearedStale(int count) {
+    return '已清除 $count 個過期請求 (掛起 > 10 分鐘)';
+  }
+
+  @override
+  String get networkClearProtocols => '清除 GraphQL、WebSocket 與 gRPC';
+
+  @override
+  String get networkClearMockAudit => '清除模擬紀錄';
+
+  @override
+  String get networkHarExportFailed => 'HAR 匯出失敗';
 }

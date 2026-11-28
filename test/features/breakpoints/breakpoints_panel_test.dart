@@ -90,6 +90,7 @@ void main() {
     await tester.tap(find.text('Add rule'));
     await tester.pump();
     final pattern = find.byType(TextField).first;
+    expect(find.text('Enter a pattern; .* matches every URL'), findsOneWidget);
 
     await tester.enterText(pattern, '/users/(');
     await tester.pump();

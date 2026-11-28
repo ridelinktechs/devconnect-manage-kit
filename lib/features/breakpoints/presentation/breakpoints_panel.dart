@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/feedback/empty_state.dart';
 import '../../../core/theme/chrome_palette.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/network/breakpoint.dart';
 import '../../../server/providers/server_providers.dart';
 import '../../../server/ws_message_handler.dart';
@@ -29,11 +30,12 @@ class BreakpointsPanel extends ConsumerWidget {
     Map<String, dynamic>? request,
     Map<String, dynamic>? response,
   }) async {
+    final done = S.of(context).breakpointLetGo;
     final result = await ref
         .read(breakpointHitsProvider.notifier)
         .resume(hit, action: action, request: request, response: response);
     if (!context.mounted || result.status == CommandStatus.acked) return;
-    showCommandResult(context, result, done: 'Request let go');
+    showCommandResult(context, result, done: done);
   }
 
   @override
@@ -61,7 +63,7 @@ class BreakpointsPanel extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
                 child: Text(
-                  'Paused requests',
+                  S.of(context).breakpointPausedTitle,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
@@ -70,8 +72,7 @@ class BreakpointsPanel extends ConsumerWidget {
                     ? Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Text(
-                          'Requests a rule stops wait here until you let them '
-                          'go, or the app does after a minute.',
+                          S.of(context).breakpointPausedEmpty,
                           style: TextStyle(fontSize: 12, color: p.textMuted),
                         ),
                       )
@@ -96,10 +97,9 @@ class BreakpointsPanel extends ConsumerWidget {
           child: selected == null
               ? EmptyState(
                   icon: LucideIcons.octagonPause,
-                  title: 'Nothing paused',
+                  title: S.of(context).breakpointNothingPaused,
                   subtitle:
-                      'A request a breakpoint rule stops opens here, to edit '
-                      'before it goes on.',
+                      S.of(context).breakpointNothingPausedHint,
                 )
               : BreakpointHitEditor(
                   key: ValueKey('${selected.deviceId}/${selected.hitId}'),

@@ -97,15 +97,15 @@ class RequestCard extends ConsumerWidget {
     switch (entry.source) {
       case 'library':
         sourceColor = ColorTokens.warning;
-        sourceLabel = 'LIB';
+        sourceLabel = S.of(context).networkSourceLibTag;
         break;
       case 'system':
         sourceColor = Colors.grey;
-        sourceLabel = 'SYS';
+        sourceLabel = S.of(context).networkSourceSysTag;
         break;
       default:
         sourceColor = ColorTokens.primary;
-        sourceLabel = 'APP';
+        sourceLabel = S.of(context).networkSourceAppTag;
     }
 
     // Via badge (fetch / xhr) — distinguishes which interceptor path

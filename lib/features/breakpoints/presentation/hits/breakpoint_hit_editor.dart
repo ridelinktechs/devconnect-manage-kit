@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/breakpoint.dart';
 import '../../../mock_server/presentation/editor/body_field.dart';
 import '../../../network_inspector/presentation/edit/header_rows.dart';
@@ -72,7 +73,7 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
   String? get _statusError {
     final code = int.tryParse(_status.text.trim());
     return code == null || code < 100 || code > 599
-        ? 'Use a status code from 100 to 599'
+        ? S.of(context).breakpointStatusInvalid
         : null;
   }
 
@@ -80,7 +81,7 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
     final uri = Uri.tryParse(_url.text.trim());
     return uri != null && uri.hasScheme && uri.hasAuthority
         ? null
-        : 'Enter a full URL';
+        : S.of(context).breakpointUrlInvalid;
   }
 
   /// The changed fields; null while one of them can't be sent.
@@ -123,8 +124,8 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
                   const SizedBox(width: 8),
                   Text(
                     _atResponse
-                        ? 'Paused with its response'
-                        : 'Paused before it is sent',
+                        ? S.of(context).breakpointPausedAtResponse
+                        : S.of(context).breakpointPausedAtRequest,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ],
@@ -166,7 +167,7 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
                   style: mono,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Status',
+                    labelText: S.of(context).asyncMetaStatus,
                     errorText: _statusError,
                   ),
                   onChanged: (_) => changed(),
@@ -198,20 +199,19 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
                   ],
                 ),
               const SizedBox(height: 16),
-              Text('Headers', style: Theme.of(context).textTheme.titleSmall),
+              Text(S.of(context).headers, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 6),
               HeaderRowsEditor(headers: _headers, onChanged: changed),
               const SizedBox(height: 12),
               if (_binary)
                 Text(
-                  'Binary body (${_original['body']}): it goes on as the app '
-                  'has it.',
+                  S.of(context).breakpointBinaryBody(_original['body']),
                   style: TextStyle(fontSize: 12, color: p.textMuted),
                 )
               else
                 BodyField(
                   controller: _body,
-                  label: _atResponse ? 'Response body' : 'Request body',
+                  label: _atResponse ? S.of(context).networkResponseBodyLabel : S.of(context).networkRequestBodyLabel,
                   onChanged: (_) => changed(),
                 ),
             ],
@@ -228,7 +228,7 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
               OutlinedButton.icon(
                 onPressed: () => widget.onResume('abort'),
                 icon: const Icon(LucideIcons.ban, size: 14),
-                label: const Text('Abort'),
+                label: Text(S.of(context).breakpointAbort),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: ColorTokens.error,
                 ),
@@ -236,14 +236,14 @@ class _BreakpointHitEditorState extends State<BreakpointHitEditor> {
               OutlinedButton.icon(
                 onPressed: () => widget.onResume('continue'),
                 icon: const Icon(LucideIcons.play, size: 14),
-                label: const Text('Continue'),
+                label: Text(S.of(context).breakpointContinue),
               ),
               FilledButton.icon(
                 onPressed: edits == null || edits.isEmpty
                     ? null
                     : () => _continueWith(edits),
                 icon: const Icon(LucideIcons.squarePen, size: 14),
-                label: const Text('Continue with edits'),
+                label: Text(S.of(context).breakpointContinueWithEdits),
               ),
             ],
           ),

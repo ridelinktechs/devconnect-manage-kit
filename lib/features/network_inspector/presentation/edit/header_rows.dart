@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 
 /// Headers being edited, one pair of text fields per header.
 class HeaderRows {
@@ -83,7 +84,7 @@ class HeaderRowsEditor extends StatelessWidget {
                   child: TextField(
                     controller: row.name,
                     style: mono,
-                    decoration: box('Header'),
+                    decoration: box(S.of(context).networkHeaderHint),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -91,11 +92,11 @@ class HeaderRowsEditor extends StatelessWidget {
                   child: TextField(
                     controller: row.value,
                     style: mono,
-                    decoration: box('Value'),
+                    decoration: box(S.of(context).value),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Remove header',
+                  tooltip: S.of(context).networkRemoveHeader,
                   icon: const Icon(LucideIcons.x, size: 14),
                   onPressed: () {
                     headers.removeAt(i);
@@ -111,7 +112,7 @@ class HeaderRowsEditor extends StatelessWidget {
             onChanged();
           },
           icon: const Icon(LucideIcons.plus, size: 14),
-          label: const Text('Add header'),
+          label: Text(S.of(context).networkAddHeader),
         ),
       ],
     );

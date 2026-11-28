@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../../provider/network_providers.dart';
 
@@ -40,8 +41,7 @@ class EntryNotes extends ConsumerWidget {
         if (entry.bodyTruncated)
           Tooltip(
             message:
-                'The app cut a captured body to its size limit '
-                '(maxBodyBytes, 256 KB by default)',
+                S.of(context).networkTruncatedHint,
             child: Container(
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -50,7 +50,7 @@ class EntryNotes extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                'TRUNCATED',
+                S.of(context).networkTruncated,
                 style: small.copyWith(color: ColorTokens.warning, fontSize: 9),
               ),
             ),
@@ -59,7 +59,7 @@ class EntryNotes extends ConsumerWidget {
           Flexible(
             child: original == null
                 ? Text(
-                    'Replay of $replayOf',
+                    S.of(context).networkReplayOf(replayOf),
                     style: small,
                     overflow: TextOverflow.ellipsis,
                   )
@@ -68,8 +68,7 @@ class EntryNotes extends ConsumerWidget {
                         .read(selectedNetworkIdProvider.notifier)
                         .set(original.id),
                     child: Text(
-                      'Replay of ${original.method.toUpperCase()} '
-                      '${Uri.tryParse(original.url)?.path ?? original.url}',
+                      S.of(context).networkReplayOf('${original.method.toUpperCase()} ${Uri.tryParse(original.url)?.path ?? original.url}'),
                       overflow: TextOverflow.ellipsis,
                       style: small.copyWith(
                         color: ColorTokens.primary,

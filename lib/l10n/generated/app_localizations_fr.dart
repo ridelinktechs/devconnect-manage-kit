@@ -2730,4 +2730,272 @@ class SFr extends S {
     );
     return 'List · $_temp0';
   }
+
+  @override
+  String get breakpointLetGo => 'Requête relâchée';
+
+  @override
+  String get breakpointPausedTitle => 'Requêtes en pause';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'Les requêtes arrêtées par une règle attendent ici jusqu\'à ce que vous les relâchiez, ou que l\'app le fasse au bout d\'une minute.';
+
+  @override
+  String get breakpointNothingPaused => 'Rien en pause';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'Une requête arrêtée par une règle de point d\'arrêt s\'ouvre ici, pour être modifiée avant de repartir.';
+
+  @override
+  String get breakpointStatusInvalid =>
+      'Utilisez un code de statut entre 100 et 599';
+
+  @override
+  String get breakpointUrlInvalid => 'Saisissez une URL complète';
+
+  @override
+  String get breakpointPausedAtResponse => 'En pause avec sa réponse';
+
+  @override
+  String get breakpointPausedAtRequest => 'En pause avant l\'envoi';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'Corps binaire ($body) : il repart tel que l\'app l\'a.';
+  }
+
+  @override
+  String get breakpointAbort => 'Abandonner';
+
+  @override
+  String get breakpointContinue => 'Continuer';
+
+  @override
+  String get breakpointContinueWithEdits => 'Continuer avec les modifications';
+
+  @override
+  String get breakpointRequestTag => 'REQ';
+
+  @override
+  String get breakpointResponseTag => 'RÉP';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'repart d\'elle-même dans $seconds s';
+  }
+
+  @override
+  String get breakpointResuming => 'repart d\'elle-même';
+
+  @override
+  String get breakpointAnyMethod => 'Toutes';
+
+  @override
+  String get breakpointPatternHint => 'Regex d\'URL, p. ex. /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => 'Supprimer la règle';
+
+  @override
+  String get breakpointStageBoth => 'Les deux';
+
+  @override
+  String get breakpointSyncNotPaired => 'non appairé';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK sans points d\'arrêt';
+
+  @override
+  String get breakpointSyncNotSent => 'non envoyé';
+
+  @override
+  String get breakpointSyncSending => 'envoi…';
+
+  @override
+  String get breakpointSyncNoAnswer => 'pas de réponse';
+
+  @override
+  String get breakpointSyncLive => 'actif';
+
+  @override
+  String get breakpointRulesTitle => 'Règles de point d\'arrêt';
+
+  @override
+  String get breakpointAddRule => 'Ajouter une règle';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'Ajoutez une règle pour mettre en pause les requêtes correspondantes sur les appareils de confiance, avant leur envoi ou une fois leur réponse reçue.';
+
+  @override
+  String get breakpointPatternEmpty =>
+      'Saisissez un motif ; .* correspond à toutes les URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return 'Regex invalide : $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '$label copiée';
+  }
+
+  @override
+  String get networkTruncated => 'TRONQUÉ';
+
+  @override
+  String get networkTruncatedHint =>
+      'L\'app a tronqué un corps capturé à sa taille maximale (maxBodyBytes, 256 Ko par défaut)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return 'Rejeu de $request';
+  }
+
+  @override
+  String get networkHeaderHint => 'En-tête';
+
+  @override
+  String get networkRemoveHeader => 'Supprimer l\'en-tête';
+
+  @override
+  String get networkAddHeader => 'Ajouter un en-tête';
+
+  @override
+  String get networkTabProtocols => 'Protocoles';
+
+  @override
+  String get networkTabMockAudit => 'Journal des mocks';
+
+  @override
+  String get networkTabBreakpoints => 'Points d\'arrêt';
+
+  @override
+  String get networkTabBreakpointsHint =>
+      'Règles qui mettent les requêtes en pause, et les requêtes en pause sur tous les appareils';
+
+  @override
+  String get networkUrlInvalid =>
+      'Saisissez une URL complète, p. ex. https://api.example.com/users';
+
+  @override
+  String get networkEditResend => 'Modifier et renvoyer';
+
+  @override
+  String get networkResendBodyNote =>
+      'Le corps capturé n\'est pas celui envoyé par l\'app (tronqué ou binaire) : l\'app envoie plutôt le texte ci-dessous.';
+
+  @override
+  String get networkRequestBodyLabel => 'Corps de la requête';
+
+  @override
+  String get networkResponseBodyLabel => 'Corps de la réponse';
+
+  @override
+  String get networkSend => 'Envoyer';
+
+  @override
+  String get networkShowEveryMethod => 'Afficher toutes les méthodes';
+
+  @override
+  String get networkShowEverySource => 'Afficher toutes les sources';
+
+  @override
+  String get networkShowEveryStatus => 'Afficher tous les statuts';
+
+  @override
+  String get networkNoMatchTitle => 'Aucune requête ne correspond';
+
+  @override
+  String get networkNoMatchSubtitle =>
+      'Les filtres ou la recherche masquent toutes les requêtes.';
+
+  @override
+  String get networkSourceApp => 'App';
+
+  @override
+  String get networkSourceLibrary => 'Bibliothèque';
+
+  @override
+  String get networkSourceSystem => 'Système';
+
+  @override
+  String get networkSourceAppTag => 'APP';
+
+  @override
+  String get networkSourceLibTag => 'LIB';
+
+  @override
+  String get networkSourceSysTag => 'SYS';
+
+  @override
+  String get networkReplayUnavailable =>
+      'Impossible de rejouer tel quel : le corps capturé n\'est pas celui envoyé par l\'app (tronqué ou binaire). Utilisez Modifier et renvoyer';
+
+  @override
+  String get networkCreateMock => 'Créer un mock à partir de cette réponse';
+
+  @override
+  String get networkCreateMockUnavailable =>
+      'Aucune réponse à partir de laquelle créer un mock';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'Règle de mock « $name » ajoutée, désactivée';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty =>
+      'Son corps binaire a été laissé vide.';
+
+  @override
+  String get networkMockBodyCut =>
+      'L\'app a tronqué le corps : vérifiez sa fin.';
+
+  @override
+  String get networkMockSaveEditingFirst =>
+      'Enregistrez ou abandonnez la règle en cours de modification, puis ouvrez celle-ci.';
+
+  @override
+  String get networkMockCheckThenEnable => 'Vérifiez-la, puis activez-la.';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: 'Payload $type ($bytes octets) — binaire, impossible à inspecter.',
+      one: 'Payload $type (1 octet) — binaire, impossible à inspecter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => 'Filtrer opérations, URL, appels';
+
+  @override
+  String get networkMockAuditSearchHint => 'Filtrer URL et règles';
+
+  @override
+  String networkClearedStale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requêtes obsolètes supprimées (en attente > 10 min)',
+      one: '1 requête obsolète supprimée (en attente > 10 min)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkClearProtocols => 'Effacer GraphQL, WebSocket et gRPC';
+
+  @override
+  String get networkClearMockAudit => 'Vider le journal des mocks';
+
+  @override
+  String get networkHarExportFailed => 'Échec de l\'export HAR';
 }

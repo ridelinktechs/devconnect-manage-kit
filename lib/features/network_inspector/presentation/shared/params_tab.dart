@@ -49,7 +49,7 @@ class _ParamsTabState extends State<ParamsTab> {
       child: ParamsSection(
         icon: LucideIcons.arrowDownRight,
         iconColor: ColorTokens.primary,
-        title: 'Query Parameters',
+        title: S.of(context).eventsQueryParams,
         count: entries.length,
         entries: entries,
         isDark: isDark,
@@ -95,7 +95,7 @@ class ParamsSection extends StatelessWidget {
           child: Center(
             child: EmptyState(
               icon: LucideIcons.list,
-              title: 'No params',
+              title: S.of(context).eventsNoParams,
             ),
           ),
         ),
@@ -278,7 +278,7 @@ class _ParamRowState extends State<ParamRow> {
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: copyPayload));
                   setState(() => _copied = true);
-                  showCopiedToast(context, label: 'Param copied');
+                  showCopiedToast(context, label: S.of(context).eventsParamCopied);
                 },
                 child: MouseRegion(
                   cursor: SystemMouseCursors.click,

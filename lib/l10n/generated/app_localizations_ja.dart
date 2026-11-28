@@ -2647,4 +2647,252 @@ class SJa extends S {
   String eventsShapeListItems(int count) {
     return 'List · $count 件';
   }
+
+  @override
+  String get breakpointLetGo => 'リクエストを続行しました';
+
+  @override
+  String get breakpointPausedTitle => '一時停止中のリクエスト';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'ルールで止まったリクエストは、続行させるまでここで待機します。1 分経つとアプリが自動で続行します。';
+
+  @override
+  String get breakpointNothingPaused => '一時停止中のリクエストはありません';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'ブレークポイントのルールで止まったリクエストがここに開き、続行前に編集できます。';
+
+  @override
+  String get breakpointStatusInvalid => '100〜599 のステータスコードを入力してください';
+
+  @override
+  String get breakpointUrlInvalid => '完全な URL を入力してください';
+
+  @override
+  String get breakpointPausedAtResponse => 'レスポンス受信後に一時停止中';
+
+  @override
+  String get breakpointPausedAtRequest => '送信前に一時停止中';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'バイナリのボディ ($body): アプリにあるまま送られます。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '続行';
+
+  @override
+  String get breakpointContinueWithEdits => '編集して続行';
+
+  @override
+  String get breakpointRequestTag => 'リクエスト';
+
+  @override
+  String get breakpointResponseTag => 'レスポンス';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'あと $seconds 秒で自動続行';
+  }
+
+  @override
+  String get breakpointResuming => '自動続行中';
+
+  @override
+  String get breakpointAnyMethod => 'すべて';
+
+  @override
+  String get breakpointPatternHint => 'URL の正規表現 (例: /api/users/\\d+)';
+
+  @override
+  String get breakpointDeleteRule => 'ルールを削除';
+
+  @override
+  String get breakpointStageBoth => '両方';
+
+  @override
+  String get breakpointSyncNotPaired => '未ペアリング';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK がブレークポイント非対応';
+
+  @override
+  String get breakpointSyncNotSent => '未送信';
+
+  @override
+  String get breakpointSyncSending => '送信中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '応答なし';
+
+  @override
+  String get breakpointSyncLive => '有効';
+
+  @override
+  String get breakpointRulesTitle => 'ブレークポイントのルール';
+
+  @override
+  String get breakpointAddRule => 'ルールを追加';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'ルールを追加すると、信頼済みデバイスで一致するリクエストを送信前またはレスポンス受信後に一時停止できます。';
+
+  @override
+  String get breakpointPatternEmpty => 'パターンを入力してください。.* はすべての URL に一致します';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '正規表現が無効です: $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '$labelをコピーしました';
+  }
+
+  @override
+  String get networkTruncated => '切り詰め';
+
+  @override
+  String get networkTruncatedHint =>
+      'アプリがキャプチャしたボディをサイズ上限で切り詰めました (maxBodyBytes、既定は 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request の再送';
+  }
+
+  @override
+  String get networkHeaderHint => 'ヘッダー';
+
+  @override
+  String get networkRemoveHeader => 'ヘッダーを削除';
+
+  @override
+  String get networkAddHeader => 'ヘッダーを追加';
+
+  @override
+  String get networkTabProtocols => 'プロトコル';
+
+  @override
+  String get networkTabMockAudit => 'モック履歴';
+
+  @override
+  String get networkTabBreakpoints => 'ブレークポイント';
+
+  @override
+  String get networkTabBreakpointsHint => 'リクエストを一時停止するルールと、各デバイスで一時停止中のリクエスト';
+
+  @override
+  String get networkUrlInvalid =>
+      '完全な URL を入力してください (例: https://api.example.com/users)';
+
+  @override
+  String get networkEditResend => '編集して再送';
+
+  @override
+  String get networkResendBodyNote =>
+      'キャプチャしたボディはアプリが送信したものと異なります (切り詰めまたはバイナリ)。代わりに下のテキストが送信されます。';
+
+  @override
+  String get networkRequestBodyLabel => 'リクエストボディ';
+
+  @override
+  String get networkResponseBodyLabel => 'レスポンスボディ';
+
+  @override
+  String get networkSend => '送信';
+
+  @override
+  String get networkShowEveryMethod => 'すべてのメソッドを表示';
+
+  @override
+  String get networkShowEverySource => 'すべてのソースを表示';
+
+  @override
+  String get networkShowEveryStatus => 'すべてのステータスを表示';
+
+  @override
+  String get networkNoMatchTitle => '一致するリクエストはありません';
+
+  @override
+  String get networkNoMatchSubtitle => 'フィルターまたは検索により、すべてのリクエストが非表示になっています。';
+
+  @override
+  String get networkSourceApp => 'アプリ';
+
+  @override
+  String get networkSourceLibrary => 'ライブラリ';
+
+  @override
+  String get networkSourceSystem => 'システム';
+
+  @override
+  String get networkSourceAppTag => 'アプリ';
+
+  @override
+  String get networkSourceLibTag => 'ライブラリ';
+
+  @override
+  String get networkSourceSysTag => 'システム';
+
+  @override
+  String get networkReplayUnavailable =>
+      'このままでは再送できません。キャプチャしたボディはアプリが送信したものと異なります (切り詰めまたはバイナリ)。「編集して再送」を使ってください';
+
+  @override
+  String get networkCreateMock => 'このレスポンスからモックを作成';
+
+  @override
+  String get networkCreateMockUnavailable => 'モックの元になるレスポンスがありません';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'モックルール「$name」を追加しました (オフ)';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => 'バイナリのボディは空のままです。';
+
+  @override
+  String get networkMockBodyCut => 'アプリがボディを切り詰めました。末尾を確認してください。';
+
+  @override
+  String get networkMockSaveEditingFirst => '編集中のルールを保存または破棄してから開いてください。';
+
+  @override
+  String get networkMockCheckThenEnable => '内容を確認してからオンにしてください。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type ペイロード ($bytes バイト) — バイナリのため表示できません。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '操作・URL・呼び出しで絞り込み';
+
+  @override
+  String get networkMockAuditSearchHint => 'URL とルールで絞り込み';
+
+  @override
+  String networkClearedStale(int count) {
+    return '古いリクエスト $count 件を削除しました (保留中 > 10分)';
+  }
+
+  @override
+  String get networkClearProtocols => 'GraphQL・WebSocket・gRPC をクリア';
+
+  @override
+  String get networkClearMockAudit => 'モック履歴をクリア';
+
+  @override
+  String get networkHarExportFailed => 'HAR の書き出しに失敗しました';
 }

@@ -57,16 +57,21 @@ class HttpNoMatch extends ConsumerWidget {
       if (f.method != null && shown(method: false) > 0)
         (
           drops: f.method!,
-          label: 'Show every method',
+          label: loc.networkShowEveryMethod,
           count: shown(method: false),
           apply: showEveryMethod,
         ),
       if (hiddenSources.isNotEmpty && shown(sources: false) > 0)
         (
           drops: [
-            for (final s in hiddenSources) s[0].toUpperCase() + s.substring(1),
+            for (final s in hiddenSources)
+              switch (s) {
+                'library' => loc.networkSourceLibrary,
+                'system' => loc.networkSourceSystem,
+                _ => loc.networkSourceApp,
+              },
           ].join(' · '),
-          label: 'Show every source',
+          label: loc.networkShowEverySource,
           count: shown(sources: false),
           apply: showEverySource,
         ),
@@ -77,7 +82,7 @@ class HttpNoMatch extends ConsumerWidget {
             NetworkStatusFilter.redirect => '3xx',
             NetworkStatusFilter.error => loc.networkErrors,
           },
-          label: 'Show every status',
+          label: loc.networkShowEveryStatus,
           count: shown(status: false),
           apply: showEveryStatus,
         ),
@@ -90,8 +95,8 @@ class HttpNoMatch extends ConsumerWidget {
         ),
     ];
     return NoMatchState(
-      title: 'No requests match',
-      subtitle: 'The filters or the search hide every request.',
+      title: loc.networkNoMatchTitle,
+      subtitle: loc.networkNoMatchSubtitle,
       fixes: fixes.isNotEmpty
           ? fixes
           : [

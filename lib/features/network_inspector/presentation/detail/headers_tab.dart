@@ -48,7 +48,7 @@ class _HeadersTabState extends State<HeadersTab> {
           HeaderSection(
             icon: LucideIcons.arrowUpRight,
             iconColor: ColorTokens.primary,
-            title: 'Request Headers',
+            title: S.of(context).requestHeaders,
             count: entry.requestHeaders.length,
             headers: entry.requestHeaders,
             isDark: isDark,
@@ -57,7 +57,7 @@ class _HeadersTabState extends State<HeadersTab> {
           HeaderSection(
             icon: LucideIcons.arrowDownLeft,
             iconColor: ColorTokens.success,
-            title: 'Response Headers',
+            title: S.of(context).responseHeaders,
             count: entry.responseHeaders.length,
             headers: entry.responseHeaders,
             isDark: isDark,

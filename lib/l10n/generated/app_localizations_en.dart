@@ -2720,4 +2720,267 @@ class SEn extends S {
     );
     return 'List · $_temp0';
   }
+
+  @override
+  String get breakpointLetGo => 'Request let go';
+
+  @override
+  String get breakpointPausedTitle => 'Paused requests';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'Requests a rule stops wait here until you let them go, or the app does after a minute.';
+
+  @override
+  String get breakpointNothingPaused => 'Nothing paused';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'A request a breakpoint rule stops opens here, to edit before it goes on.';
+
+  @override
+  String get breakpointStatusInvalid => 'Use a status code from 100 to 599';
+
+  @override
+  String get breakpointUrlInvalid => 'Enter a full URL';
+
+  @override
+  String get breakpointPausedAtResponse => 'Paused with its response';
+
+  @override
+  String get breakpointPausedAtRequest => 'Paused before it is sent';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'Binary body ($body): it goes on as the app has it.';
+  }
+
+  @override
+  String get breakpointAbort => 'Abort';
+
+  @override
+  String get breakpointContinue => 'Continue';
+
+  @override
+  String get breakpointContinueWithEdits => 'Continue with edits';
+
+  @override
+  String get breakpointRequestTag => 'REQ';
+
+  @override
+  String get breakpointResponseTag => 'RES';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'goes on by itself in $seconds s';
+  }
+
+  @override
+  String get breakpointResuming => 'going on by itself';
+
+  @override
+  String get breakpointAnyMethod => 'Any';
+
+  @override
+  String get breakpointPatternHint => 'URL regex, e.g. /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => 'Delete rule';
+
+  @override
+  String get breakpointStageBoth => 'Both';
+
+  @override
+  String get breakpointSyncNotPaired => 'not paired';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK has no breakpoints';
+
+  @override
+  String get breakpointSyncNotSent => 'not sent';
+
+  @override
+  String get breakpointSyncSending => 'sending…';
+
+  @override
+  String get breakpointSyncNoAnswer => 'no answer';
+
+  @override
+  String get breakpointSyncLive => 'live';
+
+  @override
+  String get breakpointRulesTitle => 'Breakpoint rules';
+
+  @override
+  String get breakpointAddRule => 'Add rule';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'Add a rule to pause matching requests on trusted devices, before they are sent or once their response is in.';
+
+  @override
+  String get breakpointPatternEmpty => 'Enter a pattern; .* matches every URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return 'Not a valid regex: $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '$label copied';
+  }
+
+  @override
+  String get networkTruncated => 'TRUNCATED';
+
+  @override
+  String get networkTruncatedHint =>
+      'The app cut a captured body to its size limit (maxBodyBytes, 256 KB by default)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return 'Replay of $request';
+  }
+
+  @override
+  String get networkHeaderHint => 'Header';
+
+  @override
+  String get networkRemoveHeader => 'Remove header';
+
+  @override
+  String get networkAddHeader => 'Add header';
+
+  @override
+  String get networkTabProtocols => 'Protocols';
+
+  @override
+  String get networkTabMockAudit => 'Mock Audit';
+
+  @override
+  String get networkTabBreakpoints => 'Breakpoints';
+
+  @override
+  String get networkTabBreakpointsHint =>
+      'Rules that pause requests, and the requests paused on any device';
+
+  @override
+  String get networkUrlInvalid =>
+      'Enter a full URL, e.g. https://api.example.com/users';
+
+  @override
+  String get networkEditResend => 'Edit & resend';
+
+  @override
+  String get networkResendBodyNote =>
+      'The captured body isn\'t what the app sent (cut or binary): the app sends the text below instead.';
+
+  @override
+  String get networkRequestBodyLabel => 'Request body';
+
+  @override
+  String get networkResponseBodyLabel => 'Response body';
+
+  @override
+  String get networkSend => 'Send';
+
+  @override
+  String get networkShowEveryMethod => 'Show every method';
+
+  @override
+  String get networkShowEverySource => 'Show every source';
+
+  @override
+  String get networkShowEveryStatus => 'Show every status';
+
+  @override
+  String get networkNoMatchTitle => 'No requests match';
+
+  @override
+  String get networkNoMatchSubtitle =>
+      'The filters or the search hide every request.';
+
+  @override
+  String get networkSourceApp => 'App';
+
+  @override
+  String get networkSourceLibrary => 'Library';
+
+  @override
+  String get networkSourceSystem => 'System';
+
+  @override
+  String get networkSourceAppTag => 'APP';
+
+  @override
+  String get networkSourceLibTag => 'LIB';
+
+  @override
+  String get networkSourceSysTag => 'SYS';
+
+  @override
+  String get networkReplayUnavailable =>
+      'Can\'t replay as is: the captured body isn\'t what the app sent (cut or binary). Use Edit & resend';
+
+  @override
+  String get networkCreateMock => 'Create a mock from this response';
+
+  @override
+  String get networkCreateMockUnavailable => 'No response to make a mock from';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'Mock rule \"$name\" added, switched off';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => 'Its binary body was left empty.';
+
+  @override
+  String get networkMockBodyCut => 'The app cut the body: check its end.';
+
+  @override
+  String get networkMockSaveEditingFirst =>
+      'Save or discard the rule you are editing, then open it.';
+
+  @override
+  String get networkMockCheckThenEnable => 'Check it, then switch it on.';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: '$type payload ($bytes bytes) — binary, cannot be inspected.',
+      one: '$type payload (1 byte) — binary, cannot be inspected.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => 'Filter operations, URLs, calls';
+
+  @override
+  String get networkMockAuditSearchHint => 'Filter URLs and rules';
+
+  @override
+  String networkClearedStale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cleared $count stale requests (pending > 10min)',
+      one: 'Cleared 1 stale request (pending > 10min)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkClearProtocols => 'Clear GraphQL, WebSocket and gRPC';
+
+  @override
+  String get networkClearMockAudit => 'Clear the mock audit';
+
+  @override
+  String get networkHarExportFailed => 'HAR export failed';
 }

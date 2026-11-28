@@ -99,9 +99,10 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
     // when the URL has at least one `?key=value` segment — Postman-style
     // gating so the tab list never shows a useless empty tab.
     final hasParams = _hasParams(entry.url);
+    final loc = S.of(context);
     final tabLabels = hasParams
-        ? const ['Headers', 'Params', 'Request', 'Response', 'Timing']
-        : const ['Headers', 'Request', 'Response', 'Timing'];
+        ? [loc.headers, loc.eventsParams, loc.request, loc.response, loc.timing]
+        : [loc.headers, loc.request, loc.response, loc.timing];
 
     // Keep the controller in sync with the tab list length. Without
     // this, switching from a param-less request to a param-heavy one
@@ -176,8 +177,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                       icon: LucideIcons.repeat,
                       tooltip: entry.bodyReplayable
                           ? S.of(context).networkReplay
-                          : "Can't replay as is: the captured body isn't what "
-                                'the app sent (cut or binary). Use Edit & resend',
+                          : S.of(context).networkReplayUnavailable,
                       onPressed: entry.bodyReplayable
                           ? () => replayNetworkRequest(context, ref, entry)
                           : null,
@@ -185,15 +185,15 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                     const SizedBox(width: 2),
                     HeaderIconButton(
                       icon: LucideIcons.squarePen,
-                      tooltip: 'Edit & resend',
+                      tooltip: S.of(context).networkEditResend,
                       onPressed: _editAndResend,
                     ),
                     const SizedBox(width: 2),
                     HeaderIconButton(
                       icon: LucideIcons.serverCog,
                       tooltip: entry.isComplete && entry.statusCode > 0
-                          ? 'Create a mock from this response'
-                          : 'No response to make a mock from',
+                          ? S.of(context).networkCreateMock
+                          : S.of(context).networkCreateMockUnavailable,
                       onPressed: entry.isComplete && entry.statusCode > 0
                           ? _createMock
                           : null,
@@ -418,7 +418,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                   index: hasParams ? 2 : 1,
                   builder: (_) => BodyTab(
                     body: entry.requestBody,
-                    label: 'Request',
+                    label: S.of(context).request,
                     deviceId: entry.deviceId,
                   ),
                 ),
@@ -427,7 +427,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                   index: hasParams ? 3 : 2,
                   builder: (_) => BodyTab(
                     body: entry.responseBody,
-                    label: 'Response',
+                    label: S.of(context).response,
                     deviceId: entry.deviceId,
                     openUrl: entry.method == 'GET' &&
                             entry.url.startsWith(RegExp('https?://'))
@@ -458,14 +458,14 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
     if (!editing) ref.read(selectedMockRuleIdProvider.notifier).set(rule.id);
     showSuccessToast(
       context,
-      message: 'Mock rule "${rule.name}" added, switched off',
+      message: S.of(context).networkMockAdded(rule.name),
       subtitle: [
         if (detectBlobPayload(entry.responseBody).$1 != null)
-          'Its binary body was left empty.',
-        if (entry.bodyTruncated) 'The app cut the body: check its end.',
+          S.of(context).networkMockBinaryBodyEmpty,
+        if (entry.bodyTruncated) S.of(context).networkMockBodyCut,
         editing
-            ? 'Save or discard the rule you are editing, then open it.'
-            : 'Check it, then switch it on.',
+            ? S.of(context).networkMockSaveEditingFirst
+            : S.of(context).networkMockCheckThenEnable,
       ].join(' '),
     );
     if (!editing) context.go('/mock-server');
@@ -556,7 +556,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: TextComponent('Screenshot failed: $e'),
+            content: TextComponent('${S.of(context).screenshotFailed}: $e'),
             duration: const Duration(seconds: 2),
           ),
         );

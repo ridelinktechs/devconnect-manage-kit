@@ -2682,4 +2682,256 @@ class SVi extends S {
   String eventsShapeListItems(int count) {
     return 'List · $count phần tử';
   }
+
+  @override
+  String get breakpointLetGo => 'Đã cho request đi tiếp';
+
+  @override
+  String get breakpointPausedTitle => 'Request đang tạm dừng';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'Request bị rule chặn lại sẽ chờ ở đây cho đến khi bạn cho đi tiếp, hoặc app tự cho đi sau một phút.';
+
+  @override
+  String get breakpointNothingPaused => 'Không có request nào tạm dừng';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'Request bị breakpoint rule chặn lại sẽ mở ở đây để bạn sửa trước khi nó đi tiếp.';
+
+  @override
+  String get breakpointStatusInvalid => 'Dùng mã status từ 100 đến 599';
+
+  @override
+  String get breakpointUrlInvalid => 'Nhập URL đầy đủ';
+
+  @override
+  String get breakpointPausedAtResponse => 'Tạm dừng khi đã có response';
+
+  @override
+  String get breakpointPausedAtRequest => 'Tạm dừng trước khi gửi';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'Body nhị phân ($body): sẽ đi tiếp nguyên như app đang có.';
+  }
+
+  @override
+  String get breakpointAbort => 'Hủy bỏ';
+
+  @override
+  String get breakpointContinue => 'Tiếp tục';
+
+  @override
+  String get breakpointContinueWithEdits => 'Tiếp tục với chỉnh sửa';
+
+  @override
+  String get breakpointRequestTag => 'REQ';
+
+  @override
+  String get breakpointResponseTag => 'RES';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'tự đi tiếp sau $seconds giây';
+  }
+
+  @override
+  String get breakpointResuming => 'đang tự đi tiếp';
+
+  @override
+  String get breakpointAnyMethod => 'Bất kỳ';
+
+  @override
+  String get breakpointPatternHint => 'Regex URL, ví dụ /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => 'Xóa rule';
+
+  @override
+  String get breakpointStageBoth => 'Cả hai';
+
+  @override
+  String get breakpointSyncNotPaired => 'chưa ghép đôi';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK không hỗ trợ breakpoint';
+
+  @override
+  String get breakpointSyncNotSent => 'chưa gửi';
+
+  @override
+  String get breakpointSyncSending => 'đang gửi…';
+
+  @override
+  String get breakpointSyncNoAnswer => 'không phản hồi';
+
+  @override
+  String get breakpointSyncLive => 'đang áp dụng';
+
+  @override
+  String get breakpointRulesTitle => 'Rule breakpoint';
+
+  @override
+  String get breakpointAddRule => 'Thêm rule';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'Thêm rule để tạm dừng các request khớp trên thiết bị tin cậy, trước khi gửi hoặc khi đã có response.';
+
+  @override
+  String get breakpointPatternEmpty => 'Nhập pattern; .* khớp mọi URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return 'Regex không hợp lệ: $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return 'Đã sao chép $label';
+  }
+
+  @override
+  String get networkTruncated => 'ĐÃ CẮT';
+
+  @override
+  String get networkTruncatedHint =>
+      'App đã cắt body được ghi lại theo giới hạn kích thước (maxBodyBytes, mặc định 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return 'Gửi lại từ $request';
+  }
+
+  @override
+  String get networkHeaderHint => 'Header';
+
+  @override
+  String get networkRemoveHeader => 'Xóa header';
+
+  @override
+  String get networkAddHeader => 'Thêm header';
+
+  @override
+  String get networkTabProtocols => 'Giao thức';
+
+  @override
+  String get networkTabMockAudit => 'Nhật ký mock';
+
+  @override
+  String get networkTabBreakpoints => 'Breakpoint';
+
+  @override
+  String get networkTabBreakpointsHint =>
+      'Các rule tạm dừng request, và các request đang tạm dừng trên mọi thiết bị';
+
+  @override
+  String get networkUrlInvalid =>
+      'Nhập URL đầy đủ, ví dụ https://api.example.com/users';
+
+  @override
+  String get networkEditResend => 'Sửa & gửi lại';
+
+  @override
+  String get networkResendBodyNote =>
+      'Body được ghi lại không phải thứ app đã gửi (bị cắt hoặc nhị phân): app sẽ gửi đoạn văn bản bên dưới thay thế.';
+
+  @override
+  String get networkRequestBodyLabel => 'Body request';
+
+  @override
+  String get networkResponseBodyLabel => 'Body response';
+
+  @override
+  String get networkSend => 'Gửi';
+
+  @override
+  String get networkShowEveryMethod => 'Hiện tất cả method';
+
+  @override
+  String get networkShowEverySource => 'Hiện tất cả nguồn';
+
+  @override
+  String get networkShowEveryStatus => 'Hiện tất cả status';
+
+  @override
+  String get networkNoMatchTitle => 'Không có request nào khớp';
+
+  @override
+  String get networkNoMatchSubtitle =>
+      'Bộ lọc hoặc tìm kiếm đang ẩn mọi request.';
+
+  @override
+  String get networkSourceApp => 'App';
+
+  @override
+  String get networkSourceLibrary => 'Thư viện';
+
+  @override
+  String get networkSourceSystem => 'Hệ thống';
+
+  @override
+  String get networkSourceAppTag => 'APP';
+
+  @override
+  String get networkSourceLibTag => 'LIB';
+
+  @override
+  String get networkSourceSysTag => 'SYS';
+
+  @override
+  String get networkReplayUnavailable =>
+      'Không thể gửi lại nguyên trạng: body được ghi lại không phải thứ app đã gửi (bị cắt hoặc nhị phân). Hãy dùng Sửa & gửi lại';
+
+  @override
+  String get networkCreateMock => 'Tạo mock từ response này';
+
+  @override
+  String get networkCreateMockUnavailable => 'Chưa có response để tạo mock';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'Đã thêm mock rule \"$name\", đang tắt';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty =>
+      'Body nhị phân của nó được để trống.';
+
+  @override
+  String get networkMockBodyCut => 'App đã cắt body: hãy kiểm tra phần cuối.';
+
+  @override
+  String get networkMockSaveEditingFirst =>
+      'Hãy lưu hoặc hủy rule đang sửa, rồi mở nó.';
+
+  @override
+  String get networkMockCheckThenEnable => 'Hãy kiểm tra rồi bật nó.';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return 'Payload $type ($bytes byte) — nhị phân, không thể xem nội dung.';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => 'Lọc operation, URL, lời gọi';
+
+  @override
+  String get networkMockAuditSearchHint => 'Lọc URL và rule';
+
+  @override
+  String networkClearedStale(int count) {
+    return 'Đã xóa $count request cũ (chờ > 10 phút)';
+  }
+
+  @override
+  String get networkClearProtocols => 'Xóa GraphQL, WebSocket và gRPC';
+
+  @override
+  String get networkClearMockAudit => 'Xóa nhật ký mock';
+
+  @override
+  String get networkHarExportFailed => 'Xuất HAR thất bại';
 }

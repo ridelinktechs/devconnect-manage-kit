@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 /// How long a device holds a request at a breakpoint unless told
 /// otherwise: the SDKs' default `breakpointTimeoutMs`.
 const breakpointHoldMs = 60000;
@@ -41,7 +43,7 @@ class _HitCountdownState extends State<HitCountdown> {
             DateTime.now().millisecondsSinceEpoch) ~/
         1000;
     return Text(
-      left > 0 ? 'goes on by itself in $left s' : 'going on by itself',
+      left > 0 ? S.of(context).breakpointResumesIn(left) : S.of(context).breakpointResuming,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: widget.style,

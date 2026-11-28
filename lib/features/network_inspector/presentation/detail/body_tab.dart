@@ -69,7 +69,7 @@ class _BodyTabState extends ConsumerState<BodyTab> {
         (widget.body is String && (widget.body as String).trim().isEmpty)) {
       return EmptyState(
         icon: LucideIcons.fileText,
-        title: 'No ${widget.label}',
+        title: S.of(context).noLabel(widget.label),
       );
     }
 
@@ -125,7 +125,7 @@ class _BodyTabState extends ConsumerState<BodyTab> {
                   const Spacer(),
                   if (canToggle) ...[
                     ViewModeSegment(
-                      label: 'Tree',
+                      label: S.of(context).tree,
                       active: effectiveMode == BodyViewMode.tree,
                       position: ViewSegmentPosition.start,
                       onTap: () => ref
@@ -158,7 +158,7 @@ class _BodyTabState extends ConsumerState<BodyTab> {
                           : const JsonEncoder.withIndent('  ')
                               .convert(parsedBody);
                       Clipboard.setData(ClipboardData(text: text));
-                      showCopiedToast(context, label: '${widget.label} copied');
+                      showCopiedToast(context, label: S.of(context).networkBodyCopied(widget.label));
                     },
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,

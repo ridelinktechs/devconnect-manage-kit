@@ -11,6 +11,7 @@ import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/format/duration_format.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../detail/timing_tab.dart';
 import '../shared/detect_blob_payload.dart';
@@ -127,19 +128,19 @@ class RequestScreenshot extends StatelessWidget {
           ),
           const Divider(height: 1),
           // Headers section
-          _screenshotSection(context, 'Request Headers', isDark),
+          _screenshotSection(context, S.of(context).requestHeaders, isDark),
           ...entry.requestHeaders.entries.map(
             (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
           ),
           if (entry.responseHeaders.isNotEmpty) ...[
-            _screenshotSection(context, 'Response Headers', isDark),
+            _screenshotSection(context, S.of(context).responseHeaders, isDark),
             ...entry.responseHeaders.entries.map(
               (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
             ),
           ],
           // Request body
           if (parsedReqBody != null) ...[
-            _screenshotSection(context, 'Request Body', isDark),
+            _screenshotSection(context, S.of(context).requestBody, isDark),
             Padding(
               padding: const EdgeInsets.all(12),
               child: reqIsBlob.$1 != null
@@ -151,7 +152,7 @@ class RequestScreenshot extends StatelessWidget {
           ],
           // Response body
           if (parsedResBody != null) ...[
-            _screenshotSection(context, 'Response Body', isDark),
+            _screenshotSection(context, S.of(context).responseBody, isDark),
             Padding(
               padding: const EdgeInsets.all(12),
               child: resIsBlob.$1 != null
@@ -167,7 +168,8 @@ class RequestScreenshot extends StatelessWidget {
   }
 
   Widget _buildTabScreenshotWidget(BuildContext context, bool isDark, int tabIndex) {
-    const tabNames = ['Headers', 'Request', 'Response', 'Timing'];
+    final loc = S.of(context);
+    final tabNames = [loc.headers, loc.request, loc.response, loc.timing];
 
     Widget tabContent;
     switch (tabIndex) {
@@ -176,12 +178,12 @@ class RequestScreenshot extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _screenshotSection(context, 'Request Headers', isDark),
+            _screenshotSection(context, S.of(context).requestHeaders, isDark),
             ...entry.requestHeaders.entries.map(
               (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
             ),
             if (entry.responseHeaders.isNotEmpty) ...[
-              _screenshotSection(context, 'Response Headers', isDark),
+              _screenshotSection(context, S.of(context).responseHeaders, isDark),
               ...entry.responseHeaders.entries.map(
                 (e) => _screenshotHeaderRow(context, e.key, e.value, isDark),
               ),
@@ -192,14 +194,14 @@ class RequestScreenshot extends StatelessWidget {
       case 1: // Request body
         tabContent = _buildBodyScreenshot(context, 
           entry.requestBody,
-          'Request Body',
+          S.of(context).requestBody,
           isDark,
         );
         break;
       case 2: // Response body
         tabContent = _buildBodyScreenshot(context, 
           entry.responseBody,
-          'Response Body',
+          S.of(context).responseBody,
           isDark,
         );
         break;
@@ -213,7 +215,7 @@ class RequestScreenshot extends StatelessWidget {
             children: [
               if (entry.duration != null) ...[
                 TextComponent(
-                  'Duration: ${formatDuration(entry.duration!)}',
+                  '${S.of(context).duration}: ${formatDuration(entry.duration!)}',
                   style: chromeMono(
                     context,
                     size: 12,
@@ -226,7 +228,7 @@ class RequestScreenshot extends StatelessWidget {
               ],
               const SizedBox(height: 8),
               TextComponent(
-                'Start: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.startTime))}',
+                '${S.of(context).start}: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.startTime))}',
                 style: chromeMono(
                   context,
                   size: 11,
@@ -236,7 +238,7 @@ class RequestScreenshot extends StatelessWidget {
               ),
               if (entry.endTime != null)
                 TextComponent(
-                  'End: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.endTime!))}',
+                  '${S.of(context).end}: ${DateFormat('HH:mm:ss.SSS').format(DateTime.fromMillisecondsSinceEpoch(entry.endTime!))}',
                   style: chromeMono(
                     context,
                     size: 11,
@@ -315,7 +317,7 @@ class RequestScreenshot extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.all(16),
         child: TextComponent(
-          'No $label',
+          S.of(context).noLabel(label),
           style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12),
         ),
       );
@@ -422,7 +424,7 @@ class RequestScreenshot extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextComponent(
-        '$type payload ($bytes bytes) — binary, cannot be inspected.\nIdentify the action via the X-Amz-Target header.',
+        '${S.of(context).networkBlobPayload(type, bytes)}\n${S.of(context).binaryBodyHint}',
         style: chromeMono(
           context,
           size: 11,

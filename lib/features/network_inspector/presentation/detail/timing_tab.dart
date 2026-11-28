@@ -52,23 +52,23 @@ class _TimingTabState extends State<TimingTab> {
     IconData durationIcon;
     if (duration == null) {
       durationColor = Colors.grey;
-      durationLabel = 'In Progress';
+      durationLabel = S.of(context).inProgressDots;
       durationIcon = LucideIcons.loader;
     } else if (duration < 200) {
       durationColor = ColorTokens.success;
-      durationLabel = 'Fast';
+      durationLabel = S.of(context).eventsSpeedFast;
       durationIcon = LucideIcons.zap;
     } else if (duration < 500) {
       durationColor = ColorTokens.warning;
-      durationLabel = 'Normal';
+      durationLabel = S.of(context).normal;
       durationIcon = LucideIcons.clock;
     } else if (duration < 2000) {
       durationColor = const Color(0xFFE5853D);
-      durationLabel = 'Slow';
+      durationLabel = S.of(context).eventsSpeedSlow;
       durationIcon = LucideIcons.triangleAlert;
     } else {
       durationColor = ColorTokens.error;
-      durationLabel = 'Very Slow';
+      durationLabel = S.of(context).eventsSpeedVerySlow;
       durationIcon = LucideIcons.circleAlert;
     }
 
@@ -181,7 +181,7 @@ class _TimingTabState extends State<TimingTab> {
                 TimingInfoRow(
                   icon: LucideIcons.arrowUpRight,
                   iconColor: ColorTokens.primary,
-                  label: 'Method',
+                  label: S.of(context).eventsMethod,
                   value: entry.method,
                   isDark: isDark,
                 ),
@@ -191,7 +191,7 @@ class _TimingTabState extends State<TimingTab> {
                   iconColor: entry.statusCode >= 400
                       ? ColorTokens.error
                       : ColorTokens.success,
-                  label: 'Status',
+                  label: S.of(context).asyncMetaStatus,
                   value: '${entry.statusCode}',
                   isDark: isDark,
                 ),

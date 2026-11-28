@@ -60,14 +60,15 @@ class BreakpointRule {
   }
 }
 
-/// Why [pattern] can't be a rule's URL pattern, or null when it can.
+/// Why [pattern] can't be a rule's URL pattern, or null when it can: the
+/// regex parser's message, or '' when [pattern] is blank.
 String? breakpointPatternError(String pattern) {
-  if (pattern.trim().isEmpty) return 'Enter a pattern; .* matches every URL';
+  if (pattern.trim().isEmpty) return '';
   try {
     RegExp(pattern);
     return null;
   } on FormatException catch (e) {
-    return 'Not a valid regex: ${e.message}';
+    return e.message;
   }
 }
 

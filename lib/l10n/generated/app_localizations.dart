@@ -4652,6 +4652,456 @@ abstract class S {
   /// In en, this message translates to:
   /// **'List · {count, plural, =1{1 item} other{{count} items}}'**
   String eventsShapeListItems(int count);
+
+  /// No description provided for @breakpointLetGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Request let go'**
+  String get breakpointLetGo;
+
+  /// No description provided for @breakpointPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused requests'**
+  String get breakpointPausedTitle;
+
+  /// No description provided for @breakpointPausedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests a rule stops wait here until you let them go, or the app does after a minute.'**
+  String get breakpointPausedEmpty;
+
+  /// No description provided for @breakpointNothingPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paused'**
+  String get breakpointNothingPaused;
+
+  /// No description provided for @breakpointNothingPausedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A request a breakpoint rule stops opens here, to edit before it goes on.'**
+  String get breakpointNothingPausedHint;
+
+  /// No description provided for @breakpointStatusInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a status code from 100 to 599'**
+  String get breakpointStatusInvalid;
+
+  /// No description provided for @breakpointUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full URL'**
+  String get breakpointUrlInvalid;
+
+  /// No description provided for @breakpointPausedAtResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused with its response'**
+  String get breakpointPausedAtResponse;
+
+  /// No description provided for @breakpointPausedAtRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused before it is sent'**
+  String get breakpointPausedAtRequest;
+
+  /// No description provided for @breakpointBinaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary body ({body}): it goes on as the app has it.'**
+  String breakpointBinaryBody(Object body);
+
+  /// No description provided for @breakpointAbort.
+  ///
+  /// In en, this message translates to:
+  /// **'Abort'**
+  String get breakpointAbort;
+
+  /// No description provided for @breakpointContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get breakpointContinue;
+
+  /// No description provided for @breakpointContinueWithEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with edits'**
+  String get breakpointContinueWithEdits;
+
+  /// No description provided for @breakpointRequestTag.
+  ///
+  /// In en, this message translates to:
+  /// **'REQ'**
+  String get breakpointRequestTag;
+
+  /// No description provided for @breakpointResponseTag.
+  ///
+  /// In en, this message translates to:
+  /// **'RES'**
+  String get breakpointResponseTag;
+
+  /// No description provided for @breakpointResumesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'goes on by itself in {seconds} s'**
+  String breakpointResumesIn(int seconds);
+
+  /// No description provided for @breakpointResuming.
+  ///
+  /// In en, this message translates to:
+  /// **'going on by itself'**
+  String get breakpointResuming;
+
+  /// No description provided for @breakpointAnyMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get breakpointAnyMethod;
+
+  /// No description provided for @breakpointPatternHint.
+  ///
+  /// In en, this message translates to:
+  /// **'URL regex, e.g. /api/users/\\d+'**
+  String get breakpointPatternHint;
+
+  /// No description provided for @breakpointDeleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get breakpointDeleteRule;
+
+  /// No description provided for @breakpointStageBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get breakpointStageBoth;
+
+  /// No description provided for @breakpointSyncNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'not paired'**
+  String get breakpointSyncNotPaired;
+
+  /// No description provided for @breakpointSyncUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'SDK has no breakpoints'**
+  String get breakpointSyncUnsupported;
+
+  /// No description provided for @breakpointSyncNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent'**
+  String get breakpointSyncNotSent;
+
+  /// No description provided for @breakpointSyncSending.
+  ///
+  /// In en, this message translates to:
+  /// **'sending…'**
+  String get breakpointSyncSending;
+
+  /// No description provided for @breakpointSyncNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer'**
+  String get breakpointSyncNoAnswer;
+
+  /// No description provided for @breakpointSyncLive.
+  ///
+  /// In en, this message translates to:
+  /// **'live'**
+  String get breakpointSyncLive;
+
+  /// No description provided for @breakpointRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakpoint rules'**
+  String get breakpointRulesTitle;
+
+  /// No description provided for @breakpointAddRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get breakpointAddRule;
+
+  /// No description provided for @breakpointRulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a rule to pause matching requests on trusted devices, before they are sent or once their response is in.'**
+  String get breakpointRulesEmpty;
+
+  /// No description provided for @breakpointPatternEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a pattern; .* matches every URL'**
+  String get breakpointPatternEmpty;
+
+  /// No description provided for @breakpointPatternInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid regex: {error}'**
+  String breakpointPatternInvalid(Object error);
+
+  /// No description provided for @networkBodyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String networkBodyCopied(Object label);
+
+  /// No description provided for @networkTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'TRUNCATED'**
+  String get networkTruncated;
+
+  /// No description provided for @networkTruncatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cut a captured body to its size limit (maxBodyBytes, 256 KB by default)'**
+  String get networkTruncatedHint;
+
+  /// No description provided for @networkReplayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay of {request}'**
+  String networkReplayOf(Object request);
+
+  /// No description provided for @networkHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get networkHeaderHint;
+
+  /// No description provided for @networkRemoveHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove header'**
+  String get networkRemoveHeader;
+
+  /// No description provided for @networkAddHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Add header'**
+  String get networkAddHeader;
+
+  /// No description provided for @networkTabProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocols'**
+  String get networkTabProtocols;
+
+  /// No description provided for @networkTabMockAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock Audit'**
+  String get networkTabMockAudit;
+
+  /// No description provided for @networkTabBreakpoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakpoints'**
+  String get networkTabBreakpoints;
+
+  /// No description provided for @networkTabBreakpointsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules that pause requests, and the requests paused on any device'**
+  String get networkTabBreakpointsHint;
+
+  /// No description provided for @networkUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full URL, e.g. https://api.example.com/users'**
+  String get networkUrlInvalid;
+
+  /// No description provided for @networkEditResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit & resend'**
+  String get networkEditResend;
+
+  /// No description provided for @networkResendBodyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The captured body isn\'t what the app sent (cut or binary): the app sends the text below instead.'**
+  String get networkResendBodyNote;
+
+  /// No description provided for @networkRequestBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request body'**
+  String get networkRequestBodyLabel;
+
+  /// No description provided for @networkResponseBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Response body'**
+  String get networkResponseBodyLabel;
+
+  /// No description provided for @networkSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get networkSend;
+
+  /// No description provided for @networkShowEveryMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every method'**
+  String get networkShowEveryMethod;
+
+  /// No description provided for @networkShowEverySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every source'**
+  String get networkShowEverySource;
+
+  /// No description provided for @networkShowEveryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every status'**
+  String get networkShowEveryStatus;
+
+  /// No description provided for @networkNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests match'**
+  String get networkNoMatchTitle;
+
+  /// No description provided for @networkNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters or the search hide every request.'**
+  String get networkNoMatchSubtitle;
+
+  /// No description provided for @networkSourceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get networkSourceApp;
+
+  /// No description provided for @networkSourceLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get networkSourceLibrary;
+
+  /// No description provided for @networkSourceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get networkSourceSystem;
+
+  /// No description provided for @networkSourceAppTag.
+  ///
+  /// In en, this message translates to:
+  /// **'APP'**
+  String get networkSourceAppTag;
+
+  /// No description provided for @networkSourceLibTag.
+  ///
+  /// In en, this message translates to:
+  /// **'LIB'**
+  String get networkSourceLibTag;
+
+  /// No description provided for @networkSourceSysTag.
+  ///
+  /// In en, this message translates to:
+  /// **'SYS'**
+  String get networkSourceSysTag;
+
+  /// No description provided for @networkReplayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t replay as is: the captured body isn\'t what the app sent (cut or binary). Use Edit & resend'**
+  String get networkReplayUnavailable;
+
+  /// No description provided for @networkCreateMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a mock from this response'**
+  String get networkCreateMock;
+
+  /// No description provided for @networkCreateMockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No response to make a mock from'**
+  String get networkCreateMockUnavailable;
+
+  /// No description provided for @networkMockAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock rule \"{name}\" added, switched off'**
+  String networkMockAdded(Object name);
+
+  /// No description provided for @networkMockBinaryBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Its binary body was left empty.'**
+  String get networkMockBinaryBodyEmpty;
+
+  /// No description provided for @networkMockBodyCut.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cut the body: check its end.'**
+  String get networkMockBodyCut;
+
+  /// No description provided for @networkMockSaveEditingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or discard the rule you are editing, then open it.'**
+  String get networkMockSaveEditingFirst;
+
+  /// No description provided for @networkMockCheckThenEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it, then switch it on.'**
+  String get networkMockCheckThenEnable;
+
+  /// No description provided for @networkBlobPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes, plural, =1{{type} payload (1 byte) — binary, cannot be inspected.} other{{type} payload ({bytes} bytes) — binary, cannot be inspected.}}'**
+  String networkBlobPayload(Object type, int bytes);
+
+  /// No description provided for @networkProtocolsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter operations, URLs, calls'**
+  String get networkProtocolsSearchHint;
+
+  /// No description provided for @networkMockAuditSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter URLs and rules'**
+  String get networkMockAuditSearchHint;
+
+  /// No description provided for @networkClearedStale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cleared 1 stale request (pending > 10min)} other{Cleared {count} stale requests (pending > 10min)}}'**
+  String networkClearedStale(int count);
+
+  /// No description provided for @networkClearProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear GraphQL, WebSocket and gRPC'**
+  String get networkClearProtocols;
+
+  /// No description provided for @networkClearMockAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the mock audit'**
+  String get networkClearMockAudit;
+
+  /// No description provided for @networkHarExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'HAR export failed'**
+  String get networkHarExportFailed;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

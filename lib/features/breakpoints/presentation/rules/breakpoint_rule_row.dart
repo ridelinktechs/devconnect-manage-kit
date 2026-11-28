@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/breakpoint.dart';
 import '../../../settings/presentation/controls/segmented_picker.dart';
 import '../../../settings/presentation/controls/stretch_switch.dart';
@@ -58,7 +59,11 @@ class _BreakpointRuleRowState extends ConsumerState<BreakpointRuleRow> {
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
     final rule = widget.rule;
-    final error = breakpointPatternError(_pattern.text);
+    final error = switch (breakpointPatternError(_pattern.text)) {
+      null => null,
+      '' => S.of(context).breakpointPatternEmpty,
+      final regex => S.of(context).breakpointPatternInvalid(regex),
+    };
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
       child: Column(
@@ -81,7 +86,7 @@ class _BreakpointRuleRowState extends ConsumerState<BreakpointRuleRow> {
                   for (final m in {..._methods, rule.method})
                     DropdownMenuItem(
                       value: m,
-                      child: Text(m == '*' ? 'Any' : m),
+                      child: Text(m == '*' ? S.of(context).breakpointAnyMethod : m),
                     ),
                 ],
                 onChanged: (m) =>
@@ -94,7 +99,7 @@ class _BreakpointRuleRowState extends ConsumerState<BreakpointRuleRow> {
                   focusNode: _focus,
                   style: chromeMono(context, size: 12, color: p.text),
                   decoration: InputDecoration(
-                    hintText: r'URL regex, e.g. /api/users/\d+',
+                    hintText: S.of(context).breakpointPatternHint,
                     isDense: true,
                     errorText: error,
                     errorMaxLines: 2,
@@ -104,7 +109,7 @@ class _BreakpointRuleRowState extends ConsumerState<BreakpointRuleRow> {
                 ),
               ),
               IconButton(
-                tooltip: 'Delete rule',
+                tooltip: S.of(context).breakpointDeleteRule,
                 icon: const Icon(LucideIcons.trash2, size: 14),
                 onPressed: () =>
                     ref.read(breakpointRulesProvider.notifier).remove(rule.id),
@@ -113,10 +118,10 @@ class _BreakpointRuleRowState extends ConsumerState<BreakpointRuleRow> {
           ),
           const SizedBox(height: 6),
           SegmentedPicker<String>(
-            segments: const [
-              (value: 'request', label: 'Request', icon: null),
-              (value: 'response', label: 'Response', icon: null),
-              (value: 'both', label: 'Both', icon: null),
+            segments: [
+              (value: 'request', label: S.of(context).request, icon: null),
+              (value: 'response', label: S.of(context).response, icon: null),
+              (value: 'both', label: S.of(context).breakpointStageBoth, icon: null),
             ],
             value: rule.stage,
             onChanged: (s) => _update(rule.copyWith(stage: s)),

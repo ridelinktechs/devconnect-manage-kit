@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../../../server/ws_message_handler.dart';
@@ -28,20 +29,20 @@ class BreakpointRulesSection extends ConsumerWidget {
     (String, Color) pushState(DeviceInfo d) {
       if (!takesBreakpoints(d)) {
         return (
-          d.trust == 'none' ? 'not paired' : 'SDK has no breakpoints',
+          d.trust == 'none' ? S.of(context).breakpointSyncNotPaired : S.of(context).breakpointSyncUnsupported,
           p.textMuted,
         );
       }
-      if (!sync.containsKey(d.deviceId)) return ('not sent', amber);
+      if (!sync.containsKey(d.deviceId)) return (S.of(context).breakpointSyncNotSent, amber);
       final answer = sync[d.deviceId];
       return switch (answer?.status) {
-        null => ('sending…', p.textMuted),
+        null => (S.of(context).breakpointSyncSending, p.textMuted),
         CommandStatus.rejected => (
           commandStatusLabel(answer)!,
           ColorTokens.error,
         ),
-        CommandStatus.timedOut => ('no answer', amber),
-        _ => ('live', p.success),
+        CommandStatus.timedOut => (S.of(context).breakpointSyncNoAnswer, amber),
+        _ => (S.of(context).breakpointSyncLive, p.success),
       };
     }
 
@@ -54,7 +55,7 @@ class BreakpointRulesSection extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Breakpoint rules',
+                  S.of(context).breakpointRulesTitle,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
@@ -62,7 +63,7 @@ class BreakpointRulesSection extends ConsumerWidget {
                 onPressed: () =>
                     ref.read(breakpointRulesProvider.notifier).add(),
                 icon: const Icon(LucideIcons.plus, size: 14),
-                label: const Text('Add rule'),
+                label: Text(S.of(context).breakpointAddRule),
               ),
             ],
           ),
@@ -84,8 +85,7 @@ class BreakpointRulesSection extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
             child: Text(
-              'Add a rule to pause matching requests on trusted devices, '
-              'before they are sent or once their response is in.',
+              S.of(context).breakpointRulesEmpty,
               style: TextStyle(fontSize: 12, color: p.textMuted),
             ),
           )

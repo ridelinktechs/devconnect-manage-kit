@@ -99,7 +99,7 @@ class Toolbar extends ConsumerWidget {
           // Title + count
           Icon(LucideIcons.globe, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
-          Text('Network', style: theme.textTheme.titleMedium),
+          Text(S.of(context).networkTitle, style: theme.textTheme.titleMedium),
           const PageGuideButton(route: '/network'),
           const SizedBox(width: 8),
           if (http)
@@ -148,19 +148,19 @@ class Toolbar extends ConsumerWidget {
                       isDark: isDark,
                       children: [
                         SegmentChip(
-                          label: 'App',
+                          label: S.of(context).networkSourceApp,
                           isActive: sourceFilter.contains('app'),
                           color: ColorTokens.primary,
                           onTap: () => _toggleSource(ref, 'app'),
                         ),
                         SegmentChip(
-                          label: 'Library',
+                          label: S.of(context).networkSourceLibrary,
                           isActive: sourceFilter.contains('library'),
                           color: ColorTokens.warning,
                           onTap: () => _toggleSource(ref, 'library'),
                         ),
                         SegmentChip(
-                          label: 'System',
+                          label: S.of(context).networkSourceSystem,
                           isActive: sourceFilter.contains('system'),
                           color: ColorTokens.mutedText(context),
                           onTap: () => _toggleSource(ref, 'system'),
@@ -243,9 +243,9 @@ class Toolbar extends ConsumerWidget {
               controller: search,
               hintText: switch (tab) {
                 NetworkTab.http => S.of(context).filterUrls,
-                NetworkTab.protocols => 'Filter operations, URLs, calls',
+                NetworkTab.protocols => S.of(context).networkProtocolsSearchHint,
                 NetworkTab.mockAudit ||
-                NetworkTab.breakpoints => 'Filter URLs and rules',
+                NetworkTab.breakpoints => S.of(context).networkMockAuditSearchHint,
               },
               onChanged: (v) =>
                   ref.read(networkSearchProvider.notifier).set(v),
@@ -327,8 +327,7 @@ class Toolbar extends ConsumerWidget {
                               SnackBar(
                                 duration: const Duration(seconds: 2),
                                 content: Text(
-                                  'Cleared $removed stale request${removed == 1 ? '' : 's'} '
-                                  '(pending > 10min)',
+                                  S.of(context).networkClearedStale(removed),
                                 ),
                               ),
                             );
@@ -343,9 +342,9 @@ class Toolbar extends ConsumerWidget {
                   icon: LucideIcons.trash2,
                   tooltip: switch (tab) {
                     NetworkTab.http => S.of(context).clear,
-                    NetworkTab.protocols => 'Clear GraphQL, WebSocket and gRPC',
+                    NetworkTab.protocols => S.of(context).networkClearProtocols,
                     NetworkTab.mockAudit ||
-                    NetworkTab.breakpoints => 'Clear the mock audit',
+                    NetworkTab.breakpoints => S.of(context).networkClearMockAudit,
                   },
                   isDanger: true,
                   onTap: () => _clear(ref),
@@ -375,7 +374,7 @@ Future<void> _exportHar(BuildContext context, WidgetRef ref) async {
       ),
     );
   } catch (e) {
-    showErrorToast(context, message: 'HAR export failed', error: '$e');
+    showErrorToast(context, message: S.of(context).networkHarExportFailed, error: '$e');
     return;
   }
   await saveTextFile(

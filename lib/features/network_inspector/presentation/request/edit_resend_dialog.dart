@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../../../mock_server/presentation/editor/body_field.dart';
 import '../../provider/network_control.dart';
@@ -47,7 +48,7 @@ class _EditResendDialogState extends State<EditResendDialog> {
     final uri = Uri.tryParse(_url.text.trim());
     return uri != null && uri.hasScheme && uri.hasAuthority
         ? null
-        : 'Enter a full URL, e.g. https://api.example.com/users';
+        : S.of(context).networkUrlInvalid;
   }
 
   void _send() => Navigator.pop<ReplayEdit>(context, (
@@ -62,7 +63,7 @@ class _EditResendDialogState extends State<EditResendDialog> {
     final p = ChromePalette.of(context);
     void changed() => setState(() {});
     return AlertDialog(
-      title: const Text('Edit & resend'),
+      title: Text(S.of(context).networkEditResend),
       content: SizedBox(
         width: 680,
         child: SingleChildScrollView(
@@ -96,7 +97,7 @@ class _EditResendDialogState extends State<EditResendDialog> {
                 ],
               ),
               const SizedBox(height: 16),
-              Text('Headers', style: Theme.of(context).textTheme.titleSmall),
+              Text(S.of(context).headers, style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 6),
               HeaderRowsEditor(headers: _headers, onChanged: changed),
               const SizedBox(height: 12),
@@ -104,14 +105,13 @@ class _EditResendDialogState extends State<EditResendDialog> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    "The captured body isn't what the app sent (cut or "
-                    'binary): the app sends the text below instead.',
+                    S.of(context).networkResendBodyNote,
                     style: TextStyle(fontSize: 12, color: p.textMuted),
                   ),
                 ),
               BodyField(
                 controller: _body,
-                label: 'Request body',
+                label: S.of(context).networkRequestBodyLabel,
                 onChanged: (_) => changed(),
               ),
             ],
@@ -121,11 +121,11 @@ class _EditResendDialogState extends State<EditResendDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(S.of(context).cancel),
         ),
         FilledButton(
           onPressed: _urlError == null ? _send : null,
-          child: const Text('Send'),
+          child: Text(S.of(context).networkSend),
         ),
       ],
     );

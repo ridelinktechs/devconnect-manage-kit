@@ -351,22 +351,21 @@ class _TopTabBar extends ConsumerWidget {
         ),
         SegmentedTab(
           icon: LucideIcons.network,
-          label: 'Protocols',
+          label: loc.networkTabProtocols,
           count: graphql + websocket + grpc,
           tooltip: loc.networkTabProtocolsHint,
         ),
         SegmentedTab(
           icon: LucideIcons.scrollText,
-          label: 'Mock Audit',
+          label: loc.networkTabMockAudit,
           count: mocked,
           tooltip: loc.networkTabMockAuditHint,
         ),
         SegmentedTab(
           icon: LucideIcons.octagonPause,
-          label: 'Breakpoints',
+          label: loc.networkTabBreakpoints,
           count: ref.watch(breakpointHitsProvider.select((h) => h.length)),
-          tooltip: 'Rules that pause requests, and the requests paused on '
-              'any device',
+          tooltip: loc.networkTabBreakpointsHint,
         ),
       ],
     );

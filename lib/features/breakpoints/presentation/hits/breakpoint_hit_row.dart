@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/breakpoint.dart';
 import 'hit_countdown.dart';
 
@@ -41,7 +42,7 @@ class BreakpointHitRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(4),
               ),
               child: Text(
-                response ? 'RES' : 'REQ',
+                response ? S.of(context).breakpointResponseTag : S.of(context).breakpointRequestTag,
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w800,
