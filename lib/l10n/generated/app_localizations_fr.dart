@@ -3342,9 +3342,6 @@ class SFr extends S {
   }
 
   @override
-  String get mockExpired => 'expirée';
-
-  @override
   String mockAnswersUntil(Object time) {
     return 'Répond jusqu\'à $time';
   }
@@ -3362,24 +3359,17 @@ class SFr extends S {
   }
 
   @override
-  String get mockNoHitsTip =>
-      'L\'appareil n\'a encore répondu à aucune requête avec cette règle';
-
-  @override
   String mockLastHitAt(Object time) {
     return 'Dernière réponse à $time';
   }
 
   @override
-  String get mockRulesEyebrow => 'RÈGLES';
-
-  @override
-  String mockRulesOn(int count) {
+  String mockRuleCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count actives',
-      one: '$count active',
+      other: '$count règles',
+      one: '$count règle',
     );
     return '$_temp0';
   }

@@ -3207,9 +3207,6 @@ class SJa extends S {
   }
 
   @override
-  String get mockExpired => '期限切れ';
-
-  @override
   String mockAnswersUntil(Object time) {
     return '$time まで応答します';
   }
@@ -3226,19 +3223,13 @@ class SJa extends S {
   }
 
   @override
-  String get mockNoHitsTip => 'このルールで応答したリクエストはまだありません';
-
-  @override
   String mockLastHitAt(Object time) {
     return '最終応答: $time';
   }
 
   @override
-  String get mockRulesEyebrow => 'ルール';
-
-  @override
-  String mockRulesOn(int count) {
-    return 'オン $count 件';
+  String mockRuleCount(int count) {
+    return 'ルール $count 件';
   }
 
   @override

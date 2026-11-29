@@ -3321,9 +3321,6 @@ class SEn extends S {
   }
 
   @override
-  String get mockExpired => 'expired';
-
-  @override
   String mockAnswersUntil(Object time) {
     return 'Answers until $time';
   }
@@ -3341,20 +3338,19 @@ class SEn extends S {
   }
 
   @override
-  String get mockNoHitsTip =>
-      'The device hasn\'t answered a request with this rule yet';
-
-  @override
   String mockLastHitAt(Object time) {
     return 'Last answered at $time';
   }
 
   @override
-  String get mockRulesEyebrow => 'RULES';
-
-  @override
-  String mockRulesOn(int count) {
-    return '$count on';
+  String mockRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rules',
+      one: '1 rule',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -5709,12 +5709,6 @@ abstract class S {
   /// **'Expired at {time}: it no longer answers'**
   String mockExpiredTip(Object time);
 
-  /// No description provided for @mockExpired.
-  ///
-  /// In en, this message translates to:
-  /// **'expired'**
-  String get mockExpired;
-
   /// No description provided for @mockAnswersUntil.
   ///
   /// In en, this message translates to:
@@ -5727,29 +5721,17 @@ abstract class S {
   /// **'{count, plural, =0{no hits} =1{1 hit} other{{count} hits}}'**
   String mockHits(int count);
 
-  /// No description provided for @mockNoHitsTip.
-  ///
-  /// In en, this message translates to:
-  /// **'The device hasn\'t answered a request with this rule yet'**
-  String get mockNoHitsTip;
-
   /// No description provided for @mockLastHitAt.
   ///
   /// In en, this message translates to:
   /// **'Last answered at {time}'**
   String mockLastHitAt(Object time);
 
-  /// No description provided for @mockRulesEyebrow.
+  /// No description provided for @mockRuleCount.
   ///
   /// In en, this message translates to:
-  /// **'RULES'**
-  String get mockRulesEyebrow;
-
-  /// No description provided for @mockRulesOn.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} on'**
-  String mockRulesOn(int count);
+  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  String mockRuleCount(int count);
 
   /// No description provided for @mockRulesPaused.
   ///

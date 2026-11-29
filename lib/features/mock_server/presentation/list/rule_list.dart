@@ -40,41 +40,31 @@ class _RuleListState extends ConsumerState<RuleList> {
       final (n, last) = hits[e.matchedRuleId] ?? (0, 0);
       hits[e.matchedRuleId] = (n + 1, math.max(last, e.timestamp));
     }
-    final on = rules.where((r) => r.enabled).length;
-    final eyebrow = DefaultTextStyle.of(context).style.copyWith(
-      fontSize: 11,
-      height: 1.2,
-      fontWeight: FontWeight.w800,
-      letterSpacing: 0.6,
-      color: p.textMuted,
-    );
+    final paused = rules.where((r) => !r.enabled).length;
+    final style = DefaultTextStyle.of(
+      context,
+    ).style.copyWith(fontSize: 12.5, height: 1.3);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
           child: Row(
             children: [
-              Text(S.of(context).mockRulesEyebrow, style: eyebrow),
-              const SizedBox(width: 6),
               Text(
-                '${rules.length}',
-                style: chromeMono(
-                  context,
-                  size: 11,
-                  color: p.textMuted,
-                  weight: FontWeight.w700,
+                S.of(context).mockRuleCount(rules.length),
+                style: style.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: p.text,
                 ),
               ),
               const Spacer(),
-              Text(
-                '${S.of(context).mockRulesOn(on)} · ${S.of(context).mockRulesPaused(rules.length - on)}',
-                style: eyebrow.copyWith(
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0,
+              if (paused > 0)
+                Text(
+                  S.of(context).mockRulesPaused(paused),
+                  style: style.copyWith(color: p.textMuted),
                 ),
-              ),
             ],
           ),
         ),
@@ -83,7 +73,7 @@ class _RuleListState extends ConsumerState<RuleList> {
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
             itemCount: rules.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 6),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
               final rule = rules[i];
               final (count, last) = hits[rule.id] ?? (0, 0);

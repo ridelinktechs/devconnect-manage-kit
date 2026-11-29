@@ -3252,9 +3252,6 @@ class SVi extends S {
   }
 
   @override
-  String get mockExpired => 'hết hạn';
-
-  @override
   String mockAnswersUntil(Object time) {
     return 'Trả lời đến $time';
   }
@@ -3271,19 +3268,13 @@ class SVi extends S {
   }
 
   @override
-  String get mockNoHitsTip => 'Thiết bị chưa trả lời request nào bằng rule này';
-
-  @override
   String mockLastHitAt(Object time) {
     return 'Trả lời lần cuối lúc $time';
   }
 
   @override
-  String get mockRulesEyebrow => 'RULE';
-
-  @override
-  String mockRulesOn(int count) {
-    return '$count đang bật';
+  String mockRuleCount(int count) {
+    return '$count rule';
   }
 
   @override

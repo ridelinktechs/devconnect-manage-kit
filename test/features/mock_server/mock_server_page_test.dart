@@ -520,9 +520,8 @@ void main() {
     expect(page.selected, 'a');
   });
 
-  testWidgets('a card counts the requests the device answered with its rule', (
-    tester,
-  ) async {
+  testWidgets('a row counts the requests the device answered with its rule, '
+      'and shows nothing before the first', (tester) async {
     final page = await _open(
       tester,
       rules: [_rule('a', 'Users'), _rule('b', 'Orders')],
@@ -548,9 +547,9 @@ void main() {
     expect(
       find.descendant(
         of: find.widgetWithText(RuleCard, 'Orders'),
-        matching: find.text('no hits'),
+        matching: find.textContaining('hit'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 

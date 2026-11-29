@@ -3174,9 +3174,6 @@ class SZh extends S {
   }
 
   @override
-  String get mockExpired => '已过期';
-
-  @override
   String mockAnswersUntil(Object time) {
     return '响应至 $time';
   }
@@ -3193,19 +3190,13 @@ class SZh extends S {
   }
 
   @override
-  String get mockNoHitsTip => '设备尚未用此规则响应任何请求';
-
-  @override
   String mockLastHitAt(Object time) {
     return '上次响应于 $time';
   }
 
   @override
-  String get mockRulesEyebrow => '规则';
-
-  @override
-  String mockRulesOn(int count) {
-    return '启用 $count 条';
+  String mockRuleCount(int count) {
+    return '$count 条规则';
   }
 
   @override
@@ -6942,9 +6933,6 @@ class SZhCn extends SZh {
   }
 
   @override
-  String get mockExpired => '已过期';
-
-  @override
   String mockAnswersUntil(Object time) {
     return '响应至 $time';
   }
@@ -6961,19 +6949,13 @@ class SZhCn extends SZh {
   }
 
   @override
-  String get mockNoHitsTip => '设备尚未用此规则响应任何请求';
-
-  @override
   String mockLastHitAt(Object time) {
     return '上次响应于 $time';
   }
 
   @override
-  String get mockRulesEyebrow => '规则';
-
-  @override
-  String mockRulesOn(int count) {
-    return '启用 $count 条';
+  String mockRuleCount(int count) {
+    return '$count 条规则';
   }
 
   @override
@@ -10717,9 +10699,6 @@ class SZhTw extends SZh {
   }
 
   @override
-  String get mockExpired => '已到期';
-
-  @override
   String mockAnswersUntil(Object time) {
     return '回應至 $time';
   }
@@ -10736,19 +10715,13 @@ class SZhTw extends SZh {
   }
 
   @override
-  String get mockNoHitsTip => '裝置尚未用此規則回應任何請求';
-
-  @override
   String mockLastHitAt(Object time) {
     return '上次回應於 $time';
   }
 
   @override
-  String get mockRulesEyebrow => '規則';
-
-  @override
-  String mockRulesOn(int count) {
-    return '啟用 $count 條';
+  String mockRuleCount(int count) {
+    return '$count 條規則';
   }
 
   @override

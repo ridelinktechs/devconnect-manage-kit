@@ -253,7 +253,7 @@ class _RuleEditorState extends ConsumerState<RuleEditor> {
           Expanded(
             child: SingleChildScrollView(
               controller: _scroll,
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               child: Align(
                 alignment: Alignment.topLeft,
                 child: ConstrainedBox(
