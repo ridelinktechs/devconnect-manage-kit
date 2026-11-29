@@ -206,4 +206,33 @@ void main() {
     expect(a.c.read(consoleEntriesProvider), isEmpty);
     expect(a.c.read(networkEntriesProvider), isEmpty);
   });
+
+  testWidgets('with it off, an app that stays away twice gets a second '
+      'session with only what came after the first', (tester) async {
+    final a = _App(tester.pump);
+    addTearDown(a.dispose);
+    await a.connect('a');
+    await a.activity('a');
+    a.server.disconnect('a');
+    await tester.pump(const Duration(seconds: 16));
+
+    await a.connect('a');
+    await a.send('a', WsMessageTypes.clientLog, {
+      'level': 'info',
+      'message': 'second run',
+    });
+    a.server.disconnect('a');
+    await tester.pump(const Duration(seconds: 16));
+
+    final sessions = a.c.read(lastConnectedProvider);
+    expect(sessions, hasLength(2));
+    expect(sessions.first.logs.map((e) => e.message), ['hello from a']);
+    expect(sessions.last.logs.map((e) => e.message), [
+      reloadMarkerMessage,
+      'second run',
+    ]);
+    expect(sessions.last.networkEntries, isEmpty);
+    expect(sessions.last.errors, isEmpty);
+    expect(a.c.read(consoleEntriesProvider), hasLength(3));
+  });
 }

@@ -93,6 +93,24 @@ class DisconnectedSession {
       grpc.length +
       mockAudit.length;
 
+  /// Every event, whatever its kind.
+  List<Object> get events => [
+    ...logs,
+    ...networkEntries,
+    ...stateChanges,
+    ...storageEntries,
+    ...errors,
+    ...display,
+    ...asyncOps,
+    ...benchmarks,
+    ...performance,
+    ...leaks,
+    ...graphql,
+    ...websocket,
+    ...grpc,
+    ...mockAudit,
+  ];
+
   /// The `.devconnect.json` file. Entries are model objects that
   /// `jsonEncode` turns into their `toJson()`.
   Map<String, dynamic> toJson({String desktopVersion = ''}) => {

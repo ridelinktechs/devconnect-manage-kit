@@ -68,6 +68,10 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
   /// Sizes of the saved files, by session id.
   final _sizes = <String, int>{};
 
+  /// Ids of events History already has that the lists still show, by
+  /// device, so its next session holds only newer ones.
+  final _saved = <String, Set<Object?>>{};
+
   /// Counts [clearAll]s, so a load that started before one is dropped.
   int _clears = 0;
 
@@ -123,7 +127,7 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
     if (current.totalEvents == 0) return;
     if (ref.read(clearOnReloadProvider)) {
       // One that stayed away comes back to data History already has.
-      if (reloaded != null) add(current);
+      if (reloaded != null) _saveNew(reloaded, SessionOrigin.reload);
       _clearDevice(id);
     } else {
       final now = DateTime.now();
@@ -151,12 +155,12 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
     _pendingTimers[deviceId] = Timer(_disconnectTimeout, () {
       _pendingTimers.remove(deviceId);
       _pendingDevices.remove(deviceId);
-      final session = snapshot(device, savedAt: leftAt);
-      if (session.totalEvents > 0) add(session);
+      _saveNew(device, SessionOrigin.disconnect, savedAt: leftAt);
     });
   }
 
   void _clearDevice(String deviceId) {
+    _saved.remove(deviceId);
     ref.read(consoleEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(networkEntriesProvider.notifier).clearDevice(deviceId);
     ref.read(stateChangesProvider.notifier).clearDevice(deviceId);
@@ -173,17 +177,20 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
     ref.read(mockAuditEntriesProvider.notifier).clearDevice(deviceId);
   }
 
-  /// [device]'s events in every list, as a session saved at [savedAt]
-  /// (now by default).
+  /// [device]'s events in every list but those whose id is in [skip], as a
+  /// session saved at [savedAt] (now by default).
   DisconnectedSession snapshot(
     DeviceInfo device, {
     SessionOrigin origin = SessionOrigin.disconnect,
     DateTime? savedAt,
+    Set<Object?> skip = const {},
   }) {
     // Every entry type has a deviceId, but they share no type.
     List<T> of<T>(List<T> all) => [
       for (final e in all)
-        if ((e as dynamic).deviceId == device.deviceId) e,
+        if ((e as dynamic).deviceId == device.deviceId &&
+            !skip.contains((e as dynamic).id))
+          e,
     ];
     return DisconnectedSession(
       origin: origin,
@@ -204,6 +211,24 @@ class LastConnectedNotifier extends Notifier<List<DisconnectedSession>> {
       grpc: of(ref.read(grpcEntriesProvider)),
       mockAudit: of(ref.read(mockAuditEntriesProvider)),
     );
+  }
+
+  /// Saves [device]'s events History doesn't have yet as a session.
+  void _saveNew(
+    DeviceInfo device,
+    SessionOrigin origin, {
+    DateTime? savedAt,
+  }) {
+    final id = device.deviceId;
+    final saved = _saved[id] ?? const <Object?>{};
+    final session =
+        snapshot(device, origin: origin, savedAt: savedAt, skip: saved);
+    if (session.totalEvents == 0) return;
+    add(session);
+    _saved[id] = {
+      ...saved,
+      for (final e in session.events) (e as dynamic).id,
+    };
   }
 
   /// Adds [session] to History and saves it.
