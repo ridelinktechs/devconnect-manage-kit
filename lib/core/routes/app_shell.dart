@@ -222,6 +222,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     ref.listen(breakpointHitsProvider, (_, _) {});
     ref.listen(breakpointSyncProvider, (_, _) {});
     final isCollapsed = ref.watch(sidebarCollapsedProvider);
+    if (!isCollapsed) _autoCollapsed = false;
 
     return FocusScope(
       autofocus: true,

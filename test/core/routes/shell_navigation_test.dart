@@ -211,6 +211,29 @@ void main() {
     expect(_collapsed(container), isTrue);
   });
 
+  testWidgets('a fold by hand is kept after a fold by itself was undone by '
+      'hand', (tester) async {
+    final container = await _launch(tester);
+    tester.view.physicalSize = const Size(900, 900);
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isTrue);
+    container.read(sidebarCollapsedProvider.notifier).set(false);
+    await tester.pump();
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isFalse);
+
+    container.read(sidebarCollapsedProvider.notifier).set(true);
+    tester.view.physicalSize = const Size(900, 900);
+    await tester.pump();
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pump();
+    await tester.pump();
+    expect(_collapsed(container), isTrue);
+  });
+
   testWidgets('a refusal no page shows is toasted once; the ones a page '
       'shows, and iOS finding no store, are not', (tester) async {
     await _launch(tester);
