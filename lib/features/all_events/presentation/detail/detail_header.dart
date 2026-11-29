@@ -103,16 +103,19 @@ class DetailHeader extends ConsumerWidget {
             PlatformBadge(platform: device.platform),
             const SizedBox(width: 8),
           ],
-          TextComponent(
-            time,
-            style: chromeMono(
-              context,
-              size: 10,
-              color: ColorTokens.mutedText(context),
-              weight: FontWeight.w400,
+          Expanded(
+            child: TextComponent(
+              time,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: chromeMono(
+                context,
+                size: 10,
+                color: ColorTokens.mutedText(context),
+                weight: FontWeight.w400,
+              ),
             ),
           ),
-          const Spacer(),
           // Screenshot buttons
           Tooltip(
             message: S.of(context).captureFullTooltip,

@@ -101,7 +101,8 @@ class EventRow extends StatelessWidget {
               ),
             ),
           ),
-          child: Row(
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
             children: [
               // Time
               SizedBox(
@@ -230,13 +231,18 @@ class EventRow extends StatelessWidget {
                       ),
                   ],
                 ] else
-                  Text(
-                    eventSubtitle(S.of(context), event),
-                    style: chromeMono(
-                      context,
-                      size: 10,
-                      color: ColorTokens.mutedText(context),
-                      weight: FontWeight.w400,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
+                    child: Text(
+                      eventSubtitle(S.of(context), event),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: chromeMono(
+                        context,
+                        size: 10,
+                        color: ColorTokens.mutedText(context),
+                        weight: FontWeight.w400,
+                      ),
                     ),
                   ),
               ],
@@ -254,6 +260,7 @@ class EventRow extends StatelessWidget {
                     size: 12, color: ColorTokens.primary),
               ],
             ],
+          ),
           ),
       ),
     );

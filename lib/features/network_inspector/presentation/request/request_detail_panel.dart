@@ -266,7 +266,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                 child: Row(
                   children: [
                     if (entry.duration != null) ...[
-                      TimingBar(duration: entry.duration!),
+                      Flexible(child: TimingBar(duration: entry.duration!)),
                     ],
                     if (NetworkVia.isKnown(entry.via)) ...[
                       const SizedBox(width: 8),

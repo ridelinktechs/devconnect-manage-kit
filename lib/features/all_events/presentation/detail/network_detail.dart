@@ -231,12 +231,19 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
               Row(
                 children: [
                   if (entry.duration != null) ...[
-                    TimingBar(duration: entry.duration!),
-                    if (NetworkVia.isKnown(entry.via)) ...[
-                      const SizedBox(width: 10),
-                      _ViaTag(via: entry.via),
-                    ],
-                    const Spacer(),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: TimingBar(duration: entry.duration!),
+                          ),
+                          if (NetworkVia.isKnown(entry.via)) ...[
+                            const SizedBox(width: 10),
+                            _ViaTag(via: entry.via),
+                          ],
+                        ],
+                      ),
+                    ),
                   ] else ...[
                     if (NetworkVia.isKnown(entry.via))
                       _ViaTag(via: entry.via),
@@ -395,8 +402,10 @@ class TimingBar extends StatelessWidget {
     }
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        Flexible(
+          child: SizedBox(
           width: maxWidth,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(3),
@@ -406,6 +415,7 @@ class TimingBar extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation(barColor),
               minHeight: 4,
             ),
+          ),
           ),
         ),
         const SizedBox(width: 8),

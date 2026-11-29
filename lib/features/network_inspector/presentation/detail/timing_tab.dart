@@ -434,8 +434,10 @@ class TimingBar extends StatelessWidget {
     }
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        Flexible(
+          child: SizedBox(
           width: maxWidth,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(2),
@@ -445,6 +447,7 @@ class TimingBar extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation(barColor),
               minHeight: 4,
             ),
+          ),
           ),
         ),
         const SizedBox(width: 8),

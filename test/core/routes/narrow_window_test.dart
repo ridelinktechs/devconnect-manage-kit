@@ -71,6 +71,7 @@ class _Requests extends NetworkNotifier {
       requestBody: '{"items": 3}',
       responseBody: '{"ok": true}',
       isComplete: true,
+      via: 'fetch',
     ),
   ];
 }
@@ -85,6 +86,8 @@ class _Errors extends ErrorNotifier {
       severity: ErrorSeverity.error,
       message: 'TypeError: undefined is not an object',
       timestamp: 3000,
+      source: 'ErrorUtils',
+      deviceInfo: 'android 34 | sdk_gphone64_arm64',
     ),
   ];
 }
@@ -189,6 +192,8 @@ void main() {
           ('/network', 'checkout'),
           ('/console', 'Checkout failed'),
           ('/errors', 'TypeError'),
+          ('/all', 'checkout'),
+          ('/all', 'TypeError'),
         ]) {
           page = '$route detail';
           appRouter.go(route);
