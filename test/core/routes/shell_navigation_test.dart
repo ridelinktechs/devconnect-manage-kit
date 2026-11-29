@@ -274,6 +274,26 @@ void main() {
     container.read(tabVisibilityProvider.notifier).enable(TabKey.console);
   });
 
+  testWidgets('on the Layout page with a capture, ⌘1 and ⌘2 frame it '
+      'instead of opening pages', (tester) async {
+    await _launch(tester, start: '/layout');
+    await tester.tap(find.text('Capture'));
+    await tester.pump();
+    _server.emit(
+      deviceMessage(WsMessageTypes.clientLayoutSnapshot, {
+        'width': 390,
+        'height': 844,
+        'root': {'id': '1', 'name': 'App', 'x': 0, 'y': 0, 'w': 390, 'h': 844},
+      }),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await _command(tester, LogicalKeyboardKey.digit1);
+    await _command(tester, LogicalKeyboardKey.digit2);
+    expect(appRouter.routerDelegate.currentConfiguration.uri.path, '/layout');
+  });
+
   testWidgets('⌘F focuses the shown page\'s search box', (tester) async {
     await _launch(tester);
     await _command(tester, LogicalKeyboardKey.digit2);

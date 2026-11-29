@@ -160,7 +160,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     var handled = false;
     if (command && !keys.isAltPressed && !keys.isShiftPressed) {
       final n = _digits.indexOf(key);
-      if (n >= 0) {
+      if (n >= 0 &&
+          !(PageHooks.ownKeys[widget.currentPath]?.contains(key) ?? false)) {
         final shown = shownSidebarIndexes(ref.read(tabVisibilityProvider));
         if (n < shown.length) {
           context.go(sidebarItems[shown[n]].routePath);

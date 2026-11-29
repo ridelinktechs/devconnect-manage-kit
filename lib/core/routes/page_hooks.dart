@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +24,10 @@ class PagePath extends InheritedWidget {
 abstract final class PageHooks {
   static final searchFields = <String, List<FocusNode>>{};
   static final closeDetail = <String, bool Function()>{};
+
+  /// ⌘ keys a page answers itself while it's shown (the layout canvas's
+  /// ⌘1 and ⌘2), which the shell then leaves alone.
+  static final ownKeys = <String, Set<LogicalKeyboardKey>>{};
 }
 
 /// How [key] pressed with ⌘ / Ctrl reads in a tooltip.

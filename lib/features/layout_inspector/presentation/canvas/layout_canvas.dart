@@ -5,6 +5,7 @@ import 'dart:ui' show PointMode, clampDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../provider/layout_providers.dart';
 import 'overlay_painter.dart';
@@ -61,11 +62,16 @@ class _LayoutCanvasState extends State<LayoutCanvas> {
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onKey);
+    PageHooks.ownKeys['/layout'] = {
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+    };
   }
 
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onKey);
+    PageHooks.ownKeys.remove('/layout');
     _zoom.dispose();
     super.dispose();
   }
