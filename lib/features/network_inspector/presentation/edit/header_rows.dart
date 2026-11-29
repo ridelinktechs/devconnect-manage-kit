@@ -50,7 +50,7 @@ String editableBody(Object? body) => switch (body) {
 };
 
 /// [headers] as name / value fields with a remove button each, and a way
-/// to add one; [onChanged] runs after a row is added or removed.
+/// to add one; [onChanged] runs after a header is typed, added or removed.
 class HeaderRowsEditor extends StatelessWidget {
   final HeaderRows headers;
   final VoidCallback onChanged;
@@ -85,6 +85,7 @@ class HeaderRowsEditor extends StatelessWidget {
                     controller: row.name,
                     style: mono,
                     decoration: box(S.of(context).networkHeaderHint),
+                    onChanged: (_) => onChanged(),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -93,6 +94,7 @@ class HeaderRowsEditor extends StatelessWidget {
                     controller: row.value,
                     style: mono,
                     decoration: box(S.of(context).value),
+                    onChanged: (_) => onChanged(),
                   ),
                 ),
                 IconButton(

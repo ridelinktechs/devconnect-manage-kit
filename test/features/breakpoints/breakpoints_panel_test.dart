@@ -149,6 +149,31 @@ void main() {
     await letCommandsTimeOut(tester);
   });
 
+  testWidgets('a paused request is let go with only a header edited', (
+    tester,
+  ) async {
+    final (server, _) = await open(tester);
+    hit(server);
+    await tester.pump();
+    await tester.pump();
+
+    await tester.enterText(find.text('application/json'), 'text/plain');
+    await tester.pump();
+    await tester.tap(find.text('Continue with edits'));
+    await tester.pump();
+
+    expect(server.sent.last.type, WsMessageTypes.serverBreakpointResume);
+    expect(server.sent.last.payload, {
+      'hitId': 'h1',
+      'action': 'continue',
+      'request': {
+        'headers': {'Content-Type': 'text/plain'},
+      },
+    });
+    await letCommandsTimeOut(tester);
+    await letCommandsTimeOut(tester);
+  });
+
   testWidgets('a response with a binary body can be aborted, its body left '
       'alone', (tester) async {
     final (server, _) = await open(tester);
