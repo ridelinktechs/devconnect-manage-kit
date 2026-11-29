@@ -101,4 +101,43 @@ void main() {
     expect(find.byTooltip('Severity: 4 of 5'), findsOneWidget);
     expect(find.text('Slow frame'), findsNothing);
   });
+
+  testWidgets(
+    'a severity shown again lists its errors once, in place',
+    variant: _desktop,
+    (tester) async {
+      final container = await _open(tester);
+      final slowFrames = find.text('Slow frame').evaluate().length;
+      final filter = container.read(errorSeverityFilterProvider.notifier);
+      filter.toggle(ErrorSeverity.error);
+      await tester.pump();
+      expect(find.text('TypeError: x is undefined'), findsNothing);
+
+      filter.toggle(ErrorSeverity.error);
+      await tester.pump();
+      expect(find.text('TypeError: x is undefined'), findsWidgets);
+      expect(find.text('Slow frame').evaluate().length, slowFrames);
+    },
+  );
+
+  testWidgets(
+    'an error that arrives while the page is open is listed',
+    variant: _desktop,
+    (tester) async {
+      final container = await _open(tester);
+      container.read(errorEntriesProvider.notifier).state = [
+        ...container.read(errorEntriesProvider),
+        const ErrorEvent(
+          id: 'e3',
+          deviceId: 'a',
+          platform: ErrorPlatform.js,
+          severity: ErrorSeverity.error,
+          message: 'ReferenceError: y is not defined',
+          timestamp: 3000,
+        ),
+      ];
+      await tester.pump();
+      expect(find.text('ReferenceError: y is not defined'), findsWidgets);
+    },
+  );
 }

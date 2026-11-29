@@ -57,24 +57,16 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     listenWhileShown(
       filteredStateChangesProvider,
       (previous, next) {
-        final prevLen = _entries.length;
-        if (next.length > prevLen && previous != null && next.length - prevLen == next.length - previous.length) {
-          _fresh = {for (final e in next.sublist(prevLen)) e.id};
-          _entries.addAll(next.sublist(prevLen));
-          _entryCount.value = _entries.length;
-          if (!_autoScroll) return;
-          _visibleCount = _entries.length;
-          setState(() {});
-          _autoScrollIfNeeded();
-        } else {
-          _fresh = const {};
-          _entries..clear()..addAll(next);
-          _entryCount.value = _entries.length;
-          _visibleCount = _entries.length;
-          _generation++;
-          setState(() {});
-          if (_autoScroll) _autoScrollIfNeeded();
-        }
+        final known = {for (final e in _entries) e.id};
+        _fresh = previous == null || next.length <= _entries.length
+            ? const {}
+            : {for (final e in next) if (!known.contains(e.id)) e.id};
+        _entries..clear()..addAll(next);
+        _entryCount.value = _entries.length;
+        _visibleCount = _entries.length;
+        _generation++;
+        setState(() {});
+        if (_autoScroll) _autoScrollIfNeeded();
         _showRevealed();
       },
     );

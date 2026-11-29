@@ -349,6 +349,16 @@ void main() {
     expect(find.text('first'), findsOneWidget);
   });
 
+  testWidgets('a change that arrives while the timeline is open is listed', (
+    tester,
+  ) async {
+    final page = await _open(tester, changes: [_change('redux', 'first')]);
+    expect(find.text('first'), findsOneWidget);
+    page.send(_change('redux', 'second'));
+    await _deliver(tester);
+    expect(find.text('second'), findsOneWidget);
+  });
+
   testWidgets('the page fits the narrowest window with many libraries and a '
       'long device name', (tester) async {
     await _open(

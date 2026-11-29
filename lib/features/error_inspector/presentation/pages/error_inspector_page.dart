@@ -68,24 +68,12 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
     listenWhileShown<List<ErrorEvent>>(
       filteredErrorEntriesProvider,
       (previous, next) {
-        final prevLen = _entries.length;
-        if (next.length > prevLen &&
-            previous != null &&
-            next.length - prevLen == next.length - previous.length) {
-          _entries.addAll(next.sublist(prevLen));
-          _entryCount.value = _entries.length;
-          if (!_autoScroll) return;
-          _visibleCount = _entries.length;
-          setState(() {});
-          _autoScrollIfNeeded();
-        } else {
-          _entries..clear()..addAll(next);
-          _entryCount.value = _entries.length;
-          _visibleCount = _entries.length;
-          _generation++;
-          setState(() {});
-          if (_autoScroll) _autoScrollIfNeeded();
-        }
+        _entries..clear()..addAll(next);
+        _entryCount.value = _entries.length;
+        _visibleCount = _entries.length;
+        _generation++;
+        setState(() {});
+        if (_autoScroll) _autoScrollIfNeeded();
         _showRevealed();
       },
     );
