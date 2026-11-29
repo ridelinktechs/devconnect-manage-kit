@@ -49,6 +49,61 @@ void main() {
   });
 
   testWidgets(
+    'one tap reaches the newest entry when the end moves on the way',
+    (tester) async {
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      // Like the Console: entries held back while scrolled away are shown
+      // once the view nears the end, which moves the end.
+      var count = 20;
+      late StateSetter grow;
+      controller.addListener(() {
+        final p = controller.position;
+        if (count == 20 && p.pixels > p.maxScrollExtent - 200) {
+          grow(() => count = 40);
+        }
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: S.localizationsDelegates,
+          supportedLocales: S.supportedLocales,
+          home: Scaffold(
+            body: SizedBox(
+              width: 400,
+              height: 300,
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  grow = setState;
+                  return Stack(
+                    children: [
+                      ListView.builder(
+                        controller: controller,
+                        itemExtent: 40,
+                        itemCount: count,
+                        itemBuilder: (context, index) => Text('Row $index'),
+                      ),
+                      PositionedJumpToLatestFab(scrollController: controller),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Jump to latest'));
+      await tester.pumpAndSettle();
+
+      expect(count, 40);
+      expect(controller.position.atLatest, isTrue);
+      expect(find.text('Jump to latest'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'positions the jump action at the horizontal center of its Stack',
     (tester) async {
       final controller = ScrollController();

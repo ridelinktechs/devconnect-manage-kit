@@ -89,22 +89,31 @@ class _JumpToLatestFabState extends State<JumpToLatestFab> {
         }
         if (pos.atLatest) return const SizedBox.shrink();
 
-        return _JumpButton(
-          reversed: widget.reversed,
-          onTap: () {
-            if (!widget.scrollController.hasClients ||
-                !widget.scrollController.position.hasContentDimensions) {
-              return;
-            }
-            widget.scrollController.animateTo(
-              widget.scrollController.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOut,
-            );
-          },
-        );
+        return _JumpButton(reversed: widget.reversed, onTap: _jump);
       },
     );
+  }
+
+  /// Goes to the newest entry. A page shows the entries it held back while
+  /// scrolled away as the view nears the end, which moves the end: it goes
+  /// on until the end stays put, unless the user scrolls meanwhile.
+  Future<void> _jump() async {
+    final controller = widget.scrollController;
+    for (var i = 0; i < 10; i++) {
+      if (!controller.hasClients) return;
+      final position = controller.position;
+      if (!position.hasContentDimensions || position.atLatest) return;
+      final target = position.maxScrollExtent;
+      await controller.animateTo(
+        target,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+      if (!controller.hasClients ||
+          (controller.position.pixels - target).abs() > 2.0) {
+        return;
+      }
+    }
   }
 }
 
