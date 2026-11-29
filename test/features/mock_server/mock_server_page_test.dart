@@ -9,6 +9,7 @@ import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/body_field.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/hold_to_delete.dart';
+import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/rule_editor.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/list/rule_card.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/mock_server_page.dart';
 import 'package:devconnect_manage_tool/features/round/provider/round_providers.dart';
@@ -248,6 +249,28 @@ void main() {
     expect(page.rule('a').name, 'Renamed');
     expect(find.text('Saved'), findsOneWidget);
     await _settleTimers(tester);
+  });
+
+  testWidgets('the unsaved bar sits under the form: it covers nothing and '
+      'moves nothing', (tester) async {
+    await _open(tester, rules: [_rule('a', 'Users')], selected: 'a');
+    final name = tester.getRect(_box('Rule name'));
+
+    await _type(tester, 'Rule name', 'Renamed');
+
+    final form = tester.getRect(
+      find.descendant(
+        of: find.byType(RuleEditor),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final editor = tester.getRect(find.byType(RuleEditor));
+    for (final part in ['Unsaved changes: 1', 'Discard', 'Save changes']) {
+      final rect = tester.getRect(find.text(part));
+      expect(rect.top, greaterThanOrEqualTo(form.bottom), reason: part);
+      expect(rect.bottom, lessThanOrEqualTo(editor.bottom), reason: part);
+    }
+    expect(tester.getRect(_box('Rule name')), name);
   });
 
   testWidgets('⌘S saves from inside the editor', (tester) async {
