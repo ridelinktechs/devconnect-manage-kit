@@ -236,7 +236,7 @@ class _NetworkInspectorPageState
                     child: ListView.custom(
                       controller: _scrollController,
                       reverse: isReversed,
-                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
                       childrenDelegate: StableBuilderDelegate(
                         generation: _generation,
                         childCount: _visibleCount,
@@ -258,7 +258,10 @@ class _NetworkInspectorPageState
                                     ref.watch(selectedNetworkEntryProvider);
                                 final isSelected =
                                     selected?.id == entry.id;
-                                return RequestCard(
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 3),
+                                  child: RequestCard(
                                   entry: entry,
                                   isSelected: isSelected,
                                   onTap: () {
@@ -276,6 +279,7 @@ class _NetworkInspectorPageState
                                       setState(() {});
                                     }
                                   },
+                                ),
                                 );
                               },
                             ),
@@ -340,7 +344,7 @@ class _TopTabBar extends ConsumerWidget {
     final grpc = ref.watch(grpcPageProvider.select((d) => d.shown.length));
     final mocked =
         ref.watch(mockAuditPageProvider.select((d) => d.shown.length));
-    return SegmentedTabBar(
+    final bar = SegmentedTabBar(
       controller: controller,
       tabs: [
         SegmentedTab(
@@ -369,5 +373,39 @@ class _TopTabBar extends ConsumerWidget {
         ),
       ],
     );
+    return Stack(
+      children: [
+        bar,
+        Positioned(
+          top: 0,
+          right: 12,
+          bottom: 1,
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => controller.index == NetworkTab.http.index
+                ? const Align(widthFactor: 1, child: _CardStylePicker())
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
   }
+}
+
+/// Switches the HTTP cards between their three layouts while one is picked:
+/// labels leading both lines, a status tile, or the path as a title over a
+/// row of labels.
+class _CardStylePicker extends ConsumerWidget {
+  const _CardStylePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SegmentedTabs(
+    tabs: const [
+      SegmentedTab(icon: LucideIcons.tags, label: 'A'),
+      SegmentedTab(icon: LucideIcons.panelLeft, label: 'B'),
+      SegmentedTab(icon: LucideIcons.heading, label: 'C'),
+    ],
+    index: ref.watch(requestCardStyleProvider),
+    onSelect: ref.read(requestCardStyleProvider.notifier).set,
+  );
 }
