@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/components/inputs/toggle_chip.dart';
+import 'package:devconnect_manage_tool/features/error_inspector/presentation/event_row/error_list_item.dart';
 import 'package:devconnect_manage_tool/features/error_inspector/presentation/pages/error_inspector_page.dart';
 import 'package:devconnect_manage_tool/features/error_inspector/provider/error_providers.dart';
 import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
@@ -117,6 +119,80 @@ void main() {
       await tester.pump();
       expect(find.text('TypeError: x is undefined'), findsWidgets);
       expect(find.text('Slow frame').evaluate().length, slowFrames);
+    },
+  );
+
+  testWidgets(
+    'a platform chip keeps its count while it hides its errors',
+    variant: _desktop,
+    (tester) async {
+      final container = await _open(tester);
+      final android = find.ancestor(
+        of: find.text('Android'),
+        matching: find.byType(ToggleChip),
+      );
+      expect(
+        find.descendant(of: android, matching: find.text('1')),
+        findsOneWidget,
+      );
+
+      await tester.tap(android);
+      await tester.pump();
+      expect(
+        container.read(errorFilterProvider),
+        isNot(contains(ErrorPlatform.android)),
+      );
+      expect(find.text('Slow frame'), findsNothing);
+      expect(
+        find.descendant(of: android, matching: find.text('1')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'a severity in the summary strip hides its errors and shows them again',
+    variant: _desktop,
+    (tester) async {
+      final container = await _open(tester);
+      await tester.tap(find.byTooltip('Hide Warning errors'));
+      await tester.pump();
+      expect(
+        container.read(errorSeverityFilterProvider),
+        isNot(contains(ErrorSeverity.warning)),
+      );
+      expect(find.text('Slow frame'), findsNothing);
+
+      await tester.tap(find.byTooltip('Show Warning errors'));
+      await tester.pump();
+      expect(find.text('Slow frame'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'the layout menu lays errors out as cards, tiles or one-line rows',
+    variant: _desktop,
+    (tester) async {
+      await _open(tester);
+      final item = find.ancestor(
+        of: find.text('Slow frame'),
+        matching: find.byType(ErrorListItem),
+      );
+      for (final (label, extent) in [('B', 70.0), ('C', 30.0), ('A', 76.0)]) {
+        await tester.tap(find.byTooltip('Layout'));
+        await tester.pump();
+        await tester.tap(find.text(label));
+        // A menu item runs its action after the frame that closes the menu.
+        await tester.pump();
+        await tester.pump();
+        expect(tester.getSize(item).height, extent, reason: label);
+        expect(
+          find.text('TypeError: x is undefined'),
+          findsWidgets,
+          reason: label,
+        );
+        expect(tester.takeException(), isNull, reason: label);
+      }
     },
   );
 

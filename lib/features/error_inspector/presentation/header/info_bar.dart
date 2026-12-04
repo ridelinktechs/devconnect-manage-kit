@@ -2,186 +2,154 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/layout/edge_fade_scroll.dart';
 import '../../../../core/theme/chrome_palette.dart';
-import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
+import '../../../settings/presentation/shared/focus_ring.dart';
 import '../../provider/error_providers.dart';
 import '../shared/count_up.dart';
-import '../shared/error_tokens.dart' show platformColor, platformLabel;
+import '../shared/error_tokens.dart';
 
-/// Stats strip rendered below the toolbar — "Total / Fatal" on the
-/// left, then a [PlatformCountCell] per [ErrorPlatform] (JS / Native /
-/// Android / iOS) on the right.
-///
-/// Visual treatment:
-/// - No card container; just a 24-px-tall row of monochrome cells
-///   separated by 1px dividers — fits the "data zone" feel of the page
-/// - Each per-platform cell has a 6-px color dot (saturated when
-///   count > 0, dimmed when 0) so platforms with no errors read as
-///   "muted/zero" rather than "missing"
+/// The summary strip under the toolbar: how many errors the list shows,
+/// then how many of each severity behind its glyph. A severity is a toggle,
+/// as the platform chips are: tapped, its errors hide and its glyph turns to
+/// an eye-off, its count still showing.
 class InfoBar extends ConsumerWidget {
   const InfoBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = ChromePalette.of(context);
     final total = ref.watch(errorCountProvider);
-    final fatal = ref.watch(fatalErrorCountProvider);
-    final counts = ref.watch(errorCountByPlatformProvider);
-
-    return Row(
-      children: [
-        _Cell(
-          icon: LucideIcons.activity,
-          label: S.of(context).total.toUpperCase(),
-          value: total,
-          color: ColorTokens.mutedText(context),
-          isDark: isDark,
-        ),
-        _Divider(isDark: isDark),
-        _Cell(
-          icon: LucideIcons.zap,
-          label: S.of(context).errorsSeverityFatal.toUpperCase(),
-          value: fatal,
-          color: Colors.red,
-          isDark: isDark,
-        ),
-        for (final platform in ErrorPlatform.values) ...[
-          _Divider(isDark: isDark),
-          _PlatformCountCell(platform: platform, count: counts[platform] ?? 0),
+    final counts = ref.watch(errorSeverityCountsProvider);
+    final shown = ref.watch(errorSeverityFilterProvider);
+    return EdgeFadeScroll(
+      child: Row(
+        children: [
+          Icon(LucideIcons.activity, size: 13, color: p.textMuted),
+          const SizedBox(width: 6),
+          Text(
+            S.of(context).total,
+            style: DefaultTextStyle.of(
+              context,
+            ).style.copyWith(fontSize: 12, color: p.textMuted),
+          ),
+          const SizedBox(width: 8),
+          CountUp(
+            value: total,
+            style: chromeMono(
+              context,
+              size: 13,
+              color: total > 0 ? p.text : p.textMuted,
+              weight: FontWeight.w700,
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 16,
+            margin: const EdgeInsets.symmetric(horizontal: 14),
+            color: p.border,
+          ),
+          for (final severity in ErrorSeverity.values) ...[
+            _SeverityToggle(
+              severity: severity,
+              count: counts[severity] ?? 0,
+              shown: shown.contains(severity),
+              onTap: () => ref
+                  .read(errorSeverityFilterProvider.notifier)
+                  .toggle(severity),
+            ),
+            const SizedBox(width: 4),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
 
-class _Cell extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final int value;
-  final Color color;
-  final bool isDark;
+/// One severity in the strip: its glyph in its color while it has errors,
+/// its name and count; outlined with an eye-off while hidden.
+class _SeverityToggle extends StatefulWidget {
+  final ErrorSeverity severity;
+  final int count;
+  final bool shown;
+  final VoidCallback onTap;
 
-  const _Cell({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.isDark,
+  const _SeverityToggle({
+    required this.severity,
+    required this.count,
+    required this.shown,
+    required this.onTap,
   });
 
   @override
+  State<_SeverityToggle> createState() => _SeverityToggleState();
+}
+
+class _SeverityToggleState extends State<_SeverityToggle> {
+  bool _hover = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(icon, size: 11, color: color),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-                color: color,
+    final p = ChromePalette.of(context);
+    final loc = S.of(context);
+    final severity = widget.severity;
+    final label = errorSeverityLabel(loc, severity);
+    final on = widget.shown;
+    final lit = on && widget.count > 0;
+    final ink = severityInk(severity, isDark: p.isDark);
+    final loud =
+        severity == ErrorSeverity.fatal || severity == ErrorSeverity.crash;
+    return Tooltip(
+      message: on
+          ? loc.errorsHidePlatform(label)
+          : loc.errorsShowPlatform(label),
+      child: FocusRing(
+        onTap: widget.onTap,
+        radius: 7,
+        selected: on,
+        label: '$label ${widget.count}',
+        onHover: (v) => setState(() => _hover = v),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 26,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: _hover ? p.hover : Colors.transparent,
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: on ? Colors.transparent : p.border),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                on ? severityIcon(severity) : LucideIcons.eyeOff,
+                size: 13,
+                color: lit ? ink : p.textMuted,
               ),
-            ),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: DefaultTextStyle.of(context).style.copyWith(
+                  fontSize: 12,
+                  color: lit || _hover ? p.text : p.textMuted,
+                ),
+              ),
+              const SizedBox(width: 6),
+              CountUp(
+                value: widget.count,
+                style: chromeMono(
+                  context,
+                  size: 12.5,
+                  color: lit ? (loud ? ink : p.text) : p.textMuted,
+                  weight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          CountUp(
-            value: value,
-            style: chromeMono(
-              context,
-              size: 14,
-              color: value > 0
-                  ? (isDark ? Colors.grey.shade200 : Colors.grey.shade800)
-                  : (isDark ? Colors.grey.shade500 : Colors.grey.shade600),
-              weight: FontWeight.w600,
-            ).copyWith(letterSpacing: -0.3),
-          ),
-        ],
+        ),
       ),
-    );
-  }
-}
-
-/// One per-platform cell. Renders the color dot + uppercase platform
-/// label + animated count. When the count is zero, the dot fades and
-/// the text drops to muted grey so platforms with no errors read as
-/// "muted/zero" rather than "missing".
-class _PlatformCountCell extends StatelessWidget {
-  final ErrorPlatform platform;
-  final int count;
-
-  const _PlatformCountCell({required this.platform, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = platformColor(platform);
-    return Expanded(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: count > 0 ? color : color.withValues(alpha: 0.3),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            platformLabel(S.of(context), platform).toUpperCase(),
-            style: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-              color: count > 0
-                  ? (isDark ? Colors.grey[200] : Colors.grey[800])
-                  : (isDark ? Colors.grey[500] : Colors.grey[600]),
-            ),
-          ),
-          const SizedBox(width: 8),
-          CountUp(
-            value: count,
-            style: chromeMono(
-              context,
-              size: 14,
-              color: count > 0
-                  ? (isDark ? Colors.grey.shade200 : Colors.grey.shade800)
-                  : (isDark ? Colors.grey.shade500 : Colors.grey.shade600),
-              weight: FontWeight.w600,
-            ).copyWith(letterSpacing: -0.3),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 1×24-px vertical divider that separates [InfoBar] cells.
-class _Divider extends StatelessWidget {
-  final bool isDark;
-  const _Divider({required this.isDark});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 24,
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.06)
-          : Colors.black.withValues(alpha: 0.06),
     );
   }
 }

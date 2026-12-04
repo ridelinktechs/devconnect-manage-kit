@@ -122,7 +122,11 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
       _scrollController.jumpTo(
-        _scrollController.position.centering(i, 76, padding: 6),
+        _scrollController.position.centering(
+          i,
+          errorRowExtent(ref.read(errorRowStyleProvider)),
+          padding: 6,
+        ),
       );
     });
     return true;
@@ -248,7 +252,7 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
                             controller: _scrollController,
                             reverse: isReversed,
                             padding: const EdgeInsets.symmetric(vertical: 6),
-                            itemExtent: 76,
+                            itemExtent: errorRowExtent(ref.watch(errorRowStyleProvider)),
                             childrenDelegate: StableBuilderDelegate(
                               generation: _generation,
                               childCount: _visibleCount,

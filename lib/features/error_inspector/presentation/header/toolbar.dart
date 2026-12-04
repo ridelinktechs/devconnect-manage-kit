@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
+import '../../../../components/inputs/toggle_chip.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -11,13 +12,13 @@ import '../../../../models/log/error_event.dart';
 import '../../../../core/providers/retention_provider.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 import '../../provider/error_providers.dart';
+import '../event_row/error_list_item.dart';
 import '../shared/count_up.dart';
 import '../shared/error_tokens.dart'
-    show errorSeverityLabel, platformColor, platformLabel;
+    show errorSeverityLabel, platformIcon, platformInk, platformLabel;
 import '../shared/pulsing_dot.dart';
 import 'info_bar.dart';
 import 'icon_btn.dart';
-import 'platform_filter_chip.dart';
 
 /// Top toolbar of the Error Inspector page.
 ///
@@ -48,6 +49,7 @@ class Toolbar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeFilters = ref.watch(errorFilterProvider);
+    final platformCounts = ref.watch(errorPlatformCountsProvider);
     final retentionPreset = ref.watch(retentionLimitProvider);
     final retentionLimit = retentionPreset.limit;
     final retentionLabel = retentionPreset.label;
@@ -156,18 +158,22 @@ class Toolbar extends ConsumerWidget {
 
               const SizedBox(width: 16),
 
-              // Platform filter chips — compact, color-tinted
               ...ErrorPlatform.values.map((platform) {
                 final isActive = activeFilters.contains(platform);
+                final label = platformLabel(S.of(context), platform);
                 return Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: PlatformFilterChip(
-                    label: platformLabel(S.of(context), platform),
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ToggleChip(
+                    icon: platformIcon(platform),
+                    color: platformInk(platform, isDark: isDark),
+                    label: label,
+                    count: platformCounts[platform] ?? 0,
                     isActive: isActive,
-                    color: platformColor(platform),
-                    onTap: () {
-                      ref.read(errorFilterProvider.notifier).toggle(platform);
-                    },
+                    tooltip: isActive
+                        ? S.of(context).errorsHidePlatform(label)
+                        : S.of(context).errorsShowPlatform(label),
+                    onTap: () =>
+                        ref.read(errorFilterProvider.notifier).toggle(platform),
                   ),
                 );
               }),
@@ -236,6 +242,8 @@ class Toolbar extends ConsumerWidget {
                       },
                     ),
                     const SizedBox(width: 2),
+                    const _RowStylePicker(),
+                    const SizedBox(width: 2),
                     Container(
                       width: 1,
                       height: 18,
@@ -259,12 +267,10 @@ class Toolbar extends ConsumerWidget {
 
         // ── Unified info bar ─────────────────────────────────────────────
         Container(
+          width: double.infinity,
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: ref.watch(errorCountProvider) > 0
-                ? ColorTokens.logError.withValues(alpha: 0.04)
-                : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: isDark
@@ -305,6 +311,41 @@ class _SeverityMenu extends ConsumerWidget {
             ? S.of(context).errorsSeverityAll
             : S.of(context).errorsSeverityCount(shown.length, all),
         isActive: shown.length < all,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
+  }
+}
+
+/// Picks the rows' layout from a menu, as the Console's and the State
+/// Inspector's pickers do.
+class _RowStylePicker extends ConsumerWidget {
+  const _RowStylePicker();
+
+  static const _styles = [
+    (LucideIcons.tags, 'A'),
+    (LucideIcons.panelLeft, 'B'),
+    (LucideIcons.rows3, 'C'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(errorRowStyleProvider);
+    return MenuAnchor(
+      menuChildren: [
+        for (final (i, (icon, label)) in _styles.indexed)
+          MenuItemButton(
+            leadingIcon: Icon(icon, size: 14),
+            trailingIcon: i == style
+                ? const Icon(LucideIcons.check, size: 14)
+                : null,
+            onPressed: () => ref.read(errorRowStyleProvider.notifier).set(i),
+            child: Text(label),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: _styles[style].$1,
+        tooltip: S.of(context).layoutTitle,
         onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );
