@@ -133,7 +133,11 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
       _scrollController.jumpTo(
-        _scrollController.position.centering(i, 70, padding: 8),
+        _scrollController.position.centering(
+          i,
+          consoleRowExtent(ref.read(consoleRowStyleProvider)),
+          padding: 8,
+        ),
       );
     });
     return true;
@@ -295,6 +299,7 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
     final theme = Theme.of(context);
     final scrollDir = ref.watch(scrollDirectionProvider);
     final isReversed = scrollDir == ScrollDirection.top;
+    final rowExtent = consoleRowExtent(ref.watch(consoleRowStyleProvider));
 
     return Column(
       children: [
@@ -363,10 +368,9 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             itemPadding: const EdgeInsets.symmetric(
                               horizontal: 10,
-                              vertical: 3,
                             ),
                             entries: _entries,
-                            itemExtent: 70,
+                            itemExtent: rowExtent,
                             idOf: (e) => e.id,
                             selectedId: _selectedId,
                             onSelect: (entry) {

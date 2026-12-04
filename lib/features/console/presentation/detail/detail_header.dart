@@ -12,8 +12,8 @@ import '../shared/level_color.dart';
 const _spring = Cubic(0.34, 1.45, 0.64, 1);
 
 /// The top of the log detail panel, styled as an inline alert of Lucian #072:
-/// a wash and a 3px bar in the level's color, the level's glyph on a solid
-/// tile, the level and tag, then when and where it was logged.
+/// a wash in the level's color, the level's glyph on a solid tile, the level
+/// and tag, then when and where it was logged.
 class LogDetailHeader extends StatelessWidget {
   final LogEntry entry;
 
@@ -54,92 +54,70 @@ class LogDetailHeader extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: c.withValues(alpha: 0.22)),
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned(
-              left: -14,
-              top: 0,
-              bottom: 0,
-              width: 3,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c,
-                  borderRadius: const BorderRadius.horizontal(
-                    right: Radius.circular(3),
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: c,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(levelIcon(entry.level), size: 16, color: onTile),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    [
+                      '${entry.level.name[0].toUpperCase()}'
+                          '${entry.level.name.substring(1)}',
+                      ?entry.tag,
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.28,
+                      color: p.text,
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 3),
+                  Text(
+                    time,
+                    style: chromeMono(context, size: 11.5, color: p.textMuted),
+                  ),
+                  if (source case final source?)
+                    Text(
+                      source,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted,
+                    ),
+                ],
               ),
             ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: c,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Icon(levelIcon(entry.level), size: 16, color: onTile),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        [
-                          entry.level.name.toUpperCase(),
-                          ?entry.tag,
-                        ].join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.28,
-                          color: p.text,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        time,
-                        style: chromeMono(
-                          context,
-                          size: 11.5,
-                          color: p.textMuted,
-                        ),
-                      ),
-                      if (source case final source?)
-                        Text(
-                          source,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: muted,
-                        ),
-                    ],
-                  ),
-                ),
-                _RoundButton(
-                  icon: LucideIcons.copy,
-                  label: loc.copyMessage,
-                  tint: c,
-                  onTap: onCopy,
-                ),
-                _RoundButton(
-                  icon: LucideIcons.camera,
-                  label: loc.captureDetailAsImage,
-                  tint: c,
-                  onTap: onCapture,
-                ),
-                _RoundButton(
-                  icon: LucideIcons.x,
-                  label: loc.closePanel,
-                  tint: c,
-                  onTap: onClose,
-                ),
-              ],
+            _RoundButton(
+              icon: LucideIcons.copy,
+              label: loc.copyMessage,
+              tint: c,
+              onTap: onCopy,
+            ),
+            _RoundButton(
+              icon: LucideIcons.camera,
+              label: loc.captureDetailAsImage,
+              tint: c,
+              onTap: onCapture,
+            ),
+            _RoundButton(
+              icon: LucideIcons.x,
+              label: loc.closePanel,
+              tint: c,
+              onTap: onClose,
             ),
           ],
         ),

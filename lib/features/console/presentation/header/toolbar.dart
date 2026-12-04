@@ -14,6 +14,7 @@ import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/providers/retention_provider.dart';
 import '../../provider/console_providers.dart';
+import '../event_row/log_entry_content.dart';
 import 'icon_btn.dart';
 import 'level_filter_row.dart';
 
@@ -135,6 +136,8 @@ class Toolbar extends ConsumerWidget {
                       ref.read(consoleGroupRepeatsProvider.notifier).toggle(),
                 ),
                 const SizedBox(width: 2),
+                const _RowStylePicker(),
+                const SizedBox(width: 2),
                 MenuAnchor(
                   menuChildren: [
                     MenuItemButton(
@@ -172,6 +175,41 @@ class Toolbar extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Picks the rows' layout from a menu, as the Network tab's A, B and C pick
+/// its cards'.
+class _RowStylePicker extends ConsumerWidget {
+  const _RowStylePicker();
+
+  static const _styles = [
+    (LucideIcons.tags, 'A'),
+    (LucideIcons.panelLeft, 'B'),
+    (LucideIcons.rows3, 'C'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(consoleRowStyleProvider);
+    return MenuAnchor(
+      menuChildren: [
+        for (final (i, (icon, label)) in _styles.indexed)
+          MenuItemButton(
+            leadingIcon: Icon(icon, size: 14),
+            trailingIcon: i == style
+                ? const Icon(LucideIcons.check, size: 14)
+                : null,
+            onPressed: () => ref.read(consoleRowStyleProvider.notifier).set(i),
+            child: Text(label),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: _styles[style].$1,
+        tooltip: S.of(context).layoutTitle,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }
