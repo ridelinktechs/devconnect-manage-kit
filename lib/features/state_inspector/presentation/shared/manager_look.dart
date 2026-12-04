@@ -52,7 +52,12 @@ class ManagerLook {
       'provider' => ('Provider', LucideIcons.package, const Color(0xFF0F766E)),
       'getx' => ('GetX', LucideIcons.zap, const Color(0xFF8B5CF6)),
       'stateflow' || 'viewmodel' || 'livedata' || 'compose' => (
-        family.isEmpty ? 'ViewModel' : _title(family),
+        switch (key) {
+          'stateflow' => 'StateFlow',
+          'livedata' => 'LiveData',
+          'compose' => 'Compose',
+          _ => 'ViewModel',
+        },
         LucideIcons.activity,
         const Color(0xFF0F9D58),
       ),

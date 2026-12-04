@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/theme/chrome_palette.dart';
@@ -12,7 +13,6 @@ import '../../../../core/utils/files/screenshot_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
 import 'detail_icon_btn.dart';
-import 'detail_tab_bar.dart';
 import 'diff_view.dart';
 import 'state_json_tab_view.dart';
 
@@ -238,14 +238,25 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                     ],
                   ),
                 ),
-                DetailTabBar(
-                  isDark: isDark,
-                  accentColor: ColorTokens.secondary,
-                  tabs: [
-                    S.of(context).diff,
-                    S.of(context).before,
-                    S.of(context).after,
-                  ],
+                Builder(
+                  builder: (context) => SegmentedTabBar(
+                    controller: DefaultTabController.of(context),
+                    tabs: [
+                      SegmentedTab(
+                        icon: LucideIcons.fileDiff,
+                        label: S.of(context).diff,
+                        count: entry.diff.length,
+                      ),
+                      SegmentedTab(
+                        icon: LucideIcons.fileClock,
+                        label: S.of(context).before,
+                      ),
+                      SegmentedTab(
+                        icon: LucideIcons.fileCheck,
+                        label: S.of(context).after,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

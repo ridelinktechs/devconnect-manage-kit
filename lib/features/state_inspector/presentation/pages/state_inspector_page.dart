@@ -113,7 +113,11 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
       _tabs?.animateTo(0);
       if (!_scrollController.hasClients) return;
       _scrollController.jumpTo(
-        _scrollController.position.centering(i, 90, padding: 8),
+        _scrollController.position.centering(
+          i,
+          stateRowExtent(ref.read(stateRowStyleProvider)),
+          padding: 8,
+        ),
       );
     });
     return true;
@@ -333,7 +337,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                             controller: _scrollController,
                             reverse: isReversed,
                             padding: const EdgeInsets.symmetric(vertical: 8),
-                            itemExtent: 90,
+                            itemExtent: stateRowExtent(ref.watch(stateRowStyleProvider)),
                             childrenDelegate: StableBuilderDelegate(
                               generation: _generation,
                               childCount: _visibleCount,
@@ -349,7 +353,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                                 return RepaintBoundary(
                                   key: ValueKey(entry.id),
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
                                     child: StateChangeTile(
                                     entry: entry,
                                     fresh: _fresh.contains(entry.id),

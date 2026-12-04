@@ -1,6 +1,4 @@
 // Lucian UX/UI Prompt #019 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#019
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -9,11 +7,13 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 import '../shared/manager_look.dart';
 
-/// A state library toggle in the State Inspector header, the multi-select
-/// chip of Lucian #019 like the Console's level chips: switched on, a check
-/// slides out from the left as the chip fills with the library's color. It
-/// shows how many changes of the library match, so turning one off never
-/// hides changes silently.
+/// A state library toggle in the State Inspector header, after the
+/// multi-select chip of Lucian #019: it springs when pressed and eases
+/// between on and off. On, it sits on a soft fill with the library's glyph
+/// in its color, as the library's pill does in the timeline; off, it is
+/// only outlined, with an eye-off glyph and quieter text. It always shows
+/// how many changes of the library match, so turning one off never hides
+/// changes silently.
 class ManagerFilterChip extends StatefulWidget {
   final ManagerLook look;
   final int count;
@@ -44,12 +44,12 @@ class _ManagerFilterChipState extends State<ManagerFilterChip> {
     final p = ChromePalette.of(context);
     final on = widget.isActive;
     final look = widget.look;
-    final label = look.label.toUpperCase();
-    final ink = look.ink(p.isDark);
-    final fg = on ? ink : (_hover ? p.text : p.textMuted);
     final base = DefaultTextStyle.of(context).style;
+    final tray = p.isDark ? Colors.white : Colors.black;
     return Tooltip(
-      message: on ? S.of(context).stateHideChanges(look.label) : S.of(context).stateShowChanges(look.label),
+      message: on
+          ? S.of(context).stateHideChanges(look.label)
+          : S.of(context).stateShowChanges(look.label),
       child: Listener(
         onPointerDown: (_) => setState(() => _down = true),
         onPointerUp: (_) => setState(() => _down = false),
@@ -60,76 +60,64 @@ class _ManagerFilterChipState extends State<ManagerFilterChip> {
           curve: _spring,
           child: FocusRing(
             onTap: widget.onTap,
-            radius: 13,
+            radius: 7,
             selected: on,
             label: '${look.label} ${widget.count}',
             onHover: (v) => setState(() => _hover = v),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 350),
+              duration: const Duration(milliseconds: 300),
               curve: _ease,
               height: 26,
+              padding: const EdgeInsets.only(left: 8, right: 9),
               decoration: BoxDecoration(
                 color: on
-                    ? look.color.withValues(alpha: p.isDark ? 0.18 : 0.12)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(13),
+                    ? tray.withValues(
+                        alpha: (p.isDark ? 0.06 : 0.045) + (_hover ? 0.03 : 0),
+                      )
+                    : (_hover ? p.hover : Colors.transparent),
+                borderRadius: BorderRadius.circular(7),
                 border: Border.all(
                   color: on
-                      ? look.color.withValues(alpha: 0.45)
+                      ? Colors.transparent
                       : (_hover ? p.textMuted : p.border),
                 ),
               ),
-              child: AnimatedPadding(
-                duration: const Duration(milliseconds: 450),
-                curve: _spring,
-                padding: EdgeInsets.only(left: on ? 7 : 10, right: 10),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TweenAnimationBuilder<double>(
-                      tween: Tween(end: on ? 1 : 0),
-                      duration: const Duration(milliseconds: 450),
-                      curve: _spring,
-                      builder: (context, t, child) => SizedBox(
-                        width: 16 * math.max(0, t),
-                        child: ClipRect(child: child),
-                      ),
-                      child: AnimatedOpacity(
-                        opacity: on ? 1 : 0,
-                        duration: const Duration(milliseconds: 250),
-                        curve: _ease,
-                        child: OverflowBox(
-                          alignment: Alignment.centerLeft,
-                          maxWidth: 16,
-                          child: Icon(LucideIcons.check, size: 12, color: ink),
-                        ),
-                      ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    switchInCurve: _ease,
+                    switchOutCurve: _ease,
+                    child: Icon(
+                      on ? look.icon : LucideIcons.eyeOff,
+                      key: ValueKey(on),
+                      size: 12.5,
+                      color: on ? look.ink(p.isDark) : p.textMuted,
                     ),
-                    AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 300),
-                      curve: _ease,
-                      style: base.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.3,
-                        color: fg,
-                      ),
-                      child: Text(label),
+                  ),
+                  const SizedBox(width: 6),
+                  AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 300),
+                    curve: _ease,
+                    style: base.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: on || _hover ? p.text : p.textMuted,
                     ),
-                    const SizedBox(width: 6),
-                    AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 300),
-                      curve: _ease,
-                      style: base.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: fg.withValues(alpha: 0.75),
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                      child: Text('${widget.count}'),
+                    child: Text(look.label),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${widget.count}',
+                    style: base.copyWith(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: p.textMuted,
+                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
