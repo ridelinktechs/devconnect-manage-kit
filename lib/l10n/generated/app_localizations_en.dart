@@ -1046,6 +1046,25 @@ class SEn extends S {
   String get networkPresetOffline => 'Offline';
 
   @override
+  String get networkPresetVerySlow => 'Very slow (+5 s)';
+
+  @override
+  String get networkPresetStalled => 'Stalled (+30 s)';
+
+  @override
+  String get networkPresetCustom => 'Custom';
+
+  @override
+  String get networkCustomLatencyTitle => 'Custom latency';
+
+  @override
+  String get networkCustomLatencyHint =>
+      'Added before every request the apps send, from 0 to 120000 ms.';
+
+  @override
+  String get networkCustomLatencyApply => 'Apply';
+
+  @override
   String get networkTabHttpHint =>
       'HTTP requests the app made through fetch, XHR, axios, Dio, OkHttp…';
 

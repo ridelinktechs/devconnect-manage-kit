@@ -1022,6 +1022,24 @@ class SZh extends S {
   String get networkPresetOffline => '离线';
 
   @override
+  String get networkPresetVerySlow => '极慢 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '卡住 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => '自定义';
+
+  @override
+  String get networkCustomLatencyTitle => '自定义延迟';
+
+  @override
+  String get networkCustomLatencyHint => '在应用发出的每个请求之前添加，0 到 120000 ms。';
+
+  @override
+  String get networkCustomLatencyApply => '应用';
+
+  @override
   String get networkTabHttpHint =>
       '应用通过 fetch、XHR、axios、Dio、OkHttp… 发出的 HTTP 请求';
 
@@ -4781,6 +4799,24 @@ class SZhCn extends SZh {
   String get networkPresetOffline => '离线';
 
   @override
+  String get networkPresetVerySlow => '极慢 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '卡住 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => '自定义';
+
+  @override
+  String get networkCustomLatencyTitle => '自定义延迟';
+
+  @override
+  String get networkCustomLatencyHint => '在应用发出的每个请求之前添加，0 到 120000 ms。';
+
+  @override
+  String get networkCustomLatencyApply => '应用';
+
+  @override
   String get networkTabHttpHint =>
       '应用通过 fetch、XHR、axios、Dio、OkHttp… 发出的 HTTP 请求';
 
@@ -8538,6 +8574,24 @@ class SZhTw extends SZh {
 
   @override
   String get networkPresetOffline => '離線';
+
+  @override
+  String get networkPresetVerySlow => '極慢 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '卡住 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => '自訂';
+
+  @override
+  String get networkCustomLatencyTitle => '自訂延遲';
+
+  @override
+  String get networkCustomLatencyHint => '在應用程式發出的每個請求之前加入，0 到 120000 ms。';
+
+  @override
+  String get networkCustomLatencyApply => '套用';
 
   @override
   String get networkTabHttpHint =>

@@ -11,6 +11,11 @@ enum NetworkPreset {
   normal(0),
   slow(500),
   slow3g(2000),
+  verySlow(5000),
+  stalled(30000),
+
+  /// The delay in [networkCustomLatencyProvider].
+  custom(0),
   offline(0, isOffline: true);
 
   final int latencyMs;
@@ -18,12 +23,42 @@ enum NetworkPreset {
   const NetworkPreset(this.latencyMs, {this.isOffline = false});
 }
 
-String networkPresetLabel(S loc, NetworkPreset p) => switch (p) {
-  NetworkPreset.normal => loc.networkPresetNormal,
-  NetworkPreset.slow => loc.networkPresetSlow,
-  NetworkPreset.slow3g => loc.networkPresetSlow3g,
-  NetworkPreset.offline => loc.networkPresetOffline,
-};
+/// [p]'s name with its delay, as `Slow (+500 ms)`; [customMs] is the
+/// custom condition's.
+String networkPresetLabel(S loc, NetworkPreset p, {int customMs = 0}) =>
+    switch (p) {
+      NetworkPreset.normal => loc.networkPresetNormal,
+      NetworkPreset.slow => loc.networkPresetSlow,
+      NetworkPreset.slow3g => loc.networkPresetSlow3g,
+      NetworkPreset.verySlow => loc.networkPresetVerySlow,
+      NetworkPreset.stalled => loc.networkPresetStalled,
+      NetworkPreset.custom =>
+        '${loc.networkPresetCustom} (+${formatLatency(customMs)})',
+      NetworkPreset.offline => loc.networkPresetOffline,
+    };
+
+/// [ms] as `850 ms`, `1.5 s` or `30 s`.
+String formatLatency(int ms) {
+  if (ms < 1000) return '$ms ms';
+  final s = ms / 1000;
+  return '${s == s.roundToDouble() ? s.round() : double.parse(s.toStringAsFixed(2))} s';
+}
+
+/// The most the custom condition may delay a request: two minutes.
+const maxCustomLatencyMs = 120000;
+
+/// The delay the custom condition adds before each request, in ms.
+final networkCustomLatencyProvider =
+    NotifierProvider<NetworkCustomLatencyNotifier, int>(
+      NetworkCustomLatencyNotifier.new,
+    );
+
+class NetworkCustomLatencyNotifier extends Notifier<int> {
+  @override
+  int build() => 1000;
+
+  void set(int ms) => state = ms.clamp(0, maxCustomLatencyMs);
+}
 
 /// The conditions applied to every connected app. Re-sent to a device when
 /// it (re)connects, since a reloaded app starts back at normal.
@@ -50,11 +85,19 @@ class NetworkPresetNotifier extends Notifier<NetworkPreset> {
     }
   }
 
+  /// Delays every request by [ms], as the custom condition.
+  void setCustom(int ms) {
+    ref.read(networkCustomLatencyProvider.notifier).set(ms);
+    set(NetworkPreset.custom);
+  }
+
   void _apply(String deviceId, NetworkPreset p) => ref
       .read(wsMessageHandlerProvider)
       .setNetworkConditions(
         deviceId,
-        latencyMs: p.latencyMs,
+        latencyMs: p == NetworkPreset.custom
+            ? ref.read(networkCustomLatencyProvider)
+            : p.latencyMs,
         offline: p.isOffline,
       );
 }

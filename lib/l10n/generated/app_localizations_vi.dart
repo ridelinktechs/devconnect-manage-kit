@@ -1043,6 +1043,25 @@ class SVi extends S {
   String get networkPresetOffline => 'Mất mạng';
 
   @override
+  String get networkPresetVerySlow => 'Rất chậm (+5 s)';
+
+  @override
+  String get networkPresetStalled => 'Treo (+30 s)';
+
+  @override
+  String get networkPresetCustom => 'Tuỳ chỉnh';
+
+  @override
+  String get networkCustomLatencyTitle => 'Độ trễ tuỳ chỉnh';
+
+  @override
+  String get networkCustomLatencyHint =>
+      'Thêm vào trước mỗi request các app gửi, từ 0 đến 120000 ms.';
+
+  @override
+  String get networkCustomLatencyApply => 'Áp dụng';
+
+  @override
   String get networkTabHttpHint =>
       'Request HTTP app gọi qua fetch, XHR, axios, Dio, OkHttp…';
 

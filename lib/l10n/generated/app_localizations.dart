@@ -1827,6 +1827,42 @@ abstract class S {
   /// **'Offline'**
   String get networkPresetOffline;
 
+  /// No description provided for @networkPresetVerySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very slow (+5 s)'**
+  String get networkPresetVerySlow;
+
+  /// No description provided for @networkPresetStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stalled (+30 s)'**
+  String get networkPresetStalled;
+
+  /// No description provided for @networkPresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get networkPresetCustom;
+
+  /// No description provided for @networkCustomLatencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom latency'**
+  String get networkCustomLatencyTitle;
+
+  /// No description provided for @networkCustomLatencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added before every request the apps send, from 0 to 120000 ms.'**
+  String get networkCustomLatencyHint;
+
+  /// No description provided for @networkCustomLatencyApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get networkCustomLatencyApply;
+
   /// No description provided for @networkTabHttpHint.
   ///
   /// In en, this message translates to:

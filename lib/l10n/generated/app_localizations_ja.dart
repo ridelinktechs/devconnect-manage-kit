@@ -1031,6 +1031,24 @@ class SJa extends S {
   String get networkPresetOffline => 'オフライン';
 
   @override
+  String get networkPresetVerySlow => '超低速 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '停滞 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => 'カスタム';
+
+  @override
+  String get networkCustomLatencyTitle => 'カスタム遅延';
+
+  @override
+  String get networkCustomLatencyHint => 'アプリが送る各リクエストの前に追加されます（0〜120000 ms）。';
+
+  @override
+  String get networkCustomLatencyApply => '適用';
+
+  @override
   String get networkTabHttpHint =>
       'アプリが fetch・XHR・axios・Dio・OkHttp などで送ったHTTPリクエスト';
 

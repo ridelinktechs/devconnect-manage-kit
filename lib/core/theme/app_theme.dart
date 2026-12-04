@@ -145,6 +145,12 @@ class AppTheme {
         fontWeight: FontWeight.w600,
         color: baseColor,
       ),
+      headlineSmall: TextStyle(
+        fontFamily: fontFamily,
+        fontSize: 24,
+        fontWeight: FontWeight.w400,
+        color: baseColor,
+      ),
       titleLarge: TextStyle(
         fontFamily: fontFamily,
         fontSize: 18,

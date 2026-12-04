@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
+import '../../../../components/layout/edge_fade_scroll.dart';
 import '../../../../components/misc/retention_hint.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/providers/app_update_provider.dart';
@@ -14,11 +15,12 @@ import '../../../../core/utils/files/save_file.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/providers/retention_provider.dart';
+import '../../../mock_server/presentation/shared/mock_look.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../export/har.dart';
-import '../../provider/network_control.dart';
 import '../../provider/network_providers.dart';
 import 'clear_stale_btn.dart';
+import 'conditions_menu.dart';
 import 'icon_btn.dart';
 import 'segment_group.dart';
 
@@ -75,7 +77,6 @@ class Toolbar extends ConsumerWidget {
     final sourceFilter = ref.watch(networkSourceFilterProvider);
     final statusFilter = ref.watch(networkStatusFilterProvider);
     final searchBodies = ref.watch(networkSearchBodiesProvider);
-    final networkPreset = ref.watch(networkPresetProvider);
     final retentionPreset = ref.watch(retentionLimitProvider);
     final retentionLimit = retentionPreset.limit;
     final retentionLabel = retentionPreset.label;
@@ -120,16 +121,14 @@ class Toolbar extends ConsumerWidget {
           Expanded(
             child: !http ? const SizedBox.shrink() : Align(
               alignment: Alignment.centerLeft,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              child: EdgeFadeScroll(
                 child: Row(
                   children: [
                     // ── Method segment group ──
                     SegmentGroup(
-                      isDark: isDark,
                       children: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) {
                         final isActive = methodFilter == m;
-                        final color = ColorTokens.httpMethodColor(m);
+                        final color = methodInk(m, isDark: isDark);
                         return SegmentChip(
                           label: m,
                           isActive: isActive,
@@ -141,52 +140,65 @@ class Toolbar extends ConsumerWidget {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
 
                     // ── Source segment group ──
                     SegmentGroup(
-                      isDark: isDark,
                       children: [
                         SegmentChip(
                           label: S.of(context).networkSourceApp,
                           isActive: sourceFilter.contains('app'),
-                          color: ColorTokens.primary,
+                          color: mockAccent(isDark),
+                          icon: LucideIcons.appWindow,
+                          toggle: true,
                           onTap: () => _toggleSource(ref, 'app'),
                         ),
                         SegmentChip(
                           label: S.of(context).networkSourceLibrary,
                           isActive: sourceFilter.contains('library'),
-                          color: ColorTokens.warning,
+                          color: isDark
+                              ? ColorTokens.warning
+                              : const Color(0xFF9A6700),
+                          icon: LucideIcons.package,
+                          toggle: true,
                           onTap: () => _toggleSource(ref, 'library'),
                         ),
                         SegmentChip(
                           label: S.of(context).networkSourceSystem,
                           isActive: sourceFilter.contains('system'),
                           color: ColorTokens.mutedText(context),
+                          icon: LucideIcons.cpu,
+                          toggle: true,
                           onTap: () => _toggleSource(ref, 'system'),
                         ),
                       ],
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
 
                     // ── Status segment group ──
                     SegmentGroup(
-                      isDark: isDark,
                       children: [
                         for (final (filter, label, color) in [
-                          (NetworkStatusFilter.success, '2xx', ColorTokens.success),
-                          (NetworkStatusFilter.redirect, '3xx', ColorTokens.info),
+                          (
+                            NetworkStatusFilter.success,
+                            '2xx',
+                            statusInk(200, isDark: isDark),
+                          ),
+                          (
+                            NetworkStatusFilter.redirect,
+                            '3xx',
+                            statusInk(301, isDark: isDark),
+                          ),
                           (
                             NetworkStatusFilter.error,
                             S.of(context).networkErrors,
-                            ColorTokens.error,
+                            mockDanger(isDark),
                           ),
                         ])
                           SegmentChip(
                             label: label,
                             isActive: statusFilter == filter,
                             color: color,
-                            isMono: filter != NetworkStatusFilter.error,
                             onTap: () => ref
                                 .read(networkStatusFilterProvider.notifier)
                                 .set(statusFilter == filter ? null : filter),
@@ -201,30 +213,7 @@ class Toolbar extends ConsumerWidget {
           const SizedBox(width: 12),
 
           // Simulated network conditions for the apps' own requests.
-          MenuAnchor(
-            menuChildren: [
-              for (final preset in NetworkPreset.values)
-                MenuItemButton(
-                  leadingIcon: Icon(
-                    preset == networkPreset ? LucideIcons.check : null,
-                    size: 14,
-                  ),
-                  onPressed: () =>
-                      ref.read(networkPresetProvider.notifier).set(preset),
-                  child: Text(networkPresetLabel(S.of(context), preset)),
-                ),
-            ],
-            builder: (context, controller, _) => IconBtn(
-              icon: networkPreset == NetworkPreset.offline
-                  ? LucideIcons.wifiOff
-                  : LucideIcons.gauge,
-              tooltip:
-                  '${S.of(context).networkConditions}: ${networkPresetLabel(S.of(context), networkPreset)}',
-              isActive: networkPreset != NetworkPreset.normal,
-              onTap: () =>
-                  controller.isOpen ? controller.close() : controller.open(),
-            ),
-          ),
+          const ConditionsMenu(),
           const SizedBox(width: 4),
           if (http) ...[
             IconBtn(

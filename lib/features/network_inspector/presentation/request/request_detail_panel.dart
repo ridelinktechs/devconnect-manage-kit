@@ -15,6 +15,7 @@ import '../../../../core/utils/files/reveal_file.dart';
 import '../../../mock_server/presentation/shared/rule_templates.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../provider/network_control.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
@@ -32,7 +33,6 @@ import '../detail/entry_notes.dart';
 import '../detail/headers_tab.dart';
 import '../detail/timing_tab.dart';
 import '../shared/copy_action_chip.dart';
-import '../shared/detail_tab_bar.dart';
 import '../shared/detect_blob_payload.dart';
 import '../shared/header_icon_button.dart';
 import '../shared/params_tab.dart';
@@ -101,18 +101,27 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
     // gating so the tab list never shows a useless empty tab.
     final hasParams = _hasParams(entry.url);
     final loc = S.of(context);
-    final tabLabels = hasParams
-        ? [loc.headers, loc.eventsParams, loc.request, loc.response, loc.timing]
-        : [loc.headers, loc.request, loc.response, loc.timing];
+    final tabs = [
+      SegmentedTab(
+        icon: LucideIcons.tableProperties,
+        label: loc.headers,
+        count: entry.requestHeaders.length + entry.responseHeaders.length,
+      ),
+      if (hasParams)
+        SegmentedTab(icon: LucideIcons.slidersHorizontal, label: loc.eventsParams),
+      SegmentedTab(icon: LucideIcons.upload, label: loc.request),
+      SegmentedTab(icon: LucideIcons.download, label: loc.response),
+      SegmentedTab(icon: LucideIcons.timer, label: loc.timing),
+    ];
 
     // Keep the controller in sync with the tab list length. Without
     // this, switching from a param-less request to a param-heavy one
     // (or vice versa) crashes the TabBarView.
-    if (_tabController.length != tabLabels.length) {
-      final oldIndex = _tabController.index.clamp(0, tabLabels.length - 1);
+    if (_tabController.length != tabs.length) {
+      final oldIndex = _tabController.index.clamp(0, tabs.length - 1);
       _tabController.dispose();
       _tabController = TabController(
-        length: tabLabels.length,
+        length: tabs.length,
         vsync: this,
         animationDuration: ref.read(tabAnimationProvider),
         initialIndex: oldIndex,
@@ -384,12 +393,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
               ),
 
               // Tabs
-              DetailTabBar(
-                controller: _tabController,
-                isDark: isDark,
-                accentColor: ColorTokens.primary,
-                tabs: tabLabels,
-              ),
+              SegmentedTabBar(controller: _tabController, tabs: tabs),
             ],
           ),
         ),

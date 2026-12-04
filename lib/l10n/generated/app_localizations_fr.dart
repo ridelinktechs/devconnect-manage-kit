@@ -1053,6 +1053,25 @@ class SFr extends S {
   String get networkPresetOffline => 'Hors ligne';
 
   @override
+  String get networkPresetVerySlow => 'Très lent (+5 s)';
+
+  @override
+  String get networkPresetStalled => 'Bloqué (+30 s)';
+
+  @override
+  String get networkPresetCustom => 'Personnalisé';
+
+  @override
+  String get networkCustomLatencyTitle => 'Latence personnalisée';
+
+  @override
+  String get networkCustomLatencyHint =>
+      'Ajoutée avant chaque requête envoyée par les apps, de 0 à 120000 ms.';
+
+  @override
+  String get networkCustomLatencyApply => 'Appliquer';
+
+  @override
   String get networkTabHttpHint =>
       'Requêtes HTTP envoyées par l\'app via fetch, XHR, axios, Dio, OkHttp…';
 

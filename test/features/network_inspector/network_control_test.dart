@@ -59,6 +59,36 @@ void main() {
     expect(server.sent.last.payload, {'latencyMs': 0, 'offline': false});
   });
 
+  test('the custom condition sends its own delay, to an app that reconnects '
+      'too, and the longer presets theirs', () async {
+    final presets = container.read(networkPresetProvider.notifier);
+    presets.setCustom(1500);
+    expect(container.read(networkPresetProvider), NetworkPreset.custom);
+    expect(server.sent.last.payload, {'latencyMs': 1500, 'offline': false});
+
+    server.connect(_device('b'));
+    await Future<void>.delayed(Duration.zero);
+    expect(server.sentTo.last, 'b');
+    expect(server.sent.last.payload, {'latencyMs': 1500, 'offline': false});
+
+    presets.setCustom(999999);
+    expect(server.sent.last.payload, {
+      'latencyMs': maxCustomLatencyMs,
+      'offline': false,
+    });
+
+    presets.set(NetworkPreset.stalled);
+    expect(server.sent.last.payload, {'latencyMs': 30000, 'offline': false});
+  });
+
+  test('a delay reads in milliseconds under a second, else in seconds', () {
+    expect(formatLatency(850), '850 ms');
+    expect(formatLatency(1000), '1 s');
+    expect(formatLatency(1500), '1.5 s');
+    expect(formatLatency(1250), '1.25 s');
+    expect(formatLatency(30000), '30 s');
+  });
+
   test('a replay carries what the app needs to send the request again', () {
     handler.replayRequest(
       const NetworkEntry(

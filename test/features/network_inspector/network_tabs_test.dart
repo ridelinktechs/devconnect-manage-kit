@@ -8,6 +8,7 @@ import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/pages/network_inspector_page.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/request/request_card.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/toolbar/segment_group.dart';
+import 'package:devconnect_manage_tool/features/network_inspector/provider/network_control.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/provider/network_providers.dart';
 import 'package:devconnect_manage_tool/features/round/presentation/mock_audit_detail.dart';
 import 'package:devconnect_manage_tool/features/round/provider/round_providers.dart';
@@ -220,6 +221,73 @@ void main() {
       await tester.pump();
       expect(container.read(networkMethodFilterProvider), isNull);
       expect(find.byType(RequestCard), findsOneWidget);
+    });
+
+    testWidgets('a throttle that is on names itself on the conditions '
+        'button, whose menu gives each condition its delay', (tester) async {
+      await open(tester);
+      container.read(networkPresetProvider.notifier).set(NetworkPreset.slow3g);
+      await tester.pump();
+      await tester.tap(find.text('Slow 3G'));
+      await tester.pump();
+      for (final text in [
+        'Normal',
+        'Slow',
+        '+500 ms',
+        '~2 s',
+        'Very slow',
+        '+5 s',
+        'Stalled',
+        '+30 s',
+        'Custom…',
+        '+1 s',
+        'Offline',
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+
+      await tester.tap(find.text('Normal'));
+      // A menu item runs its action after the frame that closes the menu.
+      await tester.pump();
+      await tester.pump();
+      expect(container.read(networkPresetProvider), NetworkPreset.normal);
+      expect(find.text('Slow 3G'), findsNothing);
+      expect(find.byTooltip('Network conditions: Normal'), findsOneWidget);
+    });
+
+    testWidgets('Custom… asks for a delay of its own, which the conditions '
+        'button then shows', (tester) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Network conditions: Normal'));
+      await tester.pump();
+      await tester.tap(find.text('Custom…'));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Custom latency'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).last, '150000');
+      await tester.pump();
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Apply'))
+            .onPressed,
+        isNull,
+        reason: 'past the two-minute cap',
+      );
+
+      await tester.enterText(find.byType(TextField).last, '1500');
+      await tester.pump();
+      await tester.tap(find.text('Apply'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(container.read(networkPresetProvider), NetworkPreset.custom);
+      expect(container.read(networkCustomLatencyProvider), 1500);
+      expect(find.text('+1.5 s'), findsOneWidget);
+      expect(
+        find.byTooltip('Network conditions: Custom (+1.5 s)'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a mocked request opens with its rule, pattern, status, '
