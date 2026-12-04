@@ -153,9 +153,8 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
             .toList()
           ..sort((a, b) => a.key.compareTo(b.key));
     final head = TextStyle(
-      fontSize: 10.5,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.6,
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
       color: p.textMuted,
     );
 
@@ -295,13 +294,10 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                         children: [
                           SizedBox(
                             width: 240,
-                            child: Text(
-                              loc.storageKvKey.toUpperCase(),
-                              style: head,
-                            ),
+                            child: Text(loc.storageKvKey, style: head),
                           ),
                           const SizedBox(width: 12),
-                          Text(loc.storageKvValue.toUpperCase(), style: head),
+                          Text(loc.storageKvValue, style: head),
                         ],
                       ),
                     ),
@@ -320,33 +316,40 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                                 ),
                               ),
                             )
-                          : ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
-                              itemCount: entries.length,
-                              itemBuilder: (context, i) {
-                                final MapEntry(:key, :value) = entries[i];
-                                return KeyValueRow(
-                                  key: ValueKey(key),
-                                  entryKey: key,
-                                  value: value,
-                                  onEdit: () => _edit(
-                                    target,
-                                    storageType,
-                                    key: key,
-                                    original: value,
-                                  ),
-                                  onDelete: () => _report(
-                                    ref
-                                        .read(wsMessageHandlerProvider)
-                                        .deleteStorage(
-                                          target.deviceId,
-                                          storageType,
-                                          key,
-                                        ),
-                                    loc.storageKvDeleted(key),
-                                  ),
-                                );
-                              },
+                          : SelectionArea(
+                              child: ListView.builder(
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  2,
+                                  10,
+                                  10,
+                                ),
+                                itemCount: entries.length,
+                                itemBuilder: (context, i) {
+                                  final MapEntry(:key, :value) = entries[i];
+                                  return KeyValueRow(
+                                    key: ValueKey(key),
+                                    entryKey: key,
+                                    value: value,
+                                    onEdit: () => _edit(
+                                      target,
+                                      storageType,
+                                      key: key,
+                                      original: value,
+                                    ),
+                                    onDelete: () => _report(
+                                      ref
+                                          .read(wsMessageHandlerProvider)
+                                          .deleteStorage(
+                                            target.deviceId,
+                                            storageType,
+                                            key,
+                                          ),
+                                      loc.storageKvDeleted(key),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                     ),
                   ],

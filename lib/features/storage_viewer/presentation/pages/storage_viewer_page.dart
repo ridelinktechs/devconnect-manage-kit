@@ -323,7 +323,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                                 controller: _scrollController,
                                 reverse: isReversed,
                                 padding: const EdgeInsets.symmetric(vertical: 8),
-                                itemExtent: 90,
+                                itemExtent: storageRowExtent(ref.watch(storageRowStyleProvider)),
                                 childrenDelegate: StableBuilderDelegate(
                                   generation: _generation,
                                   childCount: _visibleCount,
@@ -340,7 +340,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                                     return RepaintBoundary(
                                       key: ValueKey(entry.id),
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
                                         child: StorageEntryTile(
                                         entry: entry,
                                         isSelected: isSelected,

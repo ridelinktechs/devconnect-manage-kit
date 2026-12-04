@@ -8,6 +8,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 import '../../provider/storage_snapshot_providers.dart';
 import '../shared/storage_tokens.dart';
+import '../shared/storage_value_spans.dart';
 
 /// One key of a store as a table row: the key, its value on one line and its
 /// type, then edit and delete, which light up while the row is hovered.
@@ -39,7 +40,7 @@ class _KeyValueRowState extends State<KeyValueRow> {
     final loc = S.of(context);
     final text = storageValueText(widget.value);
     final (kind, color) = storageValueKind(widget.value);
-    final accent = p.isDark ? ColorTokens.primaryLight : ColorTokens.primary;
+    final ink = storageInkOf(isDark: p.isDark, muted: p.textMuted);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -49,7 +50,7 @@ class _KeyValueRowState extends State<KeyValueRow> {
         padding: const EdgeInsets.only(left: 12, right: 6),
         decoration: BoxDecoration(
           color: _hover ? p.hover : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
           children: [
@@ -69,7 +70,7 @@ class _KeyValueRowState extends State<KeyValueRow> {
                         style: chromeMono(
                           context,
                           size: 12,
-                          color: accent,
+                          color: p.text,
                           weight: FontWeight.w600,
                         ),
                       ),
@@ -79,15 +80,13 @@ class _KeyValueRowState extends State<KeyValueRow> {
                       child: Tooltip(
                         message: text.length > 80 ? text : '',
                         waitDuration: const Duration(milliseconds: 500),
-                        child: Text(
-                          text,
+                        child: Text.rich(
+                          TextSpan(
+                            children: storageValueSpans(widget.value, ink),
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: chromeMono(
-                            context,
-                            size: 12,
-                            color: widget.value == null ? p.textMuted : p.text,
-                          ),
+                          style: chromeMono(context, size: 12, color: p.text),
                         ),
                       ),
                     ),

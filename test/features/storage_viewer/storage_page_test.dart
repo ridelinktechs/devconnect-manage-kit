@@ -1,12 +1,13 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/components/inputs/toggle_chip.dart';
 import 'package:devconnect_manage_tool/components/labels/tag_label.dart';
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/storage_viewer/presentation/event_row/storage_entry_tile.dart';
-import 'package:devconnect_manage_tool/features/storage_viewer/presentation/header/storage_filter_chip.dart';
 import 'package:devconnect_manage_tool/features/storage_viewer/presentation/pages/storage_viewer_page.dart';
 import 'package:devconnect_manage_tool/features/storage_viewer/provider/storage_providers.dart';
 import 'package:devconnect_manage_tool/features/storage_viewer/provider/storage_snapshot_providers.dart';
@@ -130,9 +131,9 @@ Future<void> _openKeyValue(WidgetTester tester) async {
 }
 
 /// The chip labelled [label] in the header.
-StorageFilterChip _chip(WidgetTester tester, String label) =>
-    tester.widget<StorageFilterChip>(
-      find.byWidgetPredicate((w) => w is StorageFilterChip && w.label == label),
+ToggleChip _chip(WidgetTester tester, String label) =>
+    tester.widget<ToggleChip>(
+      find.byWidgetPredicate((w) => w is ToggleChip && w.label == label),
     );
 
 Finder get _cards => find.byType(StorageEntryTile);
@@ -159,7 +160,7 @@ void main() {
       of: find.ancestor(of: find.text(key), matching: _cards),
       matching: f,
     );
-    expect(inCard('user.profile', find.text('WRITE')), findsOneWidget);
+    expect(inCard('user.profile', find.text('Write')), findsOneWidget);
     expect(inCard('user.profile', find.text('AsyncStorage')), findsOneWidget);
     expect(
       inCard('user.profile', find.text('okicom · iPhone 15')),
@@ -170,9 +171,9 @@ void main() {
       inCard('user.profile', find.text('{"id":42,"name":"Ada"}')),
       findsOneWidget,
     );
-    expect(inCard('locale', find.text('READ')), findsOneWidget);
+    expect(inCard('locale', find.text('Read')), findsOneWidget);
     expect(inCard('locale', find.text('MMKV · settings')), findsOneWidget);
-    expect(inCard('auth.token', find.text('DELETE')), findsOneWidget);
+    expect(inCard('auth.token', find.text('Delete')), findsOneWidget);
     expect(
       inCard('auth.token', find.text('—')),
       findsOneWidget,
@@ -190,23 +191,21 @@ void main() {
       ..op('async_storage', 'a', null, 'delete');
     await _deliver(tester);
 
-    expect(_chip(tester, 'WRITE').count, 2);
-    expect(_chip(tester, 'READ').count, 1);
-    expect(_chip(tester, 'DELETE').count, 1);
+    expect(_chip(tester, 'Write').count, 2);
+    expect(_chip(tester, 'Read').count, 1);
+    expect(_chip(tester, 'Delete').count, 1);
     expect(_chip(tester, 'AsyncStorage').count, 3);
     expect(_chip(tester, 'MMKV').count, 1);
     expect(
-      find.byWidgetPredicate(
-        (w) => w is StorageFilterChip && w.label == 'Hive',
-      ),
+      find.byWidgetPredicate((w) => w is ToggleChip && w.label == 'Hive'),
       findsNothing,
       reason: 'only storages the app used get a chip',
     );
 
-    await tester.tap(find.text('WRITE').first);
+    await tester.tap(find.text('Write').first);
     await tester.pump();
-    expect(_chip(tester, 'WRITE').isActive, isFalse);
-    expect(_chip(tester, 'WRITE').count, 2);
+    expect(_chip(tester, 'Write').isActive, isFalse);
+    expect(_chip(tester, 'Write').count, 2);
     expect(page.container.read(filteredStorageEntriesProvider).length, 2);
 
     await tester.tap(find.text('MMKV').first);
@@ -248,9 +247,9 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'auth');
     await tester.pump();
-    await tester.tap(find.text('WRITE').first);
+    await tester.tap(find.text('Write').first);
     await tester.pump();
-    await tester.tap(find.text('DELETE').first);
+    await tester.tap(find.text('Delete').first);
     await tester.pump();
 
     expect(_cards, findsNothing);
@@ -263,8 +262,8 @@ void main() {
     await tester.tap(find.text('Show all operations'));
     await tester.pump();
     expect(_cards, findsNWidgets(2));
-    expect(_chip(tester, 'WRITE').isActive, isTrue);
-    expect(_chip(tester, 'DELETE').isActive, isTrue);
+    expect(_chip(tester, 'Write').isActive, isTrue);
+    expect(_chip(tester, 'Delete').isActive, isTrue);
   });
 
   testWidgets('picking an operation opens its detail; Copy value copies it '
@@ -292,7 +291,7 @@ void main() {
     await tester.tap(_cards);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('WRITE · MMKV · user'), findsOneWidget);
+    expect(find.text('Write · MMKV · user'), findsOneWidget);
     expect(find.text('Storage'), findsWidgets);
     expect(find.text('okicom · iPhone 15'), findsWidgets);
 
@@ -303,7 +302,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Close'));
     await tester.pump();
-    expect(find.text('WRITE · MMKV · user'), findsNothing);
+    expect(find.text('Write · MMKV · user'), findsNothing);
     expect(page.container.read(selectedStorageIdProvider), isNull);
   });
 
@@ -489,6 +488,80 @@ void main() {
     );
     await _deliver(tester);
     expect(find.text('Saved "flags"'), findsOneWidget);
+    await letCommandsTimeOut(tester);
+  });
+
+  testWidgets('the layout menu lays operations out as cards, tiles or '
+      'one-line rows', (tester) async {
+    final page = await _open(tester);
+    page
+      ..op('async_storage', 'user.profile', {'id': 42}, 'write')
+      ..op('mmkv', 'locale', 'vi', 'read');
+    await _deliver(tester);
+
+    final card = find.ancestor(of: find.text('locale'), matching: _cards);
+    for (final (label, extent) in [('B', 70.0), ('C', 30.0), ('A', 90.0)]) {
+      await tester.tap(find.byTooltip('Layout'));
+      await tester.pump();
+      await tester.tap(find.text(label));
+      // A menu item runs its action after the frame that closes the menu.
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getSize(card).height, extent, reason: label);
+      expect(find.text('user.profile'), findsOneWidget, reason: label);
+      expect(tester.takeException(), isNull, reason: label);
+    }
+  });
+
+  testWidgets('dragging across a value selects it and copy puts it on the '
+      'clipboard', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final page = await _open(tester);
+    await _openKeyValue(tester);
+    page.store('async_storage', {'theme': 'dark mode'});
+    await _deliver(tester);
+
+    final value = find.text('dark mode');
+    final from = tester.getTopLeft(value) + const Offset(2, 6);
+    final to = tester.getBottomRight(value) - const Offset(2, 6);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.down(from);
+    await mouse.moveTo(to);
+    await mouse.up();
+    await tester.pump();
+
+    Actions.invoke(tester.element(value), CopySelectionTextIntent.copy);
+    await tester.pump();
+    expect(copied, ['dark mode']);
+    await letCommandsTimeOut(tester);
+  });
+
+  testWidgets('double-clicking a row still opens the editor', (tester) async {
+    final page = await _open(tester);
+    await _openKeyValue(tester);
+    page.store('async_storage', {'theme': 'dark'});
+    await _deliver(tester);
+
+    await tester.tap(find.text('theme'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('theme'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
     await letCommandsTimeOut(tester);
   });
 
