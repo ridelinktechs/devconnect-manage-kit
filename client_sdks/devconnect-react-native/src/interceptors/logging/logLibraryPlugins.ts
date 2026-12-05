@@ -1,8 +1,10 @@
 import { DevConnect, safeString } from '../../client';
+import { asMetadata } from '../../core/util';
 
 /** A logged value as text: JSON, or `safeString` when JSON can't encode it (cycle, BigInt). */
 function argText(a: any): string {
   if (typeof a === 'string') return a;
+  if (a instanceof Error) return `${a.name}: ${a.message}`;
   try { return JSON.stringify(a); } catch (_) { return safeString(a); }
 }
 
@@ -41,13 +43,16 @@ export const devConnectTransport = (props: {
   const tag = props.extension ? `rn-logs:${props.extension}` : 'react-native-logs';
 
   const message = argText(props.msg);
+  // rawMsg is the list of arguments: a lone object is the metadata.
+  const raw = Array.isArray(props.rawMsg) && props.rawMsg.length === 1 ? props.rawMsg[0] : props.rawMsg;
+  const metadata = asMetadata(raw);
 
   try {
     DevConnect.safeSend('client:log', {
       level,
       message,
       tag,
-      ...(typeof props.rawMsg === 'object' ? { metadata: props.rawMsg } : {}),
+      ...(metadata ? { metadata } : {}),
     });
   } catch (_) {}
 };
@@ -128,11 +133,12 @@ export const winstonDevConnectTransport = {
         error: 'error',
       };
 
+      const metadata = asMetadata(info.metadata);
       DevConnect.safeSend('client:log', {
         level: levelMap[level] ?? 'debug',
         message,
         tag: 'winston',
-        ...(info.metadata ? { metadata: info.metadata } : {}),
+        ...(metadata ? { metadata } : {}),
       });
     } catch (_) {}
 
@@ -165,11 +171,12 @@ export function pinoDevConnectTransport() {
           60: 'error', // fatal
         };
 
+        const metadata = asMetadata(parsed);
         DevConnect.safeSend('client:log', {
           level: pinoLevels[parsed.level] ?? 'debug',
           message: parsed.msg ?? msg,
           tag: parsed.name ? `pino:${parsed.name}` : 'pino',
-          metadata: parsed,
+          ...(metadata ? { metadata } : {}),
         });
       } catch (_) {
         DevConnect.safeSend('client:log', {
@@ -209,11 +216,12 @@ export function bunyanDevConnectStream() {
           60: 'error', // fatal
         };
 
+        const metadata = asMetadata(parsed);
         DevConnect.safeSend('client:log', {
           level: bunyanLevels[parsed.level] ?? 'debug',
           message: parsed.msg ?? JSON.stringify(parsed),
           tag: parsed.name ? `bunyan:${parsed.name}` : 'bunyan',
-          metadata: parsed,
+          ...(metadata ? { metadata } : {}),
         });
       } catch (_) {}
     },

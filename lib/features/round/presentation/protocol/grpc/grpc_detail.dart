@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../../../models/round/protocol_entry.dart';
 import '../shared/code_block.dart';
 import '../shared/meta_chip.dart';
 import '../shared/pill_tab.dart';
+import 'grpc_row.dart' show grpcStatusLabel;
 
 class GrpcDetail extends StatefulWidget {
   final GrpcCallEntry entry;
@@ -18,6 +20,7 @@ class _GrpcDetailState extends State<GrpcDetail> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = S.of(context);
     final theme = Theme.of(context);
     final e = widget.entry;
     return Column(
@@ -46,29 +49,33 @@ class _GrpcDetailState extends State<GrpcDetail> {
                 spacing: 8,
                 children: [
                   MetaChip(
-                    label: 'latency',
+                    label: loc.protocolMetaLatency,
                     value: '${e.latencyMs ?? '—'} ms',
                     color: const Color(0xFF74B9FF),
                   ),
                   MetaChip(
-                    label: 'status',
-                    value: e.status ?? '—',
+                    label: loc.protocolMetaStatus,
+                    value: grpcStatusLabel(loc, e.status),
                     color: e.status == 'ok'
                         ? const Color(0xFF10B981)
                         : const Color(0xFFEF4444),
                   ),
                   // The raw gRPC code and sizes, as Android reports them.
                   if (e.metadata?['statusCode'] case final String code)
-                    MetaChip(label: 'code', value: code, color: Colors.grey),
+                    MetaChip(
+                      label: loc.protocolMetaCode,
+                      value: code,
+                      color: Colors.grey,
+                    ),
                   if (e.metadata?['requestBytes'] case final num bytes)
                     MetaChip(
-                      label: 'req',
+                      label: loc.protocolMetaReq,
                       value: '$bytes B',
                       color: const Color(0xFF00CEC9),
                     ),
                   if (e.metadata?['responseBytes'] case final num bytes)
                     MetaChip(
-                      label: 'res',
+                      label: loc.protocolMetaRes,
                       value: '$bytes B',
                       color: const Color(0xFF00CEC9),
                     ),
@@ -82,20 +89,20 @@ class _GrpcDetailState extends State<GrpcDetail> {
           child: Row(
             children: [
               PillTab(
-                label: 'Request',
+                label: loc.request,
                 selected: _tab == 0,
                 onTap: () => setState(() => _tab = 0),
               ),
               const SizedBox(width: 4),
               PillTab(
-                label: 'Response',
+                label: loc.response,
                 selected: _tab == 1,
                 onTap: () => setState(() => _tab = 1),
               ),
               if (e.error != null) ...[
                 const SizedBox(width: 4),
                 PillTab(
-                  label: 'Error',
+                  label: loc.error,
                   selected: _tab == 2,
                   onTap: () => setState(() => _tab = 2),
                 ),
@@ -125,11 +132,11 @@ class _GrpcDetailState extends State<GrpcDetail> {
           text:
               e.response ??
               (e.status == null
-                  ? '(no response yet)'
+                  ? S.of(context).protocolNoResponseYet
                   : _notCaptured('responseBytes')),
         );
       case 2:
-        return CodeBlock(text: e.error ?? '(no error)');
+        return CodeBlock(text: e.error ?? S.of(context).protocolNoError);
     }
     return const SizedBox.shrink();
   }
@@ -137,7 +144,7 @@ class _GrpcDetailState extends State<GrpcDetail> {
   /// The SDK reports message sizes, not bodies.
   String _notCaptured(String bytesKey) =>
       switch (widget.entry.metadata?[bytesKey]) {
-        final num bytes => '($bytes bytes — message bodies are not captured)',
-        _ => '(not captured)',
+        final num bytes => S.of(context).protocolGrpcBodyNotCaptured(bytes),
+        _ => S.of(context).protocolNotCaptured,
       };
 }

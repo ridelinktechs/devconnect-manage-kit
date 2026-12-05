@@ -18,6 +18,7 @@ import '../badges/alloc_rate_badge.dart';
 import '../badges/jank_badge.dart';
 import '../charts/profiler_line_chart.dart';
 import '../header/profiler_toolbar.dart';
+import '../panels/custom_metrics_row.dart';
 import '../panels/profiler_chart_row.dart';
 import '../panels/profiler_network_row.dart';
 import '../panels/system_status_row.dart';
@@ -39,8 +40,20 @@ class PerformancePage extends ConsumerStatefulWidget {
   ConsumerState<PerformancePage> createState() => _PerformancePageState();
 }
 
+/// What the page shows: the charts and the toolbar's live values.
+typedef _Frame = ({
+  Widget charts,
+  double? fps,
+  double? memory,
+  double? cpu,
+  int jankCount,
+});
+
 class _PerformancePageState extends ConsumerState<PerformancePage> {
-  bool _isRecording = true;
+  /// What the page showed when recording stopped, null while recording.
+  /// Samples keep arriving in the background and show on resume.
+  _Frame? _frozen;
+  _Frame? _last;
   final _contentKey = GlobalKey();
   final _scrollController = SmoothScrollController();
 
@@ -80,6 +93,8 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    // Paused: nothing is watched, so new samples don't change the page.
+    if (_frozen case final frozen?) return _page(isDark, frozen);
     final entries = ref.watch(filteredPerformanceEntriesProvider);
 
     if (entries.isEmpty) {
@@ -119,27 +134,17 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
     final diskWrite = ref.watch(latestDiskWriteProvider);
     final memAllocRate = ref.watch(latestMemAllocRateProvider);
     final anrCount = ref.watch(anrCountProvider);
+    final customMetrics = ref.watch(customMetricsProvider);
     final jankEntries = ref.watch(filteredPerformanceEntriesProvider
         .select((list) => list.where((e) => e.metricType == PerformanceMetricType.jankFrame).toList()));
 
-    return Column(
-      children: [
-        // Profiler toolbar
-        ProfilerToolbar(
-          isDark: isDark,
-          isRecording: _isRecording,
-          fps: fps,
-          memory: memory,
-          cpu: cpu,
-          jankCount: jankCount,
-          onToggleRecording: () => setState(() => _isRecording = !_isRecording),
-          onClear: () {
-            ref.read(performanceEntriesProvider.notifier).clear();
-          },
-          onScreenshot: _takeScreenshot,
-        ),
-        // Profiler charts stacked vertically like Android Studio
-        Expanded(
+    final frame = _last = (
+      fps: fps,
+      memory: memory,
+      cpu: cpu,
+      jankCount: jankCount,
+      // Profiler charts stacked vertically like Android Studio
+      charts: Expanded(
           child: RepaintBoundary(
             key: _contentKey,
             child: ListView(
@@ -172,7 +177,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 if (buildTimeHistory.isNotEmpty) ...[
                   _chartDivider(isDark),
                   ProfilerChartRow(
-                    title: 'Build',
+                    title: S.of(context).perfChartBuild,
                     icon: LucideIcons.hammer,
                     color: const Color(0xFF06B6D4),
                     isDark: isDark,
@@ -229,7 +234,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 _chartDivider(isDark),
                 // Memory chart row
                 ProfilerChartRow(
-                  title: 'Memory',
+                  title: S.of(context).perfChartMemory,
                   icon: LucideIcons.memoryStick,
                   color: const Color(0xFF8B5CF6),
                   isDark: isDark,
@@ -266,7 +271,7 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                 if (threadHistory.isNotEmpty) ...[
                   _chartDivider(isDark),
                   ProfilerChartRow(
-                    title: 'Threads',
+                    title: S.of(context).perfChartThreads,
                     icon: LucideIcons.gitBranch,
                     color: const Color(0xFF14B8A6),
                     isDark: isDark,
@@ -300,10 +305,39 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
                     anrCount: anrCount,
                   ),
                 ],
+                if (customMetrics.isNotEmpty) ...[
+                  _chartDivider(isDark),
+                  CustomMetricsRow(isDark: isDark, metrics: customMetrics),
+                ],
               ],
             ),
           ),
         ),
+    );
+    return _page(isDark, frame);
+  }
+
+  Widget _page(bool isDark, _Frame frame) {
+    final paused = _frozen != null;
+    return Column(
+      children: [
+        ProfilerToolbar(
+          isDark: isDark,
+          isRecording: !paused,
+          fps: frame.fps,
+          memory: frame.memory,
+          cpu: frame.cpu,
+          jankCount: frame.jankCount,
+          onToggleRecording: () =>
+              setState(() => _frozen = paused ? null : _last),
+          onClear: () {
+            ref.read(performanceEntriesProvider.notifier).clear();
+            setState(() => _frozen = null);
+          },
+          onScreenshot: _takeScreenshot,
+        ),
+        if (paused) _PausedNote(isDark: isDark),
+        frame.charts,
       ],
     );
   }
@@ -315,6 +349,39 @@ class _PerformancePageState extends ConsumerState<PerformancePage> {
       color: isDark
           ? Colors.white.withValues(alpha: 0.04)
           : Colors.black.withValues(alpha: 0.04),
+    );
+  }
+}
+
+/// Says the charts are frozen while recording is stopped.
+class _PausedNote extends StatelessWidget {
+  final bool isDark;
+
+  const _PausedNote({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      color: ColorTokens.warning.withValues(alpha: isDark ? 0.12 : 0.10),
+      child: Row(
+        children: [
+          const Icon(LucideIcons.pause, size: 12, color: ColorTokens.warning),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              S.of(context).perfPausedBanner,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: isDark ? Colors.white70 : Colors.black87,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

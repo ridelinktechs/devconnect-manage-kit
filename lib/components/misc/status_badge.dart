@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_constants.dart';
+import '../../core/theme/chrome_palette.dart';
 import '../../core/theme/color_tokens.dart';
 
 class StatusBadge extends StatelessWidget {
@@ -19,11 +19,11 @@ class StatusBadge extends StatelessWidget {
       ),
       child: Text(
         '$statusCode',
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
+        style: chromeMono(
+          context,
+          size: 11,
           color: color,
+          weight: FontWeight.w600,
         ),
       ),
     );
@@ -48,11 +48,11 @@ class HttpMethodBadge extends StatelessWidget {
       child: Center(
         child: Text(
           method.toUpperCase(),
-          style: TextStyle(
-            fontFamily: AppConstants.monoFontFamily,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
+          style: chromeMono(
+            context,
+            size: 10,
             color: color,
+            weight: FontWeight.w700,
           ),
         ),
       ),
@@ -96,11 +96,11 @@ class LogLevelBadge extends StatelessWidget {
       child: Center(
         child: Text(
           level.toUpperCase(),
-          style: TextStyle(
-            fontFamily: AppConstants.monoFontFamily,
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
+          style: chromeMono(
+            context,
+            size: 9,
             color: color,
+            weight: FontWeight.w700,
           ),
         ),
       ),
@@ -130,6 +130,10 @@ class PlatformBadge extends StatelessWidget {
       case 'android':
         color = const Color(0xFF3DDC84);
         label = 'Android';
+        break;
+      case 'ios':
+        color = const Color(0xFFF05138);
+        label = 'iOS';
         break;
       default:
         color = Colors.grey;

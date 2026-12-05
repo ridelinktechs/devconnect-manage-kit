@@ -2,9 +2,8 @@
 /// cap is exceeded. Returns the input list unchanged when [limit] is
 /// null (unlimited) or the list is already within bounds.
 ///
-/// Drops in chunks (`max(limit * 0.1, 50)`) so we don't reallocate the
-/// list on every single insert — same pattern the providers used before
-/// the retention setting existed.
+/// Drops in chunks — past the cap, the oldest tenth of [limit] goes too —
+/// so a list at its cap isn't copied a second time on every insert.
 ///
 /// When [shouldDrop] is provided, candidates for removal are first
 /// scored: items where `shouldDrop(item) == true` are removed before
@@ -16,7 +15,7 @@ List<T> truncateList<T>(
   bool Function(T item)? shouldDrop,
 }) {
   if (limit == null || list.length <= limit) return list;
-  final toDrop = list.length - limit;
+  final toDrop = list.length - limit + limit ~/ 10;
 
   // When a "drop first" predicate is supplied, sort indices so that
   // droppable items come first; otherwise drop the oldest (head) entries.

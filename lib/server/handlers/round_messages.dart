@@ -3,29 +3,6 @@ part of '../ws_message_handler.dart';
 extension _RoundMessages on WsMessageHandler {
   // ---- Round 2-5 handlers ----
 
-  void _handleStateRound(DCMessage message) {
-    final p = message.payload;
-    final manager = switch (message.type) {
-      WsMessageTypes.clientBlocChange => 'bloc',
-      WsMessageTypes.clientProviderUpdate => 'provider',
-      WsMessageTypes.clientReactQueryChange => 'react_query',
-      WsMessageTypes.clientApolloOperation => 'apollo',
-      _ => p['manager'] as String? ?? 'unknown',
-    };
-    final entry = StateRoundEntry(
-      id: _uniqueOneShotId(message.id),
-      deviceId: message.deviceId,
-      manager: manager,
-      action: p['action'] as String? ?? '',
-      previousState:
-          (p['previousState'] as Map?)?.cast<String, dynamic>() ?? const {},
-      nextState: (p['nextState'] as Map?)?.cast<String, dynamic>() ?? const {},
-      timestamp: message.timestamp,
-      metadata: p['metadata'] as Map<String, dynamic>?,
-    );
-    _stateRoundController.add(entry);
-  }
-
   void _handleGraphql(DCMessage message) {
     final p = message.payload;
     final operationId = _nonEmpty(p['operationId']);

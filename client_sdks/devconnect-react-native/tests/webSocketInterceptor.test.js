@@ -18,10 +18,11 @@ class NativeWebSocket {
 }
 NativeWebSocket.built = [];
 global.WebSocket = NativeWebSocket;
+global.__DEV__ = true;
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const wsModule = require('../dist-test/interceptors/network/webSocketInterceptor.js');
+const wsModule = require('../dist/interceptors/network/webSocketInterceptor.js');
 const { installWebSocketInterceptor } = wsModule;
 
 test.after(() => { Module._load = originalLoad; });
@@ -68,6 +69,25 @@ function installFakeWebSocket(inner) {
   }
   global.WebSocket = FakeOriginal;
 }
+
+test('a release build keeps RN\'s own WebSocket; the wrapper keeps RN\'s ping()', () => {
+  const inner = makeFakeInner();
+  installFakeWebSocket(inner);
+  const native = global.WebSocket;
+  global.__DEV__ = false;
+  try {
+    installWebSocketInterceptor();
+    assert.equal(global.WebSocket, native);
+  } finally {
+    global.__DEV__ = true;
+  }
+  const uninstall = installWebSocketInterceptor();
+  let pinged = 0;
+  inner.ping = () => { pinged++; };
+  new global.WebSocket('ws://example.com').ping();
+  assert.equal(pinged, 1);
+  uninstall();
+});
 
 test('installWebSocketInterceptor emits ws_open when inner opens', () => {
   const events = [];
@@ -199,9 +219,9 @@ test("DevConnect's own socket is built with the native constructor, never the wr
   });
   assert.equal(NativeWebSocket.built.length, 1);
   const own = NativeWebSocket.built[0];
-  own.onopen();
+  require('./helpers.js').hello(own);
   DevConnect.getInstance().send('client:log', { message: 'hi' });
-  assert.equal(own.sent.length, 1);
+  assert.equal(JSON.parse(own.sent.at(-1)).type, 'client:log');
   assert.equal(events.length, 0); // nothing was reported as a ws frame
   DevConnect.disconnect();
   uninstall();

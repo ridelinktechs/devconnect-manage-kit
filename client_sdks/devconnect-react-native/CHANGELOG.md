@@ -1,5 +1,39 @@
 # Changelog
 
+## Unreleased
+
+- **Pairing over Wi-Fi**: new `pairingCode` option. The desktop must prove
+  it knows the code before the app sends it anything; a Wi-Fi desktop
+  without pairing gets every command refused (`not_paired`) and sees
+  credential headers masked.
+- **Protocol v2**: handshake with nonce, capabilities and trust;
+  heartbeat (`server:ping` / `client:pong`); every desktop command is
+  answered with its correlationId (result, `client:command_ack` or
+  `client:command_rejected`).
+- **Edit & resend**: `server:network:replay` resends the original request
+  (last 100 kept) or the desktop's edit, tagged `replayOf`.
+- **Breakpoints**: `server:breakpoints:update` / `server:breakpoint:resume`
+  hold fetch and XHR requests or responses for the desktop to continue,
+  edit or abort (`breakpointTimeoutMs`, default 60 s).
+- **Mock rules** also answer XHR (axios included); throttle and offline
+  apply to mocked responses.
+- **Discovery**: a host you set is never replaced; auto mode checks a host
+  answers as DevConnect, scans only the device's own subnet at most once a
+  minute, reconnects with backoff, and hears the desktop's UDP beacon when
+  `react-native-udp` is installed.
+- **Bodies**: text cut at `maxBodyBytes` (256 KB) with `bodyTruncated`;
+  images over 1 MB sent as their size; request events carry
+  `bodyReplayable`. The offline queue is bounded to 1000 messages / 5 MB.
+- **Fixes**: multipart uploads (RN's FormData has no `entries()`) no
+  longer fail; frozen or shared fetch options work; the patched
+  `XMLHttpRequest` keeps its statics and prototype; `disconnect()` stays
+  disconnected; each install has its own device id; log metadata is an
+  object or nothing; `console.log(error)` is no longer dropped; unhandled
+  rejections are reported; release builds get no WebSocket or Apollo
+  wrapper; password fields are masked in layout snapshots; encrypted
+  storage reads are masked; no BigInt or TextEncoder needed; a query for a
+  database the app didn't register fails instead of running on another.
+
 ## 1.1.0
 
 - **Database inspector**: new `DevConnect.registerDatabase(name, query)`

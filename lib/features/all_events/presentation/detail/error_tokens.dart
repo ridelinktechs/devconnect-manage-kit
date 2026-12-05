@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
 
 /// Maps an [ErrorSeverity] to its accent color. Local copy of
@@ -21,12 +22,12 @@ Color severityColor(ErrorSeverity severity) {
   }
 }
 
-String platformLabel(ErrorPlatform platform) {
+String platformLabel(S loc, ErrorPlatform platform) {
   switch (platform) {
     case ErrorPlatform.js:
       return 'JS';
     case ErrorPlatform.native:
-      return 'Native';
+      return loc.errorsPlatformNative;
     case ErrorPlatform.android:
       return 'Android';
     case ErrorPlatform.ios:

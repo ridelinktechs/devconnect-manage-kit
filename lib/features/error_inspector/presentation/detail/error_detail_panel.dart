@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/labels/device_source.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -19,10 +20,12 @@ import '../../../../models/log/error_event.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../symbolication/symbolicate.dart';
 import '../shared/copy_button.dart';
-import '../shared/error_tokens.dart' show severityColor;
+import '../shared/error_tokens.dart' show errorSeverityLabel, severityColor;
 import '../shared/platform_badge.dart';
 import '../shared/severity_badge.dart';
 import 'detail_row.dart';
+import 'detail_tabs.dart';
+import 'error_context_bar.dart';
 
 /// Right-pane detail panel that swaps content based on the selected
 /// error. Owns the per-tab screenshot machinery (full + current tab)
@@ -71,7 +74,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
       _symbolicating = true;
       _symbolicateFailed = false;
     });
-    final maps = ref.read(wsMessageHandlerProvider).snapshotSourceMaps().values;
+    final maps = ref.read(wsMessageHandlerProvider).sourceMapsFor(widget.entry);
     final result = await symbolicate(frames, maps);
     if (!mounted) return;
     setState(() {
@@ -114,7 +117,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
 
   void _copyText(BuildContext context, String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
-    showCopiedToast(context, label: '$label copied');
+    showCopiedToast(context, label: label);
   }
 
   @override
@@ -122,6 +125,15 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final entry = widget.entry;
     final severityClr = severityColor(entry.severity);
+    final namesSource = ref.watch(namesSourceProvider);
+    final device = namesSource
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
 
     ref.listen(tabAnimationProvider, (prev, next) {
       if (prev != next) _rebuildController();
@@ -148,19 +160,37 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               const SizedBox(width: 8),
               PlatformBadge(platform: entry.platform),
               const SizedBox(width: 8),
-              TextComponent(
-                DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(
-                  DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
+              if (device != null) ...[
+                Flexible(
+                  child: DeviceSource(
+                    platform: device.platform,
+                    source: '${device.appName} · ${device.deviceName}',
+                  ),
                 ),
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
-                  color: Colors.grey[500],
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: TextComponent(
+                    DateFormat('yyyy-MM-dd HH:mm:ss.SSS').format(
+                      DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: chromeMono(
+                      context,
+                      size: 11,
+                      color: ColorTokens.mutedText(context),
+                      weight: FontWeight.w400,
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
+              const ErrorDetailTabStylePicker(),
               Tooltip(
-                message: 'Capture full detail as image',
+                message: S.of(context).captureFullTooltip,
                 waitDuration: const Duration(milliseconds: 400),
                 child: GestureDetector(
                   onTap: _takeFullScreenshot,
@@ -175,7 +205,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       child: Icon(
                         LucideIcons.camera,
                         size: 14,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -183,7 +213,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               ),
               const SizedBox(width: 2),
               Tooltip(
-                message: 'Capture current tab only',
+                message: S.of(context).captureTabTooltip,
                 waitDuration: const Duration(milliseconds: 400),
                 child: GestureDetector(
                   onTap: _takeTabScreenshot,
@@ -198,7 +228,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       child: Icon(
                         LucideIcons.scanLine,
                         size: 14,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -206,7 +236,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               ),
               const SizedBox(width: 4),
               Tooltip(
-                message: 'Close panel',
+                message: S.of(context).closePanel,
                 child: GestureDetector(
                   onTap: widget.onClose,
                   child: MouseRegion(
@@ -220,7 +250,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                       child: Icon(
                         LucideIcons.x,
                         size: 16,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
@@ -229,263 +259,229 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
             ],
           ),
         ),
-        // Tabs
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: TabBar(
-            controller: _tabController,
-            labelStyle: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
-            ),
-            unselectedLabelStyle: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-            ),
-            labelColor: ColorTokens.primary,
-            unselectedLabelColor: isDark ? Colors.grey[500] : Colors.grey[600],
-            indicatorSize: TabBarIndicatorSize.tab,
-            indicator: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: isDark
-                    ? ColorTokens.primary.withValues(alpha: 0.25)
-                    : Colors.black.withValues(alpha: 0.06),
-              ),
-              boxShadow: isDark
-                  ? null
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-            ),
-            indicatorPadding: EdgeInsets.zero,
-            dividerHeight: 0,
-            splashFactory: NoSplash.splashFactory,
-            overlayColor: WidgetStateProperty.all(Colors.transparent),
-            padding: EdgeInsets.zero,
-            labelPadding: EdgeInsets.zero,
-            tabs: [
-              Tab(height: 28, text: S.of(context).message),
-              Tab(height: 28, text: 'Stack Trace'),
-              Tab(height: 28, text: S.of(context).details),
-            ],
-          ),
-        ),
-        // Tab content
+        ErrorContextBar(entry: entry),
+        // Tabs and tab content
         Expanded(
-          child: TabBarView(
+          child: ErrorDetailTabs(
             controller: _tabController,
-            children: [
-              // Message tab
-              LazyTab(
-                controller: _tabController,
-                index: 0,
-                builder: (_) => SingleChildScrollView(
-                  controller: _messageScrollController,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          TextComponent(
-                            S.of(context).message,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.grey[500],
-                            ),
-                          ),
-                          const Spacer(),
-                          CopyButton(
-                            tooltip: 'Copy message',
-                            onTap: () => _copyText(
-                              context,
-                              entry.message,
-                              'Message',
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      TextComponent(
-                        entry.message,
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 13,
-                          color: isDark ? Colors.white : Colors.black87,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+            tabs: [
+              SegmentedTab(
+                icon: LucideIcons.fileText,
+                label: S.of(context).message,
               ),
-              // Stack trace tab
-              LazyTab(
-                controller: _tabController,
-                index: 1,
-                builder: (_) => entry.stackTrace != null
-                    ? SingleChildScrollView(
-                        controller: _stackTraceScrollController,
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+              SegmentedTab(
+                icon: LucideIcons.layers,
+                label: S.of(context).stackTrace,
+              ),
+              SegmentedTab(
+                icon: LucideIcons.tableProperties,
+                label: S.of(context).details,
+              ),
+            ],
+            content: TabBarView(
+              controller: _tabController,
+              children: [
+                // Message tab
+                LazyTab(
+                  controller: _tabController,
+                  index: 0,
+                  builder: (_) => SingleChildScrollView(
+                    controller: _messageScrollController,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Row(
-                              children: [
-                                TextComponent(
-                                  'Stack Trace',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.grey[500],
-                                  ),
-                                ),
-                                const Spacer(),
-                                // JS frames (React Native) can be mapped
-                                // back to the .ts / .tsx sources.
-                                if (parseJsStack(entry.stackTrace!)
-                                    case final frames
-                                    when frames.isNotEmpty) ...[
-                                  TextButton.icon(
-                                    onPressed: _symbolicating
-                                        ? null
-                                        : () => _symbolicate(frames),
-                                    icon: _symbolicating
-                                        ? const SizedBox.square(
-                                            dimension: 12,
-                                            child: CircularProgressIndicator(
-                                                strokeWidth: 1.5),
-                                          )
-                                        : const Icon(LucideIcons.wandSparkles,
-                                            size: 13),
-                                    label: Text(S.of(context).errorSymbolicate),
-                                    style: TextButton.styleFrom(
-                                      foregroundColor: ColorTokens.primary,
-                                      textStyle: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600),
-                                      visualDensity: VisualDensity.compact,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                ],
-                                CopyButton(
-                                  tooltip: 'Copy stack trace',
-                                  onTap: () => _copyText(
-                                    context,
-                                    entry.stackTrace!,
-                                    'Stack trace',
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (_symbolicateFailed)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  S.of(context).errorSymbolicateFailed,
-                                  style: TextStyle(
-                                      fontSize: 11.5,
-                                      height: 1.45,
-                                      color: Colors.grey[500]),
-                                ),
-                              ),
-                            if (_symbolicated case final frames?)
-                              _SymbolicatedStack(
-                                frames: frames,
-                                isDark: isDark,
-                                onCopy: () => _copyText(
-                                  context,
-                                  frames.join('\n'),
-                                  'Stack trace',
-                                ),
-                              ),
-                            const SizedBox(height: 6),
                             TextComponent(
-                              entry.stackTrace!,
+                              S.of(context).message,
                               style: TextStyle(
-                                fontFamily: AppConstants.monoFontFamily,
                                 fontSize: 11,
-                                color: isDark ? Colors.white70 : Colors.black87,
+                                fontWeight: FontWeight.w600,
+                                color: ColorTokens.mutedText(context),
+                              ),
+                            ),
+                            const Spacer(),
+                            CopyButton(
+                              tooltip: S.of(context).copyMessage,
+                              onTap: () => _copyText(
+                                context,
+                                entry.message,
+                                S.of(context).errorsMessageCopied,
                               ),
                             ),
                           ],
                         ),
-                      )
-                    : Center(
-                        child: TextComponent(S.of(context).noStackTrace),
-                      ),
-              ),
-              // Details tab
-              LazyTab(
-                controller: _tabController,
-                index: 2,
-                builder: (_) => SingleChildScrollView(
-                  controller: _detailsScrollController,
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DetailRow(label: S.of(context).platform, value: entry.platform.name),
-                      DetailRow(label: S.of(context).severity, value: entry.severity.name),
-                      // Null-coalesce fallbacks for optional fields — leave
-                      // verbatim from the original to preserve behavior when
-                      // upstream SDKs omit them.
-                      DetailRow(label: S.of(context).source, value: entry.source ?? 'unknown'),
-                      DetailRow(label: S.of(context).deviceId, value: entry.deviceId),
-                      DetailRow(label: S.of(context).deviceInfo, value: entry.deviceInfo ?? 'unknown'),
-                      if (entry.metadata != null) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 6),
                         TextComponent(
-                          'Metadata',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey[500],
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isDark ? Colors.black26 : Colors.grey.shade100,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: TextComponent(
-                            entry.metadata.toString(),
-                            style: TextStyle(
-                              fontFamily: AppConstants.monoFontFamily,
-                              fontSize: 11,
-                              color: isDark ? Colors.white70 : Colors.black87,
-                            ),
+                          entry.message,
+                          style: chromeMono(
+                            context,
+                            size: 13,
+                            color: isDark ? Colors.white : Colors.black87,
+                            weight: FontWeight.w400,
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+                // Stack trace tab
+                LazyTab(
+                  controller: _tabController,
+                  index: 1,
+                  builder: (_) => entry.stackTrace != null
+                      ? SingleChildScrollView(
+                          controller: _stackTraceScrollController,
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  TextComponent(
+                                    S.of(context).stackTrace,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: ColorTokens.mutedText(context),
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  // JS frames (React Native) can be mapped
+                                  // back to the .ts / .tsx sources.
+                                  if (parseJsStack(entry.stackTrace!)
+                                      case final frames
+                                      when frames.isNotEmpty) ...[
+                                    TextButton.icon(
+                                      onPressed: _symbolicating
+                                          ? null
+                                          : () => _symbolicate(frames),
+                                      icon: _symbolicating
+                                          ? const SizedBox.square(
+                                              dimension: 12,
+                                              child: CircularProgressIndicator(
+                                                  strokeWidth: 1.5),
+                                            )
+                                          : const Icon(LucideIcons.wandSparkles,
+                                              size: 13),
+                                      label: Text(S.of(context).errorSymbolicate),
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: ColorTokens.primary,
+                                        textStyle: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  CopyButton(
+                                    tooltip: S.of(context).eventsCopyStackTrace,
+                                    onTap: () => _copyText(
+                                      context,
+                                      entry.stackTrace!,
+                                      S.of(context).stackTraceCopied,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              if (_symbolicateFailed)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    S.of(context).errorSymbolicateFailed,
+                                    style: TextStyle(
+                                        fontSize: 11.5,
+                                        height: 1.45,
+                                        color: ColorTokens.mutedText(context)),
+                                  ),
+                                ),
+                              if (_symbolicated case final frames?)
+                                _SymbolicatedStack(
+                                  frames: frames,
+                                  isDark: isDark,
+                                  onCopy: () => _copyText(
+                                    context,
+                                    frames.join('\n'),
+                                    S.of(context).stackTraceCopied,
+                                  ),
+                                ),
+                              const SizedBox(height: 6),
+                              TextComponent(
+                                entry.stackTrace!,
+                                style: chromeMono(
+                                  context,
+                                  size: 11,
+                                  color: isDark ? Colors.white70 : Colors.black87,
+                                  weight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Center(
+                          child: TextComponent(S.of(context).noStackTrace),
+                        ),
+                ),
+                // Details tab
+                LazyTab(
+                  controller: _tabController,
+                  index: 2,
+                  builder: (_) => SingleChildScrollView(
+                    controller: _detailsScrollController,
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DetailRow(label: S.of(context).platform, value: entry.platform.name),
+                        DetailRow(label: S.of(context).severity, value: errorSeverityLabel(S.of(context), entry.severity).toLowerCase()),
+                        // Null-coalesce fallbacks for optional fields — leave
+                        // verbatim from the original to preserve behavior when
+                        // upstream SDKs omit them.
+                        DetailRow(label: S.of(context).source, value: entry.source ?? S.of(context).eventsSourceUnknown),
+                        if (namesSource) ...[
+                          DetailRow(label: S.of(context).deviceId, value: entry.deviceId),
+                          DetailRow(label: S.of(context).deviceInfo, value: entry.deviceInfo ?? S.of(context).eventsSourceUnknown),
+                        ],
+                        if (entry.metadata != null) ...[
+                          const SizedBox(height: 12),
+                          TextComponent(
+                            S.of(context).metadata,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: ColorTokens.mutedText(context),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isDark ? Colors.black26 : Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: TextComponent(
+                              entry.metadata.toString(),
+                              style: chromeMono(
+                                context,
+                                size: 11,
+                                color: isDark ? Colors.white70 : Colors.black87,
+                                weight: FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -553,10 +549,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 const SizedBox(width: 8),
                 TextComponent(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
-                    color: Colors.grey[500],
+                  style: chromeMono(
+                    context,
+                    size: 11,
+                    color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ],
@@ -570,11 +567,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'Message',
+                  S.of(context).message,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -592,10 +589,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   ),
                   child: TextComponent(
                     entry.message,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 12,
+                    style: chromeMono(
+                      context,
+                      size: 12,
                       color: isDark ? Colors.white : Colors.black87,
+                      weight: FontWeight.w400,
                     ),
                   ),
                 ),
@@ -610,11 +608,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextComponent(
-                    'Stack Trace',
+                    S.of(context).stackTrace,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey[500],
+                      color: ColorTokens.mutedText(context),
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -630,10 +628,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                     ),
                     child: TextComponent(
                       entry.stackTrace!,
-                      style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
+                      style: chromeMono(
+                        context,
+                        size: 11,
                         color: isDark ? Colors.white70 : Colors.black87,
+                        weight: FontWeight.w400,
                       ),
                     ),
                   ),
@@ -647,11 +646,11 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'Details',
+                  S.of(context).details,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -665,10 +664,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _screenshotDetailRow('Platform', entry.platform.name, isDark),
-                      _screenshotDetailRow('Severity', entry.severity.name, isDark),
-                      _screenshotDetailRow('Source', entry.source ?? 'unknown', isDark),
-                      _screenshotDetailRow('Device ID', entry.deviceId, isDark),
+                      _screenshotDetailRow(S.of(context).platform, entry.platform.name, isDark),
+                      _screenshotDetailRow(S.of(context).severity, errorSeverityLabel(S.of(context), entry.severity).toLowerCase(), isDark),
+                      _screenshotDetailRow(S.of(context).source, entry.source ?? S.of(context).eventsSourceUnknown, isDark),
+                      _screenshotDetailRow(S.of(context).deviceId, entry.deviceId, isDark),
                     ],
                   ),
                 ),
@@ -692,10 +691,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
     // first tab's label. Prevents a screenshot crash if the tab
     // controller is in an unexpected state when the user clicks
     // "Capture tab".
-    const tabLabels = ['Message', 'Stack Trace', 'Details'];
+    final tabLabels = [S.of(context).message, S.of(context).stackTrace, S.of(context).details];
     final tabLabel = tabIndex >= 0 && tabIndex < tabLabels.length
         ? tabLabels[tabIndex]
-        : 'Message';
+        : S.of(context).message;
 
     return Container(
       color: isDark ? ColorTokens.darkSurface : Colors.white,
@@ -715,7 +714,7 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                 const SizedBox(width: 8),
                 PlatformBadge(platform: entry.platform),
                 const SizedBox(width: 8),
-                TextComponent(time, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 11, color: Colors.grey[500])),
+                TextComponent(time, style: chromeMono(context, size: 11, color: ColorTokens.mutedText(context), weight: FontWeight.w400)),
                 const Spacer(),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -733,18 +732,18 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
           Padding(
             padding: const EdgeInsets.all(16),
             child: tabIndex == 0
-                ? TextComponent(entry.message, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 12, color: isDark ? Colors.white : Colors.black87))
+                ? TextComponent(entry.message, style: chromeMono(context, size: 12, color: isDark ? Colors.white : Colors.black87, weight: FontWeight.w400))
                 : tabIndex == 1
                     ? (entry.stackTrace != null
-                        ? TextComponent(entry.stackTrace!, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 11, color: isDark ? Colors.white70 : Colors.black87))
-                        : const TextComponent('No stack trace available'))
+                        ? TextComponent(entry.stackTrace!, style: chromeMono(context, size: 11, color: isDark ? Colors.white70 : Colors.black87, weight: FontWeight.w400))
+                        : TextComponent(S.of(context).noStackTrace))
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _screenshotDetailRow('Platform', entry.platform.name, isDark),
-                          _screenshotDetailRow('Severity', entry.severity.name, isDark),
-                          _screenshotDetailRow('Source', entry.source ?? 'unknown', isDark),
-                          _screenshotDetailRow('Device ID', entry.deviceId, isDark),
+                          _screenshotDetailRow(S.of(context).platform, entry.platform.name, isDark),
+                          _screenshotDetailRow(S.of(context).severity, errorSeverityLabel(S.of(context), entry.severity).toLowerCase(), isDark),
+                          _screenshotDetailRow(S.of(context).source, entry.source ?? S.of(context).eventsSourceUnknown, isDark),
+                          _screenshotDetailRow(S.of(context).deviceId, entry.deviceId, isDark),
                         ],
                       ),
           ),
@@ -762,10 +761,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
         children: [
           SizedBox(
             width: 70,
-            child: TextComponent(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.grey[500])),
+            child: TextComponent(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: ColorTokens.mutedText(context))),
           ),
           Expanded(
-            child: TextComponent(value, style: TextStyle(fontFamily: AppConstants.monoFontFamily, fontSize: 10, color: isDark ? Colors.white70 : Colors.black87)),
+            child: TextComponent(value, style: chromeMono(context, size: 10, color: isDark ? Colors.white70 : Colors.black87, weight: FontWeight.w400)),
           ),
         ],
       ),
@@ -816,7 +815,7 @@ class _SymbolicatedStack extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              CopyButton(tooltip: 'Copy', onTap: onCopy),
+              CopyButton(tooltip: S.of(context).copy, onTap: onCopy),
             ],
           ),
           const SizedBox(height: 4),
@@ -826,7 +825,7 @@ class _SymbolicatedStack extends StatelessWidget {
               child: SelectableText.rich(
                 TextSpan(
                   style: mono.copyWith(
-                    color: f.isLibrary ? Colors.grey[500] : mono.color,
+                    color: f.isLibrary ? ColorTokens.mutedText(context) : mono.color,
                   ),
                   children: [
                     TextSpan(
@@ -838,7 +837,7 @@ class _SymbolicatedStack extends StatelessWidget {
                     TextSpan(
                       text: '  ${f.file}:${f.line}:${f.column}',
                       style: TextStyle(
-                        color: f.isLibrary ? null : Colors.grey[500],
+                        color: f.isLibrary ? null : ColorTokens.mutedText(context),
                       ),
                     ),
                   ],

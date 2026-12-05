@@ -1,8 +1,10 @@
-import 'dart:convert';
+import 'dart:io';
 
 import 'package:uuid/uuid.dart';
 
 import '../../devconnect_client.dart';
+import 'body_capture.dart';
+import 'http_client_interceptor.dart';
 
 /// GetConnect HTTP interceptor for GetX that auto-captures all HTTP requests.
 ///
@@ -31,7 +33,10 @@ import '../../devconnect_client.dart';
 /// ```
 class DevConnectGetConnectInterceptor {
   final _uuid = const Uuid();
-  final Map<String, _RequestInfo> _pendingRequests = {};
+
+  // By request object, so same-URL calls stay apart; static because the
+  // two DevConnect.getConnect*Modifier() calls make separate instances.
+  static final _pendingRequests = Expando<_RequestInfo>();
 
   /// Returns a request modifier function compatible with GetConnect's
   /// `httpClient.addRequestModifier()`.
@@ -39,6 +44,7 @@ class DevConnectGetConnectInterceptor {
   /// This captures outgoing request details and sends them to DevConnect.
   dynamic Function(dynamic) requestModifier() {
     return (dynamic request) {
+      if (!DevConnectClient.enabled) return request;
       try {
         final requestId = _uuid.v4();
         final startTime = DateTime.now().millisecondsSinceEpoch;
@@ -56,7 +62,7 @@ class DevConnectGetConnectInterceptor {
         } catch (_) {}
 
         // Store request info for matching with response
-        _pendingRequests[url] = _RequestInfo(
+        _pendingRequests[request] = _RequestInfo(
           requestId: requestId,
           startTime: startTime,
           method: method,
@@ -70,6 +76,9 @@ class DevConnectGetConnectInterceptor {
           url: url,
           headers: headers,
         );
+        if (HttpOverrides.current is DevConnectHttpOverrides) {
+          request.headers[capturedHeader] = requestId;
+        }
       } catch (_) {}
 
       return request;
@@ -82,9 +91,11 @@ class DevConnectGetConnectInterceptor {
   /// This captures response details and reports the completed request.
   dynamic Function(dynamic, dynamic) responseModifier() {
     return (dynamic request, dynamic response) {
+      if (!DevConnectClient.enabled) return response;
       try {
         final String url = _tryGet<String?>(() => request.url?.toString()) ?? '';
-        final info = _pendingRequests.remove(url);
+        final info = _pendingRequests[request];
+        _pendingRequests[request] = null;
         final requestId = info?.requestId ?? _uuid.v4();
         final startTime = info?.startTime ?? DateTime.now().millisecondsSinceEpoch;
         final String method = info?.method ?? _tryGet<String?>(() => request.method?.toString()) ?? 'GET';
@@ -112,17 +123,11 @@ class DevConnectGetConnectInterceptor {
         } catch (_) {}
 
         // Response body
-        dynamic responseBody;
+        ReportedBody? responseBody;
         try {
           final body = response.body;
-          if (body is Map || body is List) {
-            responseBody = body;
-          } else if (body is String) {
-            try {
-              responseBody = jsonDecode(body);
-            } catch (_) {
-              responseBody = body;
-            }
+          if (body is Map || body is List || body is String) {
+            responseBody = reportBody(body);
           }
         } catch (_) {}
 
@@ -140,7 +145,8 @@ class DevConnectGetConnectInterceptor {
           startTime: startTime,
           requestHeaders: requestHeaders,
           responseHeaders: responseHeaders,
-          responseBody: responseBody,
+          responseBody: responseBody?.body,
+          bodyTruncated: responseBody?.truncated ?? false,
           error: errorMessage,
         );
       } catch (_) {}

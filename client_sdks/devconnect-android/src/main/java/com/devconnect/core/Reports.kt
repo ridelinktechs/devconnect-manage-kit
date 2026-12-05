@@ -15,7 +15,7 @@ internal object Reports {
             put("metricType", metricType)
             put("value", value)
             label?.let { put("label", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -35,7 +35,7 @@ internal object Reports {
             detail?.let { put("detail", it) }
             retainedSizeBytes?.let { put("retainedSizeBytes", it) }
             stackTrace?.let { put("stackTrace", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -44,8 +44,12 @@ internal object Reports {
         method: String,
         url: String,
         headers: Map<String, Any?>?,
-        body: Any?
+        body: Any?,
+        bodyReplayable: Boolean? = null,
+        bodyTruncated: Boolean = false,
+        replayOf: String? = null,
     ) {
+        if (bodyReplayable == false) Replay.markUnreplayable(requestId)
         try {
             DevConnect.send("client:network:request_start", buildPayload {
                 put("requestId", requestId)
@@ -54,8 +58,16 @@ internal object Reports {
                 put("startTime", System.currentTimeMillis())
                 headers?.let { put("requestHeaders", headersToJson(it)) }
                 body?.let { put("requestBody", jsonValue(it)) }
+                putBodyFlags(bodyReplayable, bodyTruncated, replayOf)
             })
         } catch (_: Exception) {}
+    }
+
+    /** The §6/§8 fields: `bodyReplayable` when known, `bodyTruncated` only when true, `replayOf` when set. */
+    private fun JSONObject.putBodyFlags(bodyReplayable: Boolean?, bodyTruncated: Boolean, replayOf: String?) {
+        bodyReplayable?.let { put("bodyReplayable", it) }
+        if (bodyTruncated) put("bodyTruncated", true)
+        replayOf?.let { put("replayOf", it) }
     }
 
     fun reportNetworkComplete(
@@ -68,7 +80,10 @@ internal object Reports {
         responseHeaders: Map<String, Any?>?,
         requestBody: Any?,
         responseBody: Any?,
-        error: String?
+        error: String?,
+        bodyReplayable: Boolean? = null,
+        bodyTruncated: Boolean = false,
+        replayOf: String? = null,
     ) {
         val now = System.currentTimeMillis()
         try {
@@ -85,41 +100,54 @@ internal object Reports {
                 requestBody?.let { put("requestBody", jsonValue(it)) }
                 responseBody?.let { put("responseBody", jsonValue(it)) }
                 error?.let { put("error", it) }
+                putBodyFlags(bodyReplayable, bodyTruncated, replayOf)
             })
         } catch (_: Exception) {}
     }
 
-    private val benchmarks = java.util.concurrent.ConcurrentHashMap<String, MutableList<Long>>()
-
-    fun benchmarkStart(title: String) {
-        benchmarks[title] = mutableListOf(System.currentTimeMillis())
+    /** A running benchmark: its start and its steps (title, epoch ms). */
+    private class Benchmark(val startTime: Long) {
+        val steps = mutableListOf<Pair<String, Long>>()
     }
 
-    fun benchmarkStep(title: String) {
-        // Synchronize the inner list — ConcurrentHashMap only guards the
-        // map access, not the underlying list's mutation.
-        synchronized(benchmarks) {
-            benchmarks[title]?.add(System.currentTimeMillis())
-        }
+    private val benchmarks = java.util.concurrent.ConcurrentHashMap<String, Benchmark>()
+
+    fun benchmarkStart(title: String, startTime: Long = System.currentTimeMillis()) {
+        benchmarks[title] = Benchmark(startTime)
     }
 
+    /** Adds a step to [title]; unnamed steps are "step N", like the Flutter SDK's. */
+    fun benchmarkStep(title: String, stepTitle: String? = null, at: Long = System.currentTimeMillis()) {
+        val benchmark = benchmarks[title] ?: return
+        synchronized(benchmark) { benchmark.steps += (stepTitle ?: "step ${benchmark.steps.size + 1}") to at }
+    }
+
+    /** Sends `client:benchmark` with its `steps: [{title, timestamp, delta}]` (protocol v2 §11). */
     fun benchmarkStop(title: String) {
-        val times = benchmarks.remove(title) ?: return
-        val startTime = times.first()
+        val benchmark = benchmarks.remove(title) ?: return
         val endTime = System.currentTimeMillis()
+        val steps = org.json.JSONArray()
+        synchronized(benchmark) {
+            var previous = benchmark.startTime
+            for ((stepTitle, at) in benchmark.steps) {
+                steps.put(JSONObject().put("title", stepTitle).put("timestamp", at).put("delta", at - previous))
+                previous = at
+            }
+        }
 
         DevConnect.send("client:benchmark", buildPayload {
             put("title", title)
-            put("startTime", startTime)
+            put("startTime", benchmark.startTime)
             put("endTime", endTime)
-            put("duration", endTime - startTime)
+            put("duration", endTime - benchmark.startTime)
+            put("steps", steps)
         })
     }
 
     fun sendStateSnapshot(stateManager: String, state: Map<String, Any>) {
         DevConnect.send("client:state:snapshot", buildPayload {
             put("stateManager", stateManager)
-            put("state", JSONObject(state))
+            put("state", jsonValue(state))
         })
     }
 
@@ -135,7 +163,7 @@ internal object Reports {
             value?.let { put("value", jsonValue(it)) }
             preview?.let { put("preview", it) }
             image?.let { put("image", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -157,7 +185,7 @@ internal object Reports {
             sagaName?.let { put("sagaName", it) }
             error?.let { put("error", it) }
             result?.let { put("result", jsonValue(it)) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 }

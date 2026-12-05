@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
+import '../../../../core/theme/color_tokens.dart';
 
 /// Wraps [child] in a press-feedback that scales to 0.92 and dips opacity
 /// while the pointer is held. Used as the chassis for [CopyButton],
@@ -74,14 +75,14 @@ class ActionButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 12, color: Colors.grey[500]),
+            Icon(icon, size: 12, color: ColorTokens.mutedText(context)),
             const SizedBox(width: 4),
             TextComponent(
               label,
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
               ),
             ),
           ],

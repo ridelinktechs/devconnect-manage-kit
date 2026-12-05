@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// Colored pill with a leading dot — used to label storage operations like
 /// "PUT", "GET", "DELETE" with a tint color per operation.
@@ -29,13 +29,12 @@ class OpBadge extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label.toUpperCase(),
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
+            style: chromeMono(
+              context,
+              size: 11,
               color: color,
-              letterSpacing: 0.6,
-            ),
+              weight: FontWeight.w700,
+            ).copyWith(letterSpacing: 0.6),
           ),
         ],
       ),

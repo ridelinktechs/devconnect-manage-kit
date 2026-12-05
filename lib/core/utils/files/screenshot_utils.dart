@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
 import '../ui/toast_utils.dart';
 
 /// Captures a widget as a PNG image and saves to file. Returns the saved
@@ -121,7 +122,7 @@ Future<String?> captureWidgetAsImage(
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Screenshot failed: $e')),
+        SnackBar(content: Text(S.of(context).eventsScreenshotFailed(e.toString()))),
       );
     }
     return null;

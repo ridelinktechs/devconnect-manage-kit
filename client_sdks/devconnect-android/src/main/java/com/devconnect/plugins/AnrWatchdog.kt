@@ -36,7 +36,7 @@ object AnrWatchdog {
     fun isRunning(): Boolean = running.get()
 
     fun start(opts: Options = Options()) {
-        if (!running.compareAndSet(false, true)) return
+        if (!DevConnect.isActive || !running.compareAndSet(false, true)) return
 
         thread = Thread({
             try {
@@ -52,6 +52,8 @@ object AnrWatchdog {
                     Thread.sleep(opts.confirmMs)
                     if (!running.get()) return@Thread
                     if (mainThreadAck.get()) continue
+                    // A debugger paused at a breakpoint stops the main thread too: not an ANR.
+                    if (debuggerConnected()) continue
 
                     reportAnr()
                     Thread.sleep(opts.pingIntervalMs * 4)
@@ -69,6 +71,12 @@ object AnrWatchdog {
         if (!running.compareAndSet(true, false)) return
         thread?.interrupt()
         thread = null
+    }
+
+    private fun debuggerConnected(): Boolean = try {
+        android.os.Debug.isDebuggerConnected()
+    } catch (_: RuntimeException) {
+        false // JVM tests: no Android runtime
     }
 
     private fun reportAnr() {

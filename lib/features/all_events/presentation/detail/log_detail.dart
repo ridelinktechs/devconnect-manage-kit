@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/log_entry.dart';
 import '../shared/body_view.dart' show InlineJsonView;
 import '../shared/code_block.dart';
@@ -85,36 +86,40 @@ class _LogDetailState extends State<LogDetail> {
               ],
               const Spacer(),
               CopyButton(
-                tooltip: 'Copy message',
-                onTap: () => _copyText(context, entry.message, 'Message'),
+                tooltip: S.of(context).copyMessage,
+                onTap: () => _copyText(
+                  context,
+                  entry.message,
+                  S.of(context).eventsMessageCopied,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const SectionLabel('Message'),
+          SectionLabel(S.of(context).message),
           const SizedBox(height: 6),
           if (jsonResult != null) ...[
             if (jsonResult.$1.isNotEmpty) ...[
               CodeBlock(text: jsonResult.$1, isDark: isDark),
               const SizedBox(height: 10),
             ],
-            InlineJsonView(data: jsonResult.$2, label: 'Data'),
+            InlineJsonView(data: jsonResult.$2, label: S.of(context).dbData),
           ] else
             CodeBlock(text: entry.message, isDark: isDark),
           if (entry.metadata != null && entry.metadata!.isNotEmpty) ...[
             const SizedBox(height: 16),
-            InlineJsonView(data: entry.metadata, label: 'Metadata'),
+            InlineJsonView(data: entry.metadata, label: S.of(context).metadata),
           ],
           if (entry.stackTrace != null) ...[
             const SizedBox(height: 16),
             Row(
               children: [
-                const SectionLabel('Stack Trace'),
+                SectionLabel(S.of(context).stackTrace),
                 const Spacer(),
                 CopyButton(
-                  tooltip: 'Copy stack trace',
+                  tooltip: S.of(context).eventsCopyStackTrace,
                   onTap: () =>
-                      _copyText(context, entry.stackTrace!, 'Stack trace'),
+                      _copyText(context, entry.stackTrace!, S.of(context).stackTraceCopied),
                 ),
               ],
             ),
@@ -129,5 +134,5 @@ class _LogDetailState extends State<LogDetail> {
 
 void _copyText(BuildContext context, String text, String label) {
   Clipboard.setData(ClipboardData(text: text));
-  showCopiedToast(context, label: '$label copied');
+  showCopiedToast(context, label: label);
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
@@ -21,6 +22,7 @@ import '../sections/data_retention_section.dart';
 import '../sections/device_history_section.dart';
 import '../sections/detail_view_section.dart';
 import '../sections/devices_section.dart';
+import '../sections/keyboard_shortcuts_section.dart';
 import '../sections/donate_section.dart';
 import '../sections/network_section.dart';
 import '../sections/quick_start_section.dart';
@@ -42,7 +44,8 @@ class SettingsPage extends ConsumerStatefulWidget {
   ConsumerState<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends ConsumerState<SettingsPage> {
+class _SettingsPageState extends ConsumerState<SettingsPage>
+    with ListenWhileShown {
   late TextEditingController _portController;
   final _scrollController = SmoothScrollController();
   int _group = 0;
@@ -58,6 +61,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     _portController = TextEditingController(text: '$actualPort');
     _loadNetworkInfo();
   }
+
+  /// The addresses may have changed (Wi-Fi, VPN) while another page showed.
+  @override
+  void onShownAgain() => _loadNetworkInfo();
 
   Future<void> _loadNetworkInfo() async {
     try {
@@ -111,7 +118,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       } catch (e) {
         ref
             .read(serverStartErrorProvider.notifier)
-            .set(describeStartError(e, p));
+            .set((error: e, port: p));
       }
     }
     setState(() {});
@@ -127,7 +134,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       await server.start(port: p);
       ref.read(serverStartErrorProvider.notifier).set(null);
     } catch (e) {
-      ref.read(serverStartErrorProvider.notifier).set(describeStartError(e, p));
+      ref.read(serverStartErrorProvider.notifier).set((error: e, port: p));
     }
     if (mounted) setState(() => _restarting = false);
   }
@@ -178,6 +185,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
               hostName: _hostName,
               networkInfos: _networkInfos,
               onCopy: _copy,
+              onRefresh: _loadNetworkInfo,
             ),
           ),
           card(UsbToolsSection(port: port, onCopy: _copy)),
@@ -215,6 +223,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         [
           card(QuickStartSection(ip: ip, port: port)),
           card(TipsSection(port: port, host: ip)),
+          card(const KeyboardShortcutsSection()),
         ],
       ),
       (

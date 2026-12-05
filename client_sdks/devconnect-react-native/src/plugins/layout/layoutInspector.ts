@@ -47,6 +47,26 @@ interface Budget {
   left: number;
 }
 
+/** Shown instead of a secure-entry field's text, wherever that text appears. */
+const MASK = '••••';
+/** The props carrying a text input's text. */
+const TEXT_PROPS = ['value', 'defaultValue', 'text'];
+/** The texts of the secure-entry fields (passwords), set while a capture writes its text. */
+let secrets = new Set<string>();
+
+/** Adds a secure-entry field's text to [into]: its props, and what its hooks hold (RN keeps the typed text in a ref). */
+function collectSecrets(fiber: any, into: Set<string>): void {
+  const add = (v: unknown) => {
+    if (typeof v === 'string' && v) into.add(v);
+  };
+  for (const key of TEXT_PROPS) add(fiber.memoizedProps[key]);
+  let hook = fiber.memoizedState;
+  for (let i = 0; hook && typeof hook === 'object' && 'next' in hook && i < 100; i++, hook = hook.next) {
+    add(hook.memoizedState);
+    add(hook.memoizedState?.current);
+  }
+}
+
 function fiberName(fiber: any): string | null {
   const t = fiber.type;
   switch (fiber.tag) {
@@ -92,6 +112,7 @@ function reactName(value: any): string {
 
 /** Text for what JSON can't hold, or undefined for anything else. */
 function special(value: any): string | undefined {
+  if (typeof value === 'string' && secrets.has(value)) return MASK;
   if (typeof value === 'bigint') return `${value}n`;
   if (value instanceof Error) return `${value.name}: ${value.message}`;
   if (value === null || typeof value !== 'object') return undefined;
@@ -193,7 +214,9 @@ function fiberProps(fiber: any, budget: Budget): Record<string, string> {
   for (const [key, value] of Object.entries(props)) {
     if (key === 'children' || key === 'ref' || value === undefined) continue;
     if (Object.keys(out).length >= 12) break;
-    const text = short(key === 'style' ? StyleSheet.flatten(value as any) : value, budget);
+    const text = props.secureTextEntry && TEXT_PROPS.includes(key)
+      ? MASK
+      : short(key === 'style' ? StyleSheet.flatten(value as any) : value, budget);
     if (text !== undefined) out[key] = text;
   }
   return out;
@@ -280,6 +303,14 @@ function measure(fiber: any): Promise<[number, number, number, number] | null> {
  * (translucent / edge-to-edge), which put every box one status bar too high.
  */
 async function rootOrigin(root: any): Promise<[number, number]> {
+  if ((globalThis as any).RN$Bridgeless) {
+    // New Architecture: UIManager.measureInWindow is a stub that logs an error
+    // and never calls back. The root's first view sits at the root's origin.
+    let fiber = root?.current;
+    while (fiber && fiber.tag !== HOST) fiber = fiber.child;
+    const box = fiber ? await measure(fiber) : null;
+    return box ? [box[0], box[1]] : [0, 0];
+  }
   const info = root?.containerInfo;
   const tag = typeof info === 'number' ? info : info?.containerTag;
   const ui: any = UIManager;
@@ -315,6 +346,7 @@ export async function captureComponentTree(): Promise<ComponentTree> {
 
   // 1. Every named fiber, hung off its nearest named ancestor, in document
   //    order (children are pushed last-first so they come off in order).
+  const found = new Set<string>();
   const top: Kept = { fiber: null, name: '', root: -1, box: null, kids: [] };
   const order: Kept[] = [];
   const roots: any[] = [];
@@ -333,6 +365,7 @@ export async function captureComponentTree(): Promise<ComponentTree> {
     if (fiber.tag === HOST && fiber.type === 'RNSScreen' && fiber.memoizedProps?.activityState === 0) {
       continue;
     }
+    if (fiber.memoizedProps?.secureTextEntry) collectSecrets(fiber, found);
     const name = fiberName(fiber);
     let owner = parent;
     if (name && !name.startsWith('_')) {
@@ -359,6 +392,8 @@ export async function captureComponentTree(): Promise<ComponentTree> {
 
   // 3. Bottom-up (children come after their parent in `order`): a component
   //    spans its children; one without a box hands its children up.
+  //    Synchronous from here: no other capture's secrets can interleave.
+  secrets = found;
   let count = 0;
   const budget: Budget = { left: TEXT_BUDGET };
   const outOf = (kids: Kept[]): LayoutNode[] => {
@@ -402,6 +437,7 @@ export async function captureComponentTree(): Promise<ComponentTree> {
       },
     ];
   }
+  secrets = new Set();
   return { roots: outOf(top.kids), truncated: stack.length > 0 };
 }
 

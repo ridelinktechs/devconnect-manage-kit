@@ -1,12 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/text/text_component.dart';
-import '../../constants/app_constants.dart';
+import '../../theme/chrome_palette.dart';
 import '../../theme/color_tokens.dart';
+import '../files/reveal_file.dart';
 
 /// Show a screenshot saved toast with "Reveal in Finder" button.
 ///
@@ -130,12 +129,13 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                               const SizedBox(height: 2),
                               TextComponent(
                                 filePath.split('/').last,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontFamily: AppConstants.monoFontFamily,
+                                style: chromeMono(
+                                  context,
+                                  size: 11,
                                   color: isDark
-                                      ? Colors.grey[500]
-                                      : Colors.grey[600],
+                                      ? Colors.grey.shade500
+                                      : Colors.grey.shade600,
+                                  weight: FontWeight.w400,
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -147,7 +147,7 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                         GestureDetector(
                           onTap: () {
                             entry.remove();
-                            Process.run('open', ['-R', filePath]);
+                            revealFile(filePath);
                           },
                           child: MouseRegion(
                             cursor: SystemMouseCursors.click,
@@ -203,7 +203,7 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                         ),
                         const SizedBox(width: 4),
                         // Close button
-                        GestureDetector(
+                        Tooltip(message: S.of(context).close, child: GestureDetector(
                           onTap: () => entry.remove(),
                           child: MouseRegion(
                             cursor: SystemMouseCursors.click,
@@ -220,10 +220,10 @@ void showScreenshotSavedToast(BuildContext context, {required String filePath}) 
                                   size: 13,
                                   color: isDark
                                       ? Colors.grey[600]
-                                      : Colors.grey[400]),
+                                      : ColorTokens.mutedTextLight),
                             ),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),
@@ -512,12 +512,13 @@ class _ToastWidgetState extends State<_ToastWidget>
                                   const SizedBox(height: 2),
                                   Text(
                                     widget.subtitle!,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontFamily: AppConstants.monoFontFamily,
+                                    style: chromeMono(
+                                      context,
+                                      size: 11,
                                       color: isDark
-                                          ? Colors.grey[400]
-                                          : Colors.grey[600],
+                                          ? Colors.grey.shade400
+                                          : Colors.grey.shade600,
+                                      weight: FontWeight.w400,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 2,

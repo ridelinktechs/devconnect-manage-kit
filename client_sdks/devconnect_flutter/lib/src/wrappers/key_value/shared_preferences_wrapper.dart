@@ -29,20 +29,39 @@ class DevConnectSharedPreferences {
         getAll: () => {
           for (final key in prefs.getKeys() as Set<String>) key: prefs.get(key),
         },
-        set: (key, value) => switch (value) {
-          final String v => wrapped.setString(key, v),
-          final int v => wrapped.setInt(key, v),
-          final double v => wrapped.setDouble(key, v),
-          final bool v => wrapped.setBool(key, v),
-          final List<dynamic> v =>
-            wrapped.setStringList(key, [for (final e in v) '$e']),
-          _ => wrapped.setString(key, jsonEncode(value)),
-        },
+        set: wrapped._setFromDesktop,
         remove: wrapped.remove,
         clear: wrapped.clear,
       ),
     );
     return wrapped;
+  }
+
+  /// A value edited on the desktop, stored as the type the key holds now
+  /// (2 for a double key stays a double, so the app's getDouble works); a
+  /// new key gets the value's own type.
+  Future<bool> _setFromDesktop(String key, Object? value) {
+    final number = value is num ? value : num.tryParse('$value');
+    return switch (_inner.get(key)) {
+      double _ when number != null => setDouble(key, number.toDouble()),
+      int _ when number != null && number == number.truncate() =>
+        setInt(key, number.toInt()),
+      bool _ when value is bool || value == 'true' || value == 'false' =>
+        setBool(key, value == true || value == 'true'),
+      List _ => setStringList(
+          key, [for (final e in value is List ? value : [value]) '$e']),
+      String _ => setString(key, value is String ? value : jsonEncode(value)),
+      null => switch (value) {
+          final String v => setString(key, v),
+          final int v => setInt(key, v),
+          final double v => setDouble(key, v),
+          final bool v => setBool(key, v),
+          final List<dynamic> v => setStringList(key, [for (final e in v) '$e']),
+          _ => setString(key, jsonEncode(value)),
+        },
+      final current => throw FormatException(
+          '$key holds a ${current.runtimeType}; "$value" is not one'),
+    };
   }
 
   // ---- Write ----

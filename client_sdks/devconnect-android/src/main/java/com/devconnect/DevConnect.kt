@@ -9,7 +9,6 @@ import com.devconnect.core.buildPayload
 import com.devconnect.core.jsonValue
 import com.devconnect.core.redactSensitiveValue
 import com.devconnect.interceptors.DevConnectKermitWriter
-import com.devconnect.interceptors.DevConnectKtorPlugin
 import com.devconnect.interceptors.DevConnectNapierAntilog
 import com.devconnect.interceptors.OkHttpInterceptor
 import com.devconnect.reporters.DataStoreReporter
@@ -24,7 +23,6 @@ import com.devconnect.reporters.SharedPrefsReporter
 import com.devconnect.wrappers.DevConnectRealm
 // Round 2-5: new SDK files. We import the top-level helpers below so the
 // host file doesn't need to change when consumers add more interceptors.
-import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.UUID
 
@@ -60,22 +58,16 @@ import java.util.UUID
  *     .build()
  * ```
  *
- * ## With Ktor:
+ * ## With Ktor (3.x):
  * ```kotlin
  * val client = HttpClient {
- *     install(DevConnectKtorPlugin)
+ *     install(DevConnectKtor)
  * }
  * ```
  *
- * ## With Kermit (KMP logger):
- * ```kotlin
- * Logger.addLogWriter(DevConnectKermitWriter())
- * ```
- *
- * ## With Napier (KMP logger):
- * ```kotlin
- * Napier.base(DevConnectNapierAntilog())
- * ```
+ * ## With Kermit / Napier (KMP loggers):
+ * Forward from your own `LogWriter` / `Antilog` to [kermitWriter] /
+ * [napierAntilog]; see their docs.
  *
  * ## Firebase / OAuth2:
  * Firebase and OAuth2 use OkHttp internally on Android.
@@ -91,15 +83,31 @@ object DevConnect {
      * Production builds MUST pass `enabled = BuildConfig.DEBUG` explicitly.
      */
     private var enabled = false
+
+    /** init ran with `enabled = true`: interceptors and plugins capture only then. */
+    internal val isActive: Boolean get() = enabled
+
+    /** Captured text bodies are cut to this many bytes (`bodyTruncated: true`). */
+    @Volatile internal var maxBodyBytes = 256 * 1024
+
+    /** How long a request waits at a breakpoint before it goes on unmodified. */
+    @Volatile internal var breakpointTimeoutMs = 60_000L
     @Volatile internal var deviceId = ""
         private set
 
-    /** Pre-init queue: messages sent before init() completes. Synchronized
-     *  because [send] is called from any thread (interceptor callbacks,
-     *  OkHttp dispatchers, etc.) while [init] drains it on the calling
-     *  thread. */
+    /** Pre-init queue: (type, envelope) of messages sent before the client
+     *  exists. Synchronized because [send] is called from any thread
+     *  (interceptor callbacks, OkHttp dispatchers, etc.) while [init]
+     *  drains it on the calling thread. */
     internal val preInitQueue: MutableList<Pair<String, JSONObject>> =
         java.util.Collections.synchronizedList(mutableListOf())
+
+    internal var appContext: android.content.Context? = null
+
+    /** Background work for desktop commands (storage, database, layout, replay). */
+    internal val initScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+    )
 
     /**
      * Initialize DevConnect.
@@ -111,6 +119,15 @@ object DevConnect {
      * @param port WebSocket port (default: 9090)
      * @param auto Auto-detect host if not specified (default: true)
      * @param enabled Pass BuildConfig.DEBUG to disable in production (default: false)
+     * @param pairingCode The desktop's pairing code (Settings → Connection), needed
+     *   to send credentials and run desktop commands over Wi-Fi; not needed on an
+     *   emulator or over USB (adb reverse). The SDK checks the desktop knows it
+     *   before sending anything.
+     * @param maxBodyBytes Captured text bodies are cut to this many bytes.
+     * @param allowSecondaryProcesses Also run in the app's other processes, each
+     *   as its own device (default: main process only).
+     * @param breakpointTimeoutMs How long a request held at a desktop breakpoint
+     *   waits before it goes on unmodified.
      *
      * Production usage:
      * ```kotlin
@@ -118,18 +135,10 @@ object DevConnect {
      * ```
      * When enabled=false: zero overhead — no WebSocket, no timers, no monitoring.
      *
-     * Auto-detection tries: 10.0.2.2 (emulator) -> 10.0.3.2 (Genymotion) -> localhost -> 127.0.0.1
+     * Auto-detection tries the last desktop, this machine (emulator, adb reverse),
+     * the desktop's UDP beacon, then the device's Wi-Fi subnet.
      */
-    internal var appContext: android.content.Context? = null
-
-    /** Coroutine scope for the asynchronous portion of [init] — host
-     *  discovery + WebSocket client construction. Kept as a separate
-     *  scope so init() returns quickly and the caller's
-     *  `Application.onCreate()` doesn't block. */
-    internal val initScope = kotlinx.coroutines.CoroutineScope(
-        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
-    )
-
+    @JvmOverloads
     fun init(
         context: Any,
         appName: String,
@@ -152,64 +161,45 @@ object DevConnect {
         autoAnrWatchdog: Boolean = true,
         /** Auto-discover StateFlow/LiveData on ViewModels via reflection. Default: true */
         autoViewModelDiscovery: Boolean = true,
+        pairingCode: String? = null,
+        maxBodyBytes: Int = 256 * 1024,
+        allowSecondaryProcesses: Boolean = false,
+        breakpointTimeoutMs: Long = 60_000,
     ) {
-        this.enabled = enabled
-        if (!enabled) return
+        if (!enabled) {
+            this.enabled = false
+            return
+        }
+        val ctx = context as? android.content.Context
+            ?: throw IllegalArgumentException("DevConnect.init requires an android.content.Context as the first argument")
+        val secondaryProcess = Startup.secondaryProcessName(ctx)
+        if (secondaryProcess != null && !allowSecondaryProcesses) return
 
         Startup.attach(context)
 
-        // Generate stable deviceId from app + device info (prevents duplicates on reconnect/hot-reload)
-        deviceId = HostDiscovery.generateStableDeviceId(appName)
+        // Stable per app + device (and process), so a reconnect is the same device on the desktop.
+        deviceId = HostDiscovery.generateStableDeviceId(appName, secondaryProcess)
+        this.maxBodyBytes = maxBodyBytes.coerceAtLeast(0)
+        this.breakpointTimeoutMs = breakpointTimeoutMs.coerceAtLeast(0)
+        this.enabled = true
 
-        // Resolve the host off the main thread. The previous implementation
-        // called `autoDetectHost()` synchronously inside init(), which is
-        // typically invoked from `Application.onCreate()` on the main
-        // thread. Discovery waits up to 3.5 s on a cache miss and the
-        // subnet scan can run for tens of seconds — a hard ANR during app
-        // startup.
-        val explicitHost = host
-        initScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val resolvedHost = when {
-                explicitHost != null && explicitHost != "auto" -> explicitHost
-                auto -> HostDiscovery.autoDetectHost(port)
-                else -> "10.0.2.2"
-            }
-            connectAfterDiscovery(
-                host = resolvedHost,
-                context = context,
-                appName = appName,
-                appVersion = appVersion,
-                versionCode = versionCode,
-                port = port,
-                autoInterceptLogs = autoInterceptLogs,
-                autoInterceptHttp = autoInterceptHttp,
-                autoPerformance = autoPerformance,
-                autoMemoryLeak = autoMemoryLeak,
-                autoBenchmark = autoBenchmark,
-                autoAnrWatchdog = autoAnrWatchdog,
-                autoViewModelDiscovery = autoViewModelDiscovery,
-            )
-        }
+        Startup.start(
+            context = context,
+            appName = appName,
+            appVersion = appVersion,
+            versionCode = versionCode,
+            host = host?.takeIf { it != "auto" } ?: if (auto) null else "10.0.2.2",
+            port = port,
+            pairingCode = pairingCode?.trim()?.uppercase()?.ifEmpty { null },
+            autoInterceptLogs = autoInterceptLogs,
+            autoInterceptHttp = autoInterceptHttp,
+            autoPerformance = autoPerformance,
+            autoMemoryLeak = autoMemoryLeak,
+            autoBenchmark = autoBenchmark,
+            autoAnrWatchdog = autoAnrWatchdog,
+            autoViewModelDiscovery = autoViewModelDiscovery,
+        )
     }
-
-    private fun connectAfterDiscovery(
-        host: String,
-        context: Any,
-        appName: String,
-        appVersion: String,
-        versionCode: String?,
-        port: Int,
-        autoInterceptLogs: Boolean,
-        autoInterceptHttp: Boolean,
-        autoPerformance: Boolean,
-        autoMemoryLeak: Boolean,
-        autoBenchmark: Boolean,
-        autoAnrWatchdog: Boolean,
-        autoViewModelDiscovery: Boolean,
-    ) = Startup.connectAfterDiscovery(
-        host, context, appName, appVersion, versionCode, port, autoInterceptLogs, autoInterceptHttp,
-        autoPerformance, autoMemoryLeak, autoBenchmark, autoAnrWatchdog, autoViewModelDiscovery,
-    )
 
     fun isConnected(): Boolean = client?.isConnected == true
 
@@ -261,7 +251,7 @@ object DevConnect {
     // ---- Ktor Plugin ----
 
     /**
-     * Returns the Ktor HttpClient plugin for capturing network requests.
+     * Returns the Ktor client plugin (Ktor 3.x) that captures network requests.
      *
      * ```kotlin
      * val client = HttpClient {
@@ -269,33 +259,39 @@ object DevConnect {
      * }
      * ```
      *
-     * Or use the plugin object directly:
-     * ```kotlin
-     * val client = HttpClient {
-     *     install(DevConnectKtorPlugin)
-     * }
-     * ```
+     * Same as `install(DevConnectKtor)`. For a manual reporter (no Ktor
+     * plugin API) use [com.devconnect.interceptors.DevConnectKtorPlugin].
      */
-    fun ktorPlugin(): DevConnectKtorPlugin = DevConnectKtorPlugin
+    fun ktorPlugin(): io.ktor.client.plugins.api.ClientPlugin<Unit> = com.devconnect.interceptors.DevConnectKtor
 
     // ---- Logging ----
 
     fun logger(tag: String? = null): LogReporter = LogReporter(tag)
 
     /**
-     * Returns a Kermit LogWriter that sends logs to DevConnect.
+     * Returns the helper a Kermit `LogWriter` forwards to (Kermit isn't a
+     * dependency of the SDK, so it can't be a LogWriter itself).
      *
      * ```kotlin
-     * Logger.addLogWriter(DevConnect.kermitWriter())
+     * val devConnect = DevConnect.kermitWriter()
+     * Logger.addLogWriter(object : LogWriter() {
+     *     override fun log(severity: Severity, message: String, tag: String, throwable: Throwable?) =
+     *         devConnect.log(severity.name, message, tag, throwable)
+     * })
      * ```
      */
     fun kermitWriter(): DevConnectKermitWriter = DevConnectKermitWriter()
 
     /**
-     * Returns a Napier Antilog that sends logs to DevConnect.
+     * Returns the helper a Napier `Antilog` forwards to (Napier isn't a
+     * dependency of the SDK, so it can't be an Antilog itself).
      *
      * ```kotlin
-     * Napier.base(DevConnect.napierAntilog())
+     * val devConnect = DevConnect.napierAntilog()
+     * Napier.base(object : Antilog() {
+     *     override fun performLog(priority: LogLevel, tag: String?, throwable: Throwable?, message: String?) =
+     *         devConnect.performLog(priority.name, tag, throwable, message)
+     * })
      * ```
      */
     fun napierAntilog(): DevConnectNapierAntilog = DevConnectNapierAntilog()
@@ -305,7 +301,7 @@ object DevConnect {
             put("level", "info")
             put("message", message)
             tag?.let { put("tag", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -314,7 +310,7 @@ object DevConnect {
             put("level", "debug")
             put("message", message)
             tag?.let { put("tag", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -323,7 +319,7 @@ object DevConnect {
             put("level", "warn")
             put("message", message)
             tag?.let { put("tag", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -338,7 +334,7 @@ object DevConnect {
             put("message", message)
             tag?.let { put("tag", it) }
             stackTrace?.let { put("stackTrace", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
@@ -366,8 +362,8 @@ object DevConnect {
         send("client:state:change", buildPayload {
             put("stateManager", stateManager)
             put("action", action)
-            previousState?.let { put("previousState", JSONObject(it)) }
-            nextState?.let { put("nextState", JSONObject(it)) }
+            previousState?.let { put("previousState", jsonValue(it)) }
+            nextState?.let { put("nextState", jsonValue(it)) }
         })
     }
 
@@ -459,7 +455,7 @@ object DevConnect {
         send("client:storage:operation", buildPayload {
             put("storageType", storageType)
             put("key", key)
-            value?.let { put("value", jsonValue(redactSensitiveValue(key, it))) }
+            value?.let { put("value", if (isSecureStorage(storageType)) "***" else jsonValue(redactSensitiveValue(key, it))) }
             put("operation", operation)
         })
     }
@@ -630,7 +626,9 @@ object DevConnect {
 
     fun benchmarkStart(title: String) = Reports.benchmarkStart(title)
 
-    fun benchmarkStep(title: String) = Reports.benchmarkStep(title)
+    /** Marks a step of benchmark [title]; [stepTitle] names it (default "step N"). */
+    @JvmOverloads
+    fun benchmarkStep(title: String, stepTitle: String? = null) = Reports.benchmarkStep(title, stepTitle)
 
     fun benchmarkStop(title: String) = Reports.benchmarkStop(title)
 
@@ -724,6 +722,16 @@ object DevConnect {
 
     internal val storages = java.util.concurrent.ConcurrentHashMap<String, StorageAdapter>()
 
+    /** Storage types whose values never leave the device (encrypted stores), besides the secure_storage ones. */
+    internal val secureStorages: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** Encrypted / secure storage: its values are sent as `***` (protocol v2 §3). */
+    internal fun isSecureStorage(storageType: String): Boolean {
+        val type = storageType.lowercase()
+        return storageType in secureStorages ||
+            listOf("secure_storage", "encrypted_storage", "keychain").any { type.startsWith(it) }
+    }
+
     /**
      * Lets the desktop's Storage tab list, edit, delete and clear a store.
      * [DevConnectSharedPrefs] and [DevConnectMMKV] register theirs.
@@ -782,14 +790,32 @@ object DevConnect {
             put("message", message)
             tag?.let { put("tag", it) }
             stackTrace?.let { put("stackTrace", it) }
-            metadata?.let { put("metadata", JSONObject(it)) }
+            metadata?.let { put("metadata", jsonValue(it)) }
         })
     }
 
     // ---- Internal ----
 
-    internal fun send(type: String, payload: JSONObject) {
+    /**
+     * Sends one event, stamped now (or at [timestamp]) so it keeps its time
+     * however long it waits; [correlationId] ties a reply to its command.
+     */
+    internal fun send(
+        type: String,
+        payload: JSONObject,
+        correlationId: String? = null,
+        timestamp: Long = System.currentTimeMillis(),
+    ) {
         if (!enabled) return
+
+        val message = JSONObject().apply {
+            put("id", UUID.randomUUID().toString())
+            put("type", type)
+            put("deviceId", deviceId)
+            put("timestamp", timestamp)
+            put("payload", payload)
+            correlationId?.let { put("correlationId", it) }
+        }
 
         val c = client
         if (c == null) {
@@ -798,18 +824,10 @@ object DevConnect {
             // so we never overshoot the 500 cap.
             synchronized(preInitQueue) {
                 if (preInitQueue.size < 500) {
-                    preInitQueue.add(Pair(type, payload))
+                    preInitQueue.add(Pair(type, message))
                 }
             }
             return
-        }
-
-        val message = JSONObject().apply {
-            put("id", UUID.randomUUID().toString())
-            put("type", type)
-            put("deviceId", deviceId)
-            put("timestamp", System.currentTimeMillis())
-            put("payload", payload)
         }
 
         // org.json returns null for a value it can't write (a NaN).
@@ -926,6 +944,7 @@ object DevConnect {
      * For fine-grained control, call [init] directly with the `auto*`
      * flags you want enabled.
      */
+    @JvmOverloads
     fun installForApp(
         context: Any,
         appName: String,
@@ -934,5 +953,7 @@ object DevConnect {
         port: Int = 9090,
         enabled: Boolean = false,
         versionCode: String? = null,
-    ) = Startup.installForApp(context, appName, appVersion, host, port, enabled, versionCode)
+        /** The desktop's pairing code, for Wi-Fi: see [init]. */
+        pairingCode: String? = null,
+    ) = Startup.installForApp(context, appName, appVersion, host, port, enabled, versionCode, pairingCode)
 }

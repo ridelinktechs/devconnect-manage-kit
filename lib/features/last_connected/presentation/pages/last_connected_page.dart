@@ -4,9 +4,11 @@ import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../provider/last_connected_providers.dart';
 import '../detail/session_detail_panel.dart';
 import '../header/toolbar.dart';
+import '../session/session_files.dart';
 import '../session/session_tile.dart';
 
 class LastConnectedPage extends ConsumerStatefulWidget {
@@ -17,8 +19,8 @@ class LastConnectedPage extends ConsumerStatefulWidget {
 }
 
 class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
-  int? _selectedSessionIndex;
-  int _selectedTab = 0; // 0=all, 1=logs, 2=network, 3=state, 4=storage
+  String? _selectedSessionId;
+  int _selectedTab = 0; // 0=all, 1=logs, 2=network, 3=state, 4=storage, 5=perf
 
   final _sessionScrollController = SmoothScrollController();
   final _allEventsScrollController = SmoothScrollController();
@@ -26,6 +28,7 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
   final _networkScrollController = SmoothScrollController();
   final _stateScrollController = SmoothScrollController();
   final _storageScrollController = SmoothScrollController();
+  final _performanceScrollController = SmoothScrollController();
 
   /// Reset every detail scroll controller to the top. The same controller
   /// instances are reused across different sessions — without this, switching
@@ -38,10 +41,18 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
       _networkScrollController,
       _stateScrollController,
       _storageScrollController,
+      _performanceScrollController,
     ]) {
       if (c.hasClients) c.jumpTo(0);
     }
   }
+
+  /// Shows session [id] from its first tab, scrolled to the top.
+  void _open(String id) => setState(() {
+    _selectedSessionId = id;
+    _selectedTab = 0;
+    _resetDetailScroll();
+  });
 
   @override
   void dispose() {
@@ -51,6 +62,7 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
     _networkScrollController.dispose();
     _stateScrollController.dispose();
     _storageScrollController.dispose();
+    _performanceScrollController.dispose();
     super.dispose();
   }
 
@@ -59,35 +71,28 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
     final sessions = ref.watch(lastConnectedProvider);
     final theme = Theme.of(context);
 
-    // Reset selection if out of bounds
-    if (_selectedSessionIndex != null && _selectedSessionIndex! >= sessions.length) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _selectedSessionIndex = null);
-      });
-    }
-
-    final selected = _selectedSessionIndex != null && _selectedSessionIndex! < sessions.length
-        ? sessions[_selectedSessionIndex!]
-        : null;
+    final selected =
+        sessions.where((s) => s.id == _selectedSessionId).firstOrNull;
 
     return Column(
       children: [
         // Toolbar
         Toolbar(
           sessionCount: sessions.length,
-          onClearAll: () {
-            ref.read(lastConnectedProvider.notifier).clearAll();
-            setState(() => _selectedSessionIndex = null);
+          onImport: () async {
+            final imported = await importSession(context, ref);
+            if (imported != null && mounted) _open(imported.id);
           },
+          onClearAll: () =>
+              ref.read(lastConnectedProvider.notifier).clearAll(),
         ),
         const Divider(height: 1),
         Expanded(
           child: sessions.isEmpty
               ? EmptyStateWithPulse(
                   icon: LucideIcons.history,
-                  title: 'No history',
-                  subtitle:
-                      'Sessions from disconnected devices will appear here',
+                  title: S.of(context).historyEmptyTitle,
+                  subtitle: S.of(context).historyEmptySubtitle,
                 )
               : Row(
                   children: [
@@ -98,24 +103,19 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
                         controller: _sessionScrollController,
                         itemCount: sessions.length,
                         itemBuilder: (context, index) {
-                          final session = sessions[index];
-                          final isSelected = _selectedSessionIndex == index;
+                          // Newest first.
+                          final session = sessions[sessions.length - 1 - index];
+                          final isSelected = session.id == selected?.id;
                           return SessionTile(
                             session: session,
                             isSelected: isSelected,
-                            onTap: () => setState(() {
-                              _selectedSessionIndex = isSelected ? null : index;
-                              _selectedTab = 0;
-                              _resetDetailScroll();
-                            }),
-                            onRemove: () {
-                              ref
-                                  .read(lastConnectedProvider.notifier)
-                                  .removeSession(session.deviceInfo.deviceId);
-                              if (isSelected) {
-                                setState(() => _selectedSessionIndex = null);
-                              }
-                            },
+                            onTap: () => isSelected
+                                ? setState(() => _selectedSessionId = null)
+                                : _open(session.id),
+                            onExport: () => exportSession(context, ref, session),
+                            onRemove: () => ref
+                                .read(lastConnectedProvider.notifier)
+                                .removeSession(session.id),
                           );
                         },
                       ),
@@ -130,7 +130,7 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
                           onTabChanged: (tab) =>
                               setState(() => _selectedTab = tab),
                           onClose: () => setState(() {
-                            _selectedSessionIndex = null;
+                            _selectedSessionId = null;
                             _resetDetailScroll();
                           }),
                           allEventsScrollController: _allEventsScrollController,
@@ -138,6 +138,8 @@ class _LastConnectedPageState extends ConsumerState<LastConnectedPage> {
                           networkScrollController: _networkScrollController,
                           stateScrollController: _stateScrollController,
                           storageScrollController: _storageScrollController,
+                          performanceScrollController:
+                              _performanceScrollController,
                         ),
                       ),
                     ],

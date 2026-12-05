@@ -5,9 +5,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
+import com.devconnect.TestDevConnect
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -50,6 +52,10 @@ class ViewModelAutoDiscovererTest {
         val name: MutableLiveData<String> = MutableLiveData("init")
     }
 
+    class NullableVm : ViewModel() {
+        val selection: MutableStateFlow<String?> = MutableStateFlow(null)
+    }
+
     @Before
     fun setup() {
         ViewModelAutoDiscoverer.stop()
@@ -58,6 +64,47 @@ class ViewModelAutoDiscovererTest {
     @After
     fun teardown() {
         ViewModelAutoDiscoverer.stop()
+        TestDevConnect.disable()
+    }
+
+    /**
+     * Observers used to be keyed by ViewModel class (a screen opened again
+     * kept reporting the first, cleared ViewModel) and their last values
+     * kept in a ConcurrentHashMap, where a null value killed the collector.
+     */
+    @Test
+    fun `every instance is observed, through null values`() {
+        TestDevConnect.enable()
+        val first = NullableVm()
+        val second = NullableVm()
+
+        ViewModelAutoDiscoverer.discoverViewModel(seedStore(first), "First")
+        ViewModelAutoDiscoverer.discoverViewModel(seedStore(second), "Second")
+        ViewModelAutoDiscoverer.discoverViewModel(seedStore(first), "First") // seen again: not observed twice
+        waitForChanges(2)
+        // StateFlow is conflated: one value at a time, so none is skipped.
+        first.selection.value = "a"
+        waitForChanges(3)
+        first.selection.value = null
+        waitForChanges(4)
+        first.selection.value = "c"
+        waitForChanges(5)
+        second.selection.value = "b"
+        waitForChanges(6)
+
+        val changes = TestDevConnect.payloads("client:state:change")
+        fun values(owner: String) = changes.filter { it.getString("stateManager") == "$owner::NullableVm" }
+            .map { it.getJSONObject("nextState").opt("selection").takeIf { v -> v != org.json.JSONObject.NULL } }
+        assertEquals(listOf(null, "a", null, "c"), values("First"))
+        assertEquals(listOf(null, "b"), values("Second"))
+    }
+
+    private fun waitForChanges(count: Int) {
+        val deadline = System.currentTimeMillis() + 5_000
+        while (TestDevConnect.payloads("client:state:change").size < count) {
+            check(System.currentTimeMillis() < deadline) { "only ${TestDevConnect.payloads("client:state:change")}" }
+            Thread.sleep(10)
+        }
     }
 
     @Test

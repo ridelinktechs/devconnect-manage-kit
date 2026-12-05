@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
+import '../../../../core/theme/color_tokens.dart';
 
 /// Small uppercase "section header" used inside the detail panel
 /// ("Tag" / "Message" / "Metadata" / "Stack trace"). 11pt w600,
@@ -19,7 +20,7 @@ class SectionLabel extends StatelessWidget {
         fontSize: 11,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.5,
-        color: Colors.grey[500],
+        color: ColorTokens.mutedText(context),
       ),
     );
   }

@@ -77,28 +77,33 @@ Future<T> benchmarkAsync<T>(String title, Future<T> Function() fn) async {
 
 // ---- Internal helpers ----
 
-final _benchmarkStarts = <String, int>{};
+/// Running benchmarks by title: when each started, and its steps so far.
+final _benchmarks =
+    <String, ({int start, List<Map<String, dynamic>> steps})>{};
 
 void _reportBenchmarkStart(String title) {
-  _benchmarkStarts[title] = DateTime.now().millisecondsSinceEpoch;
+  _benchmarks[title] = (start: DateTime.now().millisecondsSinceEpoch, steps: []);
 }
 
 void _reportBenchmarkStep(String title, String step) {
+  final timestamp = DateTime.now().millisecondsSinceEpoch;
+  _benchmarks[title]?.steps.add({'title': step, 'timestamp': timestamp});
   DevConnectClient.safeSend('client:benchmark:step', {
-    'title': title,
-    'step': step,
-    'timestamp': DateTime.now().millisecondsSinceEpoch,
+    'benchmarkId': title,
+    'title': step,
+    'timestamp': timestamp,
   });
 }
 
 void _reportBenchmarkStop(String title) {
-  final startTime = _benchmarkStarts.remove(title);
+  final run = _benchmarks.remove(title);
   final endTime = DateTime.now().millisecondsSinceEpoch;
   DevConnectClient.safeSend('client:benchmark', {
     'title': title,
-    'startTime': startTime ?? endTime,
+    'startTime': run?.start ?? endTime,
     'endTime': endTime,
-    'duration': startTime != null ? endTime - startTime : 0,
+    'duration': run != null ? endTime - run.start : 0,
+    'steps': run?.steps ?? const [],
   });
 }
 

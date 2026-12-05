@@ -2,15 +2,16 @@ part of '../ws_message_handler.dart';
 
 extension _LogMessages on WsMessageHandler {
   void _handleLog(DCMessage message) {
+    final p = message.payload;
     final entry = LogEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      level: _parseLogLevel(message.payload['level'] as String? ?? 'info'),
-      message: message.payload['message'] as String? ?? '',
+      level: _parseLogLevel(_string(p['level']) ?? 'info'),
+      message: _text(p['message']) ?? '',
       timestamp: message.timestamp,
-      metadata: message.payload['metadata'] as Map<String, dynamic>?,
-      stackTrace: message.payload['stackTrace'] as String?,
-      tag: message.payload['tag'] as String?,
+      metadata: _object(p['metadata']),
+      stackTrace: _text(p['stackTrace']),
+      tag: _text(p['tag']),
     );
     _logController.add(entry);
   }
@@ -31,52 +32,73 @@ extension _LogMessages on WsMessageHandler {
 
   void _handleError(DCMessage message) {
     final p = message.payload;
+    final metadata = switch (p['metadata']) {
+      final String s => s.isEmpty ? null : {'metadata': s},
+      final other => _object(other),
+    };
+    final runtime = _string(p['runtime']);
+    // A crash is reported on the next launch: date it when it happened.
+    final crashedAt =
+        _int(metadata?['crashedAt']) ??
+        (message.type == WsMessageTypes.clientCrash
+            ? _int(metadata?['timestamp'])
+            : null);
     final entry = ErrorEvent(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      platform: _parseErrorPlatform(p['platform'] as String? ?? 'js'),
-      severity: _parseErrorSeverity(p['severity'] as String? ?? 'error'),
-      message: p['message'] as String? ?? '',
-      timestamp: message.timestamp,
-      stackTrace: p['stackTrace'] as String?,
-      source: p['source'] as String?,
-      deviceInfo: p['deviceInfo'] as String?,
-      metadata: switch (p['metadata']) {
-        final Map m => m.cast<String, dynamic>(),
-        final String s when s.isNotEmpty => {'metadata': s},
-        _ => null,
-      },
+      platform: _parseErrorPlatform(_string(p['platform']) ?? 'js'),
+      severity: _parseErrorSeverity(_string(p['severity']) ?? 'error'),
+      message: _text(p['message']) ?? '',
+      timestamp: crashedAt ?? message.timestamp,
+      stackTrace: _text(p['stackTrace']),
+      source: _text(p['source']),
+      deviceInfo: _text(p['deviceInfo']),
+      metadata: runtime == null ? metadata : {...?metadata, 'runtime': runtime},
+      mapId: _string(p['mapId']),
+      bundleName: _string(p['bundleName']),
+      buildId: _string(p['buildId']),
     );
     _errorController.add(entry);
   }
 
-  /// Decode and cache a source map. RN bundlers ship `.map` files at
-  /// production build time; the SDK uploads them once per bundle/build
-  /// and the desktop uses the cached JSON to symbolicate minified
-  /// stack frames in the Errors tab.
+  /// Keeps a source map an app uploaded (RN release builds) to symbolicate
+  /// its errors with. The map stays as sent — a JSON object, JSON text or
+  /// base64 of it — and is decoded once, off the UI isolate, when first
+  /// needed (see `symbolicate`). A re-upload only records the device.
   void _handleSourceMap(DCMessage message) {
     final p = message.payload;
-    final mapId = p['mapId'] as String?;
-    final raw = p['map'];
-    if (mapId == null || mapId.isEmpty || raw == null) return;
-    if (_sourceMaps.containsKey(mapId)) return;
-    final decoded = raw is Map
-        ? raw.cast<String, dynamic>()
-        : _tryDecodeMapString(raw);
-    if (decoded == null) return;
-    _sourceMaps[mapId] = decoded;
+    final mapId = _string(p['mapId']);
+    final map = p['map'];
+    if (mapId == null || mapId.isEmpty || map == null) return;
+    if (_sourceMaps[mapId] case final known?) {
+      known.devices.add(message.deviceId);
+      return;
+    }
+    _sourceMaps[mapId] = (
+      devices: {message.deviceId},
+      bundleName: _string(p['bundleName']),
+      buildId: _string(p['buildId']),
+      map: map,
+    );
     _trimSourceMaps();
   }
 
-  /// A few SDKs stringify the map before sending; recover it lazily
-  /// so the wire format stays flexible.
-  Map<String, dynamic>? _tryDecodeMapString(dynamic raw) {
-    if (raw is! String) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map) return decoded.cast<String, dynamic>();
-    } catch (_) {}
-    return null;
+  /// The maps that may symbolicate [error], best first: the one it names,
+  /// else those its device uploaded for its bundle and build, newest first.
+  List<({String id, Object map})> _sourceMapsFor(ErrorEvent error) {
+    if (_sourceMaps[error.mapId] case final named?) {
+      return [(id: error.mapId!, map: named.map)];
+    }
+    bool fits(String? want, String? has) =>
+        want == null || has == null || want == has;
+    return [
+      for (final MapEntry(key: id, value: m)
+          in _sourceMaps.entries.toList().reversed)
+        if (m.devices.contains(error.deviceId) &&
+            fits(error.bundleName, m.bundleName) &&
+            fits(error.buildId, m.buildId))
+          (id: id, map: m.map),
+    ];
   }
 
   void _trimSourceMaps() {

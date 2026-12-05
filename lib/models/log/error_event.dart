@@ -22,6 +22,13 @@ abstract class ErrorEvent with _$ErrorEvent {
     String? source,
     String? deviceInfo,
     Map<String, dynamic>? metadata,
+
+    /// The uploaded source map that symbolicates this error, when the app
+    /// says (`client:source_map_upload`'s `mapId`); else [bundleName] and
+    /// [buildId] narrow down the device's maps.
+    String? mapId,
+    String? bundleName,
+    String? buildId,
   }) = _ErrorEvent;
 
   factory ErrorEvent.fromJson(Map<String, dynamic> json) =>

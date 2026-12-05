@@ -1,15 +1,7 @@
 import '../../devconnect_client.dart';
 
-/// Reporter for Drift (moor) database queries that wraps a QueryExecutor
-/// and reports SQL queries to DevConnect.
-///
-/// Usage:
-/// ```dart
-/// @DriftDatabase(tables: [Todos])
-/// class AppDatabase extends _$AppDatabase {
-///   AppDatabase(QueryExecutor e) : super(DevConnect.driftQueryExecutor(e));
-/// }
-/// ```
+/// Reporter for Drift (moor) database queries: call it from a drift
+/// `QueryInterceptor` (README › Database) to report every statement.
 ///
 /// Or report queries manually:
 /// ```dart
@@ -146,16 +138,10 @@ class DevConnectDriftReporter {
   }
 }
 
-/// Wrapping query executor that reports all SQL operations to DevConnect.
-///
-/// This uses duck-typing to wrap any Drift QueryExecutor without depending
-/// on the Drift package directly.
-///
-/// Usage:
-/// ```dart
-/// // Wrap your existing executor:
-/// final executor = DevConnectDriftExecutor(NativeDatabase.memory());
-/// ```
+/// Runs statements on a drift executor and reports them. It is not a
+/// drift `QueryExecutor` itself, so a database can't be built on it.
+@Deprecated('Not a drift QueryExecutor. Use a drift QueryInterceptor that '
+    'calls DevConnect.driftReporter() (README › Database).')
 class DevConnectDriftExecutor {
   final dynamic _inner;
   final DevConnectDriftReporter _reporter;
@@ -285,18 +271,5 @@ class DevConnectDriftExecutor {
       );
       rethrow;
     }
-  }
-
-  /// Forward any other calls to the inner executor via noSuchMethod.
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    // ignore: avoid_dynamic_calls
-    return Function.apply(
-      // ignore: avoid_dynamic_calls
-      (invocation.isGetter)
-          ? () => _inner.noSuchMethod(invocation)
-          : _inner.noSuchMethod(invocation),
-      [],
-    );
   }
 }

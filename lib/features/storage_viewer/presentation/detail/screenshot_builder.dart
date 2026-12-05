@@ -7,11 +7,13 @@ import 'package:intl/intl.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/files/screenshot_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../shared/storage_preview.dart';
@@ -29,6 +31,7 @@ Widget buildStorageScreenshot({
   required bool full,
   required bool isDark,
 }) {
+  final loc = S.of(context);
   final value = entry.value;
   final isAlreadyJson = value is Map || value is List;
   dynamic parsedJson;
@@ -90,12 +93,12 @@ Widget buildStorageScreenshot({
       ),
       child: SelectableText(
         value?.toString() ?? 'null',
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 12,
-          height: 1.6,
+        style: chromeMono(
+          context,
+          size: 12,
           color: isDark ? const Color(0xFFD4D4D4) : const Color(0xFF1F2328),
-        ),
+          weight: FontWeight.w400,
+        ).copyWith(height: 1.6),
       ),
     );
   }
@@ -135,13 +138,12 @@ Widget buildStorageScreenshot({
               const SizedBox(width: 6),
               TextComponent(
                 opUpper,
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
+                style: chromeMono(
+                  context,
+                  size: 11,
                   color: opColor,
-                  letterSpacing: 0.6,
-                ),
+                  weight: FontWeight.w700,
+                ).copyWith(letterSpacing: 0.6),
               ),
             ],
           ),
@@ -160,49 +162,46 @@ Widget buildStorageScreenshot({
           ),
           child: TextComponent(
             entry.storageType.name,
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+            style: chromeMono(
+              context,
+              size: 11,
               color: isDark
                   ? const Color(0xFFB0B0B0)
                   : const Color(0xFF4A4A4A),
-              letterSpacing: 0.3,
-            ),
+              weight: FontWeight.w600,
+            ).copyWith(letterSpacing: 0.3),
           ),
         ),
       ],
     ),
     const SizedBox(height: 16),
     // ── KEY section ───────────────────────────────────────────
-    TextComponent('KEY',
+    TextComponent(loc.storageKvKey.toUpperCase(),
         style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
-            color: Colors.grey[500])),
+            color: ColorTokens.mutedText(context))),
     const SizedBox(height: 4),
     SelectableText(
       entry.key,
-      style: TextStyle(
-        fontFamily: AppConstants.monoFontFamily,
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
-        letterSpacing: -0.2,
+      style: chromeMono(
+        context,
+        size: 14,
         color: isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
-        height: 1.4,
-      ),
+        weight: FontWeight.w600,
+      ).copyWith(letterSpacing: -0.2, height: 1.4),
     ),
     const SizedBox(height: 18),
     Container(height: 1, color: divider),
     const SizedBox(height: 18),
     // ── VALUE section ─────────────────────────────────────────
-    TextComponent('VALUE',
+    TextComponent(loc.storageKvValue.toUpperCase(),
         style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
-            color: Colors.grey[500])),
+            color: ColorTokens.mutedText(context))),
     const SizedBox(height: 8),
     valueWidget,
   ];
@@ -213,19 +212,18 @@ Widget buildStorageScreenshot({
     final capturedAt = DateFormat('HH:mm:ss.SSS').format(
       DateTime.fromMillisecondsSinceEpoch(entry.timestamp),
     );
-    final monoPrimary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 13,
-      height: 1.5,
-      color:
-          isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
-    );
-    final monoSecondary = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 11,
-      height: 1.5,
-      color: isDark ? Colors.grey[500] : Colors.grey[600],
-    );
+    final monoPrimary = chromeMono(
+      context,
+      size: 13,
+      color: isDark ? const Color(0xFFE8E8E8) : const Color(0xFF1A1A1A),
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
+    final monoSecondary = chromeMono(
+      context,
+      size: 11,
+      color: isDark ? Colors.grey.shade500 : Colors.grey.shade600,
+      weight: FontWeight.w400,
+    ).copyWith(height: 1.5);
     final metaLabelStyle = TextStyle(
       fontSize: 10,
       fontWeight: FontWeight.w700,
@@ -233,34 +231,39 @@ Widget buildStorageScreenshot({
       color: isDark ? Colors.grey[500] : Colors.grey[600],
     );
 
-    Widget metaCell(String label, String value, TextStyle valueStyle,
-            {bool monospace = false}) =>
+    Widget metaCell(String label, String value, TextStyle valueStyle) =>
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextComponent(label, style: metaLabelStyle),
             const SizedBox(height: 4),
-            TextComponent(
-              value,
-              style: monospace
-                  ? valueStyle
-                  : valueStyle.copyWith(
-                      fontFamily: AppConstants.monoFontFamily),
-            ),
+            TextComponent(value, style: valueStyle),
           ],
         );
 
     children.addAll([
       const SizedBox(height: 22),
-      TextComponent('METADATA', style: metaLabelStyle),
+      TextComponent(loc.metadata.toUpperCase(), style: metaLabelStyle),
       const SizedBox(height: 10),
       // Row 1: SHAPE / SIZE
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: metaCell('SHAPE', storageShapeOf(value), monoPrimary)),
+          Expanded(
+            child: metaCell(
+              loc.eventsShape.toUpperCase(),
+              storageShapeOf(loc, value),
+              monoPrimary,
+            ),
+          ),
           const SizedBox(width: 12),
-          Expanded(child: metaCell('SIZE', _sizeLabel(value), monoPrimary)),
+          Expanded(
+            child: metaCell(
+              loc.eventsSize.toUpperCase(),
+              _sizeLabel(value),
+              monoPrimary,
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 12),
@@ -269,10 +272,20 @@ Widget buildStorageScreenshot({
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: metaCell('DEVICE', entry.deviceId, monoSecondary),
+            child: metaCell(
+              loc.eventsDevice.toUpperCase(),
+              entry.deviceId,
+              monoSecondary,
+            ),
           ),
           const SizedBox(width: 12),
-          Expanded(child: metaCell('CAPTURED', capturedAt, monoPrimary)),
+          Expanded(
+            child: metaCell(
+              loc.eventsCaptured.toUpperCase(),
+              capturedAt,
+              monoPrimary,
+            ),
+          ),
         ],
       ),
     ]);

@@ -1,13 +1,12 @@
-// Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../shared/mock_look.dart';
 
-/// The top of the rule editor as Lucian #072's inline alert, like the
-/// Console's detail header: a wash and a 3px bar in the status's color, the
-/// status code on a solid tile, then the rule's name, what it matches and,
-/// in words, how it answers. It follows the draft as you type.
+/// The top of the rule editor, over a hairline: the rule's name, the method
+/// and URL pattern it matches, then how it answers in words. It follows the
+/// draft as you type.
 class RuleHeader extends StatelessWidget {
   final String name;
   final String method;
@@ -34,129 +33,103 @@ class RuleHeader extends StatelessWidget {
     required this.action,
   });
 
-  String get _summary => [
-    if (!enabled) 'Paused',
-    if (status case final code?)
-      'Answers ${'$code ${statusReason(code)}'.trim()}',
-    if (delayMs case final ms? when ms > 0) 'after ${formatDelay(ms)}',
-    if (devices > 0) 'only on $devices device${devices == 1 ? '' : 's'}',
-    if (expires.isNotEmpty) 'until $expires',
-  ].join(' · ');
-
   @override
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
-    final c = status == null ? p.textMuted : statusTint(status!);
-    final l = c.computeLuminance();
-    final onTile = 1.05 / (l + 0.05) >= (l + 0.05) / 0.067
-        ? Colors.white
-        : const Color(0xFF1F2328);
+    final loc = S.of(context);
     final base = DefaultTextStyle.of(context).style;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(c.withValues(alpha: 0.10), p.surface),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: c.withValues(alpha: 0.22)),
+    final quiet = base.copyWith(
+      fontSize: 12.5,
+      height: 1.4,
+      color: p.textMuted,
+    );
+    final code = status;
+    // Splits "Answers {status}" around the code, whatever the word order.
+    final answers = code == null
+        ? null
+        : loc.mockSummaryAnswers('\u0000').split('\u0000');
+    final facts = [
+      if (!enabled)
+        Text(
+          loc.mockSummaryPaused,
+          style: quiet.copyWith(color: p.text, fontWeight: FontWeight.w600),
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: -14,
-              top: 0,
-              bottom: 0,
-              width: 3,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c,
-                  borderRadius: const BorderRadius.horizontal(
-                    right: Radius.circular(3),
-                  ),
+      if (answers != null && code != null)
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: answers.first),
+              TextSpan(
+                text: '$code ${statusReason(code)}'.trim(),
+                style: chromeMono(
+                  context,
+                  size: 12.5,
+                  color: statusInk(code, isDark: p.isDark),
+                  weight: FontWeight.w700,
                 ),
               ),
-            ),
-            Row(
+              TextSpan(text: answers.last),
+            ],
+          ),
+          style: quiet,
+        ),
+      if (delayMs case final ms? when ms > 0)
+        Text(loc.mockSummaryAfter(formatDelay(ms)), style: quiet),
+      if (devices > 0) Text(loc.mockSummaryOnlyOn(devices), style: quiet),
+      if (expires.isNotEmpty) Text(loc.mockSummaryUntil(expires), style: quiet),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: p.border)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: c,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  child: Text(
-                    status == null ? '???' : '$status',
-                    style: chromeMono(
-                      context,
-                      size: 12.5,
-                      color: onTile,
-                      weight: FontWeight.w800,
-                    ),
+                Text(
+                  name.trim().isEmpty ? loc.mockUnnamedRule : name.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: base.copyWith(
+                    fontSize: 17,
+                    height: 1.25,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    color: p.text,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(height: 5),
+                Text.rich(
+                  TextSpan(
                     children: [
-                      Text(
-                        name.trim().isEmpty ? '(unnamed rule)' : name.trim(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: base.copyWith(
-                          fontSize: 14,
-                          height: 1.3,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.28,
-                          color: p.text,
+                      TextSpan(
+                        text: '$method  ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: methodInk(method, isDark: p.isDark),
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(
-                              text: '$method  ',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: methodInk(method, isDark: p.isDark),
-                              ),
-                            ),
-                            TextSpan(text: url.trim().isEmpty ? '—' : url),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: chromeMono(
-                          context,
-                          size: 11.5,
-                          color: p.textMuted,
-                        ),
-                      ),
-                      if (_summary.isNotEmpty)
-                        Text(
-                          _summary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: base.copyWith(
-                            fontSize: 12.5,
-                            height: 1.5,
-                            color: p.textMuted,
-                          ),
-                        ),
+                      TextSpan(text: url.trim().isEmpty ? '—' : url),
                     ],
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: chromeMono(context, size: 12.5, color: p.text),
                 ),
-                const SizedBox(width: 12),
-                action,
+                if (facts.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Wrap(spacing: 12, runSpacing: 2, children: facts),
+                ],
               ],
             ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          action,
+        ],
       ),
     );
   }

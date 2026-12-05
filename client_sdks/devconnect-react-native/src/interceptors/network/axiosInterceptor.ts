@@ -1,7 +1,12 @@
 import { DevConnect, capBody, parseBody } from '../../client';
+import { summarizeFormData } from '../../network/bodies';
 
 /**
- * Axios interceptor that auto-captures all requests.
+ * Axios interceptor that auto-captures all requests — when DevConnect's own
+ * XHR capture (`autoInterceptXHR`, on by default) is off. With it on, axios
+ * requests are already captured as sent (final URL with params, headers
+ * added by later interceptors, mocks, breakpoints), so this only tags
+ * Firebase / OAuth2 requests in the log instead of reporting them twice.
  *
  * Usage:
  * ```typescript
@@ -57,10 +62,35 @@ export function setupAxiosInterceptor(axiosInstance: any): void {
     return {};
   }
 
+  /** The request's URL with baseURL and params, as axios builds it (0.x getUri leaves baseURL out). */
+  function fullUrlOf(config: any): string {
+    const url = config.url ?? '';
+    const baseURL = config.baseURL ?? '';
+    try {
+      const built = axiosInstance.getUri?.(config);
+      if (typeof built === 'string' && built) return /^[a-z][a-z\d+.-]*:/i.test(built) ? built : `${baseURL}${built}`;
+    } catch (_) {}
+    return url.startsWith('http') ? url : `${baseURL}${url}`;
+  }
+
   // Request interceptor
   axiosInstance.interceptors.request.use(
     (config: any) => {
       try {
+        // Detect special request types
+        const fullUrl = fullUrlOf(config);
+        const url = config.url ?? '';
+        let tag: string | undefined;
+        if (fullUrl.includes('firebaseio.com') || fullUrl.includes('googleapis.com/identitytoolkit')) {
+          tag = 'Firebase';
+        } else if (fullUrl.includes('/oauth') || fullUrl.includes('/token') || fullUrl.includes('/authorize')) {
+          tag = 'OAuth2';
+        }
+        if (tag) {
+          DevConnect.log(`${tag} request: ${(config.method ?? 'GET').toUpperCase()} ${url}`, tag);
+        }
+        if (DevConnect.getInstanceSafe()?.originalXHR) return config;
+
         requestId = generateId();
         const startTime = Date.now();
 
@@ -68,36 +98,14 @@ export function setupAxiosInterceptor(axiosInstance: any): void {
         config._dcRequestId = requestId;
         config._dcStartTime = startTime;
 
-        // Detect special request types
-        const url = config.url ?? '';
-        const baseURL = config.baseURL ?? '';
-        const fullUrl = url.startsWith('http') ? url : `${baseURL}${url}`;
-        let tag: string | undefined;
-
-        if (fullUrl.includes('firebaseio.com') || fullUrl.includes('googleapis.com/identitytoolkit')) {
-          tag = 'Firebase';
-        } else if (fullUrl.includes('/oauth') || fullUrl.includes('/token') || fullUrl.includes('/authorize')) {
-          tag = 'OAuth2';
-        }
-
         // Parse request body
         let requestBody: any = undefined;
         if (config.data) {
           try {
             if (typeof config.data === 'string') {
               requestBody = parseBody(config.data);
-            } else if (config.data instanceof FormData) {
-              const fields: Record<string, any> = {};
-              const files: any[] = [];
-              // @ts-ignore — FormData entries
-              for (const [key, value] of config.data.entries()) {
-                if (value instanceof Blob || (value && typeof value === 'object' && value.uri)) {
-                  files.push({ key, filename: value.name ?? value.filename ?? 'unknown', type: value.type ?? value.contentType ?? 'unknown', size: value.size ?? value.length });
-                } else {
-                  fields[key] = value;
-                }
-              }
-              requestBody = { ...fields, ...(files.length ? { _files: files, _contentType: 'multipart/form-data' } : {}) };
+            } else if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+              requestBody = summarizeFormData(config.data);
             } else {
               requestBody = capBody(config.data);
             }
@@ -119,12 +127,6 @@ export function setupAxiosInterceptor(axiosInstance: any): void {
           requestHeaders: normalizeHeaders(config.headers),
           requestBody,
         });
-
-        // Also log special requests
-        if (tag) {
-          DevConnect.log(`${tag} request: ${(config.method ?? 'GET').toUpperCase()} ${url}`, tag);
-        }
-
       } catch (_) {}
 
       return config;
@@ -137,11 +139,11 @@ export function setupAxiosInterceptor(axiosInstance: any): void {
     (response: any) => {
       try {
         const config = response.config;
-        const rid = config._dcRequestId ?? generateId();
+        // Untagged: captured by the XHR patch instead.
+        if (!config?._dcRequestId) return response;
+        const rid = config._dcRequestId;
         const startTime = config._dcStartTime ?? Date.now();
-        const fullUrl = response.config?.url?.startsWith('http')
-          ? response.config.url
-          : `${response.config?.baseURL ?? ''}${response.config?.url ?? ''}`;
+        const fullUrl = fullUrlOf(config);
 
         // Response headers — preserve nested Map/List values so the
         // desktop inspector can render them as JSON. Calling String(v)
@@ -174,11 +176,10 @@ export function setupAxiosInterceptor(axiosInstance: any): void {
     (error: any) => {
       try {
         const config = error.config ?? {};
-        const rid = config._dcRequestId ?? generateId();
+        if (!config._dcRequestId) return Promise.reject(error);
+        const rid = config._dcRequestId;
         const startTime = config._dcStartTime ?? Date.now();
-        const fullUrl = config.url?.startsWith('http')
-          ? config.url
-          : `${config.baseURL ?? ''}${config.url ?? ''}`;
+        const fullUrl = fullUrlOf(config);
 
         DevConnect.safeSend('client:network:request_complete', {
           requestId: rid,

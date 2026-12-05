@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../device_history/provider/device_history_providers.dart';
@@ -31,7 +32,7 @@ class DeviceHistorySection extends ConsumerWidget {
           S.of(context).deviceHistoryDesc,
           style: TextStyle(
             fontSize: 11,
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
             height: 1.4,
           ),
         ),
@@ -41,11 +42,11 @@ class DeviceHistorySection extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
-                Icon(LucideIcons.inbox, size: 14, color: Colors.grey[500]),
+                Icon(LucideIcons.inbox, size: 14, color: ColorTokens.mutedText(context)),
                 const SizedBox(width: 8),
                 Text(
                   S.of(context).noDeviceHistory,
-                  style: TextStyle(fontSize: 12, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context)),
                 ),
               ],
             ),
@@ -72,21 +73,6 @@ class DeviceHistoryRow extends ConsumerStatefulWidget {
 }
 
 class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
-  Color get _platformColor {
-    final p = widget.entry.platform.toLowerCase();
-    if (p == 'ios' || p == 'flutter') return const Color(0xFF58A6FF);
-    if (p == 'android') return const Color(0xFF3DDC84);
-    return Colors.grey;
-  }
-
-  IconData get _platformIcon {
-    final p = widget.entry.platform.toLowerCase();
-    if (p == 'ios') return LucideIcons.apple;
-    if (p == 'android') return LucideIcons.smartphone;
-    if (p == 'flutter' || p == 'react_native') return LucideIcons.boxes;
-    return LucideIcons.monitor;
-  }
-
   Future<void> _toggleOnline() async {
     // Locally flip the flag in the entry — no network call, this is just
     // a UI hint so the user can mark a stale "online" entry as gone.
@@ -136,7 +122,10 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = _platformColor;
+    final (platformIcon, color) = platformLook(
+      widget.entry.platform,
+      isDark: isDark,
+    );
     final entry = widget.entry;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -155,7 +144,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
       ),
       child: Row(
         children: [
-          Icon(_platformIcon, size: 14, color: color),
+          Icon(platformIcon, size: 14, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -170,7 +159,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
             '● ${entry.isOnline ? S.of(context).online : S.of(context).offline}',
             style: TextStyle(
               fontSize: 10,
-              color: entry.isOnline ? ColorTokens.success : Colors.grey[500],
+              color: entry.isOnline ? ColorTokens.success : ColorTokens.mutedText(context),
             ),
           ),
           const SizedBox(width: 6),
@@ -180,7 +169,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
             tooltip: entry.isOnline
                 ? S.of(context).markOffline
                 : S.of(context).markOnline,
-            color: entry.isOnline ? Colors.grey[500]! : ColorTokens.success,
+            color: entry.isOnline ? ColorTokens.mutedText(context) : ColorTokens.success,
             onTap: _toggleOnline,
           ),
           const SizedBox(width: 2),
@@ -188,7 +177,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
           IconAction(
             icon: LucideIcons.x,
             tooltip: S.of(context).forgetDevice,
-            color: Colors.grey[500]!,
+            color: ColorTokens.mutedText(context),
             onTap: _forget,
           ),
         ],

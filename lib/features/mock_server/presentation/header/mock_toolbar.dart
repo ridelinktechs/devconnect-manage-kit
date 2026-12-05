@@ -4,7 +4,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
+import '../../../../server/ws_message_handler.dart';
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../../settings/presentation/shared/action_button.dart';
 import '../../../settings/presentation/shared/status_chip.dart';
@@ -17,17 +20,22 @@ class MockToolbar extends ConsumerWidget {
   final VoidCallback onAdd;
   final VoidCallback onPush;
   final VoidCallback onClear;
+  final VoidCallback onImport;
+  final VoidCallback onExport;
 
   const MockToolbar({
     super.key,
     required this.onAdd,
     required this.onPush,
     required this.onClear,
+    required this.onImport,
+    required this.onExport,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final loc = S.of(context);
     final p = ChromePalette.of(context);
     final rules = ref.watch(mockRulesProvider);
     final target = ref.watch(roundActionTargetProvider);
@@ -38,34 +46,49 @@ class MockToolbar extends ConsumerWidget {
               .watch(connectedDevicesProvider)
               .where((d) => d.deviceId == target)
               .firstOrNull;
-    final synced =
-        target != null && ref.watch(mockRulesSyncProvider).contains(target);
+    final sync = ref.watch(mockRulesSyncProvider);
+    final synced = target != null && sync.containsKey(target);
+    final answer = synced ? sync[target] : null;
     final full = device?.deviceName ?? target ?? '';
     final name = full.length > 16 ? '${full.substring(0, 15)}…' : full;
+    final amber = p.isDark ? ColorTokens.warning : const Color(0xFF9A6700);
 
-    final (chip, tip) = switch ((target, synced)) {
-      (null, _) => (
+    final (chip, tip) = switch ((target, synced, answer?.status)) {
+      (null, _, _) => (
         StatusChip(
           color: p.textMuted,
           icon: LucideIcons.smartphone,
-          label: allDevices ? 'All devices: pick one' : 'No device selected',
+          label: allDevices ? loc.mockAllDevicesPickOne : loc.mockNoDeviceSelected,
         ),
-        'Pick one device in the bottom bar to push the rules to it',
+        loc.mockPickDeviceTip,
       ),
-      (_, false) => (
+      (_, false, _) => (
+        StatusChip(color: amber, label: '$name · ${loc.mockSyncNotPushed}'),
+        loc.mockNotPushedTip,
+      ),
+      (_, true, null) => (
+        StatusChip(color: p.textMuted, label: '$name · ${loc.breakpointSyncSending}'),
+        loc.mockSendingTip,
+      ),
+      (_, true, CommandStatus.rejected) => (
         StatusChip(
-          color: p.isDark ? ColorTokens.warning : const Color(0xFF9A6700),
-          label: '$name · not pushed',
+          color: mockDanger(p.isDark),
+          label: '$name · ${commandStatusLabel(loc, answer)}',
         ),
-        '"Push all" sends every rule; after that, saves, switches and '
-            'deletes reach the device on their own',
+        rejectionText(loc, answer!.reason),
       ),
-      (_, true) => (
-        StatusChip(color: p.success, pulse: true, label: '$name · live'),
-        'Saves, switches and deletes reach this device on their own; it '
-            'gets the rules back when it reconnects',
+      (_, true, CommandStatus.timedOut) => (
+        StatusChip(color: amber, label: '$name · ${loc.breakpointSyncNoAnswer}'),
+        loc.mockNoAnswerTip,
+      ),
+      (_, true, _) => (
+        StatusChip(color: p.success, pulse: true, label: '$name · ${loc.breakpointSyncLive}'),
+        loc.mockLiveTip,
       ),
     };
+    final live =
+        answer?.status == CommandStatus.acked ||
+        answer?.status == CommandStatus.result;
 
     return Container(
       height: 52,
@@ -89,7 +112,7 @@ class MockToolbar extends ConsumerWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Mock Server',
+                          loc.tipMockTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium,
@@ -99,14 +122,16 @@ class MockToolbar extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Tooltip(
-                      message: full.isEmpty ? tip : '$full\n$tip',
-                      child: chip,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 12),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Tooltip(
+                        message: full.isEmpty ? tip : '$full\n$tip',
+                        child: chip,
+                      ),
                     ),
                   ),
                 ),
@@ -115,26 +140,46 @@ class MockToolbar extends ConsumerWidget {
           ),
           const SizedBox(width: 12),
           ActionButton(
-            label: 'Clear device',
+            label: loc.mockClearDevice,
             icon: LucideIcons.eraser,
             color: mockDanger(p.isDark),
             onTap: target == null ? null : onClear,
           ),
           const SizedBox(width: 8),
           ActionButton(
-            label: 'Push all',
+            label: loc.mockPushAll,
             icon: LucideIcons.send,
-            color: synced ? mockAccent(p.isDark) : ColorTokens.primary,
-            filled: !synced,
+            color: live ? mockAccent(p.isDark) : ColorTokens.primary,
+            filled: !live,
             onTap: target == null || rules.isEmpty ? null : onPush,
           ),
           const SizedBox(width: 8),
           ActionButton(
-            label: 'Add rule',
+            label: loc.breakpointAddRule,
             icon: LucideIcons.plus,
             color: rules.isEmpty ? ColorTokens.primary : mockAccent(p.isDark),
             filled: rules.isEmpty,
             onTap: onAdd,
+          ),
+          const SizedBox(width: 4),
+          MenuAnchor(
+            menuChildren: [
+              MenuItemButton(
+                leadingIcon: const Icon(LucideIcons.fileUp, size: 14),
+                onPressed: onImport,
+                child: Text(loc.mockImportRules),
+              ),
+              MenuItemButton(
+                leadingIcon: const Icon(LucideIcons.fileDown, size: 14),
+                onPressed: rules.isEmpty ? null : onExport,
+                child: Text(loc.mockExportRules),
+              ),
+            ],
+            builder: (context, menu, _) => IconButton(
+              tooltip: loc.mockImportExportTip,
+              icon: Icon(LucideIcons.ellipsisVertical, size: 16, color: p.textMuted),
+              onPressed: () => menu.isOpen ? menu.close() : menu.open(),
+            ),
           ),
         ],
       ),

@@ -52,7 +52,7 @@ class AppUpdatePill extends ConsumerWidget {
         size: 12,
         color: palette.textMuted,
       ),
-      SdkVersionFetch.loaded =>
+      SdkVersionFetch.loaded || SdkVersionFetch.untracked =>
         state.hasUpdate
             ? Icon(LucideIcons.arrowUpCircle, size: 12, color: palette.accent)
             : Icon(LucideIcons.circleCheck, size: 12, color: palette.success),

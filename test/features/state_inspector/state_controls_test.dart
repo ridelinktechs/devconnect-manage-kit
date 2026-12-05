@@ -124,9 +124,11 @@ Future<void> _deliver(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// Lets the toasts run out.
-Future<void> _settle(WidgetTester tester) =>
-    tester.pump(const Duration(seconds: 3));
+/// Lets the commands time out, and the toasts saying so run out.
+Future<void> _settle(WidgetTester tester) async {
+  await letCommandsTimeOut(tester);
+  await tester.pump(const Duration(seconds: 5));
+}
 
 void main() {
   tearDown(() => AppPreferences().set('state_subscriptions', null));
@@ -259,7 +261,14 @@ void main() {
     final restore = page.last(WsMessageTypes.serverStateRestore)!;
     expect(page.server.sentTo.last, 'dev');
     expect(restore.payload['state'], _state);
-    expect(find.text('State restore sent'), findsOneWidget);
+    expect(find.text('State restored'), findsNothing, reason: 'unanswered');
+    page.server.emit(
+      deviceMessage(WsMessageTypes.clientCommandAck, {
+        'command': WsMessageTypes.serverStateRestore,
+      }, correlationId: restore.id),
+    );
+    await _deliver(tester);
+    expect(find.text('State restored'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Remove'));
     await tester.pump();
@@ -294,7 +303,15 @@ void main() {
     expect(sent.payload, {
       'action': {'type': 'LOGOUT'},
     });
-    expect(find.text('Action dispatched'), findsOneWidget);
+    page.server.emit(
+      deviceMessage(WsMessageTypes.clientCommandRejected, {
+        'command': WsMessageTypes.serverReduxDispatch,
+        'reason': 'not_paired',
+      }, correlationId: sent.id),
+    );
+    await _deliver(tester);
+    expect(find.text('The app refused it'), findsOneWidget);
+    expect(find.textContaining('Not paired'), findsOneWidget);
 
     await dispatch('{"type": "cart/add", "id": 7}');
     await dispatch('{"type": "LOGOUT"}');
@@ -381,6 +398,25 @@ void main() {
     });
   }
 
+  testWidgets('a draft action and a typed path survive a visit to the '
+      'Timeline', (tester) async {
+    await _open(tester, state: _state);
+    await tester.enterText(_pathField, 'auth.user');
+    await tester.enterText(_actionField, '{"type": "draft"}');
+    await tester.tap(find.text('Timeline'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text('Controls'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.widget<TextField>(_pathField).controller!.text, 'auth.user');
+    expect(
+      tester.widget<TextField>(_actionField).controller!.text,
+      '{"type": "draft"}',
+    );
+  });
+
   testWidgets('a platform with no such code shows no setup', (tester) async {
     await _open(tester, state: _state, platform: 'web');
     expect(find.textContaining('Set up in your'), findsNothing);
@@ -402,8 +438,9 @@ void main() {
               'React Native · App.tsx',
               'Flutter · main.dart',
               'Android · Application.kt',
+              'iOS · AppDelegate.swift',
             ]);
-            final [rn, flutter, android] = [
+            final [rn, flutter, android, _] = [
               for (final c in controls.code) c.$2,
             ];
             expect(rn, contains('connectReduxStore(store)'));

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:devconnect_manage_tool/models/device_info.dart';
 import 'package:devconnect_manage_tool/server/protocol/dc_message.dart';
 import 'package:devconnect_manage_tool/server/ws_connection.dart';
@@ -34,6 +36,11 @@ class FakeWsServer implements WsServer {
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
 }
+
+/// Lets the commands a widget test sent time out (nothing answers them
+/// here), so their timers don't outlive the test.
+Future<void> letCommandsTimeOut(WidgetTester tester) =>
+    tester.pump(const Duration(seconds: 5));
 
 /// A device → desktop message from device `dev`.
 DCMessage deviceMessage(

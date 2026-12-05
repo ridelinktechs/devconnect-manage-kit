@@ -9,8 +9,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../core/utils/files/reveal_file.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -282,12 +283,13 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
                                 const SizedBox(height: 2),
                                 TextComponent(
                                   path.split('/').last,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontFamily: AppConstants.monoFontFamily,
+                                  style: chromeMono(
+                                    context,
+                                    size: 11,
                                     color: isDark
-                                        ? Colors.grey[500]
-                                        : Colors.grey[600],
+                                        ? Colors.grey.shade500
+                                        : Colors.grey.shade600,
+                                    weight: FontWeight.w400,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -298,7 +300,7 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
                           PressableButton(
                             onTap: () {
                               entry.remove();
-                              Process.run('open', ['-R', path]);
+                              revealFile(path);
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
@@ -365,7 +367,7 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
                                   size: 13,
                                   color: isDark
                                       ? Colors.grey[600]
-                                      : Colors.grey[400]),
+                                      : ColorTokens.mutedTextLight),
                             ),
                           ),
                         ],
@@ -388,7 +390,7 @@ class _EventDetailPanelState extends ConsumerState<EventDetailPanel> {
   void _showErrorToast(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: TextComponent('Screenshot failed: $message'),
+        content: TextComponent(S.of(context).eventsScreenshotFailed(message)),
         duration: const Duration(seconds: 2),
       ),
     );

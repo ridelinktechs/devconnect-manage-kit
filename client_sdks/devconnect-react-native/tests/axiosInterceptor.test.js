@@ -9,8 +9,8 @@ Module._load = function (request, parent, isMain) {
 };
 test.after(() => { Module._load = originalLoad; });
 
-const { DevConnect } = require('../dist-test/client.js');
-const { setupAxiosInterceptor } = require('../dist-test/interceptors/network/axiosInterceptor.js');
+const { DevConnect } = require('../dist/client.js');
+const { setupAxiosInterceptor } = require('../dist/interceptors/network/axiosInterceptor.js');
 
 test('a request the reporting can\'t read still goes out', () => {
   let onRequest;
@@ -24,6 +24,20 @@ test('a request the reporting can\'t read still goes out', () => {
   // which rejected the app's own request.
   const config = { url: new URL('https://api.example.com/users'), method: 'get' };
   assert.equal(onRequest(config), config);
+});
+
+test('the URL is the one axios sends, params included (axios 0.x getUri leaves the baseURL out)', () => {
+  const sent = [];
+  DevConnect.safeSend = (type, payload) => sent.push(payload);
+  for (const getUri of [(c) => `${c.baseURL}${c.url}?page=${c.params.page}`, (c) => `${c.url}?page=${c.params.page}`]) {
+    let onRequest;
+    setupAxiosInterceptor({
+      getUri,
+      interceptors: { request: { use: (fn) => { onRequest = fn; } }, response: { use: () => {} } },
+    });
+    onRequest({ url: '/users', baseURL: 'https://api.example.com', params: { page: 2 }, method: 'get' });
+    assert.equal(sent.at(-1).url, 'https://api.example.com/users?page=2');
+  }
 });
 
 test('binary bodies are reported as their size, not one key per byte', () => {

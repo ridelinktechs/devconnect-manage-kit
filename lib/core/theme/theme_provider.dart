@@ -45,10 +45,17 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
 enum ScrollDirection { bottom, top }
 
 class _ScrollDirectionNotifier extends Notifier<ScrollDirection> {
-  @override
-  ScrollDirection build() => ScrollDirection.bottom;
+  static const _key = 'scrollDirection';
 
-  void set(ScrollDirection v) => state = v;
+  @override
+  ScrollDirection build() => AppPreferences().get<String>(_key) == 'top'
+      ? ScrollDirection.top
+      : ScrollDirection.bottom;
+
+  void set(ScrollDirection v) {
+    state = v;
+    AppPreferences().set(_key, v.name);
+  }
 }
 
 final scrollDirectionProvider =
@@ -203,16 +210,18 @@ final smoothScrollDurationProvider =
 // Server start error (transient, not persisted)
 // ═══════════════════════════════════════════════════════════════════
 
-/// Holds the last server start failure message, or null when healthy.
+/// Holds the last server start failure and the port it was for (null
+/// when the app started it on its own), or null when healthy.
 /// Written by callers of [WsServer.start]; consumed by the settings UI.
-class _ServerStartErrorNotifier extends Notifier<String?> {
+class _ServerStartErrorNotifier
+    extends Notifier<({Object error, int? port})?> {
   @override
-  String? build() => null;
+  ({Object error, int? port})? build() => null;
 
-  void set(String? v) => state = v;
+  void set(({Object error, int? port})? v) => state = v;
 }
 
-final serverStartErrorProvider =
-    NotifierProvider<_ServerStartErrorNotifier, String?>(
+final serverStartErrorProvider = NotifierProvider<_ServerStartErrorNotifier,
+    ({Object error, int? port})?>(
   _ServerStartErrorNotifier.new,
 );

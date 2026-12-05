@@ -5,7 +5,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/providers/retention_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../last_connected/provider/last_connected_providers.dart';
 import '../controls/settings_row.dart';
+import '../controls/stretch_switch.dart';
 import '../header/section_title.dart';
 import '../shared/preset_dropdown.dart';
 
@@ -21,6 +23,7 @@ class DataRetentionSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preset = ref.watch(retentionLimitProvider);
+    final clearOnReload = ref.watch(clearOnReloadProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,6 +48,20 @@ class DataRetentionSection extends ConsumerWidget {
           control: PresetDropdown(
             selected: preset,
             onSelected: (p) => ref.read(retentionLimitProvider.notifier).set(p),
+          ),
+        ),
+        SettingsRow(
+          title: S.of(context).settingsClearOnReload,
+          description: clearOnReload
+              ? S.of(context).settingsClearOnReloadOnDesc
+              : S.of(context).settingsClearOnReloadOffDesc,
+          control: Align(
+            alignment: Alignment.centerRight,
+            child: StretchSwitch(
+              value: clearOnReload,
+              label: S.of(context).settingsClearOnReload,
+              onChanged: (v) => ref.read(clearOnReloadProvider.notifier).set(v),
+            ),
           ),
         ),
       ],

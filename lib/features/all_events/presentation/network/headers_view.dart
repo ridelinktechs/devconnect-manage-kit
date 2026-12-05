@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
@@ -44,7 +44,7 @@ class _HeadersViewState extends State<HeadersView> {
           HeaderSection(
             icon: LucideIcons.arrowUpRight,
             iconColor: ColorTokens.primary,
-            title: 'Request Headers',
+            title: S.of(context).requestHeaders,
             count: entry.requestHeaders.length,
             headers: entry.requestHeaders,
             isDark: isDark,
@@ -53,7 +53,7 @@ class _HeadersViewState extends State<HeadersView> {
           HeaderSection(
             icon: LucideIcons.arrowDownLeft,
             iconColor: ColorTokens.success,
-            title: 'Response Headers',
+            title: S.of(context).responseHeaders,
             count: entry.responseHeaders.length,
             headers: entry.responseHeaders,
             isDark: isDark,
@@ -149,8 +149,8 @@ class HeaderSection extends StatelessWidget {
           if (headers.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
-              child: TextComponent('No headers',
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12)),
+              child: TextComponent(S.of(context).noHeaders,
+                  style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12)),
             )
           else
             ...headers.entries.toList().asMap().entries.map((entry) {
@@ -195,8 +195,8 @@ class HeaderTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (headers.isEmpty) {
-      return TextComponent('No headers',
-          style: TextStyle(color: Colors.grey[500], fontSize: 12));
+      return TextComponent(S.of(context).noHeaders,
+          style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -210,22 +210,25 @@ class HeaderTable extends StatelessWidget {
                 SizedBox(
                   width: 170,
                   child: TextComponent(e.key,
-                      style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
+                      style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark
                               ? const Color(0xFF9CDCFE)
-                              : const Color(0xFF0451A5))),
+                              : const Color(0xFF0451A5),
+                          weight: FontWeight.w600,
+                              )),
                 ),
                 Expanded(
                   child: TextComponent(e.value,
-                      style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
+                      style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark
                               ? const Color(0xFFCE9178)
-                              : const Color(0xFFA31515))),
+                              : const Color(0xFFA31515),
+                          weight: FontWeight.w400,
+                              )),
                 ),
               ],
             ),
@@ -276,12 +279,13 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
 
   @override
   Widget build(BuildContext context) {
-    final valueStyle = TextStyle(
-      fontFamily: AppConstants.monoFontFamily,
-      fontSize: 11,
+    final valueStyle = chromeMono(
+      context,
+      size: 11,
       color: widget.isDark
           ? const Color(0xFFCE9178)
           : const Color(0xFFA31515),
+      weight: FontWeight.w400,
     );
 
     final bg = widget.isDark ? ColorTokens.darkBackground : Colors.white;
@@ -299,13 +303,13 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
             width: 170,
             child: TextComponent(
               widget.headerKey,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: widget.isDark
                     ? const Color(0xFF9CDCFE)
                     : const Color(0xFF0451A5),
+                weight: FontWeight.w600,
               ),
             ),
           ),
@@ -363,7 +367,7 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
             opacity: _rowHovered ? 1.0 : 0.0,
             child: IgnorePointer(
               ignoring: !_rowHovered,
-              child: GestureDetector(
+              child: Tooltip(message: S.of(context).copy, child: GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: '${widget.headerKey}: ${widget.headerValue}'));
                   setState(() => _copied = true);
@@ -382,7 +386,7 @@ class _HeaderRowCopyState extends State<HeaderRowCopy> {
                     ),
                   ),
                 ),
-              ),
+              )),
             ),
           ),
         ],

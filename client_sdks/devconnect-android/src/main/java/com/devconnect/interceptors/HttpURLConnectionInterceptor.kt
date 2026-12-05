@@ -1,13 +1,20 @@
 package com.devconnect.interceptors
 
 import com.devconnect.DevConnect
-import org.json.JSONObject
-import java.io.ByteArrayInputStream
+import com.devconnect.core.CapturedBody
+import com.devconnect.core.Reports
 import java.io.ByteArrayOutputStream
+import java.io.FilterInputStream
+import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.HostnameVerifier
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLSocketFactory
 
 /**
  * Wrapper for HttpURLConnection that auto-reports to DevConnect.
@@ -33,163 +40,185 @@ import java.util.UUID
  * }
  * val queue = Volley.newRequestQueue(context, stack)
  * ```
+ *
+ * The app reads the whole response as the server sent it; DevConnect keeps
+ * a copy of the first bytes as they go by and reports once the body ends.
  */
 object DevConnectHttpURLConnection {
 
-    // Cap captured bodies at 1 MB so a chatty / large-response endpoint
-    // (Firebase Real DB snapshot, S3 list-objects, …) cannot OOM the SDK.
-    private const val MAX_CAPTURED_BODY_BYTES = 1_048_576
+    fun open(url: String): HttpURLConnection = wrap(URL(url).openConnection() as HttpURLConnection)
 
-    fun open(url: String): HttpURLConnection {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        return wrap(conn)
+    /**
+     * [conn], reporting to DevConnect. An [HttpsURLConnection] stays one, so
+     * code that casts it (Volley's `HurlStack` with an `SSLSocketFactory`)
+     * keeps working. While DevConnect is disabled [conn] comes back as is.
+     */
+    fun wrap(conn: HttpURLConnection): HttpURLConnection = when {
+        !DevConnect.isActive || conn is TrackedConnection || conn is TrackedHttpsConnection -> conn
+        conn is HttpsURLConnection -> TrackedHttpsConnection(conn)
+        else -> TrackedConnection(conn)
     }
 
-    fun wrap(conn: HttpURLConnection): HttpURLConnection {
-        return TrackedConnection(conn)
-    }
-
-    private class TrackedConnection(
-        private val inner: HttpURLConnection
-    ) : HttpURLConnection(inner.url) {
-
+    /** One connection's events: the start when it connects, the end once its body is read. */
+    private class Report(private val inner: HttpURLConnection) {
         private val requestId = UUID.randomUUID().toString()
         private val startTime = System.currentTimeMillis()
-        private var reportedStart = false
+        private val started = AtomicBoolean(false)
+        private val completed = AtomicBoolean(false)
+        @Volatile private var headers: Map<String, Any?> = emptyMap()
+        private var input: InputStream? = null
 
-        private fun ensureStartReported() {
-            if (reportedStart) return
-            reportedStart = true
-
-            val headers = mutableMapOf<String, Any?>()
-            inner.requestProperties.forEach { (k, v) ->
-                headers[k] = if (v.size == 1) v[0] else v.toList()
-            }
-
-            DevConnect.reportNetworkStart(
+        fun start() {
+            if (!started.compareAndSet(false, true)) return
+            // Request headers can't be read once connected.
+            headers = runCatching { headerMap(inner.requestProperties) }.getOrDefault(emptyMap())
+            Reports.reportNetworkStart(
                 requestId = requestId,
                 method = inner.requestMethod ?: "GET",
                 url = inner.url.toString(),
-                headers = headers
+                headers = headers,
+                body = null,
+                // The body the app writes isn't captured, so it can't be sent again.
+                bodyReplayable = !inner.doOutput,
             )
         }
 
+        @Synchronized
+        fun input(): InputStream {
+            start()
+            input?.let { return it }
+            val stream = try {
+                inner.inputStream
+            } catch (e: IOException) {
+                // 4xx/5xx throw here; their body comes from getErrorStream.
+                val code = runCatching { inner.responseCode }.getOrDefault(-1)
+                if (code < 400) complete(null, 0, true, e.message ?: e.toString())
+                throw e
+            }
+            return Tee(stream) { bytes, total, eof -> complete(bytes, total, eof, null) }.also { input = it }
+        }
+
+        fun error(): InputStream? {
+            start()
+            val stream = inner.errorStream ?: return null
+            return Tee(stream) { bytes, total, eof -> complete(bytes, total, eof, null) }
+        }
+
+        /** The app is done with the connection: report it if it went out and nothing ended it yet. */
+        fun end() {
+            if (started.get()) complete(null, 0, true, null)
+        }
+
+        fun complete(prefix: ByteArray?, total: Long, eof: Boolean, error: String?) {
+            if (!completed.compareAndSet(false, true)) return
+            start()
+            val body = prefix?.let { CapturedBody.of(it, total, inner.contentType, complete = eof) }
+            Reports.reportNetworkComplete(
+                requestId = requestId,
+                method = inner.requestMethod ?: "GET",
+                url = inner.url.toString(),
+                statusCode = runCatching { inner.responseCode }.getOrDefault(0),
+                startTime = startTime,
+                requestHeaders = headers,
+                responseHeaders = runCatching { headerMap(inner.headerFields) }.getOrNull(),
+                requestBody = null,
+                responseBody = body?.value,
+                error = error,
+                bodyReplayable = !inner.doOutput,
+                bodyTruncated = body?.truncated == true,
+            )
+        }
+
+        private fun headerMap(fields: Map<String?, List<String>>?): Map<String, Any?> =
+            fields.orEmpty().entries
+                .filter { it.key != null }
+                .associate { (k, v) -> k!! to (if (v.size == 1) v[0] else v.toList()) }
+    }
+
+    /** Hands the app every byte of [stream] while keeping the first ones; [done] runs once, at the end or on close. */
+    private class Tee(
+        stream: InputStream,
+        private val done: (ByteArray, Long, Boolean) -> Unit,
+    ) : FilterInputStream(stream) {
+        private val keep = CapturedBody.keepBytes()
+        private val copy = ByteArrayOutputStream()
+        private var total = 0L
+        private val finished = AtomicBoolean(false)
+
+        override fun read(): Int = super.read().also {
+            if (it == -1) {
+                finish(true)
+            } else {
+                total++
+                if (copy.size() < keep) copy.write(it)
+            }
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also {
+            if (it == -1) {
+                finish(true)
+            } else {
+                total += it
+                val room = keep - copy.size()
+                if (room > 0) copy.write(b, off, minOf(it, room))
+            }
+        }
+
+        override fun skip(n: Long): Long {
+            val buffer = ByteArray(8 * 1024)
+            var left = n
+            while (left > 0) {
+                val read = read(buffer, 0, minOf(left, buffer.size.toLong()).toInt())
+                if (read < 0) break
+                left -= read
+            }
+            return n - left
+        }
+
+        override fun markSupported() = false
+
+        override fun close() {
+            try {
+                super.close()
+            } finally {
+                finish(false)
+            }
+        }
+
+        private fun finish(eof: Boolean) {
+            if (finished.compareAndSet(false, true)) done(copy.toByteArray(), total, eof)
+        }
+    }
+
+    private class TrackedConnection(private val inner: HttpURLConnection) : HttpURLConnection(inner.url) {
+        val report = Report(inner)
+
         override fun connect() {
-            ensureStartReported()
+            report.start()
             inner.connect()
         }
 
-        override fun getInputStream(): InputStream {
-            ensureStartReported()
-
-            return try {
-                val stream = inner.inputStream
-                // Cap capture at 1 MB so a chatty / large-response endpoint
-                // (Firebase Real DB snapshot, S3 list-objects, …) cannot
-                // OOM the SDK. The consumer still gets the full stream —
-                // we only stop copying into our local buffer.
-                val bytes = ByteArrayOutputStream()
-                val buf = ByteArray(8 * 1024)
-                var copied = 0L
-                var truncated = false
-                while (true) {
-                    val n = stream.read(buf)
-                    if (n == -1) break
-                    if (copied + n > MAX_CAPTURED_BODY_BYTES) {
-                        val remaining = (MAX_CAPTURED_BODY_BYTES - copied).toInt()
-                        if (remaining > 0) bytes.write(buf, 0, remaining)
-                        copied = MAX_CAPTURED_BODY_BYTES.toLong()
-                        truncated = true
-                        break
-                    }
-                    bytes.write(buf, 0, n)
-                    copied += n
-                }
-                val data = bytes.toByteArray()
-
-                // Report response
-                reportComplete(data, truncated = truncated)
-
-                ByteArrayInputStream(data)
-            } catch (e: Exception) {
-                reportComplete(null, error = e.message, truncated = false)
-                throw e
-            }
+        override fun disconnect() {
+            report.end()
+            inner.disconnect()
         }
 
-        override fun getErrorStream(): InputStream? {
-            return try {
-                val stream = inner.errorStream ?: return null
-                val bytes = ByteArrayOutputStream()
-                val buf = ByteArray(8 * 1024)
-                var copied = 0L
-                var truncated = false
-                while (true) {
-                    val n = stream.read(buf)
-                    if (n == -1) break
-                    if (copied + n > MAX_CAPTURED_BODY_BYTES) {
-                        val remaining = (MAX_CAPTURED_BODY_BYTES - copied).toInt()
-                        if (remaining > 0) bytes.write(buf, 0, remaining)
-                        copied = MAX_CAPTURED_BODY_BYTES.toLong()
-                        truncated = true
-                        break
-                    }
-                    bytes.write(buf, 0, n)
-                    copied += n
-                }
-                val data = bytes.toByteArray()
-                reportComplete(data, truncated = truncated)
-                ByteArrayInputStream(data)
-            } catch (e: Exception) {
-                reportComplete(null, error = e.message, truncated = false)
-                inner.errorStream
-            }
+        override fun getInputStream(): InputStream = report.input()
+        override fun getErrorStream(): InputStream? = report.error()
+        override fun getOutputStream(): OutputStream {
+            report.start()
+            return inner.outputStream
         }
-
-        private fun reportComplete(
-            responseBytes: ByteArray?,
-            error: String? = null,
-            truncated: Boolean = false
-        ) {
-            val resHeaders = mutableMapOf<String, Any?>()
-            inner.headerFields?.forEach { (k, v) ->
-                if (k != null) resHeaders[k] = if (v.size == 1) v[0] else v.toList()
-            }
-
-            var responseBody: Any? = null
-            responseBytes?.let {
-                if (truncated) {
-                    // Annotate truncation so the desktop UI can show a
-                    // "body was truncated at 1 MB" banner instead of
-                    // appearing to be a complete response.
-                    responseBody = try {
-                        JSONObject(String(it)).put("_truncated", true)
-                    } catch (_: Exception) {
-                        String(it) + "…[truncated at 1 MB]"
-                    }
-                } else {
-                    val str = String(it)
-                    responseBody = try { JSONObject(str) } catch (_: Exception) { str }
-                }
-            }
-
-            DevConnect.reportNetworkComplete(
-                requestId = requestId,
-                method = inner.requestMethod ?: "GET",
-                url = inner.url.toString(),
-                statusCode = try { inner.responseCode } catch (_: Exception) { 0 },
-                startTime = startTime,
-                responseHeaders = resHeaders,
-                responseBody = responseBody,
-                error = error
-            )
+        override fun getResponseCode(): Int {
+            report.start()
+            return inner.responseCode
         }
-
-        // Delegate all other methods
-        override fun disconnect() = inner.disconnect()
+        override fun getResponseMessage(): String? {
+            report.start()
+            return inner.responseMessage
+        }
+        override fun getURL(): URL = inner.url
         override fun usingProxy(): Boolean = inner.usingProxy()
-        override fun getResponseCode(): Int = inner.responseCode
-        override fun getResponseMessage(): String? = inner.responseMessage
         override fun setRequestMethod(method: String?) { inner.requestMethod = method }
         override fun getRequestMethod(): String = inner.requestMethod
         override fun setRequestProperty(key: String?, value: String?) = inner.setRequestProperty(key, value)
@@ -197,8 +226,13 @@ object DevConnectHttpURLConnection {
         override fun getRequestProperty(key: String?): String? = inner.getRequestProperty(key)
         override fun getRequestProperties(): MutableMap<String, MutableList<String>> = inner.requestProperties
         override fun getHeaderField(name: String?): String? = inner.getHeaderField(name)
+        override fun getHeaderField(n: Int): String? = inner.getHeaderField(n)
+        override fun getHeaderFieldKey(n: Int): String? = inner.getHeaderFieldKey(n)
         override fun getHeaderFields(): MutableMap<String, MutableList<String>> = inner.headerFields
-        override fun getOutputStream() = inner.outputStream
+        override fun getContentType(): String? = inner.contentType
+        override fun getContentLength(): Int = inner.contentLength
+        override fun getContentLengthLong(): Long = inner.contentLengthLong
+        override fun getContentEncoding(): String? = inner.contentEncoding
         override fun setDoOutput(doOutput: Boolean) { inner.doOutput = doOutput }
         override fun getDoOutput(): Boolean = inner.doOutput
         override fun setDoInput(doInput: Boolean) { inner.doInput = doInput }
@@ -207,13 +241,76 @@ object DevConnectHttpURLConnection {
         override fun getConnectTimeout(): Int = inner.connectTimeout
         override fun setReadTimeout(timeout: Int) { inner.readTimeout = timeout }
         override fun getReadTimeout(): Int = inner.readTimeout
-        override fun getContentType(): String? = inner.contentType
-        override fun getContentLength(): Int = inner.contentLength
         override fun setUseCaches(usecaches: Boolean) { inner.useCaches = usecaches }
         override fun getUseCaches(): Boolean = inner.useCaches
+        override fun setIfModifiedSince(ifmodifiedsince: Long) { inner.ifModifiedSince = ifmodifiedsince }
+        override fun getIfModifiedSince(): Long = inner.ifModifiedSince
         override fun setInstanceFollowRedirects(followRedirects: Boolean) {
             inner.instanceFollowRedirects = followRedirects
         }
         override fun getInstanceFollowRedirects(): Boolean = inner.instanceFollowRedirects
+        override fun setChunkedStreamingMode(chunklen: Int) = inner.setChunkedStreamingMode(chunklen)
+        override fun setFixedLengthStreamingMode(contentLength: Int) = inner.setFixedLengthStreamingMode(contentLength)
+        override fun setFixedLengthStreamingMode(contentLength: Long) = inner.setFixedLengthStreamingMode(contentLength)
+        override fun toString(): String = inner.toString()
+    }
+
+    /** [TrackedConnection] for HTTPS: the same, plus the TLS getters and setters. */
+    private class TrackedHttpsConnection(private val inner: HttpsURLConnection) : HttpsURLConnection(inner.url) {
+        private val tracked = TrackedConnection(inner)
+
+        override fun getCipherSuite(): String = inner.cipherSuite
+        override fun getLocalCertificates(): Array<java.security.cert.Certificate>? = inner.localCertificates
+        override fun getServerCertificates(): Array<java.security.cert.Certificate> = inner.serverCertificates
+        override fun getPeerPrincipal(): java.security.Principal = inner.peerPrincipal
+        override fun getLocalPrincipal(): java.security.Principal? = inner.localPrincipal
+        override fun setSSLSocketFactory(sf: SSLSocketFactory?) { inner.sslSocketFactory = sf }
+        override fun getSSLSocketFactory(): SSLSocketFactory = inner.sslSocketFactory
+        override fun setHostnameVerifier(v: HostnameVerifier?) { inner.hostnameVerifier = v }
+        override fun getHostnameVerifier(): HostnameVerifier = inner.hostnameVerifier
+
+        override fun connect() = tracked.connect()
+        override fun disconnect() = tracked.disconnect()
+        override fun getInputStream(): InputStream = tracked.inputStream
+        override fun getErrorStream(): InputStream? = tracked.errorStream
+        override fun getOutputStream(): OutputStream = tracked.outputStream
+        override fun getResponseCode(): Int = tracked.responseCode
+        override fun getResponseMessage(): String? = tracked.responseMessage
+        override fun getURL(): URL = inner.url
+        override fun usingProxy(): Boolean = inner.usingProxy()
+        override fun setRequestMethod(method: String?) { inner.requestMethod = method }
+        override fun getRequestMethod(): String = inner.requestMethod
+        override fun setRequestProperty(key: String?, value: String?) = inner.setRequestProperty(key, value)
+        override fun addRequestProperty(key: String?, value: String?) = inner.addRequestProperty(key, value)
+        override fun getRequestProperty(key: String?): String? = inner.getRequestProperty(key)
+        override fun getRequestProperties(): MutableMap<String, MutableList<String>> = inner.requestProperties
+        override fun getHeaderField(name: String?): String? = inner.getHeaderField(name)
+        override fun getHeaderField(n: Int): String? = inner.getHeaderField(n)
+        override fun getHeaderFieldKey(n: Int): String? = inner.getHeaderFieldKey(n)
+        override fun getHeaderFields(): MutableMap<String, MutableList<String>> = inner.headerFields
+        override fun getContentType(): String? = inner.contentType
+        override fun getContentLength(): Int = inner.contentLength
+        override fun getContentLengthLong(): Long = inner.contentLengthLong
+        override fun getContentEncoding(): String? = inner.contentEncoding
+        override fun setDoOutput(doOutput: Boolean) { inner.doOutput = doOutput }
+        override fun getDoOutput(): Boolean = inner.doOutput
+        override fun setDoInput(doInput: Boolean) { inner.doInput = doInput }
+        override fun getDoInput(): Boolean = inner.doInput
+        override fun setConnectTimeout(timeout: Int) { inner.connectTimeout = timeout }
+        override fun getConnectTimeout(): Int = inner.connectTimeout
+        override fun setReadTimeout(timeout: Int) { inner.readTimeout = timeout }
+        override fun getReadTimeout(): Int = inner.readTimeout
+        override fun setUseCaches(usecaches: Boolean) { inner.useCaches = usecaches }
+        override fun getUseCaches(): Boolean = inner.useCaches
+        override fun setIfModifiedSince(ifmodifiedsince: Long) { inner.ifModifiedSince = ifmodifiedsince }
+        override fun getIfModifiedSince(): Long = inner.ifModifiedSince
+        override fun setInstanceFollowRedirects(followRedirects: Boolean) {
+            inner.instanceFollowRedirects = followRedirects
+        }
+        override fun getInstanceFollowRedirects(): Boolean = inner.instanceFollowRedirects
+        override fun setChunkedStreamingMode(chunklen: Int) = inner.setChunkedStreamingMode(chunklen)
+        override fun setFixedLengthStreamingMode(contentLength: Int) = inner.setFixedLengthStreamingMode(contentLength)
+        override fun setFixedLengthStreamingMode(contentLength: Long) = inner.setFixedLengthStreamingMode(contentLength)
+        override fun toString(): String = inner.toString()
     }
 }

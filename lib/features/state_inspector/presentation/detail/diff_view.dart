@@ -3,7 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -77,11 +77,11 @@ class _DiffViewState extends State<DiffView> {
                   const SizedBox(width: 6),
                   TextComponent(
                     d.path,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
+                    style: chromeMono(
+                      context,
+                      size: 12,
                       color: opColor,
+                      weight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -92,21 +92,22 @@ class _DiffViewState extends State<DiffView> {
                   children: [
                     TextComponent(
                       '- ',
-                      style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
+                      style: chromeMono(
+                        context,
+                        size: 11,
                         color: ColorTokens.error,
+                        weight: FontWeight.w400,
                       ),
                     ),
                     Expanded(
                       child: TextComponent(
                         '${d.oldValue}',
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
+                        style: chromeMono(
+                          context,
+                          size: 11,
                           color: ColorTokens.error.withValues(alpha: 0.8),
-                          decoration: TextDecoration.lineThrough,
-                        ),
+                          weight: FontWeight.w400,
+                        ).copyWith(decoration: TextDecoration.lineThrough),
                       ),
                     ),
                   ],
@@ -118,19 +119,21 @@ class _DiffViewState extends State<DiffView> {
                   children: [
                     TextComponent(
                       '+ ',
-                      style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
+                      style: chromeMono(
+                        context,
+                        size: 11,
                         color: ColorTokens.success,
+                        weight: FontWeight.w400,
                       ),
                     ),
                     Expanded(
                       child: TextComponent(
                         '${d.newValue}',
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
+                        style: chromeMono(
+                          context,
+                          size: 11,
                           color: ColorTokens.success,
+                          weight: FontWeight.w400,
                         ),
                       ),
                     ),

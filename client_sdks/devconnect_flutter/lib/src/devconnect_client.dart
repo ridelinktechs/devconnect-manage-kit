@@ -1,17 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:uuid/uuid.dart';
 
+import 'core/breakpoints.dart';
 import 'core/device_identity.dart';
 import 'core/host_discovery.dart';
+import 'core/pairing.dart';
+import 'core/replay.dart';
 import 'layout_inspector.dart';
 import 'core/server_commands.dart' as server_commands;
 import 'storage_adapter.dart';
 import 'version.dart';
+
+part 'core/connection.dart';
+part 'core/command_dispatch.dart';
 
 typedef OnConnected = void Function();
 typedef OnDisconnected = void Function();
@@ -23,6 +30,32 @@ class DevConnectClient {
   /// Returns instance or null if not yet initialized.
   /// Use this in interceptors/reporters that may run before init().
   static DevConnectClient? get instanceSafe => _instance;
+
+  /// Whether the SDK runs at all: on in debug builds. `DevConnect.init`
+  /// turns it off (`enabled: false`) or on in release (`allowInRelease`).
+  /// While off nothing is captured or sent, and the interceptors only pass
+  /// traffic through.
+  static bool get enabled => _enabled;
+  static set enabled(bool on) {
+    _enabled = on;
+    if (!on) _queue.clear();
+  }
+
+  static bool _enabled = kDebugMode;
+
+  /// Text bodies past this many bytes are cut and flagged `bodyTruncated`.
+  static int maxBodyBytes = 256 * 1024;
+
+  /// How long a request waits at a breakpoint before it goes on unchanged.
+  static int breakpointTimeoutMs = 60000;
+
+  /// Which hosts reach a desktop on this machine; tests make one a LAN host.
+  @visibleForTesting
+  static bool Function(String host) isLoopback = isLoopbackHost;
+
+  /// Desktops (`host|machineId`) that failed the pairing check: skipped
+  /// for the rest of the process.
+  static final _rejected = <String>{};
 
   /// Key-value stores the desktop can edit, by storage type. Static: the
   /// storage wrappers may be created before the client.
@@ -63,57 +96,74 @@ class DevConnectClient {
     }
   }
 
-  /// Pre-init message queue: messages sent before init() completes.
-  static final List<Map<String, dynamic>> _preInitQueue = [];
+  /// Messages waiting for a session, oldest first, as `{id, type,
+  /// timestamp, payload, correlationId?, size}`. At most 1000 and 5 MB:
+  /// past that the oldest go.
+  static final List<Map<String, dynamic>> _queue = [];
 
-  /// Messages waiting for init(), as `{type, payload}`; tests read what
-  /// the SDK sent from here.
+  /// Messages waiting for a session; tests read what the SDK sent from
+  /// here.
   @visibleForTesting
-  static List<Map<String, dynamic>> get queuedMessages => _preInitQueue;
+  static List<Map<String, dynamic>> get queuedMessages => _queue;
 
   /// Send a message safely - queues if init() hasn't completed yet.
   /// Use this instead of instance.xxx() in interceptors/reporters.
   static void safeSend(String type, Map<String, dynamic> payload) {
-    // No-op in release builds — zero overhead
-    if (!kDebugMode) return;
-    try {
-      final inst = _instance;
-      if (inst != null) {
-        inst._send(type, payload);
-      } else if (_preInitQueue.length < 500) {
-        _preInitQueue.add({'type': type, 'payload': payload});
-      }
-    } catch (_) {
-      // Encoding error — retry without body fields
-      try {
-        final stripped = Map<String, dynamic>.from(payload)
-          ..remove('requestBody')
-          ..remove('responseBody');
-        stripped['_bodyDropped'] = true;
-        final inst = _instance;
-        if (inst != null) {
-          inst._send(type, stripped);
-        } else if (_preInitQueue.length < 500) {
-          _preInitQueue.add({'type': type, 'payload': stripped});
-        }
-      } catch (_) {}
+    if (!enabled) return;
+    final inst = _instance;
+    if (inst != null) {
+      inst._send(type, payload);
+    } else {
+      _enqueue(_envelope(type, payload));
     }
   }
 
   WebSocket? _socket;
+  StreamSubscription<dynamic>? _subscription;
   String _host;
+  final bool _fixedHost;
   final int _port;
   final String _appName;
   final String _appVersion;
   final String? _versionCode;
   final String _deviceName;
+  final String _osVersion;
   final String _platform;
-  final bool _auto;
-  final _uuid = const Uuid();
-  late final String _deviceId;
-  bool _connected = false;
+  final String? _pairingCode;
+  final String _deviceId;
+
+  /// The id the desktop gave this device (`<deviceId>-2` when another
+  /// device already claimed [_deviceId]).
+  String? _effectiveDeviceId;
+
+  bool _connecting = false;
+  bool _closedByUser = false;
+
+  /// The desktop may get events: after the handshake, and after its
+  /// pairing proof checked out when a pairing code is set.
+  bool _ready = false;
+
+  /// The session may run commands and see credentials: a loopback host, or
+  /// a desktop that proved it knows the pairing code.
+  bool _trusted = false;
+
+  String _trust = 'none';
+  String? _nonce;
+  String? _machineId;
+  Set<String> _serverCapabilities = const {};
+  int? _heartbeatMs;
+  DateTime _lastReceived = DateTime.now();
   Timer? _reconnectTimer;
-  final List<String> _messageQueue = [];
+  Timer? _watchdog;
+  int _attempt = 0;
+  String? _lastGoodHost;
+  DateTime? _lastDiscovery;
+
+  /// Long messages going out a `client:chunk` at a time, with their JSON.
+  final _big = <(Map<String, dynamic>, String)>[];
+  int _bigSent = 0;
+  String? _bigId;
+  Timer? _chunkTimer;
 
   OnConnected? onConnected;
   OnDisconnected? onDisconnected;
@@ -156,41 +206,48 @@ class DevConnectClient {
   /// Active benchmarks
   final Map<String, List<int>> _benchmarks = {}; // title -> [startTime, ...stepTimes]
 
-  bool get isConnected => _connected;
-  String get deviceId => _deviceId;
+  /// Whether a session with the desktop is up.
+  bool get isConnected => _ready;
+  String get deviceId => _effectiveDeviceId ?? _deviceId;
   String get host => _host;
   int get port => _port;
 
   DevConnectClient._({
     required String host,
+    required bool fixedHost,
     required int port,
     required String appName,
     required String appVersion,
     String? versionCode,
     required String deviceName,
     required String deviceId,
+    required String osVersion,
     String platform = 'flutter',
-    bool auto_ = true,
+    String? pairingCode,
   })  : _host = host,
+        _fixedHost = fixedHost,
         _port = port,
         _appName = appName,
         _appVersion = appVersion,
         _versionCode = versionCode,
         _deviceName = deviceName,
+        _osVersion = osVersion,
         _platform = platform,
-        _auto = auto_,
+        _pairingCode = pairingCode,
         _deviceId = deviceId;
 
   /// Initialize DevConnect client.
   ///
-  /// [host] - Desktop app IP. Leave null or 'auto' for auto-detection.
+  /// [host] - Desktop app IP. Leave null or 'auto' for auto-detection; an
+  /// explicit host is never replaced by discovery.
   /// [port] - WebSocket port (default 9090).
-  /// [auto_] - If true (default), auto-detect host when [host] is null/'auto'.
+  /// [auto_] - If true (default), auto-detect host when [host] is null/'auto';
+  /// if false, use the emulator/simulator host (10.0.2.2 or localhost).
+  /// [pairingCode] - The desktop's code (Settings › Connection): the app
+  /// then talks only to a desktop that proves it knows the code.
   ///
-  /// Auto-detection order:
-  /// 1. Android emulator -> 10.0.2.2
-  /// 2. iOS simulator -> localhost
-  /// 3. Real device -> tries localhost, then common gateway IPs
+  /// Auto-detection order: the desktop found last time, the emulator / USB
+  /// hosts and the desktop's UDP beacon, then the device's own Wi-Fi /24.
   static Future<DevConnectClient> init({
     String? host,
     int port = 9090,
@@ -200,193 +257,39 @@ class DevConnectClient {
     String? deviceName,
     String platform = 'flutter',
     bool auto_ = true,
+    String? pairingCode,
   }) async {
-    final stableDeviceId = await getStableDeviceId(appName);
+    final device = await deviceIdentity(appName);
+    final fixedHost = host != null && host != 'auto'
+        ? host
+        : auto_
+            ? null
+            : Platform.isAndroid
+                ? '10.0.2.2'
+                : 'localhost';
 
     final client = _instance = DevConnectClient._(
-      host: host ?? 'auto',
+      host: fixedHost ?? 'auto',
+      fixedHost: fixedHost != null,
       port: port,
       appName: appName,
       appVersion: appVersion,
       versionCode: versionCode,
-      deviceName: deviceName ?? defaultDeviceName(),
-      deviceId: stableDeviceId,
+      deviceName: deviceName ?? device.name,
+      deviceId: device.id,
+      osVersion: device.osVersion,
       platform: platform,
-      auto_: auto_,
+      pairingCode: normalizePairingCode(pairingCode),
     );
-    unawaited(() async {
-      if (client._host == 'auto') client._host = await autoDetectHost(port);
-      await client.connect();
-    }());
+    unawaited(client.connect());
     return client;
   }
 
-  Future<void> connect() async {
-    try {
-      // shortcut: a socket that connects after the timeout is left open.
-      _socket = await WebSocket.connect('ws://$_host:$_port',
-              customClient: wsHttpClient)
-          .timeout(const Duration(seconds: 5));
-      _connected = true;
-
-      // Flush pre-init queue (messages from interceptors before init)
-      if (_preInitQueue.isNotEmpty) {
-        for (final msg in _preInitQueue) {
-          _send(msg['type'] as String, msg['payload'] as Map<String, dynamic>);
-        }
-        _preInitQueue.clear();
-      }
-
-      // Flush instance message queue (messages during connecting)
-      if (_messageQueue.isNotEmpty) {
-        for (final json in _messageQueue) {
-          _socket!.add(json);
-        }
-        _messageQueue.clear();
-      }
-
-      _socket!.listen(
-        (data) {
-          try {
-            final msg = jsonDecode(data as String) as Map<String, dynamic>;
-            final type = msg['type'] as String?;
-
-            if (type == 'server:hello') {
-              // Capture the server's stable machineId so the next launch can
-              // verify the cached host really points at *this* desktop and
-              // not some other device that happened to claim the same IP.
-              final payload = msg['payload'] as Map<String, dynamic>?;
-              final serverMachineId = payload?['machineId'] as String?;
-              if (serverMachineId != null && serverMachineId.isNotEmpty) {
-                unawaited(
-                    saveHostCache(_host, _port, serverMachineId));
-              }
-              _sendHandshake();
-            } else if (type == 'server:handshake_ack') {
-              onConnected?.call();
-            } else if (type == 'server:redux:dispatch') {
-              final action = msg['payload']?['action'] as Map<String, dynamic>?;
-              if (action != null) {
-                _runAppHandler(
-                    'onReduxDispatch', () => onReduxDispatch?.call(action));
-              }
-            } else if (type == 'server:state:restore') {
-              final state = msg['payload']?['state'] as Map<String, dynamic>?;
-              if (state != null) {
-                _runAppHandler(
-                    'onStateRestore', () => onStateRestore?.call(state));
-              }
-            } else if (type == 'server:custom:command') {
-              final cmd = msg['payload']?['command'] as String?;
-              final args = msg['payload']?['args'] as Map<String, dynamic>?;
-              if (cmd != null && _commandHandlers.containsKey(cmd)) {
-                final correlationId = msg['correlationId'] as String?;
-                // Async handlers resolve before the result goes back; a throw
-                // (sync or async) is reported as the error.
-                Future.sync(() => _commandHandlers[cmd]!(args)).then(
-                  (result) => _send('client:custom:command_result', {
-                    'command': cmd,
-                    'result': result,
-                  }, correlationId: correlationId),
-                  onError: (Object e) => _send('client:custom:command_result', {
-                    'command': cmd,
-                    'error': e.toString(),
-                  }, correlationId: correlationId),
-                );
-              }
-            } else if (type is String && type.startsWith('server:storage:')) {
-              unawaited(_handleStorageCommand(
-                  type, (msg['payload'] as Map?)?.cast<String, dynamic>() ?? {}));
-            } else if (type == 'server:open_url') {
-              final url = msg['payload']?['url'] as String?;
-              if (url != null) server_commands.openUrl(url);
-            } else if (type == 'server:network:throttle') {
-              final payload = msg['payload'] as Map?;
-              setNetworkConditions(
-                latencyMs: (payload?['latencyMs'] as num?)?.toInt() ?? 0,
-                offline: payload?['offline'] == true,
-              );
-            } else if (type == 'server:network:replay') {
-              unawaited(server_commands.replayRequest(
-                  (msg['payload'] as Map?)?.cast<String, dynamic>() ?? {}));
-            } else if (type == 'server:layout:capture') {
-              final correlationId = msg['correlationId'] as String?;
-              unawaited(captureLayout().then(
-                (snapshot) => _send('client:layout:snapshot', snapshot,
-                    correlationId: correlationId),
-                onError: (Object e) => _send('client:layout:snapshot',
-                    {'error': e.toString()}, correlationId: correlationId),
-              ));
-            } else if (type == 'server:database:request_schema') {
-              final correlationId = msg['correlationId'] as String?;
-              unawaited(_databaseSchemas().then((databases) => _send(
-                  'client:database:schema', {'databases': databases},
-                  correlationId: correlationId)));
-            } else if (type == 'server:database:query') {
-              final payload = msg['payload'] as Map<String, dynamic>?;
-              final correlationId = msg['correlationId'] as String?;
-              unawaited(_runDatabaseQuery(
-                payload?['database'] as String?,
-                payload?['sql'] as String? ?? '',
-              ).then((result) => _send('client:database:query_result', result,
-                  correlationId: correlationId)));
-            } else if (type == 'server:reload') {
-              // Desktop asking the app to reload itself.
-              // Flutter offers no public hot-reload API outside the IDE, so we
-              // use `reassembleApplication` — the same mechanism Flutter's
-              // own dev tools use — to rebuild the entire widget tree from
-              // scratch. Works in debug mode only.
-              _reloadApp();
-            } else if (type == 'server:hot_restart') {
-              // Heavier counterpart of `server:reload` — the "Hot Restart"
-              // button from the Flutter IDE. By default we still call
-              // `reassembleApplication` (Flutter has no public kill-and-
-              // relaunch API), but apps can register `onHotRestartRequest`
-              // to actually wipe state and remount their root MaterialApp.
-              _hotRestartApp();
-            } else if (_serverHandlers.containsKey(type)) {
-              // Plugin-registered handlers (layout inspector, mock server,
-              // etc.). Fire in registration order; swallow exceptions so
-              // a buggy plugin can't kill the message loop.
-              final handlers = _serverHandlers[type];
-              if (handlers != null) {
-                final payload = msg['payload'] as Map<String, dynamic>?;
-                for (final h in handlers) {
-                  try { h(payload ?? const {}); } catch (_) {}
-                }
-              }
-            }
-          } catch (_) {}
-        },
-        onDone: () {
-          _connected = false;
-          try { onDisconnected?.call(); } catch (_) {}
-          _scheduleReconnect();
-        },
-        onError: (_) {
-          _connected = false;
-          _scheduleReconnect();
-        },
-      );
-    } catch (_) {
-      _scheduleReconnect();
-    }
-  }
-
-  void _sendHandshake() {
-    _send('client:handshake', {
-      'deviceInfo': {
-        'deviceId': _deviceId,
-        'deviceName': _deviceName,
-        'platform': _platform,
-        'osVersion': Platform.operatingSystemVersion,
-        'appName': _appName,
-        'appVersion': _appVersion,
-        if (_versionCode != null) 'versionCode': _versionCode,
-        'sdkVersion': devConnectSdkVersion,
-      },
-    });
-    _announceCommands();
+  /// Connects to the desktop, and keeps reconnecting (with backoff) until
+  /// [disconnect].
+  Future<void> connect() {
+    _closedByUser = false;
+    return _connect();
   }
 
   /// Tells the desktop which custom commands it can run (Commands panel).
@@ -394,91 +297,17 @@ class DevConnectClient {
     _send('client:custom:commands', {'commands': _commandHandlers.keys.toList()});
   }
 
-  /// Default handler for [WsMessageTypes.serverReload].
-  ///
-  /// Flutter has no public hot-reload API accessible from runtime, but the
-  /// dev tools (and `flutter run -r`) trigger a full widget rebuild by
-  /// calling [WidgetsBinding.reassembleApplication]. We use the same path —
-  /// it fires `didChangeAppLifecycleState`-like notifications down the tree
-  /// so any `StatefulWidget` can re-initialize. Works in debug builds only.
-  void _reloadApp() {
-    if (onReloadRequest != null) {
-      onReloadRequest!();
-      return;
-    }
-    try {
-      WidgetsBinding.instance.reassembleApplication();
-    } catch (_) {
-      // WidgetsBinding not initialized yet (init() called too early) — ignore.
-    }
-  }
-
-  /// Default handler for [WsMessageTypes.serverHotRestart].
-  ///
-  /// The Flutter IDE's "Hot Restart" tears down every `State` and re-runs
-  /// `main()` — we can't do that from a runtime SDK (no public kill-and-
-  /// relaunch API), so by default we just delegate to [reassembleApplication]
-  /// for parity with [server:reload]. Apps that need true state-reset
-  /// semantics register [onHotRestartRequest] to remount their root widget.
-  void _hotRestartApp() {
-    if (onHotRestartRequest != null) {
-      onHotRestartRequest!();
-      return;
-    }
-    try {
-      WidgetsBinding.instance.reassembleApplication();
-    } catch (_) {
-      // WidgetsBinding not initialized yet — ignore.
-    }
-  }
-
-  void _scheduleReconnect() {
-    _reconnectTimer?.cancel();
-    _reconnectTimer = Timer(const Duration(seconds: 3), () async {
-      if (!_connected) {
-        // If auto mode, re-detect host on reconnect
-        if (_auto) {
-          _host = await autoDetectHost(_port);
-        }
-        connect();
-      }
-    });
-  }
-
   void _send(String type, Map<String, dynamic> payload,
       {String? correlationId}) {
-    final message = {
-      'id': _uuid.v4(),
-      'type': type,
-      'deviceId': _deviceId,
-      'timestamp': DateTime.now().millisecondsSinceEpoch,
-      'payload': payload,
-      if (correlationId != null) 'correlationId': correlationId,
-    };
-
-    String json;
-    try {
-      json = jsonEncode(message);
-    } catch (e) {
-      // Body contains non-serializable data — sanitize and retry
-      message['payload'] = sanitizeForJson(payload);
-      try {
-        json = jsonEncode(message);
-      } catch (_) {
-        return; // Give up completely
-      }
-    }
-    if (_socket != null && _connected) {
-      _socket!.add(json);
-    } else if (_messageQueue.length < 1000) {
-      _messageQueue.add(json);
-    }
+    final message = _envelope(type, payload, correlationId);
+    _ready ? _transmit(message) : _enqueue(message);
   }
 
   /// Makes [value] JSON-encodable: maps and lists keep their shape, and
   /// only the values jsonEncode rejects (a DateTime, a custom object)
-  /// become strings. A map or list met again inside itself becomes
-  /// `<cycle>`; past 32 levels or 10,000 values the copy stops with `…`.
+  /// become strings; an error becomes `{name, message, stack}`. A map or
+  /// list met again inside itself becomes `<cycle>`; past 32 levels or
+  /// 10,000 values the copy stops with `…`.
   @visibleForTesting
   static dynamic sanitizeForJson(dynamic value, [int depth = 0]) {
     final path = Set<Object>.identity();
@@ -499,6 +328,14 @@ class DevConnectClient {
               ];
         path.remove(value);
         return out;
+      }
+      if (value is Error || value is Exception) {
+        return {
+          'name': '${value.runtimeType}',
+          'message': '$value',
+          if (value is Error && value.stackTrace != null)
+            'stack': '${value.stackTrace}',
+        };
       }
       try {
         jsonEncode(value);
@@ -542,6 +379,9 @@ class DevConnectClient {
     });
   }
 
+  /// [bodyReplayable] is false when [body] isn't the exact bytes sent (cut,
+  /// an image, a placeholder); [replayOf] names the request a desktop replay
+  /// sends again.
   static void safeReportNetworkStart({
     required String requestId,
     required String method,
@@ -552,14 +392,21 @@ class DevConnectClient {
     // `{apiKey: x}` and lose structure.
     Map<String, dynamic>? headers,
     dynamic body,
+    int? startTime,
+    String? replayOf,
+    bool? bodyReplayable,
+    bool bodyTruncated = false,
   }) {
     safeSend('client:network:request_start', {
       'requestId': requestId,
       'method': method,
       'url': url,
-      'startTime': DateTime.now().millisecondsSinceEpoch,
+      'startTime': startTime ?? DateTime.now().millisecondsSinceEpoch,
       if (headers != null) 'requestHeaders': headers,
       if (body != null) 'requestBody': body,
+      if (replayOf != null) 'replayOf': replayOf,
+      if (bodyReplayable != null) 'bodyReplayable': bodyReplayable,
+      if (bodyTruncated) 'bodyTruncated': true,
     });
   }
 
@@ -574,6 +421,8 @@ class DevConnectClient {
     dynamic requestBody,
     dynamic responseBody,
     String? error,
+    bool? bodyReplayable,
+    bool bodyTruncated = false,
   }) {
     final now = DateTime.now().millisecondsSinceEpoch;
     safeSend('client:network:request_complete', {
@@ -589,6 +438,8 @@ class DevConnectClient {
       if (requestBody != null) 'requestBody': requestBody,
       if (responseBody != null) 'responseBody': responseBody,
       if (error != null) 'error': error,
+      if (bodyReplayable != null) 'bodyReplayable': bodyReplayable,
+      if (bodyTruncated) 'bodyTruncated': true,
     });
   }
 
@@ -620,21 +471,6 @@ class DevConnectClient {
       if (value != null) 'value': value,
       'operation': operation,
     });
-  }
-
-  /// Runs a handler the app set; a throw shows in the desktop's Console
-  /// instead of vanishing.
-  void _runAppHandler(String name, void Function() handler) {
-    try {
-      handler();
-    } catch (e, stack) {
-      sendLog(
-        level: 'error',
-        message: '$name threw: $e',
-        tag: 'DevConnect',
-        stackTrace: '$stack',
-      );
-    }
   }
 
   // --- Public API ---
@@ -818,6 +654,8 @@ class DevConnectClient {
 
   // ---- Performance Profiling ----
 
+  /// A [metricType] the desktop doesn't know shows as `custom`, named by
+  /// [label] (the type itself when there is none).
   void reportPerformanceMetric({
     required String metricType,
     required double value,
@@ -827,7 +665,7 @@ class DevConnectClient {
     _send('client:performance:metric', {
       'metricType': metricType,
       'value': value,
-      if (label != null) 'label': label,
+      'label': label ?? metricType,
       if (metadata != null) 'metadata': metadata,
     });
   }
@@ -929,14 +767,9 @@ class DevConnectClient {
   void registerCommand(
       String name, dynamic Function(Map<String, dynamic>?) handler) {
     _commandHandlers[name] = handler;
-    // Before connecting, the handshake announces every command so far.
-    if (_connected) _announceCommands();
+    // Before the session starts, it announces every command so far.
+    if (_ready) _announceCommands();
   }
-
-  // ---- Storage, deep links, replay ----
-
-  Future<void> _handleStorageCommand(String type, Map<String, dynamic> p) =>
-      server_commands.handleStorageCommand(_storages, _send, type, p);
 
   // ---- Databases ----
 
@@ -945,23 +778,16 @@ class DevConnectClient {
     _databases[name] = query;
   }
 
-  Future<List<Map<String, dynamic>>> _databaseSchemas() =>
-      server_commands.databaseSchemas(_databases);
-
   /// SQLite tables with their columns and row counts; empty if unreadable.
   @visibleForTesting
   static Future<List<Map<String, dynamic>>> sqliteTables(
           Future<List<Map<String, Object?>>> Function(String sql) query) =>
       server_commands.sqliteTables(query);
 
-  Future<Map<String, dynamic>> _runDatabaseQuery(
-          String? database, String sql) =>
-      server_commands.runDatabaseQuery(_databases, database, sql);
-
+  /// Closes the connection; no reconnect follows until [connect].
   Future<void> disconnect() async {
+    _closedByUser = true;
     _reconnectTimer?.cancel();
-    _connected = false;
-    await _socket?.close();
-    _socket = null;
+    await _drop();
   }
 }

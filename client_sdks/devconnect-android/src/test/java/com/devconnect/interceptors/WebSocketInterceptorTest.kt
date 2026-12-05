@@ -43,7 +43,7 @@ class WebSocketInterceptorTest {
     @Suppress("UNCHECKED_CAST")
     private fun queue() = queueField.get(DevConnect) as MutableList<Pair<String, JSONObject>>
 
-    private fun events(type: String) = queue().filter { it.first == type }.map { it.second }
+    private fun events(type: String) = queue().filter { it.first == type }.map { it.second.getJSONObject("payload") }
 
     @Before
     fun captureEvents() {
@@ -73,7 +73,7 @@ class WebSocketInterceptorTest {
         assertEquals(listOf("open", "message", "closing", "closed"), app.calls)
         assertTrue("the app's listener decides how to close", socket.closeCodes.isEmpty())
         assertEquals(1005, events("client:ws_close").single().getInt("code"))
-        val all = queue().map { it.second }
+        val all = queue().map { it.second.getJSONObject("payload") }
         assertEquals(3, all.size)
         assertEquals(1, all.map { it.getString("connectionId") }.toSet().size)
         assertTrue(all.all { it.getString("url") == socket.request().url.toString() })

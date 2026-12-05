@@ -2,16 +2,40 @@ package com.devconnect.core
 
 import com.devconnect.DevConnect
 import org.json.JSONObject
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.Inet4Address
+import java.net.InetSocketAddress
+import java.net.NetworkInterface
+import java.net.Socket
+import java.net.SocketTimeoutException
 import java.util.UUID
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /** This device's stable id, plus finding the desktop on the network and caching its address. */
 internal object HostDiscovery {
+    private const val DESKTOP_APP = "DevConnect Manage Tool"
+
+    /** UDP discovery port — the desktop broadcasts beacons here every 2 s. */
+    private const val DISCOVERY_PORT = 41234
+
+    /** This machine through adb reverse, and the emulators' aliases for the host. */
+    private val LOCAL_CANDIDATES = listOf("10.0.2.2", "10.0.3.2", "127.0.0.1")
+
     private fun getPrefs(): android.content.SharedPreferences? {
         return DevConnect.appContext?.getSharedPreferences("dc_session", android.content.Context.MODE_PRIVATE)
     }
 
+    /**
+     * ANDROID_ID + package, so it survives reinstalls of the same build;
+     * [processName] is added for a secondary process, which would otherwise
+     * claim the main process's device.
+     */
     @android.annotation.SuppressLint("HardwareIds")
-    fun generateStableDeviceId(appName: String): String {
+    fun generateStableDeviceId(appName: String, processName: String? = null): String {
         // deviceId is only derived from appContext — calling [init] without
         // a Context is now a programmer error (was previously a silent
         // privacy leak via Build.FINGERPRINT).
@@ -23,7 +47,7 @@ internal object HostDiscovery {
             ctx.contentResolver,
             android.provider.Settings.Secure.ANDROID_ID
         ) ?: ""
-        val seed = "$androidId:${ctx.packageName}"
+        val seed = "$androidId:${ctx.packageName}" + (processName?.let { ":$it" } ?: "")
         return UUID.nameUUIDFromBytes(seed.toByteArray()).toString()
     }
 
@@ -31,13 +55,9 @@ internal object HostDiscovery {
     private data class CachedHost(val host: String, val machineId: String)
 
     /**
-     * Cache the discovered host. Stored as plain JSON in
-     * `dc_session` SharedPreferences (MODE_PRIVATE). The previous
-     * implementation claimed "encryption" via XOR with a hardcoded key —
-     * XOR with a static key is not encryption, and the misleading framing
-     * raised the security review bar without delivering it. The cache
-     * holds dev-only connection metadata (IP + machineId), so plain JSON
-     * is honest and appropriate.
+     * Cache the discovered host. Stored as plain JSON in `dc_session`
+     * SharedPreferences (MODE_PRIVATE): dev-only connection metadata (IP +
+     * machineId).
      */
     fun saveHostCache(host: String, port: Int, machineId: String?) {
         try {
@@ -65,207 +85,167 @@ internal object HostDiscovery {
             val cachedTime = json.optLong("t", 0)
             if (System.currentTimeMillis() - cachedTime > 24 * 60 * 60 * 1000) return null
             if (json.optInt("p") != port) return null
-            val host = json.optString("h", null) ?: return null
-            val machineId = json.optString("m", null)
-            // Legacy caches without machineId cannot be verified and would
-            // re-trigger the simulator/device-swap bug we are fixing —
-            // treat them as absent.
-            if (machineId.isNullOrEmpty()) return null
+            val host = json.optString("h").ifEmpty { return null }
+            // A cache without machineId can't be verified: treat it as absent.
+            val machineId = json.optString("m").ifEmpty { return null }
             return CachedHost(host, machineId)
         } catch (_: Exception) {}
         return null
     }
 
     /**
-     * Probe a host via plain HTTP GET / and check that it returns the
-     * expected `machineId` in the JSON response. Cheap and reliable — no
-     * WebSocket frame parsing required.
-     *
-     * Prevents connecting to the wrong machine when the cached IP now points
-     * at a different device (e.g. switched between iOS Simulator and a real
-     * iPhone, or back, after the desktop's address changed).
+     * The machineId of the DevConnect desktop answering `GET http://host:port/`
+     * (`""` if it gives none), or null when nothing, or something else,
+     * answers. A plain socket, so the app's cleartext policy doesn't apply.
      */
-    private fun verifyCachedHost(host: String, port: Int, expectedId: String): Boolean {
-        var connection: java.net.HttpURLConnection? = null
-        return try {
-            val url = java.net.URL("http://$host:$port/")
-            connection = url.openConnection() as java.net.HttpURLConnection
-            connection.connectTimeout = 1500
-            connection.readTimeout = 1500
-            connection.requestMethod = "GET"
-            connection.doInput = true
-            val code = connection.responseCode
-            if (code !in 200..299) {
-                return false
+    fun identify(host: String, port: Int, timeoutMs: Int): String? = try {
+        Socket().use { socket ->
+            socket.connect(InetSocketAddress(host, port), timeoutMs)
+            socket.soTimeout = maxOf(timeoutMs, 1000)
+            socket.getOutputStream().apply {
+                // HTTP/1.0: the desktop answers with a plain body and closes.
+                write("GET / HTTP/1.0\r\nHost: $host:$port\r\n\r\n".toByteArray())
+                flush()
             }
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
-            val announced = extractMachineId(body)
-            announced == expectedId
-        } catch (_: Exception) {
-            false
-        } finally {
-            connection?.disconnect()
+            val response = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(4096)
+            val input = socket.getInputStream()
+            while (response.size() < 64 * 1024) {
+                val n = input.read(buffer)
+                if (n == -1) break
+                response.write(buffer, 0, n)
+            }
+            val text = response.toString("UTF-8")
+            val body = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1)
+            val json = JSONObject(body)
+            if (json.optString("app") == DESKTOP_APP) json.optString("machineId") else null
         }
+    } catch (_: Exception) {
+        null
     }
 
-    /** Parse machineId from the server's plain HTTP identify response. */
-    private fun extractMachineId(jsonText: String): String? {
-        return try {
-            val json = JSONObject(jsonText)
-            json.optString("machineId", null)
-        } catch (_: Exception) {
-            null
-        }
-    }
+    /**
+     * Finds the desktop, skipping the `host|machineId` pairs in [rejected].
+     * A [full] search tries the cached host (if it still answers with the
+     * same machineId), then this machine / the emulator's host racing the
+     * UDP beacon (a beacon from the cached machineId wins), then, in the
+     * foreground, the device's own /24. Otherwise only the local candidates.
+     */
+    fun find(port: Int, rejected: Set<String>, full: Boolean): String? {
+        fun accepted(host: String, machineId: String?) = machineId != null && "$host|$machineId" !in rejected
 
-    /** UDP discovery port — server broadcasts beacons here */
-    private const val DISCOVERY_PORT = 41234
-
-    fun autoDetectHost(port: Int): String {
-        // 0. Try cached host from previous session (instant reconnect).
-        //    Verify the server's machineId matches what we cached — this
-        //    catches the case where the cached IP now points at a different
-        //    device (e.g. iOS Simulator ↔ real iPhone swap on the same network).
-        val cached = readHostCache(port)
+        val cached = if (full) readHostCache(port) else null
         if (cached != null) {
-            if (verifyCachedHost(cached.host, port, cached.machineId)) {
-                return cached.host
-            }
-            // Stale or wrong machine — invalidate so the next discovery wins.
+            val id = identify(cached.host, port, 1500)
+            if (id == cached.machineId && accepted(cached.host, id)) return cached.host
             clearHostCache()
         }
 
-        // 1. Race: UDP beacon + known hosts in parallel
-        //    USB (adb reverse) → localhost/10.0.2.2 responds fast
-        //    WiFi → UDP beacon responds fast
-        val executor = java.util.concurrent.Executors.newFixedThreadPool(6)
+        val pool = Executors.newFixedThreadPool(LOCAL_CANDIDATES.size + 1)
         try {
-            val futures = mutableListOf<java.util.concurrent.Future<String?>>()
-
-            // UDP beacon
-            futures.add(executor.submit(java.util.concurrent.Callable { listenForBeacon(port) }))
-
-            // Known emulator/USB hosts
-            for (candidate in listOf("10.0.2.2", "10.0.3.2", "localhost", "127.0.0.1")) {
-                futures.add(executor.submit(java.util.concurrent.Callable {
-                    if (tryHost(candidate, port, 800)) candidate else null
-                }))
+            val local = LOCAL_CANDIDATES.map { host ->
+                pool.submit(Callable { host.takeIf { accepted(it, identify(it, port, 300)) } })
             }
-
-            // Wait up to 3.5s for first result
-            val deadline = System.currentTimeMillis() + 3500
-            for (future in futures) {
-                try {
-                    val remaining = deadline - System.currentTimeMillis()
-                    if (remaining <= 0) break
-                    val result = future.get(remaining, java.util.concurrent.TimeUnit.MILLISECONDS)
-                    if (result != null) {
-                        saveHostCache(result, port, null)
-                        return result
-                    }
-                } catch (_: Exception) {}
+            val beacon = if (full) pool.submit(Callable { listenForBeacon(port, cached?.machineId, rejected) }) else null
+            for (candidate in local) {
+                runCatching { candidate.get(2, TimeUnit.SECONDS) }.getOrNull()?.let { return it }
             }
+            beacon?.let { runCatching { it.get(4, TimeUnit.SECONDS) }.getOrNull() }?.let { return it }
         } finally {
-            executor.shutdownNow()
+            pool.shutdownNow()
         }
 
-        // 2. Get device's own subnet and scan it (real device on same WiFi)
+        return if (full && isForeground()) scanSubnet(port, rejected) else null
+    }
+
+    /**
+     * Listens for the desktop's beacon (`{"type":"devconnect_beacon","port":9090,
+     * "machineId":…}`, every 2 s) for up to 2.5 s: one from [machineId] wins
+     * at once, else the first one heard.
+     */
+    private fun listenForBeacon(port: Int, machineId: String?, rejected: Set<String>): String? {
+        val socket = try {
+            DatagramSocket(null).apply {
+                reuseAddress = true
+                bind(InetSocketAddress(DISCOVERY_PORT))
+            }
+        } catch (_: Exception) {
+            return null
+        }
+        socket.use {
+            val deadline = System.currentTimeMillis() + 2500
+            var first: String? = null
+            val buffer = ByteArray(2048)
+            while (true) {
+                val left = deadline - System.currentTimeMillis()
+                if (left <= 0) return first
+                it.soTimeout = left.toInt()
+                val packet = DatagramPacket(buffer, buffer.size)
+                try {
+                    it.receive(packet)
+                } catch (_: SocketTimeoutException) {
+                    return first
+                } catch (_: Exception) {
+                    return first
+                }
+                val json = runCatching { JSONObject(String(packet.data, 0, packet.length)) }.getOrNull() ?: continue
+                if (json.optString("type") != "devconnect_beacon" || json.optInt("port") != port) continue
+                val host = packet.address?.hostAddress ?: continue
+                val id = json.optString("machineId")
+                if ("$host|$id" in rejected) continue
+                if (machineId == null || id == machineId) return host
+                if (first == null) first = host
+            }
+        }
+    }
+
+    /**
+     * Probes .1–.254 of this device's Wi-Fi/Ethernet /24, 32 at a time with
+     * a 300 ms connect timeout; the first host answering as DevConnect wins.
+     */
+    private fun scanSubnet(port: Int, rejected: Set<String>): String? {
+        val own = localIPv4() ?: return null
+        val prefix = own.substringBeforeLast('.')
+        val found = AtomicReference<String?>()
+        val pool = Executors.newFixedThreadPool(32)
         try {
-            val interfaces = java.net.NetworkInterface.getNetworkInterfaces()
-            while (interfaces.hasMoreElements()) {
-                val iface = interfaces.nextElement()
-                val addrs = iface.inetAddresses
-                while (addrs.hasMoreElements()) {
-                    val addr = addrs.nextElement()
-                    if (!addr.isLoopbackAddress && addr is java.net.Inet4Address) {
-                        val parts = addr.hostAddress?.split(".") ?: continue
-                        if (parts.size == 4) {
-                            val subnet = "${parts[0]}.${parts[1]}.${parts[2]}"
-                            val found = scanSubnet(subnet, port)
-                            if (found != null) { saveHostCache(found, port, null); return found }
-                        }
-                    }
+            val probes = (1..254).map { "$prefix.$it" }.filter { it != own }.map { host ->
+                pool.submit {
+                    if (found.get() != null) return@submit
+                    val id = identify(host, port, 300)
+                    if (id != null && "$host|$id" !in rejected) found.compareAndSet(null, host)
                 }
             }
-        } catch (_: Exception) {}
-
-        // 4. Scan common subnets as fallback
-        val commonSubnets = listOf("192.168.1", "192.168.0", "192.168.2", "10.0.0", "10.0.1", "172.16.0")
-        for (subnet in commonSubnets) {
-            val found = scanSubnet(subnet, port)
-            if (found != null) { saveHostCache(found, port, null); return found }
-        }
-
-        return "10.0.2.2" // fallback for emulator
-    }
-
-    /**
-     * Listen for UDP beacon from DevConnect server.
-     * Server broadcasts {"type":"devconnect_beacon","port":9090,...}
-     * every 2 seconds. We listen for up to 3 seconds.
-     */
-    private fun listenForBeacon(expectedPort: Int): String? {
-        var socket: java.net.DatagramSocket? = null
-        try {
-            socket = java.net.DatagramSocket(null)
-            socket.reuseAddress = true
-            socket.bind(java.net.InetSocketAddress(DISCOVERY_PORT))
-            socket.soTimeout = 3000 // 3 second timeout
-
-            val buf = ByteArray(1024)
-            val packet = java.net.DatagramPacket(buf, buf.size)
-            socket.receive(packet)
-
-            val data = String(packet.data, 0, packet.length)
-            val json = org.json.JSONObject(data)
-            if (json.optString("type") == "devconnect_beacon" &&
-                json.optInt("port") == expectedPort) {
-                return packet.address.hostAddress
-            }
-        } catch (_: Exception) {
-            // Timeout or error — fall through to other methods
-        } finally {
-            socket?.close()
-        }
-        return null
-    }
-
-    private fun tryHost(host: String, port: Int, timeoutMs: Int): Boolean {
-        return try {
-            val socket = java.net.Socket()
-            socket.connect(java.net.InetSocketAddress(host, port), timeoutMs)
-            socket.close()
-            true
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    /**
-     * Scan a subnet (x.x.x.1 through x.x.x.30) in parallel.
-     * Returns first host that responds, or null.
-     */
-    private fun scanSubnet(subnet: String, port: Int): String? {
-        val executor = java.util.concurrent.Executors.newFixedThreadPool(15)
-        val futures = (1..30).map { i ->
-            executor.submit(java.util.concurrent.Callable {
-                val host = "$subnet.$i"
-                if (tryHost(host, port, 400)) host else null
-            })
-        }
-        try {
-            for (future in futures) {
-                try {
-                    val result = future.get(500, java.util.concurrent.TimeUnit.MILLISECONDS)
-                    if (result != null) {
-                        executor.shutdownNow()
-                        return result
-                    }
-                } catch (_: Exception) {}
+            for (probe in probes) {
+                if (found.get() != null) break
+                runCatching { probe.get() }
             }
         } finally {
-            executor.shutdownNow()
+            pool.shutdownNow()
         }
-        return null
+        return found.get()
+    }
+
+    /** This device's IPv4 address on Wi-Fi or Ethernet (not cellular, VPN or loopback). */
+    private fun localIPv4(): String? = try {
+        NetworkInterface.getNetworkInterfaces().toList()
+            .filter { it.isUp && !it.isLoopback && WIFI_OR_ETHERNET.any(it.name::startsWith) }
+            .sortedBy { if (it.name.startsWith("wlan")) 0 else 1 }
+            .flatMap { it.inetAddresses.toList() }
+            .firstOrNull { it is Inet4Address && !it.isLoopbackAddress }
+            ?.hostAddress
+    } catch (_: Exception) {
+        null
+    }
+
+    private val WIFI_OR_ETHERNET = listOf("wlan", "eth", "en")
+
+    /** The platform says the app is in the foreground (or can't say): subnet scans run only then. */
+    private fun isForeground(): Boolean = try {
+        val state = android.app.ActivityManager.RunningAppProcessInfo()
+        android.app.ActivityManager.getMyMemoryState(state)
+        state.importance <= android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
+    } catch (_: Throwable) {
+        true
     }
 }

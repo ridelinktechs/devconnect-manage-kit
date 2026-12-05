@@ -75,7 +75,7 @@ class DevConnectLogInterceptor {
       specification: ZoneSpecification(
         print: (Zone self, ZoneDelegate parent, Zone zone, String line) {
           parent.print(zone, line);
-          if (_isFrameworkLog(line)) return;
+          if (!DevConnectClient.enabled || _isFrameworkLog(line)) return;
           _sendLog(line);
         },
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 
 /// Tinted accent color for each storage backend. Centralized here so
@@ -19,9 +20,15 @@ Color storageTypeColor(StorageType type) {
     case StorageType.sembast: return const Color(0xFF8D6E63);
     case StorageType.sqflite: return const Color(0xFF1565C0);
     case StorageType.watermelondb: return const Color(0xFF4CAF50);
-    case StorageType.encryptedStorage: return const Color(0xFFE91E63);
+    case StorageType.secureStorage: return const Color(0xFFE91E63);
     case StorageType.sqldelight: return const Color(0xFF0288D1);
     case StorageType.mmkv: return const Color(0xFFFF6F00);
+    case StorageType.isar: return const Color(0xFF7E57C2);
+    case StorageType.drift: return const Color(0xFF00897B);
+    case StorageType.datastore: return const Color(0xFF7CB342);
+    case StorageType.room: return const Color(0xFF5C6BC0);
+    case StorageType.userDefaults: return const Color(0xFF0A84FF);
+    case StorageType.custom: return const Color(0xFF9E9E9E);
   }
 }
 
@@ -39,9 +46,15 @@ String storageTypeAbbrev(StorageType type) {
     case StorageType.sembast: return 'SMB';
     case StorageType.sqflite: return 'SQF';
     case StorageType.watermelondb: return 'WDB';
-    case StorageType.encryptedStorage: return 'ENC';
+    case StorageType.secureStorage: return 'SEC';
     case StorageType.sqldelight: return 'SDL';
     case StorageType.mmkv: return 'MKV';
+    case StorageType.isar: return 'ISR';
+    case StorageType.drift: return 'DFT';
+    case StorageType.datastore: return 'DS';
+    case StorageType.room: return 'ROM';
+    case StorageType.userDefaults: return 'UD';
+    case StorageType.custom: return 'CUS';
   }
 }
 
@@ -72,7 +85,7 @@ Color storageOpAccentColor(String op) {
 }
 
 /// [type] as its library spells it, for labels people read.
-String storageTypeName(StorageType type) => switch (type) {
+String storageTypeName(S loc, StorageType type) => switch (type) {
   StorageType.asyncStorage => 'AsyncStorage',
   StorageType.sharedPreferences => 'SharedPreferences',
   StorageType.hive => 'Hive',
@@ -83,15 +96,22 @@ String storageTypeName(StorageType type) => switch (type) {
   StorageType.sembast => 'Sembast',
   StorageType.sqflite => 'sqflite',
   StorageType.watermelondb => 'WatermelonDB',
-  StorageType.encryptedStorage => 'EncryptedStorage',
+  StorageType.secureStorage => 'Secure Storage',
   StorageType.sqldelight => 'SQLDelight',
   StorageType.mmkv => 'MMKV',
+  StorageType.isar => 'Isar',
+  StorageType.drift => 'Drift',
+  StorageType.datastore => 'DataStore',
+  StorageType.room => 'Room',
+  StorageType.userDefaults => 'UserDefaults',
+  StorageType.custom => loc.custom,
 };
 
 /// [type] and its [storeId] (an MMKV instance, say) as one label.
-String storageLabel(StorageType type, String? storeId) => storeId == null
-    ? storageTypeName(type)
-    : '${storageTypeName(type)} · $storeId';
+String storageLabel(S loc, StorageType type, String? storeId) =>
+    storeId == null
+    ? storageTypeName(loc, type)
+    : '${storageTypeName(loc, type)} · $storeId';
 
 /// [color] made dark or light enough to read as text on its own tint.
 Color storageInk(Color color, bool isDark) {

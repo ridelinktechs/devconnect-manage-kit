@@ -55,7 +55,7 @@ class _IconBtnState extends State<IconBtn> {
           ? Colors.white.withValues(alpha: 0.08)
           : Colors.black.withValues(alpha: 0.06);
     } else {
-      iconColor = isDark ? Colors.grey[500]! : Colors.grey[500]!;
+      iconColor = isDark ? Colors.grey[500]! : ColorTokens.mutedTextLight;
       bgColor = Colors.transparent;
     }
 

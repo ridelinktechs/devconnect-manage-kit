@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/components/inputs/search_field.dart';
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/state_inspector/presentation/event_row/state_change_tile.dart';
 import 'package:devconnect_manage_tool/features/state_inspector/presentation/header/manager_filter_chip.dart';
@@ -133,6 +134,8 @@ void main() {
       ('xstate:checkout', 'XState', 'checkout'),
       ('Apollo', 'Apollo', null),
       ('cubit', 'BLoC', null),
+      ('viewmodel', 'ViewModel', null),
+      ('Compose::cart', 'Compose', 'cart'),
       ('myStore', 'MyStore', null),
       ('', 'Unknown', null),
     ]) {
@@ -180,7 +183,7 @@ void main() {
 
   testWidgets('a card shows the library, its store, the device, the action, '
       'what the diff did and where', (tester) async {
-    await _open(
+    final page = await _open(
       tester,
       changes: [
         _change(
@@ -203,15 +206,23 @@ void main() {
         ),
       ],
     );
-    final cart = _card('addItem');
+    expect(
+      find.text('okicom · Pixel 8'),
+      findsNothing,
+      reason: 'one picked device needs no naming',
+    );
+    page.container
+        .read(selectedDeviceProvider.notifier)
+        .select(allDevicesValue);
+    await tester.pump();
+    final cart = _card('cart  addItem');
     for (final text in [
-      'ZUSTAND',
-      'cart',
+      'Zustand',
       'RN',
       'okicom · Pixel 8',
       '+1',
       '~1',
-      'items.2 · total',
+      '+ items.2  1   ~ total  2 → 3',
     ]) {
       expect(
         find.descendant(of: cart, matching: find.text(text)),
@@ -222,7 +233,7 @@ void main() {
     expect(
       find.descendant(
         of: _card('setTheme'),
-        matching: find.text('theme  "light" → "dark"'),
+        matching: find.text('~ theme  "light" → "dark"'),
       ),
       findsOneWidget,
     );
@@ -233,13 +244,22 @@ void main() {
       ),
       findsOneWidget,
     );
+    final checkout = _card('cart/checkout');
     expect(
-      find.descendant(of: _card('cart/checkout'), matching: find.text('  +3')),
+      find.descendant(of: checkout, matching: find.text('~9')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: _card('cart/checkout'), matching: find.text('~9')),
+      find.descendant(
+        of: checkout,
+        matching: find.textContaining('~ cart.lines.3  0 → 1'),
+      ),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(of: checkout, matching: find.textContaining('lines.4')),
+      findsNothing,
+      reason: 'the first four changes show, the counts tell the rest',
     );
   });
 
@@ -255,32 +275,32 @@ void main() {
       ],
     );
     expect(
-      find.descendant(of: _chip('REDUX'), matching: find.text('2')),
+      find.descendant(of: _chip('Redux'), matching: find.text('2')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: _chip('ZUSTAND'), matching: find.text('2')),
+      find.descendant(of: _chip('Zustand'), matching: find.text('2')),
       findsOneWidget,
     );
     expect(find.byType(StateChangeTile), findsNWidgets(4));
 
-    await tester.tap(_chip('ZUSTAND'));
+    await tester.tap(_chip('Zustand'));
     await tester.pump();
     expect(find.byType(StateChangeTile), findsNWidgets(2));
     expect(find.text('addItem'), findsNothing);
     expect(page.container.read(filteredStateChangesProvider), hasLength(2));
     expect(
-      find.descendant(of: _chip('ZUSTAND'), matching: find.text('2')),
+      find.descendant(of: _chip('Zustand'), matching: find.text('2')),
       findsOneWidget,
       reason: 'the count still says what turning it back on brings',
     );
 
-    await tester.tap(_chip('REDUX'));
+    await tester.tap(_chip('Redux'));
     await tester.pump();
     expect(find.text('No changes match'), findsOneWidget);
 
-    await tester.tap(_chip('REDUX'));
-    await tester.tap(_chip('ZUSTAND'));
+    await tester.tap(_chip('Redux'));
+    await tester.tap(_chip('Zustand'));
     await tester.pump();
     expect(find.byType(StateChangeTile), findsNWidgets(4));
   });
@@ -295,11 +315,11 @@ void main() {
     await tester.pump();
     expect(find.byType(StateChangeTile), findsOneWidget);
 
-    await tester.tap(find.text('State Managers'));
+    await tester.tap(find.text('Controls'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(ManagerFilterChip), findsNothing);
-    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(SearchField), findsNothing);
 
     await tester.tap(find.text('Timeline'));
     await tester.pump();
@@ -328,7 +348,7 @@ void main() {
       matching: find.text(n),
     );
     expect(tabCount('3'), findsOneWidget);
-    await tester.tap(_chip('MOBX'));
+    await tester.tap(_chip('MobX'));
     await tester.pump();
     expect(tabCount('1'), findsOneWidget);
   });
@@ -346,6 +366,16 @@ void main() {
     page.send(_change('redux', 'first'));
     await _deliver(tester);
     expect(find.text('first'), findsOneWidget);
+  });
+
+  testWidgets('a change that arrives while the timeline is open is listed', (
+    tester,
+  ) async {
+    final page = await _open(tester, changes: [_change('redux', 'first')]);
+    expect(find.text('first'), findsOneWidget);
+    page.send(_change('redux', 'second'));
+    await _deliver(tester);
+    expect(find.text('second'), findsOneWidget);
   });
 
   testWidgets('the page fits the narrowest window with many libraries and a '
@@ -377,5 +407,58 @@ void main() {
     );
     expect(find.byType(ManagerFilterChip), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the layout menu lays changes out as cards, tiles or one-line '
+      'rows, and each fits beside the detail panel', (tester) async {
+    await _open(
+      tester,
+      size: const Size(831, 600),
+      changes: [
+        _change(
+          'zustand:cart',
+          'addItem',
+          diff: [_op('items.2', 'add', null, 1), _op('total', 'replace', 2, 3)],
+        ),
+        _change('redux', 'auth/login/fulfilled'),
+      ],
+    );
+    final cart = find.ancestor(
+      of: find.text('+1'),
+      matching: find.byType(StateChangeTile),
+    );
+    for (final beside in [false, true]) {
+      for (final (label, extent) in [('B', 70.0), ('C', 30.0), ('A', 90.0)]) {
+        await tester.tap(find.byTooltip('Layout'));
+        await tester.pump();
+        await tester.tap(find.text(label));
+        // A menu item runs its action after the frame that closes the menu.
+        await tester.pump();
+        await tester.pump();
+        final why = '$label${beside ? ' beside the panel' : ''}';
+        expect(tester.getSize(cart).height, extent, reason: why);
+        for (final text in ['~1', 'addItem']) {
+          expect(
+            find.descendant(of: cart, matching: find.textContaining(text)),
+            findsOneWidget,
+            reason: '$why: $text',
+          );
+        }
+        expect(
+          find.descendant(
+            of: cart,
+            matching: find.textContaining('~ total  2 → 3'),
+          ),
+          beside && label == 'C' ? findsNothing : findsOneWidget,
+          reason: '$why: the changes, left to the panel in a one-line row',
+        );
+        expect(tester.takeException(), isNull, reason: why);
+      }
+      if (!beside) {
+        await tester.tap(cart);
+        await tester.pump();
+        expect(tester.getSize(cart).width, lessThan(360));
+      }
+    }
   });
 }

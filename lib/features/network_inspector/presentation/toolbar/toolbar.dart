@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
+import '../../../../components/layout/edge_fade_scroll.dart';
 import '../../../../components/misc/retention_hint.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/providers/app_update_provider.dart';
@@ -14,12 +15,17 @@ import '../../../../core/utils/files/save_file.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../core/providers/retention_provider.dart';
+import '../../../mock_server/presentation/shared/mock_look.dart';
+import '../../../round/provider/round_providers.dart';
 import '../../export/har.dart';
-import '../../provider/network_control.dart';
 import '../../provider/network_providers.dart';
 import 'clear_stale_btn.dart';
+import 'conditions_menu.dart';
 import 'icon_btn.dart';
 import 'segment_group.dart';
+
+/// The Network page's tabs, in order.
+enum NetworkTab { http, protocols, mockAudit, breakpoints }
 
 /// Top toolbar of the Network Inspector page.
 ///
@@ -29,27 +35,48 @@ import 'segment_group.dart';
 ///   3. **Source filter** — App / Library / System chips
 ///   4. **Search + Actions** — search field, auto-scroll, sort, clear-stale,
 ///      clear-all grouped in a rounded container.
+///
+/// Only the conditions menu, [search] and Clear act on the other [tab]s:
+/// the search box filters, and Clear empties, the active tab's lists.
 class Toolbar extends ConsumerWidget {
   final ValueNotifier<int> count;
   final bool autoScroll;
   final VoidCallback onToggleAutoScroll;
+  final NetworkTab tab;
+  final TextEditingController search;
 
   const Toolbar({
     super.key,
     required this.count,
     required this.autoScroll,
     required this.onToggleAutoScroll,
+    required this.tab,
+    required this.search,
   });
+
+  void _clear(WidgetRef ref) {
+    switch (tab) {
+      case NetworkTab.http:
+        ref.read(networkEntriesProvider.notifier).clear();
+      case NetworkTab.protocols:
+        ref.read(graphqlEntriesProvider.notifier).clear();
+        ref.read(websocketEntriesProvider.notifier).clear();
+        ref.read(grpcEntriesProvider.notifier).clear();
+      case NetworkTab.mockAudit:
+        ref.read(mockAuditEntriesProvider.notifier).clear();
+      case NetworkTab.breakpoints:
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final http = tab == NetworkTab.http;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final methodFilter = ref.watch(networkMethodFilterProvider);
     final sourceFilter = ref.watch(networkSourceFilterProvider);
     final statusFilter = ref.watch(networkStatusFilterProvider);
     final searchBodies = ref.watch(networkSearchBodiesProvider);
-    final networkPreset = ref.watch(networkPresetProvider);
     final retentionPreset = ref.watch(retentionLimitProvider);
     final retentionLimit = retentionPreset.limit;
     final retentionLabel = retentionPreset.label;
@@ -73,36 +100,35 @@ class Toolbar extends ConsumerWidget {
           // Title + count
           Icon(LucideIcons.globe, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
-          Text('Network', style: theme.textTheme.titleMedium),
+          Text(S.of(context).networkTitle, style: theme.textTheme.titleMedium),
           const PageGuideButton(route: '/network'),
           const SizedBox(width: 8),
-          ValueListenableBuilder<int>(
-            valueListenable: count,
-            builder: (_, c, _) {
-              return RetentionHint(
-                count: c,
-                total: capped.total,
-                limit: retentionLimit,
-                limitLabel: retentionLabel,
-              );
-            },
-          ),
+          if (http)
+            ValueListenableBuilder<int>(
+              valueListenable: count,
+              builder: (_, c, _) {
+                return RetentionHint(
+                  count: c,
+                  total: capped.total,
+                  limit: retentionLimit,
+                  limitLabel: retentionLabel,
+                );
+              },
+            ),
           const SizedBox(width: 16),
 
           // Filters scroll sideways rather than overflow a narrow window.
           Expanded(
-            child: Align(
+            child: !http ? const SizedBox.shrink() : Align(
               alignment: Alignment.centerLeft,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
+              child: EdgeFadeScroll(
                 child: Row(
                   children: [
                     // ── Method segment group ──
                     SegmentGroup(
-                      isDark: isDark,
                       children: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) {
                         final isActive = methodFilter == m;
-                        final color = ColorTokens.httpMethodColor(m);
+                        final color = methodInk(m, isDark: isDark);
                         return SegmentChip(
                           label: m,
                           isActive: isActive,
@@ -114,52 +140,65 @@ class Toolbar extends ConsumerWidget {
                         );
                       }).toList(),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
 
                     // ── Source segment group ──
                     SegmentGroup(
-                      isDark: isDark,
                       children: [
                         SegmentChip(
-                          label: 'App',
+                          label: S.of(context).networkSourceApp,
                           isActive: sourceFilter.contains('app'),
-                          color: ColorTokens.primary,
+                          color: mockAccent(isDark),
+                          icon: LucideIcons.appWindow,
+                          toggle: true,
                           onTap: () => _toggleSource(ref, 'app'),
                         ),
                         SegmentChip(
-                          label: 'Library',
+                          label: S.of(context).networkSourceLibrary,
                           isActive: sourceFilter.contains('library'),
-                          color: ColorTokens.warning,
+                          color: isDark
+                              ? ColorTokens.warning
+                              : const Color(0xFF9A6700),
+                          icon: LucideIcons.package,
+                          toggle: true,
                           onTap: () => _toggleSource(ref, 'library'),
                         ),
                         SegmentChip(
-                          label: 'System',
+                          label: S.of(context).networkSourceSystem,
                           isActive: sourceFilter.contains('system'),
-                          color: Colors.grey,
+                          color: ColorTokens.mutedText(context),
+                          icon: LucideIcons.cpu,
+                          toggle: true,
                           onTap: () => _toggleSource(ref, 'system'),
                         ),
                       ],
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
 
                     // ── Status segment group ──
                     SegmentGroup(
-                      isDark: isDark,
                       children: [
                         for (final (filter, label, color) in [
-                          (NetworkStatusFilter.success, '2xx', ColorTokens.success),
-                          (NetworkStatusFilter.redirect, '3xx', ColorTokens.info),
+                          (
+                            NetworkStatusFilter.success,
+                            '2xx',
+                            statusInk(200, isDark: isDark),
+                          ),
+                          (
+                            NetworkStatusFilter.redirect,
+                            '3xx',
+                            statusInk(301, isDark: isDark),
+                          ),
                           (
                             NetworkStatusFilter.error,
                             S.of(context).networkErrors,
-                            ColorTokens.error,
+                            mockDanger(isDark),
                           ),
                         ])
                           SegmentChip(
                             label: label,
                             isActive: statusFilter == filter,
                             color: color,
-                            isMono: filter != NetworkStatusFilter.error,
                             onTap: () => ref
                                 .read(networkStatusFilterProvider.notifier)
                                 .set(statusFilter == filter ? null : filter),
@@ -174,50 +213,38 @@ class Toolbar extends ConsumerWidget {
           const SizedBox(width: 12),
 
           // Simulated network conditions for the apps' own requests.
-          MenuAnchor(
-            menuChildren: [
-              for (final preset in NetworkPreset.values)
-                MenuItemButton(
-                  leadingIcon: Icon(
-                    preset == networkPreset ? LucideIcons.check : null,
-                    size: 14,
-                  ),
-                  onPressed: () =>
-                      ref.read(networkPresetProvider.notifier).set(preset),
-                  child: Text(networkPresetLabel(S.of(context), preset)),
-                ),
-            ],
-            builder: (context, controller, _) => IconBtn(
-              icon: networkPreset == NetworkPreset.offline
-                  ? LucideIcons.wifiOff
-                  : LucideIcons.gauge,
-              tooltip:
-                  '${S.of(context).networkConditions}: ${networkPresetLabel(S.of(context), networkPreset)}',
-              isActive: networkPreset != NetworkPreset.normal,
-              onTap: () =>
-                  controller.isOpen ? controller.close() : controller.open(),
+          const ConditionsMenu(),
+          const SizedBox(width: 4),
+          if (http) ...[
+            IconBtn(
+              icon: LucideIcons.fileSearch,
+              tooltip: S.of(context).networkSearchBodies,
+              isActive: searchBodies,
+              onTap: () => ref.read(networkSearchBodiesProvider.notifier).toggle(),
             ),
-          ),
-          const SizedBox(width: 4),
-          IconBtn(
-            icon: LucideIcons.fileSearch,
-            tooltip: S.of(context).networkSearchBodies,
-            isActive: searchBodies,
-            onTap: () => ref.read(networkSearchBodiesProvider.notifier).toggle(),
-          ),
-          const SizedBox(width: 4),
+            const SizedBox(width: 4),
+          ],
           // Search
+          if (tab != NetworkTab.breakpoints) ...[
           SizedBox(
             width: 200,
             child: SearchField(
-              hintText: S.of(context).filterUrls,
+              controller: search,
+              hintText: switch (tab) {
+                NetworkTab.http => S.of(context).filterUrls,
+                NetworkTab.protocols => S.of(context).networkProtocolsSearchHint,
+                NetworkTab.mockAudit ||
+                NetworkTab.breakpoints => S.of(context).networkMockAuditSearchHint,
+              },
               onChanged: (v) =>
                   ref.read(networkSearchProvider.notifier).set(v),
             ),
           ),
           const SizedBox(width: 12),
+          ],
 
           // ── Action group ──
+          if (tab != NetworkTab.breakpoints)
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
@@ -229,6 +256,7 @@ class Toolbar extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (http) ...[
                 IconBtn(
                   icon: LucideIcons.arrowDownToLine,
                   tooltip: S.of(context).autoScroll,
@@ -288,8 +316,7 @@ class Toolbar extends ConsumerWidget {
                               SnackBar(
                                 duration: const Duration(seconds: 2),
                                 content: Text(
-                                  'Cleared $removed stale request${removed == 1 ? '' : 's'} '
-                                  '(pending > 10min)',
+                                  S.of(context).networkClearedStale(removed),
                                 ),
                               ),
                             );
@@ -299,11 +326,17 @@ class Toolbar extends ConsumerWidget {
                     );
                   },
                 ),
+                ],
                 IconBtn(
                   icon: LucideIcons.trash2,
-                  tooltip: S.of(context).clear,
+                  tooltip: switch (tab) {
+                    NetworkTab.http => S.of(context).clear,
+                    NetworkTab.protocols => S.of(context).networkClearProtocols,
+                    NetworkTab.mockAudit ||
+                    NetworkTab.breakpoints => S.of(context).networkClearMockAudit,
+                  },
                   isDanger: true,
-                  onTap: () => ref.read(networkEntriesProvider.notifier).clear(),
+                  onTap: () => _clear(ref),
                 ),
               ],
             ),
@@ -321,16 +354,24 @@ Future<void> _exportHar(BuildContext context, WidgetRef ref) async {
     showInfoToast(context, message: S.of(context).networkNothingToExport);
     return;
   }
-  final har = buildHar(
-    entries,
-    creatorVersion: ref.read(appUpdateProvider).currentVersion ?? '',
-  );
+  final String content;
+  try {
+    content = const JsonEncoder.withIndent('  ').convert(
+      buildHar(
+        entries,
+        creatorVersion: ref.read(appUpdateProvider).currentVersion ?? '',
+      ),
+    );
+  } catch (e) {
+    showErrorToast(context, message: S.of(context).networkHarExportFailed, error: '$e');
+    return;
+  }
   await saveTextFile(
     context,
     suggestedName: exportFileName('network', 'har'),
     typeLabel: 'HTTP Archive',
     extension: 'har',
-    content: const JsonEncoder.withIndent('  ').convert(har),
+    content: content,
   );
 }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/round/mock_entry.dart';
 import 'undo_pill.dart';
 
@@ -126,7 +127,7 @@ class _RuleDeletedViewState extends State<RuleDeletedView>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  rule.name.trim().isEmpty ? '(unnamed rule)' : rule.name,
+                  rule.name.trim().isEmpty ? S.of(context).mockUnnamedRule : rule.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: base.copyWith(
@@ -185,7 +186,7 @@ class _RuleDeletedViewState extends State<RuleDeletedView>
           UndoPill(onUndo: widget.onUndo),
           const SizedBox(height: 14),
           Text(
-            'Pick another rule, or press Add rule',
+            S.of(context).mockDeletedHint,
             style: base.copyWith(
               fontSize: 12.5,
               height: 1.4,

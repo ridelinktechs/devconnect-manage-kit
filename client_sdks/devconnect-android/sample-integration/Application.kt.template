@@ -52,9 +52,9 @@ class MyApp : Application() {
         }
 
         // ---- DevConnect debug inspector ----
-        // host = null → SDK auto-discovers the desktop on the LAN via
-        // UDP beacon on port 9090. Override if your desktop listens on
-        // a fixed IP.
+        // host = null → SDK auto-discovers the desktop (this machine for an
+        // emulator / adb reverse, else its UDP beacon or a scan of the
+        // Wi-Fi subnet). Override if your desktop listens on a fixed IP.
         DevConnect.installForApp(
             context = this,
             appName = "MyApp",
@@ -63,6 +63,8 @@ class MyApp : Application() {
             port = 9090,
             enabled = BuildConfig.DEBUG,
             versionCode = BuildConfig.VERSION_CODE.toString(),
+            // A device on Wi-Fi: the code in the desktop's Settings › Connection.
+            pairingCode = null,
         )
     }
 }

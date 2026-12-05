@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../provider/all_events_provider.dart';
 import '../shared/code_block.dart';
 import '../shared/section_label.dart';
@@ -38,16 +39,19 @@ class _FallbackDetailState extends State<FallbackDetail> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionLabel('Title'),
+          SectionLabel(S.of(context).eventsFieldTitle),
           const SizedBox(height: 6),
           CodeBlock(text: event.title, isDark: isDark),
           const SizedBox(height: 16),
-          const SectionLabel('Details'),
+          SectionLabel(S.of(context).details),
           const SizedBox(height: 6),
-          CodeBlock(text: event.subtitle, isDark: isDark),
+          CodeBlock(
+            text: eventSubtitle(S.of(context), event),
+            isDark: isDark,
+          ),
           if (event.rawData != null) ...[
             const SizedBox(height: 16),
-            const SectionLabel('Raw Data'),
+            SectionLabel(S.of(context).eventsRawData),
             const SizedBox(height: 6),
             if (event.rawData is Map || event.rawData is List)
               JsonViewer(data: event.rawData, initiallyExpanded: true)

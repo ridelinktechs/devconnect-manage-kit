@@ -1,3 +1,63 @@
+## Unreleased
+
+Protocol v2, with the DevConnect desktop that speaks it. Older desktops keep
+working as long as no `pairingCode` is set: chunks and heartbeat turn on
+only when the desktop announces them.
+
+- **Pairing**: new `pairingCode` option. The app talks only to a desktop
+  that proves it knows the code (HMAC of a fresh nonce); nothing but the
+  handshake goes out before, and a desktop that fails is skipped for the
+  rest of the process.
+- **Trust**: over loopback/USB or with pairing a session is trusted; a Wi-Fi
+  desktop without pairing gets credential headers as `[REDACTED]` and has
+  its commands refused (`not_paired`).
+- **Release builds**: the SDK stays off outside debug builds unless
+  `allowInRelease: true`, even with `enabled: true`; `httpOverrides()`,
+  `dioInterceptor()` and `runZoned()` then only pass traffic through.
+- **Connection**: heartbeat (pong, and a silent desktop is dropped),
+  reconnect backoff from 1 s to 30 s, discovery at most once a minute and
+  never in the background, hosts accepted only when they answer as
+  DevConnect, an explicit `host` never replaced, and `disconnect()` stays
+  disconnected. The handshake sends the device's model and OS version and
+  an id that differs between emulators.
+- **Commands**: every desktop command gets a result,
+  `client:command_ack` or `client:command_rejected` with its
+  `correlationId`. Messages over 256 KB are sent in acked chunks; the
+  offline queue is bounded by size as well as count.
+- **Network**: text bodies cut at `maxBodyBytes` (256 KB, `bodyTruncated`),
+  binary and images over 1 MB shown as `<N bytes>`, `bodyReplayable` on
+  requests. Replay resends the request as the app sent it, edit & resend
+  sends the edited one (`replayOf`). New desktop breakpoints hold requests
+  and responses (HttpOverrides and Dio; `errorFactory: DioException.new`
+  lets Abort fail a Dio request). Cancelled and broken responses are
+  reported. Dio and GetX requests are listed once; GetX pairs responses by
+  request, not URL; the Dio interceptor no longer leaks a map entry per
+  request.
+- **Native crashes**: the package is now a plugin. Android 11+ reports
+  crashes, native crashes and ANRs since the last launch; iOS 14+ reports
+  MetricKit crash diagnostics.
+- **New integrations**: `DevConnectRiverpodObserver` (mixin for your
+  `ProviderObserver`, Riverpod 2 and 3), `DevConnectGetX.observe` /
+  `logWriter`, `DevConnect.reportGrpcCall`, `DevConnectWebSocketChannel`.
+- **Privacy**: layout snapshots never contain what text fields hold, nor a
+  screenshot while a password field shows or the window has
+  `FLAG_SECURE`; secure storage values are reported as `***` with storage
+  type `secure_storage`.
+- **Fixes**: `init` initializes the Flutter binding (calling it first in
+  `main` crashed); `initAndRunApp` awaits the app, so registrations right
+  after it stick, and registrations made before the client exists are kept;
+  error handlers set later (Crashlytics) are wrapped after the first frame,
+  and `informationCollector` is sent as text; FPS counts only drawn frames;
+  iOS no longer reports the core count as threads; the leak detector
+  settles, needs sustained growth and reports once; benchmarks carry their
+  steps; a SharedPreferences edit keeps the key's type; a query for a
+  database the app didn't register fails instead of running on another;
+  uncaught async errors are reported when the app sets no handler of its
+  own; `init` starts the error monitor too (`autoError`), so an app that
+  calls it itself gets the Errors tab and native crash reports.
+- **Docs**: every snippet compiles; `driftQueryExecutor` is deprecated (it
+  was never a drift `QueryExecutor`; the README has a `QueryInterceptor`).
+
 ## 1.1.1
 
 - **Network**: a response read only with `drain()`, or whose subscription's

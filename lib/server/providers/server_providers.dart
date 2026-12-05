@@ -3,14 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/app_version_provider.dart';
-import '../../features/benchmark/provider/benchmark_providers.dart';
-import '../../features/console/provider/console_providers.dart';
+import '../../core/providers/pairing_code_provider.dart';
 import '../../features/device_history/provider/device_history_providers.dart';
-import '../../features/display/provider/display_providers.dart';
-import '../../features/network_inspector/provider/network_providers.dart';
-import '../../features/performance/provider/performance_providers.dart';
-import '../../features/state_inspector/provider/state_providers.dart';
-import '../../features/storage_viewer/provider/storage_providers.dart';
 import '../../models/device_info.dart';
 import '../ws_message_handler.dart';
 import '../ws_server.dart';
@@ -20,6 +14,11 @@ final wsServerProvider = Provider<WsServer>((ref) {
   ref.listen(
     appVersionProvider,
     (_, v) => server.version = v.value ?? '',
+    fireImmediately: true,
+  );
+  ref.listen(
+    pairingCodeProvider,
+    (_, code) => server.pairingCode = code,
     fireImmediately: true,
   );
   ref.onDispose(() { server.dispose(); });
@@ -63,49 +62,71 @@ final selectedDeviceProvider =
     NotifierProvider<SelectedDeviceNotifier, String?>(
         SelectedDeviceNotifier.new);
 
-/// Auto-select first device when it connects.
-/// Clear selection when selected device disconnects.
-final autoSelectDeviceProvider = Provider<void>((ref) {
-  final devices = ref.watch(connectedDevicesProvider);
+/// Devices the user hid from "All devices": still connected, counted and
+/// listed in the bottom bar, but while every device is picked their events
+/// stay out of the pages.
+final hiddenDevicesProvider =
+    NotifierProvider<HiddenDevicesNotifier, Set<String>>(
+      HiddenDevicesNotifier.new,
+    );
+
+class HiddenDevicesNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  /// Hides [deviceId] from "All devices", or shows it there again.
+  void toggle(String deviceId) => state = state.contains(deviceId)
+      ? ({...state}..remove(deviceId))
+      : {...state, deviceId};
+}
+
+/// Whether the pages show events from a device: only the picked one, or
+/// with "All devices" every one that isn't hidden; none while nothing is
+/// picked.
+final shownDeviceProvider = Provider<bool Function(String deviceId)>((ref) {
   final selected = ref.watch(selectedDeviceProvider);
-  final notifier = ref.read(selectedDeviceProvider.notifier);
-
-  // Auto-select when a device connects and nothing is selected
-  // (unless user manually unselected — tracked by _manuallyUnselected)
-  if (devices.isNotEmpty && selected == null && !notifier.manuallyUnselected) {
-    Future.microtask(() {
-      notifier.select(devices.first.deviceId);
-    });
-  }
-
-  // Clear selection if selected device disconnected (not 'all')
-  if (selected != null &&
-      selected != allDevicesValue &&
-      !devices.any((d) => d.deviceId == selected)) {
-    Future.microtask(() {
-      notifier.clearDisconnected();
-    });
-  }
+  final hidden = ref.watch(hiddenDevicesProvider);
+  return (deviceId) => selected == allDevicesValue
+      ? !hidden.contains(deviceId)
+      : deviceId == selected;
 });
 
-class ConnectedDevicesNotifier extends Notifier<List<DeviceInfo>> {
-  final _recentlyDisconnected = <String>{};
+/// Whether rows name the app and device an event came from: only while
+/// every device is picked, as one picked device needs no naming.
+final namesSourceProvider = Provider<bool>(
+  (ref) => ref.watch(selectedDeviceProvider) == allDevicesValue,
+);
 
+/// Keeps the selection on a connected device; see [followSelection].
+final autoSelectDeviceProvider = Provider<void>((ref) {
+  ref.watch(connectedDevicesProvider);
+  ref.watch(selectedDeviceProvider);
+  Future.microtask(ref.read(selectedDeviceProvider.notifier).follow);
+});
+
+/// What to select among [devices]: the user's [picked] device (or all of
+/// them) while it's connected, else [selected] while it is, else the first.
+String? followSelection(
+  List<DeviceInfo> devices, {
+  required String? selected,
+  required String? picked,
+}) {
+  bool connected(String? id) =>
+      id == allDevicesValue || devices.any((d) => d.deviceId == id);
+  if (connected(picked)) return picked;
+  if (connected(selected)) return selected;
+  return devices.firstOrNull?.deviceId;
+}
+
+class ConnectedDevicesNotifier extends Notifier<List<DeviceInfo>> {
   @override
   List<DeviceInfo> build() {
     final handler = ref.watch(wsMessageHandlerProvider);
     final connectSub = handler.onDeviceConnected.listen((device) {
-      final isReconnect = _recentlyDisconnected.remove(device.deviceId);
       final filtered = state.where((d) => d.deviceId != device.deviceId).toList();
       state = [...filtered, device];
-
-      // Clear all data on reconnect (app reload / metro restart)
-      if (isReconnect) {
-        _clearAllData();
-      }
     });
     final disconnectSub = handler.onDeviceDisconnected.listen((deviceId) {
-      _recentlyDisconnected.add(deviceId);
       state = state.where((d) => d.deviceId != deviceId).toList();
     });
     ref.onDispose(() {
@@ -114,49 +135,29 @@ class ConnectedDevicesNotifier extends Notifier<List<DeviceInfo>> {
     });
     return [];
   }
-
-  void _clearAllData() {
-    ref.read(consoleEntriesProvider.notifier).clear();
-    ref.read(networkEntriesProvider.notifier).clear();
-    ref.read(stateChangesProvider.notifier).clear();
-    ref.read(storageEntriesProvider.notifier).clear();
-    ref.read(displayEntriesProvider.notifier).clear();
-    ref.read(asyncOperationEntriesProvider.notifier).clear();
-    ref.read(performanceEntriesProvider.notifier).clear();
-    ref.read(memoryLeakEntriesProvider.notifier).clear();
-    ref.read(benchmarkEntriesProvider.notifier).clear();
-    // Clear selections
-    ref.read(selectedNetworkIdProvider.notifier).set(null);
-    ref.read(selectedStorageIdProvider.notifier).set(null);
-    ref.read(selectedStateChangeIdProvider.notifier).set(null);
-  }
-
-  /// Public reset — exposed so the Settings "Clear All Cache" button can wipe
-  /// every in-memory log/state/selection without disconnecting devices itself
-  /// (the caller is responsible for stopping the server first if needed).
-  void clearAllData() => _clearAllData();
 }
 
 class SelectedDeviceNotifier extends Notifier<String?> {
-  /// True when user explicitly clicked to unselect (set null).
-  /// Reset when user selects a device or a new device auto-selects.
-  bool manuallyUnselected = false;
+  /// The user's last pick, selected again whenever it's connected.
+  String? _picked;
 
   @override
   String? build() => null;
 
-  void select(String? deviceId) {
-    if (deviceId == null) {
-      manuallyUnselected = true;
-    } else {
-      manuallyUnselected = false;
-    }
+  /// The user picks a device id or [allDevicesValue].
+  void select(String deviceId) {
+    _picked = deviceId;
     state = deviceId;
   }
 
-  /// Called when selected device disconnects — not a manual unselect.
-  void clearDisconnected() {
-    manuallyUnselected = false;
-    state = null;
+  /// Moves the selection as [followSelection] says.
+  void follow() {
+    if (!ref.mounted) return;
+    final next = followSelection(
+      ref.read(connectedDevicesProvider),
+      selected: state,
+      picked: _picked,
+    );
+    if (next != state) state = next;
   }
 }

@@ -3,19 +3,25 @@ part of '../ws_message_handler.dart';
 extension _StateMessages on WsMessageHandler {
   void _handleState(DCMessage message) {
     final p = message.payload;
-    final diffList =
-        (p['diff'] as List<dynamic>?)
-            ?.map((d) => StateDiffEntry.fromJson(d as Map<String, dynamic>))
-            .toList() ??
-        [];
+    final diffList = [
+      if (p['diff'] case final List diff)
+        for (final d in diff)
+          if (d is Map)
+            StateDiffEntry(
+              path: _text(d['path']) ?? '',
+              operation: _text(d['operation']) ?? '',
+              oldValue: d['oldValue'],
+              newValue: d['newValue'],
+            ),
+    ];
 
     final entry = StateChange(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      stateManagerType: p['stateManager'] as String? ?? 'unknown',
-      actionName: p['action'] as String? ?? '',
-      previousState: (p['previousState'] as Map<String, dynamic>?) ?? {},
-      nextState: (p['nextState'] as Map<String, dynamic>?) ?? {},
+      stateManagerType: _text(p['stateManager']) ?? 'unknown',
+      actionName: _text(p['action']) ?? '',
+      previousState: _object(p['previousState']) ?? {},
+      nextState: _object(p['nextState']) ?? {},
       diff: diffList,
       timestamp: message.timestamp,
     );
@@ -31,8 +37,7 @@ extension _StateMessages on WsMessageHandler {
       StateChange(
         id: _uniqueOneShotId(message.id),
         deviceId: message.deviceId,
-        stateManagerType:
-            message.payload['stateManager'] as String? ?? 'unknown',
+        stateManagerType: _text(message.payload['stateManager']) ?? 'unknown',
         actionName: '@@snapshot',
         nextState: state,
         timestamp: message.timestamp,

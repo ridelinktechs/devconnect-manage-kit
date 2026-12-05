@@ -7,7 +7,7 @@
  */
 
 import { DevConnect } from '../../client';
-import { NativeModules } from 'react-native';
+import { AppState, NativeModules } from 'react-native';
 
 // Optional: battery from react-native-device-info (auto-detected if installed)
 let _DeviceInfo: any = null;
@@ -20,6 +20,7 @@ let _frameTimer: ReturnType<typeof requestAnimationFrame> | null = null;
 let _memoryTimer: ReturnType<typeof setInterval> | null = null;
 let _cpuTimer: ReturnType<typeof setInterval> | null = null;
 let _systemTimer: ReturnType<typeof setInterval> | null = null;
+let _appStateSubscription: { remove(): void } | undefined;
 let _startupReported = false;
 let _lastMemoryMB = 0;
 
@@ -70,7 +71,6 @@ export function startPerformanceMonitor(opts: PerformanceMonitorOptions = {}): v
   let lastTime = performance.now();
   let lastFrameTime = lastTime;
   let totalBuildTime = 0;
-  const frameSampleRate = 5; // report every Nth frame to reduce overhead
 
   const measureFrame = () => {
     if (!_running) return;
@@ -80,15 +80,6 @@ export function startPerformanceMonitor(opts: PerformanceMonitorOptions = {}): v
     lastFrameTime = now;
     frameCount++;
     totalBuildTime += frameDelta;
-
-    // Report individual frame build time (sampled)
-    if (frameCount % frameSampleRate === 0) {
-      DevConnect.reportPerformanceMetric({
-        metricType: 'frame_build_time',
-        value: Math.round(frameDelta * 10) / 10,
-        label: `Frame: ${Math.round(frameDelta)}ms`,
-      });
-    }
 
     // Detect jank frame
     if (frameDelta > jankThreshold) {
@@ -108,6 +99,12 @@ export function startPerformanceMonitor(opts: PerformanceMonitorOptions = {}): v
         metricType: 'fps',
         value: fps,
         label: 'JS Thread FPS',
+      });
+      const frameTime = Math.round((totalBuildTime / frameCount) * 10) / 10;
+      DevConnect.reportPerformanceMetric({
+        metricType: 'frame_build_time',
+        value: frameTime,
+        label: `Frame: ${Math.round(frameTime)}ms (average)`,
       });
       frameCount = 0;
       lastTime = now;
@@ -136,7 +133,8 @@ export function startPerformanceMonitor(opts: PerformanceMonitorOptions = {}): v
     if ((globalThis as any).HermesInternal?.getInstrumentedStats) {
       try {
         const stats = (globalThis as any).HermesInternal.getInstrumentedStats();
-        const heapSize = stats.js_totalAllocatedBytes ?? stats.js_heapSize ?? stats.js_allocatedBytes;
+        // js_totalAllocatedBytes only grows (everything ever allocated): not the heap.
+        const heapSize = stats.js_allocatedBytes ?? stats.js_heapSize;
         if (heapSize != null && Number(heapSize) > 0) {
           currentMB = Math.round(Number(heapSize) / 1024 / 1024 * 10) / 10;
           DevConnect.reportPerformanceMetric({
@@ -252,6 +250,13 @@ export function startPerformanceMonitor(opts: PerformanceMonitorOptions = {}): v
     cpuSampleCount = 0;
   }, cpuInterval);
 
+  // No frames run in the background: the gap back is neither a jank frame nor busy time.
+  _appStateSubscription = AppState?.addEventListener?.('change', () => {
+    lastTime = lastFrameTime = cpuLastCheck = performance.now();
+    frameCount = 0;
+    totalBuildTime = 0;
+  });
+
   // ---- System Metrics (battery, thread count) ----
   const systemInterval = opts.systemInterval ?? 10000;
   _systemTimer = setInterval(() => {
@@ -313,4 +318,6 @@ export function stopPerformanceMonitor(): void {
   if (_memoryTimer != null) { clearInterval(_memoryTimer); _memoryTimer = null; }
   if (_cpuTimer != null) { clearInterval(_cpuTimer); _cpuTimer = null; }
   if (_systemTimer != null) { clearInterval(_systemTimer); _systemTimer = null; }
+  _appStateSubscription?.remove();
+  _appStateSubscription = undefined;
 }

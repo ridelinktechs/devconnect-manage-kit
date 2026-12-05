@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/utils/app/reload_apps.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../../benchmark/provider/benchmark_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
 import '../../../console/provider/console_providers.dart';
 import '../../../display/provider/display_providers.dart';
 import '../../../error_inspector/provider/error_providers.dart';
@@ -24,7 +28,7 @@ import '../../../storage_viewer/provider/storage_providers.dart';
 import '../../provider/all_events_provider.dart';
 import '../detail/event_detail_panel.dart';
 import '../event_row/event_row.dart';
-import '../fab/draggable_reload_fab.dart';
+import '../event_row/all_event_row.dart';
 import '../header/filter_bar.dart';
 import '../header/header_bar.dart';
 
@@ -34,7 +38,6 @@ import '../header/header_bar.dart';
 /// - [FilterBar] — per-type filter chips
 /// - [EventRow] list — the streaming events
 /// - [EventDetailPanel] — slides in when a row is selected
-/// - [DraggableReloadFab] — draggable, glass FAB for reload / hot-restart
 ///
 /// Owns the page-level state: scroll controller, selection, auto-scroll,
 /// and the in-memory event cache populated from [filteredAllEventsProvider].
@@ -51,8 +54,10 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   final _selectedEventId = ValueNotifier<String?>(null);
   final _eventCount = ValueNotifier<int>(0);
   final _untrimmedCount = ValueNotifier<int>(0);
+  final _search = TextEditingController();
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   final List<UnifiedEvent> _events = [];
 
@@ -67,11 +72,32 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/all'] = () {
+      if (_selectedEventId.value == null) return false;
+      _selectedEventId.value = null;
+      _pinnedSelectedEvent = null;
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown(
       filteredAllEventsProvider,
       (previous, next) {
+        final extent = allEventRowExtent(ref.read(allEventRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _events.length,
+                idAt: (i) => _events[i].id,
+              );
         _events..clear()..addAll(next.items);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _events.indexWhere((e) => e.id == id),
+        );
         _eventCount.value = next.items.length;
         _visibleCount = next.items.length;
         _untrimmedCount.value = next.total;
@@ -97,25 +123,28 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
         if (_autoScroll) _autoScrollIfNeeded();
       },
     );
+    listenWhileShown(allEventRowStyleProvider, _keepPlaceOnRestyle);
   }
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/all');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _selectedEventId.dispose();
     _eventCount.dispose();
     _untrimmedCount.dispose();
+    _search.dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final atBottom = pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _events.length;
       setState(() {});
@@ -136,6 +165,22 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     }
   }
 
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new event; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
+  }
+
   void _autoScrollIfNeeded() {
     if (!_autoScroll || _programmaticScroll) return;
     _programmaticScroll = true;
@@ -150,8 +195,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
       }
       final pos = _scrollController.position;
       final target = pos.maxScrollExtent;
-      final atTarget = pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -166,9 +210,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -190,6 +232,33 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
       _autoScrollIfNeeded();
     }
     setState(() {});
+  }
+
+  /// Keeps the list in place when the rows change height. While it follows
+  /// the newest event it stays on it; a picked event in view stays where it
+  /// was; otherwise the list stays at the newest end if it was there, or
+  /// keeps the event at its edge.
+  void _keepPlaceOnRestyle(int? previous, int next) {
+    if (previous == null || !_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    final was = allEventRowExtent(previous);
+    final picked = _events.indexWhere((e) => e.id == _selectedEventId.value);
+    final from = picked * was - pos.pixels;
+    final keepPicked =
+        picked >= 0 && from >= 0 && from + was <= pos.viewportDimension;
+    final toLatest = _autoScroll || (!keepPicked && pos.atLatest);
+    final anchor = keepPicked ? picked.toDouble() : pos.pixels / was;
+    final inset = keepPicked ? from : 0.0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      pos.jumpTo(
+        toLatest
+            ? pos.maxScrollExtent
+            : (anchor * allEventRowExtent(next) - inset)
+                .clamp(0.0, pos.maxScrollExtent),
+      );
+    });
   }
 
   void _clearAll() {
@@ -214,6 +283,19 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
 
   bool _restarting = false;
 
+  /// The port the server last listened on, to start it again there.
+  int? _lastPort;
+
+  /// Stops the WebSocket server; devices drop and wait to reconnect.
+  Future<void> _stopServer() async {
+    final ws = ref.read(wsServerProvider);
+    if (_restarting || !ws.isRunning) return;
+    _lastPort = ws.port;
+    await ws.stop();
+    ref.read(serverStartErrorProvider.notifier).set(null);
+    if (mounted) setState(() {});
+  }
+
   /// Restart the WebSocket server. Forces every connected SDK into its
   /// reconnect path — useful when the port changed, WiFi switched, or the
   /// machineId handshake needs to be verified from scratch.
@@ -221,7 +303,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     if (_restarting) return;
     setState(() => _restarting = true);
     final ws = ref.read(wsServerProvider);
-    final port = ws.isRunning ? ws.port : 9090;
+    final port = ws.isRunning ? ws.port : _lastPort ?? 9090;
     final hadDevices = ref.read(connectedDevicesProvider).length;
 
     try {
@@ -233,7 +315,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           // tell anything happened).
           await Future.delayed(const Duration(milliseconds: 600));
         } catch (e) {
-          ref.read(serverStartErrorProvider.notifier).set(e.toString());
+          ref.read(serverStartErrorProvider.notifier).set((error: e, port: port));
           if (!mounted) return;
           showErrorToast(
             context,
@@ -276,7 +358,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
           );
         }
       } catch (e) {
-        ref.read(serverStartErrorProvider.notifier).set(e.toString());
+        ref.read(serverStartErrorProvider.notifier).set((error: e, port: port));
         if (!mounted) return;
         // Surface the friendly error message when possible.
         final msg = e.toString();
@@ -296,37 +378,6 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     }
   }
 
-  /// Reloads the selected device's app, or every connected one when none is
-  /// selected — see [reloadApps]. Each SDK knows what reload means for it:
-  /// Flutter reassembles, React Native reloads from Metro, Android
-  /// recreates the activity.
-  bool _reloading = false;
-
-  void _reloadApp() {
-    if (_reloading) return;
-    setState(() => _reloading = true);
-    try {
-      reloadApps(context, ref);
-    } finally {
-      if (mounted) setState(() => _reloading = false);
-    }
-  }
-
-  bool _hotRestarting = false;
-
-  /// Hot restart — the heavier Flutter IDE action, sent as
-  /// `server:hot_restart` so Flutter SDKs can branch into their heavy-weight
-  /// handler (apps can register `onHotRestartRequest` to wipe state).
-  void _hotRestartApp() {
-    if (_hotRestarting) return;
-    setState(() => _hotRestarting = true);
-    try {
-      reloadApps(context, ref, hotRestart: true);
-    } finally {
-      if (mounted) setState(() => _hotRestarting = false);
-    }
-  }
-
   UnifiedEvent? _findEvent(String? id) {
     if (id == null) return null;
     return _events.where((e) => e.id == id).firstOrNull;
@@ -335,10 +386,9 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   @override
   Widget build(BuildContext context) {
     final devices = ref.watch(connectedDevicesProvider);
-    final selectedId = ref.watch(selectedDeviceProvider);
-    final selectedDevice =
-        devices.where((d) => d.deviceId == selectedId).firstOrNull;
+    final namesSource = ref.watch(namesSourceProvider);
     final server = ref.watch(wsServerProvider);
+    if (server.isRunning) _lastPort = server.port;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -360,8 +410,9 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
             Header(
               eventCount: _eventCount,
               untrimmedCount: _untrimmedCount,
+              searchController: _search,
               serverRunning: server.isRunning,
-              port: server.isRunning ? server.port : 9090,
+              port: server.isRunning ? server.port : _lastPort ?? 9090,
               deviceCount: devices.length,
               devices: devices,
               autoScroll: _autoScroll,
@@ -369,28 +420,13 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
               onClear: _clearAll,
               restarting: _restarting,
               onReload: _restartServer,
-              reloading: _reloading,
-              hotRestarting: _hotRestarting,
-              onReloadApp: _reloadApp,
-              onHotRestart: _hotRestartApp,
+              onStop: _stopServer,
             ),
-            // ── Stats + Filters ── (rebuilds via _eventCount, not setState)
-            ValueListenableBuilder<int>(
-              valueListenable: _eventCount,
-              builder: (_, count, __) => FilterBar(events: _events),
-            ),
+            const FilterBar(),
             // ── Content ──
             Expanded(
               child: _events.isEmpty
-                  ? EmptyStateWithPulse(
-                      icon: LucideIcons.layoutDashboard,
-                      title: devices.isEmpty
-                          ? S.of(context).noDevicesConnected
-                          : S.of(context).noEventsYet,
-                      subtitle: devices.isEmpty
-                          ? S.of(context).startAppToSeeEvents
-                          : S.of(context).eventsAppearHere,
-                    )
+                  ? _empty(devices.isEmpty)
                   : Stack(
                       children: [
                         Row(
@@ -398,21 +434,22 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                             // ── Event List ──
                             // List never rebuilds due to selection change.
                             Expanded(
-                              child: ListView.custom(
+                              child: NotificationListener<UserScrollNotification>(
+                                onNotification: _onUserScroll,
+                                child: ListView.custom(
                                 controller: _scrollController,
-                                itemExtent: 44,
+                                reverse: sortOrder == SortOrder.newestFirst,
+                                itemExtent: allEventRowExtent(
+                                    ref.watch(allEventRowStyleProvider)),
                                 childrenDelegate: SliverChildBuilderDelegate(
                                   (context, index) {
-                                    final actualIndex = sortOrder ==
-                                            SortOrder.newestFirst
-                                        ? _visibleCount - 1 - index
-                                        : index;
-                                    if (actualIndex < 0 ||
-                                        actualIndex >= _events.length) {
+                                    if (index >= _events.length) {
                                       return const SizedBox.shrink();
                                     }
-                                    final event = _events[actualIndex];
-                                    final device = deviceById[event.deviceId];
+                                    final event = _events[index];
+                                    final device = namesSource
+                                        ? deviceById[event.deviceId]
+                                        : null;
                                     return RepaintBoundary(
                                       key: ValueKey(event.id),
                                       child: ValueListenableBuilder<String?>(
@@ -420,11 +457,21 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                                         builder: (context, selectedId, _) {
                                           final isSelected =
                                               selectedId == event.id;
-                                          return EventRow(
+                                          return AllEventRow(
                                             event: event,
+                                            previous: index > 0
+                                                ? _events[index - 1]
+                                                : null,
+                                            next: index + 1 < _events.length
+                                                ? _events[index + 1]
+                                                : null,
+                                            olderAbove: sortOrder ==
+                                                SortOrder.oldestFirst,
                                             isSelected: isSelected,
-                                            showDetail: false,
                                             platform: device?.platform,
+                                            source: device == null
+                                                ? null
+                                                : '${device.appName} · ${device.deviceName}',
                                             onTap: () {
                                               final nextId =
                                                   isSelected ? null : event.id;
@@ -451,6 +498,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                                   },
                                   childCount: _visibleCount,
                                 ),
+                              ),
                               ),
                             ),
                             // ── Detail Panel ──
@@ -506,19 +554,91 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
             ),
           ],
         ),
-        // Draggable floating action button — sits on top of every panel
-        // (header / filter bar / event list / detail panel / "jump to
-        // latest" pill) so it's always reachable but never blocks data
-        // because it lives at the screen edge by default and the user can
-        // drag it anywhere within the viewport.
-        DraggableReloadFab(
-          // The devices a reload would hit, so the actions match them.
-          devices: selectedDevice != null ? [selectedDevice] : devices,
-          reloading: _reloading,
-          hotRestarting: _hotRestarting,
-          onReload: _reloadApp,
-          onHotRestart: _hotRestartApp,
-        ),
+      ],
+    );
+  }
+
+  /// No rows: the filters hide them, no device is picked, or none came.
+  Widget _empty(bool noDevices) {
+    final loc = S.of(context);
+    final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
+    final all = ref.watch(allEventsProvider);
+    final mine = [
+      for (final e in all)
+        if (shows(e.deviceId)) e,
+    ];
+    if (mine.isEmpty) {
+      if (device == null && all.isNotEmpty) return const NoDeviceHint();
+      return EmptyStateWithPulse(
+        icon: LucideIcons.layoutDashboard,
+        title: noDevices ? loc.noDevicesConnected : loc.noEventsYet,
+        subtitle: noDevices ? loc.startAppToSeeEvents : loc.eventsAppearHere,
+      );
+    }
+    final types = ref.watch(allEventsFilterProvider);
+    final errorsOnly = ref.watch(allEventsErrorsOnlyProvider);
+    final query = ref.watch(allEventsSearchProvider).toLowerCase();
+    bool typeOk(UnifiedEvent e) => types.contains(e.type);
+    bool levelOk(UnifiedEvent e) => !errorsOnly || e.level == 'error';
+    bool searchOk(UnifiedEvent e) =>
+        query.isEmpty ||
+        e.title.toLowerCase().contains(query) ||
+        e.subtitle.toLowerCase().contains(query);
+    final withAllTypes = mine.where((e) => levelOk(e) && searchOk(e)).length;
+    final withAllLevels = mine.where((e) => typeOk(e) && searchOk(e)).length;
+    final withoutSearch = mine.where((e) => typeOk(e) && levelOk(e)).length;
+    void showAllTypes() =>
+        ref.read(allEventsFilterProvider.notifier).set(EventType.values.toSet());
+    void showAllLevels() =>
+        ref.read(allEventsErrorsOnlyProvider.notifier).set(false);
+    void clearSearch() {
+      _search.clear();
+      ref.read(allEventsSearchProvider.notifier).set('');
+    }
+
+    final hidden = [
+      for (final t in EventType.values)
+        if (!types.contains(t)) t.name.toUpperCase(),
+    ];
+    return NoMatchState(
+      title: loc.eventsNoMatchTitle,
+      subtitle: loc.eventsNoMatchSubtitle,
+      fixes: [
+        if (hidden.isNotEmpty && withAllTypes > 0)
+          (
+            drops: hidden.length <= 2
+                ? hidden.join(' · ')
+                : '${hidden.first} +${hidden.length - 1}',
+            label: loc.eventsShowEveryType,
+            count: withAllTypes,
+            apply: showAllTypes,
+          ),
+        if (errorsOnly && withAllLevels > 0)
+          (
+            drops: loc.eventsErrorsOnly,
+            label: loc.eventsShowEveryLevel,
+            count: withAllLevels,
+            apply: showAllLevels,
+          ),
+        if (query.isNotEmpty && withoutSearch > 0)
+          (
+            drops: '"${_search.text}"',
+            label: loc.consoleClearSearch,
+            count: withoutSearch,
+            apply: clearSearch,
+          ),
+        if (withAllTypes == 0 && withAllLevels == 0 && withoutSearch == 0)
+          (
+            drops: loc.consoleResetFilters,
+            label: loc.consoleResetFilters,
+            count: mine.length,
+            apply: () {
+              showAllTypes();
+              showAllLevels();
+              clearSearch();
+            },
+          ),
       ],
     );
   }

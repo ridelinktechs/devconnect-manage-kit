@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/labels/device_source.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/files/screenshot_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
+import '../../../../server/providers/server_providers.dart';
 import 'detail_icon_btn.dart';
-import 'detail_tab_bar.dart';
 import 'diff_view.dart';
 import 'state_json_tab_view.dart';
 
@@ -68,11 +70,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                 Expanded(
                   child: TextComponent(
                     entry.actionName,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                    style: chromeMono(
+                      context,
+                      size: 13,
                       color: isDark ? Colors.white : Colors.black87,
+                      weight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -88,11 +90,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'DIFF',
+                  S.of(context).diff.toUpperCase(),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: 1,
                   ),
                 ),
@@ -100,7 +102,7 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                 if (entry.diff.isEmpty)
                   TextComponent(
                     S.of(context).noChanges,
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    style: TextStyle(color: ColorTokens.mutedText(context), fontSize: 12),
                   )
                 else
                   ...entry.diff.map(
@@ -108,10 +110,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: TextComponent(
                         '${d.operation} ${d.path}: ${d.oldValue} → ${d.newValue}',
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
+                        style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark ? Colors.white70 : Colors.black87,
+                          weight: FontWeight.w400,
                         ),
                       ),
                     ),
@@ -128,11 +131,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'BEFORE',
+                  S.of(context).before.toUpperCase(),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: 1,
                   ),
                 ),
@@ -150,11 +153,11 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent(
-                  'AFTER',
+                  S.of(context).after.toUpperCase(),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                     letterSpacing: 1,
                   ),
                 ),
@@ -173,6 +176,14 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final device = ref.watch(namesSourceProvider)
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
 
     return DefaultTabController(
       length: 3,
@@ -196,14 +207,23 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                       Expanded(
                         child: TextComponent(
                           entry.actionName,
-                          style: TextStyle(
-                            fontFamily: AppConstants.monoFontFamily,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
+                          style: chromeMono(
+                            context,
+                            size: 13,
                             color: isDark ? Colors.white : Colors.black87,
+                            weight: FontWeight.w600,
                           ),
                         ),
                       ),
+                      if (device != null) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: DeviceSource(
+                            platform: device.platform,
+                            source: '${device.appName} · ${device.deviceName}',
+                          ),
+                        ),
+                      ],
                       const SizedBox(width: 6),
                       DetailIconBtn(
                         icon: LucideIcons.rotateCcw,
@@ -237,14 +257,25 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                     ],
                   ),
                 ),
-                DetailTabBar(
-                  isDark: isDark,
-                  accentColor: ColorTokens.secondary,
-                  tabs: [
-                    S.of(context).diff,
-                    S.of(context).before,
-                    S.of(context).after,
-                  ],
+                Builder(
+                  builder: (context) => SegmentedTabBar(
+                    controller: DefaultTabController.of(context),
+                    tabs: [
+                      SegmentedTab(
+                        icon: LucideIcons.fileDiff,
+                        label: S.of(context).diff,
+                        count: entry.diff.length,
+                      ),
+                      SegmentedTab(
+                        icon: LucideIcons.fileClock,
+                        label: S.of(context).before,
+                      ),
+                      SegmentedTab(
+                        icon: LucideIcons.fileCheck,
+                        label: S.of(context).after,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

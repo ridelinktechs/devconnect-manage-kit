@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/performance/performance_entry.dart';
 import 'profiler_line_painter.dart';
@@ -49,7 +50,7 @@ class _ProfilerLineChartState extends State<ProfilerLineChart> {
           S.of(context).waitingForData,
           style: TextStyle(
             fontSize: 11,
-            color: widget.isDark ? Colors.white30 : Colors.black26,
+            color: ColorTokens.mutedText(context),
           ),
         ),
       );
@@ -69,6 +70,7 @@ class _ProfilerLineChartState extends State<ProfilerLineChart> {
           showArea: widget.showArea,
           hoverPos: _hoverPos,
           unit: widget.unit,
+          loc: S.of(context),
         ),
       ),
     );

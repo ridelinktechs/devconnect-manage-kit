@@ -16,8 +16,8 @@ typedef ReloadAction = ({IconData icon, String label, bool hotRestart});
 
 /// Reload buttons for [devices]: Flutter gets hot reload + hot restart,
 /// React Native a Metro reload, Android a restart (`Activity.recreate()`
-/// resets state, it doesn't rebuild the APK); a mix of platforms a single
-/// universal reload.
+/// resets state, it doesn't rebuild the APK), native iOS none (an iOS app
+/// can't reload itself); a mix of platforms a single universal reload.
 List<ReloadAction> reloadActionsFor(List<DeviceInfo> devices, S loc) {
   if (devices.isEmpty) return const [];
   final platforms = {
@@ -46,6 +46,7 @@ List<ReloadAction> reloadActionsFor(List<DeviceInfo> devices, S loc) {
         hotRestart: false,
       ),
     ],
+    'ios' => const [],
     _ => [(icon: LucideIcons.zap, label: loc.reloadApp, hotRestart: false)],
   };
 }

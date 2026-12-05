@@ -4,7 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/service_tag.dart';
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -13,6 +13,7 @@ import '../../../../models/network/network_entry.dart';
 import '../../provider/all_events_provider.dart';
 import '../buttons/mini_icon_button.dart';
 import '../shared/type_info.dart';
+import '../../../../components/inputs/focusable_tap.dart';
 
 /// One row in the All Events list. Visual states:
 ///
@@ -25,6 +26,9 @@ class EventRow extends StatelessWidget {
   final bool isSelected;
   final bool showDetail;
   final String? platform;
+
+  /// "App · device" the event came from, shown beside the platform.
+  final String? source;
   final VoidCallback onTap;
   final VoidCallback onCopyTitle;
 
@@ -34,6 +38,7 @@ class EventRow extends StatelessWidget {
     required this.isSelected,
     required this.showDetail,
     this.platform,
+    this.source,
     required this.onTap,
     required this.onCopyTitle,
   });
@@ -80,11 +85,10 @@ class EventRow extends StatelessWidget {
                     ? Colors.transparent
                     : Colors.white;
 
-    return GestureDetector(
+    return FocusableTap(
       onTap: onTap,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: Container(
+      radius: 0,
+      child: Container(
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
@@ -101,19 +105,20 @@ class EventRow extends StatelessWidget {
               ),
             ),
           ),
-          child: Row(
+          child: LayoutBuilder(
+            builder: (context, box) => Row(
             children: [
               // Time
               SizedBox(
                 width: 84,
                 child: Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 10,
-                    color: Colors.grey[500],
-                    letterSpacing: -0.3,
-                  ),
+                  style: chromeMono(
+                    context,
+                    size: 10,
+                    color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
+                  ).copyWith(letterSpacing: -0.3),
                 ),
               ),
               // Type badge
@@ -129,13 +134,17 @@ class EventRow extends StatelessWidget {
                   children: [
                     Icon(typeInfo.icon, size: 10, color: typeInfo.color),
                     const SizedBox(width: 3),
-                    Text(
-                      typeInfo.label,
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w800,
-                        color: typeInfo.color,
-                        letterSpacing: 0.3,
+                    Flexible(
+                      child: Text(
+                        typeInfo.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: typeInfo.color,
+                          letterSpacing: 0.3,
+                        ),
                       ),
                     ),
                   ],
@@ -155,6 +164,21 @@ class EventRow extends StatelessWidget {
                 PlatformBadge(platform: platform!),
                 const SizedBox(width: 8),
               ],
+              if (source != null) ...[
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 160),
+                  child: Text(
+                    source!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: ColorTokens.mutedText(context),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
               // Title
               Expanded(
                 child: Tooltip(
@@ -162,14 +186,15 @@ class EventRow extends StatelessWidget {
                   waitDuration: const Duration(milliseconds: 300),
                   child: Text(
                     event.title,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 12,
+                    style: chromeMono(
+                      context,
+                      size: 12,
                       color: event.level == 'error'
                           ? ColorTokens.error
                           : isDark
                               ? ColorTokens.lightBackground
                               : ColorTokens.darkNeutral,
+                      weight: FontWeight.w400,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -200,11 +225,11 @@ class EventRow extends StatelessWidget {
                     const SizedBox(width: 5),
                     Text(
                       S.of(context).inProgress,
-                      style: TextStyle(
-                        fontSize: 10,
+                      style: chromeMono(
+                        context,
+                        size: 10,
                         color: ColorTokens.warning,
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontWeight: FontWeight.w600,
+                        weight: FontWeight.w600,
                       ),
                     ),
                   ] else ...[
@@ -216,20 +241,27 @@ class EventRow extends StatelessWidget {
                       Text(
                         formatDuration(
                             (event.rawData as NetworkEntry).duration!),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.grey[500],
-                          fontFamily: AppConstants.monoFontFamily,
+                        style: chromeMono(
+                          context,
+                          size: 10,
+                          color: ColorTokens.mutedText(context),
+                          weight: FontWeight.w400,
                         ),
                       ),
                   ],
                 ] else
-                  Text(
-                    event.subtitle,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.grey[500],
-                      fontFamily: AppConstants.monoFontFamily,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: box.maxWidth * 0.4),
+                    child: Text(
+                      eventSubtitle(S.of(context), event),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: chromeMono(
+                        context,
+                        size: 10,
+                        color: ColorTokens.mutedText(context),
+                        weight: FontWeight.w400,
+                      ),
                     ),
                   ),
               ],
@@ -238,7 +270,7 @@ class EventRow extends StatelessWidget {
               const SizedBox(width: 4),
               MiniIconButton(
                 icon: LucideIcons.copy,
-                tooltip: 'Copy',
+                tooltip: S.of(context).copy,
                 onTap: onCopyTitle,
               ),
               if (isSelected) ...[
@@ -248,7 +280,7 @@ class EventRow extends StatelessWidget {
               ],
             ],
           ),
-        ),
+          ),
       ),
     );
   }
@@ -371,13 +403,12 @@ class _ViaBadge extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
+        style: chromeMono(
+          context,
+          size: 9,
           color: color,
-          letterSpacing: 0.3,
-        ),
+          weight: FontWeight.w800,
+        ).copyWith(letterSpacing: 0.3),
       ),
     );
   }

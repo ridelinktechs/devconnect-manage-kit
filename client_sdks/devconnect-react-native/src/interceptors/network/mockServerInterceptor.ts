@@ -127,7 +127,7 @@ export function setMockRules(rules: MockRule[]): void {
 
 /**
  * Kept for compatibility — a no-op. DevConnect applies the rules the desktop
- * pushes by itself, and its fetch interceptor answers matching requests.
+ * pushes by itself, and its fetch and XHR interceptors answer matching requests.
  */
 export function installMockServerInterceptor(): void {}
 
@@ -154,11 +154,19 @@ export async function buildMockResponse(
   requestId: string,
   request?: { url: string; method: string },
 ): Promise<Response> {
+  await mockDelayAndAudit(rule, requestId, request);
+  return new Response(rule.response.body, {
+    status: rule.response.status,
+    statusText: 'OK',
+    headers: new Headers(mockHeaders(rule)),
+  });
+}
+
+/** Waits the rule's delay, then emits `client:mocked_request` so the user knows the response was synthetic. */
+export async function mockDelayAndAudit(rule: MockRule, requestId: string, request?: { url: string; method: string }): Promise<void> {
   if (rule.response.delayMs && rule.response.delayMs > 0) {
     await new Promise(resolve => setTimeout(resolve, rule.response.delayMs));
   }
-
-  // Emit `client:mocked_request` so the user knows the response was synthetic.
   DevConnect.safeSend('client:mocked_request', {
     ruleId: rule.id,
     url: request?.url,
@@ -167,20 +175,18 @@ export async function buildMockResponse(
     requestId,
     timestamp: Date.now(),
   });
+}
 
-  const headers = new Headers();
-  // Copy headers but exclude `statusText` (it's not a real header — it
-  // belongs on the Response init object).
+/**
+ * A rule's response headers, without `statusText` (not a real header — it
+ * belongs on the Response init object) and with `x-devconnect-mock`, which
+ * marks the answer as mocked in the Network tab.
+ */
+export function mockHeaders(rule: MockRule): Record<string, string> {
+  const headers: Record<string, string> = {};
   for (const [k, v] of Object.entries(rule.response.headers ?? {})) {
-    if (k.toLowerCase() === 'statustext') continue;
-    headers.set(k, v);
+    if (k.toLowerCase() !== 'statustext') headers[k] = String(v);
   }
-  // Marks the answer as mocked in the Network tab.
-  headers.set('x-devconnect-mock', rule.id);
-
-  return new Response(rule.response.body, {
-    status: rule.response.status,
-    statusText: 'OK',
-    headers,
-  });
+  headers['x-devconnect-mock'] = rule.id;
+  return headers;
 }

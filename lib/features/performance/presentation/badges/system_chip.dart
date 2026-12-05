@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// Compact icon + label + value + optional detail row used by the
 /// System Status wrap (startup, battery, thermal, disk R/W, ANR).
 /// Tinted at 8% body fill + 15% border to keep the wrap visually
@@ -36,15 +38,18 @@ class SystemChip extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 6),
-          Column(
+          Flexible(
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 9,
-                  color: isDark ? Colors.white38 : Colors.black38,
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
               Row(
@@ -64,13 +69,14 @@ class SystemChip extends StatelessWidget {
                       detail!,
                       style: TextStyle(
                         fontSize: 9,
-                        color: isDark ? Colors.white30 : Colors.black26,
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ],
                 ],
               ),
             ],
+          ),
           ),
         ],
       ),

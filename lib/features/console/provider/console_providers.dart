@@ -70,10 +70,12 @@ class _ConsoleFilterNotifier extends Notifier<Set<LogLevel>> {
 /// the level filter and the search.
 final consoleDeviceEntriesProvider = Provider<List<LogEntry>>((ref) {
   final entries = ref.watch(consoleDisplayProvider).items;
-  final device = ref.watch(selectedDeviceProvider);
-  if (device == null) return const [];
-  if (device == allDevicesValue) return entries;
-  return entries.where((e) => e.deviceId == device).toList();
+  if (ref.watch(selectedDeviceProvider) == allDevicesValue &&
+      ref.watch(hiddenDevicesProvider).isEmpty) {
+    return entries;
+  }
+  final shows = ref.watch(shownDeviceProvider);
+  return entries.where((e) => shows(e.deviceId)).toList();
 });
 
 /// Whether [e]'s message or tag contains [query], already lowercased.
@@ -194,4 +196,14 @@ class ConsoleNotifier extends Notifier<List<LogEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
+
+  /// Appends a log the desktop writes itself, such as a reload marker.
+  void addDesktopLog(LogEntry entry) {
+    final limit = ref.read(retentionLimitProvider).limit ?? kRetentionHighVolumeCap;
+    state = truncateList([...state, entry], limit);
+    _totalSeen++;
+  }
 }

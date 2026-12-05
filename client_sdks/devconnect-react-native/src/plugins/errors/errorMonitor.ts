@@ -30,6 +30,7 @@ function sendError(opts: ErrorReport): void {
     ...(opts.stackTrace ? { stackTrace: opts.stackTrace } : {}),
     ...(opts.source ? { source: opts.source } : {}),
     ...(opts.metadata ? { metadata: opts.metadata } : {}),
+    deviceInfo: getDeviceInfo(),
   });
 }
 
@@ -52,7 +53,7 @@ function getDeviceInfo(): string {
 
 // ---- JS Error Handler (ErrorUtils + unhandledrejection) ----
 
-/** True while a native-crash line is passed on, so the JS reporter beneath doesn't report it again. */
+/** True while something already reported (a native-crash line, a rejection) is passed on, so the JS reporter beneath doesn't report it again. */
 let forwardingNativeCrash = false;
 
 export function startJSErrorMonitor(): void {
@@ -66,7 +67,7 @@ export function startJSErrorMonitor(): void {
       if (forwardingNativeCrash) return;
       // Skip internal DevConnect errors
       const msg = safeString(args[0] ?? '');
-      if (msg.includes('DevConnect') || msg.includes('[DC_')) return;
+      if (msg.startsWith('[DevConnect]') || msg.includes('[DC_')) return;
 
       // Parse error from console.error arguments
       const errorMsg = args.map((a) => {
@@ -87,23 +88,7 @@ export function startJSErrorMonitor(): void {
     } catch (_) {}
   };
 
-  // Handle unhandled promise rejections (React Native / browser)
-  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-    window.addEventListener('unhandledrejection', (event: Event) => {
-      const reason = (event as unknown as { reason?: unknown }).reason;
-      let message = String(reason instanceof Error ? reason.message : (reason as { message?: string })?.message ?? reason ?? 'Unhandled Promise Rejection');
-      let stackTrace = reason instanceof Error ? reason.stack : undefined;
-
-      sendError({
-        platform: 'js',
-        severity: 'error',
-        message,
-        stackTrace,
-        source: 'unhandledrejection',
-        metadata: { type: 'unhandled_promise_rejection' },
-      });
-    });
-  }
+  trackRejections();
 
   // Global error handler for React Native
   // ErrorUtils is React Native's global error handler
@@ -129,6 +114,50 @@ export function startJSErrorMonitor(): void {
           try { originalHandler(error, isFatal); } catch (_) {}
         }
       });
+    }
+  } catch (_) {}
+}
+
+/**
+ * Reports unhandled promise rejections through the tracker RN itself
+ * installs in dev (RN has no window 'unhandledrejection'), still handing
+ * each to RN's own handler (LogBox) — whose console.error isn't reported again.
+ */
+function trackRejections(): void {
+  let rnOptions: any;
+  try {
+    rnOptions = require('react-native/Libraries/promiseRejectionTrackingOptions').default;
+  } catch (_) {
+    return; // older RN: its console.error for the rejection is reported instead
+  }
+  if (typeof rnOptions?.onUnhandled !== 'function') return;
+  const options = {
+    ...rnOptions,
+    onUnhandled: (id: number, rejection: unknown) => {
+      let message: string;
+      if (rejection instanceof Error) message = `${rejection.name}: ${rejection.message}`;
+      else {
+        try { message = typeof rejection === 'string' ? rejection : JSON.stringify(rejection) ?? String(rejection); } catch (_) { message = safeString(rejection); }
+      }
+      sendError({
+        platform: 'js',
+        severity: 'error',
+        message: `Unhandled promise rejection: ${message}`,
+        stackTrace: rejection instanceof Error ? rejection.stack : undefined,
+        source: 'unhandledrejection',
+        metadata: { type: 'unhandled_promise_rejection' },
+      });
+      const forwarding = forwardingNativeCrash;
+      forwardingNativeCrash = true;
+      try { rnOptions.onUnhandled(id, rejection); } finally { forwardingNativeCrash = forwarding; }
+    },
+  };
+  try {
+    const hermes = (globalThis as any).HermesInternal;
+    if (hermes?.hasPromise?.() && typeof hermes.enablePromiseRejectionTracker === 'function') {
+      hermes.enablePromiseRejectionTracker(options);
+    } else {
+      require('promise/setimmediate/rejection-tracking').enable(options);
     }
   } catch (_) {}
 }

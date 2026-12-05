@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/providers/retention_provider.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 
 /// Pill-style dropdown for picking a [RetentionPreset]. Shared between
 /// `data_retention_section` (destructive cap) and
@@ -57,7 +58,7 @@ class PresetDropdown extends StatelessWidget {
                   const SizedBox(width: 14),
                 const SizedBox(width: 10),
                 Text(
-                  preset.label,
+                  preset.labelOf(S.of(context)),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
@@ -78,7 +79,7 @@ class PresetDropdown extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  selected.label,
+                  selected.labelOf(S.of(context)),
                   style: TextStyle(
                     fontSize: 13,
                     color: isDark ? Colors.grey[200] : Colors.grey[800],

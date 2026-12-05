@@ -5,7 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
@@ -31,38 +31,38 @@ class DetailHeader extends ConsumerWidget {
     this.hasMultipleTabs = false,
   });
 
-  static (Color, IconData, String) staticTypeDetails(EventType type) {
+  static (Color, IconData, String) staticTypeDetails(S loc, EventType type) {
     switch (type) {
       case EventType.log:
-        return (ColorTokens.logInfo, LucideIcons.terminal, 'Log Detail');
+        return (ColorTokens.logInfo, LucideIcons.terminal, loc.logDetail);
       case EventType.network:
-        return (ColorTokens.success, LucideIcons.globe, 'Network Detail');
+        return (ColorTokens.success, LucideIcons.globe, loc.networkDetail);
       case EventType.state:
         return (
           ColorTokens.secondary,
           LucideIcons.layers,
-          'State Detail'
+          loc.stateDetail
         );
       case EventType.storage:
         return (
           ColorTokens.warning,
           LucideIcons.database,
-          'Storage Detail'
+          loc.storageDetail
         );
       case EventType.display:
         return (
           const Color(0xFF9B59B6),
           LucideIcons.monitor,
-          'Display Detail'
+          loc.displayDetail
         );
       case EventType.asyncOp:
         return (
           const Color(0xFFE67E22),
           LucideIcons.zap,
-          'Async Operation'
+          loc.asyncOperation
         );
       case EventType.error:
-        return (Colors.red, LucideIcons.alertTriangle, 'Error Detail');
+        return (Colors.red, LucideIcons.alertTriangle, loc.errorDetail);
     }
   }
 
@@ -74,10 +74,12 @@ class DetailHeader extends ConsumerWidget {
     );
 
     final devices = ref.watch(connectedDevicesProvider);
-    final device =
-        devices.where((d) => d.deviceId == event.deviceId).firstOrNull;
+    final device = ref.watch(namesSourceProvider)
+        ? devices.where((d) => d.deviceId == event.deviceId).firstOrNull
+        : null;
 
-    final (typeColor, typeIcon, typeLabel) = staticTypeDetails(event.type);
+    final (typeColor, typeIcon, typeLabel) =
+        staticTypeDetails(S.of(context), event.type);
 
     return Container(
       height: 44,
@@ -101,16 +103,32 @@ class DetailHeader extends ConsumerWidget {
           if (device != null) ...[
             PlatformBadge(platform: device.platform),
             const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                '${device.appName} · ${device.deviceName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: ColorTokens.mutedText(context),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
           ],
-          TextComponent(
-            time,
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 10,
-              color: Colors.grey[500],
+          Expanded(
+            child: TextComponent(
+              time,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: chromeMono(
+                context,
+                size: 10,
+                color: ColorTokens.mutedText(context),
+                weight: FontWeight.w400,
+              ),
             ),
           ),
-          const Spacer(),
           // Screenshot buttons
           Tooltip(
             message: S.of(context).captureFullTooltip,
@@ -143,7 +161,7 @@ class DetailHeader extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(6),
                 color: Colors.grey.withValues(alpha: 0.1),
               ),
-              child: Icon(LucideIcons.x, size: 14, color: Colors.grey[500]),
+              child: Icon(LucideIcons.x, size: 14, color: ColorTokens.mutedText(context)),
             ),
           ),
         ],

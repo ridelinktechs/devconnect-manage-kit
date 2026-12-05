@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
-import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../server/providers/server_providers.dart';
@@ -42,7 +42,7 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
     _path.clear();
   }
 
-  void _dispatch(DeviceInfo target) {
+  Future<void> _dispatch(DeviceInfo target) async {
     final loc = S.of(context);
     final action = _tryDecode(_action.text.trim());
     if (action is! Map<String, dynamic>) {
@@ -50,11 +50,14 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
       return;
     }
     setState(() => _actionError = null);
-    ref
+    final sent = ref
         .read(wsMessageHandlerProvider)
         .dispatchReduxAction(target.deviceId, action);
     ref.read(dispatchHistoryProvider.notifier).add(jsonEncode(action));
-    showSuccessToast(context, message: loc.stateDispatchSent);
+    final result = await sent;
+    if (mounted) {
+      showCommandResult(context, result, done: loc.stateDispatchSent);
+    }
   }
 
   static Object? _tryDecode(String raw) {
@@ -88,7 +91,7 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
     final muted = TextStyle(
       fontSize: 11.5,
       height: 1.45,
-      color: Colors.grey[500],
+      color: ColorTokens.mutedText(context),
     );
     final mono = chromeMono(
       context,
@@ -248,7 +251,7 @@ class _StateToolsPanelState extends ConsumerState<StateToolsPanel> {
                         a,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: mono.copyWith(color: Colors.grey[500]),
+                        style: mono.copyWith(color: ColorTokens.mutedText(context)),
                       ),
                     ),
                   ),
@@ -316,7 +319,7 @@ class _Section extends StatelessWidget {
           style: TextStyle(
             fontSize: 11.5,
             height: 1.45,
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
           ),
         ),
         const SizedBox(height: 14),
@@ -364,7 +367,7 @@ class _PinnedPath extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(LucideIcons.x, size: 13),
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
                 tooltip: S.of(context).stateRemove,
                 visualDensity: VisualDensity.compact,
                 onPressed: onRemove,
@@ -387,7 +390,7 @@ class _PinnedPath extends StatelessWidget {
                 context,
                 size: 11.5,
                 color: missing
-                    ? Colors.grey[500]!
+                    ? ColorTokens.mutedText(context)
                     : (isDark ? Colors.white70 : Colors.black87),
               ),
             ),
@@ -448,7 +451,7 @@ class _SnapshotTile extends StatelessWidget {
                     ?source?.appName,
                     loc.stateKeys(snapshot.state.length),
                   ].join(' · '),
-                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 11, color: ColorTokens.mutedText(context)),
                 ),
               ],
             ),
@@ -467,7 +470,7 @@ class _SnapshotTile extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(LucideIcons.trash2, size: 13),
-            color: Colors.grey[500],
+            color: ColorTokens.mutedText(context),
             tooltip: loc.stateRemove,
             visualDensity: VisualDensity.compact,
             onPressed: onDelete,

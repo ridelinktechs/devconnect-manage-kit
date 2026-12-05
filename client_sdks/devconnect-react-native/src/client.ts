@@ -8,12 +8,12 @@
  */
 
 import { patchConsole } from './core/consolePatch';
-import { _wsSend, connect } from './core/connection';
+import { type Session, _wsSend, enqueue, start, stop } from './core/connection';
 import type { DatabaseQuery, StorageAdapter } from './core/databases';
-import { generateStableDeviceId } from './core/deviceId';
-import { autoDetectHost } from './core/hostDiscovery';
+import { loadInstallId } from './core/deviceId';
 import { _announceCommands } from './core/serverCommands';
 import { generateId, safeString } from './core/util';
+import { DEFAULT_MAX_BODY_BYTES } from './network/bodies';
 import { patchFetch } from './network/fetchPatch';
 import { patchXHR } from './network/xhrPatch';
 
@@ -27,13 +27,24 @@ interface DevConnectConfig {
   appVersion?: string;
   /** Version code / build number (e.g. "42", "123") */
   versionCode?: string;
-  /** Desktop IP. undefined/'auto' = auto-detect. '192.168.x.x' = manual */
+  /** Desktop IP. undefined/'auto' = auto-detect. '192.168.x.x' = manual (never replaced by discovery) */
   host?: string;
   /** WebSocket port (default: 9090) */
   port?: number;
   /** Auto-detect host (default: true) */
   auto?: boolean;
   enabled?: boolean;
+  /**
+   * The code in the desktop's Settings › Connection. Needed for a physical
+   * device over Wi-Fi: without it the desktop can't run commands and sees
+   * credentials masked. DevConnect checks the desktop knows the same code
+   * before sending it anything.
+   */
+  pairingCode?: string;
+  /** Captured text bodies are cut to this many UTF-8 bytes (default: 262144) */
+  maxBodyBytes?: number;
+  /** How long a request waits at a desktop breakpoint before going on unchanged, in ms (default: 60000) */
+  breakpointTimeoutMs?: number;
   /** Auto-intercept fetch (default: true in __DEV__, false in production) */
   autoInterceptFetch?: boolean;
   /** Auto-intercept XMLHttpRequest (default: true in __DEV__, false in production) */
@@ -64,14 +75,23 @@ interface DCMessage {
 export class DevConnect {
   private static instance: DevConnect | null = null;
   /** @internal */ ws: WebSocket | null = null;
-  /** @internal */ config: Omit<Required<DevConnectConfig>, 'versionCode'> & { versionCode?: string };
+  /** @internal */ config: Omit<Required<DevConnectConfig>, 'versionCode' | 'pairingCode'> & { versionCode?: string; pairingCode?: string };
   /** Pre-init queue: messages sent before init() is called */
   private static preInitQueue: Array<{ type: string; payload: Record<string, any> }> = [];
 
   /** @internal */ deviceId: string;
+  /** Handshake done (and the pairing proof checked): messages go out instead of queueing. */
   /** @internal */ connected = false;
   /** @internal */ reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   /** @internal */ messageQueue: string[] = [];
+  /** @internal */ _queueBytes = 0;
+  /** What the current socket's handshake established (trust, desktop capabilities). */
+  /** @internal */ _session: Session | null = null;
+  /** Failed connection attempts since the last handshake, for the backoff. */
+  /** @internal */ _retries = 0;
+  /** Set by disconnect(): no reconnecting. */
+  /** @internal */ _stopped = false;
+  /** @internal */ _heartbeat: ReturnType<typeof setInterval> | null = null;
   /** Messages longer than CHUNK_SIZE, sent a chunk at a time by [_sendChunk]. */
   /** @internal */ _bigMessages: string[] = [];
   /** Characters of `_bigMessages[0]` sent so far, under this id. */
@@ -122,8 +142,11 @@ export class DevConnect {
       versionCode: config.versionCode ?? undefined,
       host: config.resolvedHost,
       port: config.port ?? 9090,
-      auto: config.auto ?? true,
+      auto: (config.auto ?? true) && (!config.host || config.host === 'auto'),
       enabled: config.enabled ?? true,
+      pairingCode: config.pairingCode?.trim().toUpperCase() || undefined,
+      maxBodyBytes: config.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES,
+      breakpointTimeoutMs: config.breakpointTimeoutMs ?? 60_000,
       autoInterceptFetch: config.autoInterceptFetch ?? __DEV__,
       autoInterceptXHR: config.autoInterceptXHR ?? __DEV__,
       autoInterceptConsole: config.autoInterceptConsole ?? __DEV__,
@@ -132,7 +155,8 @@ export class DevConnect {
       autoBenchmark: config.autoBenchmark ?? true,
       autoError: config.autoError ?? true,
     };
-    this.deviceId = generateStableDeviceId(config.appName);
+    // Replaced by the id this install keeps, once loaded (init).
+    this.deviceId = generateId();
   }
 
   /**
@@ -148,8 +172,11 @@ export class DevConnect {
    * // Custom port
    * await DevConnect.init({ appName: 'MyApp', port: 9999 });
    *
-   * // Disable in production
-   * await DevConnect.init({ appName: 'MyApp', enabled: !__DEV__ });
+   * // Physical device over Wi-Fi: the code from the desktop's Settings › Connection
+   * await DevConnect.init({ appName: 'MyApp', pairingCode: 'K7QM-2PXA' });
+   *
+   * // Only in development builds (the default)
+   * await DevConnect.init({ appName: 'MyApp', enabled: __DEV__ });
    * ```
    */
   static async init(config: DevConnectConfig): Promise<DevConnect> {
@@ -168,30 +195,14 @@ export class DevConnect {
       return dc;
     }
 
-    // Create instance immediately with placeholder host so we can patch synchronously
-    const dc = new DevConnect({ ...config, resolvedHost: 'localhost' });
+    // Create instance immediately (placeholder host when auto-detecting) so we can patch synchronously
+    const dc = new DevConnect({ ...config, resolvedHost: config.host && config.host !== 'auto' ? config.host : 'localhost' });
     DevConnect.instance = dc;
 
     // Patch interceptors synchronously so no early network requests or logs are missed
     if (dc.config.autoInterceptFetch) patchFetch(dc);
     if (dc.config.autoInterceptXHR) patchXHR(dc);
     if (dc.config.autoInterceptConsole) patchConsole(dc);
-
-    // Resolve real host and connect asynchronously in the background
-    const port = config.port ?? 9090;
-    const shouldAuto = (config.auto ?? true) && (!config.host || config.host === 'auto');
-
-    if (shouldAuto) {
-      autoDetectHost(port).then((resolvedHost) => {
-        dc.config.host = resolvedHost;
-        connect(dc);
-      }).catch(() => {
-        connect(dc);
-      });
-    } else {
-      dc.config.host = config.host ?? 'localhost';
-      connect(dc);
-    }
 
     // Auto-start monitoring plugins
     // Using dynamic require() to avoid circular dependency at module load time
@@ -232,6 +243,15 @@ export class DevConnect {
       DevConnect.preInitQueue = [];
     }
 
+    // What was queued so far carries a stand-in id: switch it to this install's own.
+    const id = await loadInstallId(dc.deviceId);
+    if (id !== dc.deviceId) {
+      const from = `"deviceId":"${dc.deviceId}"`;
+      dc.messageQueue = dc.messageQueue.map((json) => json.replace(from, `"deviceId":"${id}"`));
+      dc.deviceId = id;
+    }
+    // Resolve the host (auto mode) and connect in the background
+    start(dc);
     return dc;
   }
 
@@ -245,6 +265,12 @@ export class DevConnect {
   /** Returns instance or null if not yet initialized. Use this in middleware/plugins that may run before init(). */
   static getInstanceSafe(): DevConnect | null {
     return DevConnect.instance ?? null;
+  }
+
+  /** @internal Whether DevConnect runs: init()ed enabled, or not init()ed yet in a dev build (init's default). */
+  static _enabled(): boolean {
+    const instance = DevConnect.instance;
+    return instance ? instance.config.enabled && !instance._stopped : typeof __DEV__ !== 'undefined' && __DEV__;
   }
 
   /** Send a message safely - queues to pre-init queue if init() hasn't been called yet */
@@ -263,7 +289,7 @@ export class DevConnect {
   // ---- WebSocket ----
 
   send(type: string, payload: Record<string, any>, correlationId?: string): void {
-    if (!this.config.enabled) return;
+    if (!this.config.enabled || this._stopped) return;
     const message: DCMessage = {
       id: generateId(),
       type,
@@ -276,8 +302,8 @@ export class DevConnect {
       const json = JSON.stringify(message);
       if (this.connected && this.ws) {
         _wsSend(this, json);
-      } else if (this.messageQueue.length < 1000) {
-        this.messageQueue.push(json);
+      } else {
+        enqueue(this, json);
       }
     } catch (_) {}
   }
@@ -287,6 +313,7 @@ export class DevConnect {
   private static _toStr(msg: any): string {
     if (msg === null || msg === undefined) return String(msg);
     if (typeof msg === 'string') return msg;
+    if (msg instanceof Error) return `${msg.name}: ${msg.message}`;
     try { return JSON.stringify(msg, null, 2); } catch (_) { return safeString(msg); }
   }
   static log(message: any, tag?: string, metadata?: Record<string, any>): void {
@@ -416,20 +443,14 @@ export class DevConnect {
   static isListening(): boolean {
     const instance = DevConnect.instance;
     if (!instance) return typeof __DEV__ !== 'undefined' && __DEV__;
-    return instance.connected || (instance.config.enabled && instance.reconnectTimer === null);
+    return instance.connected || (instance.config.enabled && !instance._stopped && instance.reconnectTimer === null);
   }
 
-  /** Disconnect from DevConnect desktop. */
+  /** Disconnect from DevConnect desktop for good: no reconnecting, interceptors removed. */
   static disconnect(): void {
     const instance = DevConnect.getInstanceSafe();
     if (instance) {
-      if (instance.reconnectTimer) {
-        clearTimeout(instance.reconnectTimer);
-        instance.reconnectTimer = null;
-      }
-      instance.connected = false;
-      try { instance.ws?.close(); } catch (_) {}
-      instance.ws = null;
+      stop(instance);
       instance.restorePatches();
     }
   }

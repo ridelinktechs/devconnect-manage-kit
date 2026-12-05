@@ -9,6 +9,7 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../header/section_title.dart';
 import '../shared/action_button.dart';
 import '../shared/status_chip.dart';
+import 'pairing_code_row.dart';
 
 /// Server & Connection card — status, the address apps connect to, port
 /// input, Start / Stop / Restart buttons and the start error banner. Owns
@@ -210,7 +211,7 @@ class ServerSection extends ConsumerWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    startError,
+                    describeStartError(s, startError.error, startError.port),
                     style: const TextStyle(
                       fontSize: 12,
                       color: ColorTokens.error,
@@ -219,7 +220,7 @@ class ServerSection extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                GestureDetector(
+                Tooltip(message: S.of(context).close, child: GestureDetector(
                   onTap: () => ref
                       .read(serverStartErrorProvider.notifier)
                       .set(null),
@@ -231,26 +232,27 @@ class ServerSection extends ConsumerWidget {
                       color: ColorTokens.error.withValues(alpha: 0.6),
                     ),
                   ),
-                ),
+                )),
               ],
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        PairingCodeRow(onCopy: onCopy),
       ],
     );
   }
 }
 
-/// Map a raw server start exception to a human-readable message. Kept
-/// file-private because the lookup only matters inside the Settings
-/// page's start/stop handler.
-String describeStartError(Object error, int port) {
+/// Map a raw server start exception to a human-readable message; [port]
+/// is null when the app started the server on its own at launch.
+String describeStartError(S s, Object error, int? port) {
   final msg = error.toString();
-  if (msg.contains('Address already in use') ||
+  final inUse = msg.contains('Address already in use') ||
       msg.contains('errno = 48') ||
-      msg.contains('errno = 98')) {
-    return 'Port $port is already in use. '
-        'Close the other app using this port, or enter a different port above and press Start.';
+      msg.contains('errno = 98');
+  if (port == null) {
+    return inUse ? s.portInUse : s.failedToStartServer(msg);
   }
-  return 'Failed to start server on port $port: $msg';
+  return inUse ? s.portInUseShort(port) : s.failedToStartServerOnPort(port, msg);
 }

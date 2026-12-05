@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 import '../shared/mock_look.dart';
 import 'rule_draft.dart';
@@ -14,6 +15,7 @@ class BodyField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final int flash;
   final bool flashing;
+  final String? label;
 
   const BodyField({
     super.key,
@@ -21,6 +23,7 @@ class BodyField extends StatefulWidget {
     required this.onChanged,
     this.flash = 0,
     this.flashing = false,
+    this.label,
   });
 
   @override
@@ -77,10 +80,10 @@ class _BodyFieldState extends State<BodyField>
     final canFormat = json == true && prettyJsonOr(text) != text;
     final focused = _focus.hasFocus;
     final (stateLabel, stateColor, stateIcon) = switch (json) {
-      null => ('Empty', p.textMuted, LucideIcons.minus),
+      null => (S.of(context).mockBodyEmpty, p.textMuted, LucideIcons.minus),
       true => ('JSON', p.success, LucideIcons.check),
       false => (
-        'Not JSON, sent as text',
+        S.of(context).mockBodyNotJson,
         p.isDark ? const Color(0xFFFDAA5E) : const Color(0xFF9A6700),
         LucideIcons.triangleAlert,
       ),
@@ -136,7 +139,7 @@ class _BodyFieldState extends State<BodyField>
               child: Row(
                 children: [
                   Text(
-                    'Response body',
+                    widget.label ?? S.of(context).networkResponseBodyLabel,
                     style: small.copyWith(color: p.textMuted),
                   ),
                   const SizedBox(width: 10),
@@ -209,7 +212,7 @@ class _FormatButtonState extends State<_FormatButton> {
           Icon(LucideIcons.wandSparkles, size: 12, color: color),
           const SizedBox(width: 6),
           Text(
-            'Format',
+            S.of(context).mockFormat,
             style: DefaultTextStyle.of(context).style.copyWith(
               fontSize: 12,
               height: 1.2,
@@ -224,11 +227,11 @@ class _FormatButtonState extends State<_FormatButton> {
       return Opacity(opacity: 0.45, child: ExcludeFocus(child: body));
     }
     return Tooltip(
-      message: 'Indent the JSON',
+      message: S.of(context).mockIndentJson,
       child: FocusRing(
         onTap: widget.onTap,
         radius: 8,
-        label: 'Format JSON',
+        label: S.of(context).eventsFormatJson,
         onHover: (v) => setState(() => _hover = v),
         child: body,
       ),

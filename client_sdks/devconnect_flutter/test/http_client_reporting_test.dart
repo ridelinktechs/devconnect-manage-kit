@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:devconnect_manage_kit/devconnect_manage_kit.dart';
-import 'package:devconnect_manage_kit/src/core/server_commands.dart';
+import 'package:devconnect_manage_kit/src/core/replay.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Payloads of the queued (pre-init) `client:network:request_complete`s.

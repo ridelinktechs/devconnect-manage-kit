@@ -7,13 +7,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/chrome_palette.dart';
+import '../../../../core/utils/files/reveal_file.dart';
+import '../../../mock_server/presentation/shared/rule_templates.dart';
+import '../../../round/provider/round_providers.dart';
 import '../../provider/network_control.dart';
+import '../../../../components/labels/device_source.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
@@ -24,12 +30,14 @@ import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../detail/body_tab.dart';
+import '../detail/entry_notes.dart';
 import '../detail/headers_tab.dart';
 import '../detail/timing_tab.dart';
 import '../shared/copy_action_chip.dart';
-import '../shared/detail_tab_bar.dart';
+import '../shared/detect_blob_payload.dart';
 import '../shared/header_icon_button.dart';
 import '../shared/params_tab.dart';
+import 'edit_resend_dialog.dart';
 import 'request_screenshot.dart';
 
 /// Right-pane detail panel that swaps content based on the selected
@@ -59,11 +67,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length:
-          (Uri.tryParse(widget.entry.url)?.queryParametersAll.isNotEmpty ??
-              false)
-          ? 5
-          : 4,
+      length: _hasParams(widget.entry.url) ? 5 : 4,
       vsync: this,
       animationDuration: ref.read(tabAnimationProvider),
     );
@@ -92,23 +96,39 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final entry = widget.entry;
+    final device = ref.watch(namesSourceProvider)
+        ? ref
+              .watch(connectedDevicesProvider)
+              .where((d) => d.deviceId == entry.deviceId)
+              .firstOrNull
+        : null;
 
     // Decide whether to surface the "Params" tab. The tab only exists
     // when the URL has at least one `?key=value` segment — Postman-style
     // gating so the tab list never shows a useless empty tab.
-    final hasParams = (Uri.tryParse(entry.url)?.queryParametersAll.isNotEmpty) ?? false;
-    final tabLabels = hasParams
-        ? const ['Headers', 'Params', 'Request', 'Response', 'Timing']
-        : const ['Headers', 'Request', 'Response', 'Timing'];
+    final hasParams = _hasParams(entry.url);
+    final loc = S.of(context);
+    final tabs = [
+      SegmentedTab(
+        icon: LucideIcons.tableProperties,
+        label: loc.headers,
+        count: entry.requestHeaders.length + entry.responseHeaders.length,
+      ),
+      if (hasParams)
+        SegmentedTab(icon: LucideIcons.slidersHorizontal, label: loc.eventsParams),
+      SegmentedTab(icon: LucideIcons.upload, label: loc.request),
+      SegmentedTab(icon: LucideIcons.download, label: loc.response),
+      SegmentedTab(icon: LucideIcons.timer, label: loc.timing),
+    ];
 
     // Keep the controller in sync with the tab list length. Without
     // this, switching from a param-less request to a param-heavy one
     // (or vice versa) crashes the TabBarView.
-    if (_tabController.length != tabLabels.length) {
-      final oldIndex = _tabController.index.clamp(0, tabLabels.length - 1);
+    if (_tabController.length != tabs.length) {
+      final oldIndex = _tabController.index.clamp(0, tabs.length - 1);
       _tabController.dispose();
       _tabController = TabController(
-        length: tabLabels.length,
+        length: tabs.length,
         vsync: this,
         animationDuration: ref.read(tabAnimationProvider),
         initialIndex: oldIndex,
@@ -169,12 +189,42 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           ],
                         ),
                       ),
-                    const Spacer(),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: device == null
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: DeviceSource(
+                                platform: device.platform,
+                                source: '${device.appName} · ${device.deviceName}',
+                              ),
+                            ),
+                    ),
                     HeaderIconButton(
                       icon: LucideIcons.repeat,
-                      tooltip: S.of(context).networkReplay,
-                      onPressed: () =>
-                          replayNetworkRequest(context, ref, widget.entry),
+                      tooltip: entry.bodyReplayable
+                          ? S.of(context).networkReplay
+                          : S.of(context).networkReplayUnavailable,
+                      onPressed: entry.bodyReplayable
+                          ? () => replayNetworkRequest(context, ref, entry)
+                          : null,
+                    ),
+                    const SizedBox(width: 2),
+                    HeaderIconButton(
+                      icon: LucideIcons.squarePen,
+                      tooltip: S.of(context).networkEditResend,
+                      onPressed: _editAndResend,
+                    ),
+                    const SizedBox(width: 2),
+                    HeaderIconButton(
+                      icon: LucideIcons.serverCog,
+                      tooltip: entry.isComplete && entry.statusCode > 0
+                          ? S.of(context).networkCreateMock
+                          : S.of(context).networkCreateMockUnavailable,
+                      onPressed: entry.isComplete && entry.statusCode > 0
+                          ? _createMock
+                          : null,
                     ),
                     const SizedBox(width: 2),
                     // Screenshot buttons
@@ -216,12 +266,12 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                     const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: SelectableText(
                   _decoded(entry.url),
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: isDark ? Colors.white : Colors.black87,
-                    height: 1.4,
-                  ),
+                    weight: FontWeight.w400,
+                  ).copyWith(height: 1.4),
                   maxLines: 2,
                 ),
               ),
@@ -243,7 +293,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                 child: Row(
                   children: [
                     if (entry.duration != null) ...[
-                      TimingBar(duration: entry.duration!),
+                      Flexible(child: TimingBar(duration: entry.duration!)),
                     ],
                     if (NetworkVia.isKnown(entry.via)) ...[
                       const SizedBox(width: 8),
@@ -264,16 +314,19 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           ),
                           child: Text(
                             entry.via.toUpperCase(),
-                            style: TextStyle(
-                              fontFamily: AppConstants.monoFontFamily,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.3,
+                            style: chromeMono(
+                              context,
+                              size: 9,
                               color: viaColor,
-                            ),
+                              weight: FontWeight.w700,
+                            ).copyWith(letterSpacing: 0.3),
                           ),
                         );
                       }),
+                    ],
+                    if (entry.bodyTruncated || entry.replayOf != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(child: EntryNotes(entry: entry)),
                     ],
                   ],
                 ),
@@ -284,7 +337,9 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
               // Copy actions row
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
                     CopyActionChip(
                       icon: LucideIcons.link,
@@ -297,7 +352,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         _showCopied(S.of(context).urlCopied);
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.route,
                       label: S.of(context).copyPath,
@@ -313,7 +367,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         }
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.terminal,
                       label: S.of(context).copyCurl,
@@ -323,7 +376,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         _showCopied(S.of(context).curlCopied);
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.upload,
                       label: S.of(context).copyRequest,
@@ -339,7 +391,6 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                         _showCopied(S.of(context).requestCopied);
                       },
                     ),
-                    const SizedBox(width: 6),
                     CopyActionChip(
                       icon: LucideIcons.download,
                       label: S.of(context).copyResponse,
@@ -360,12 +411,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
               ),
 
               // Tabs
-              DetailTabBar(
-                controller: _tabController,
-                isDark: isDark,
-                accentColor: ColorTokens.primary,
-                tabs: tabLabels,
-              ),
+              SegmentedTabBar(controller: _tabController, tabs: tabs),
             ],
           ),
         ),
@@ -393,7 +439,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                   index: hasParams ? 2 : 1,
                   builder: (_) => BodyTab(
                     body: entry.requestBody,
-                    label: 'Request',
+                    label: S.of(context).request,
                     deviceId: entry.deviceId,
                   ),
                 ),
@@ -402,7 +448,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                   index: hasParams ? 3 : 2,
                   builder: (_) => BodyTab(
                     body: entry.responseBody,
-                    label: 'Response',
+                    label: S.of(context).response,
                     deviceId: entry.deviceId,
                     openUrl: entry.method == 'GET' &&
                             entry.url.startsWith(RegExp('https?://'))
@@ -421,6 +467,45 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
         ),
       ],
     );
+  }
+
+  /// Adds a switched-off rule answering like this response and opens it on
+  /// the Mock Server page, unless an edit is open there.
+  void _createMock() {
+    final entry = widget.entry;
+    final rule = mockRuleFromResponse(entry);
+    ref.read(mockRulesProvider.notifier).add(rule);
+    final editing = ref.read(mockEditorDirtyProvider).value;
+    if (!editing) ref.read(selectedMockRuleIdProvider.notifier).set(rule.id);
+    showSuccessToast(
+      context,
+      message: S.of(context).networkMockAdded(rule.name),
+      subtitle: [
+        if (detectBlobPayload(entry.responseBody).$1 != null)
+          S.of(context).networkMockBinaryBodyEmpty,
+        if (entry.bodyTruncated) S.of(context).networkMockBodyCut,
+        editing
+            ? S.of(context).networkMockSaveEditingFirst
+            : S.of(context).networkMockCheckThenEnable,
+      ].join(' '),
+    );
+    if (!editing) context.go('/mock-server');
+  }
+
+  Future<void> _editAndResend() async {
+    final edit = await showEditResendDialog(context, widget.entry);
+    if (edit == null || !mounted) return;
+    await replayNetworkRequest(context, ref, widget.entry, edit: edit);
+  }
+
+  /// Whether [url] has query params the Params tab can list; one that
+  /// isn't UTF-8 (`?q=caf%E9`) can't be decoded, so the tab is left out.
+  bool _hasParams(String url) {
+    try {
+      return Uri.tryParse(url)?.queryParametersAll.isNotEmpty ?? false;
+    } on FormatException {
+      return false;
+    }
   }
 
   // ---- Screenshot ----
@@ -492,7 +577,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: TextComponent('Screenshot failed: $e'),
+            content: TextComponent('${S.of(context).screenshotFailed}: $e'),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -640,12 +725,13 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                                 const SizedBox(height: 2),
                                 TextComponent(
                                   path.split('/').last,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontFamily: AppConstants.monoFontFamily,
+                                  style: chromeMono(
+                                    context,
+                                    size: 11,
                                     color: isDark
-                                        ? Colors.grey[500]
-                                        : Colors.grey[600],
+                                        ? Colors.grey.shade500
+                                        : Colors.grey.shade600,
+                                    weight: FontWeight.w400,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -656,7 +742,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           GestureDetector(
                             onTap: () {
                               entry.remove();
-                              Process.run('open', ['-R', path]);
+                              revealFile(path);
                             },
                             child: MouseRegion(
                               cursor: SystemMouseCursors.click,
@@ -711,7 +797,7 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                             ),
                           ),
                           const SizedBox(width: 4),
-                          GestureDetector(
+                          Tooltip(message: S.of(context).close, child: GestureDetector(
                             onTap: () => entry.remove(),
                             child: MouseRegion(
                               cursor: SystemMouseCursors.click,
@@ -728,10 +814,10 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                                     size: 13,
                                     color: isDark
                                         ? Colors.grey[600]
-                                        : Colors.grey[400]),
+                                        : ColorTokens.mutedTextLight),
                               ),
                             ),
-                          ),
+                          )),
                         ],
                       ),
                     ),
@@ -770,7 +856,16 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
       subject: subject,
       suffix: '_tab',
     );
-    await _captureAndSave(_screenshot(isDark, tabIndex: _tabController.index),
+    // Screenshots know 4 tabs; a Params tab shifts the rest and shoots the whole request.
+    final index = _tabController.index;
+    final tab = _tabController.length == 4
+        ? index
+        : index == 1
+            ? null
+            : index > 1
+                ? index - 1
+                : index;
+    await _captureAndSave(_screenshot(isDark, tabIndex: tab),
         fileName: fileName);
   }
 

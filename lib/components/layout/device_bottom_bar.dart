@@ -7,6 +7,8 @@ import '../../core/theme/color_tokens.dart';
 import '../../core/utils/app/reload_apps.dart';
 import '../../core/utils/app/sdk_version.dart';
 import '../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../features/last_connected/presentation/session/session_files.dart';
+import '../../features/last_connected/provider/last_connected_providers.dart';
 import '../../l10n/generated/app_localizations.dart';
 import 'deep_link_dialog.dart';
 import '../../models/device_info.dart';
@@ -36,6 +38,7 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
     final ref = this.ref;
     final devices = ref.watch(connectedDevicesProvider);
     final selectedId = ref.watch(selectedDeviceProvider);
+    final hidden = ref.watch(hiddenDevicesProvider);
     final palette = ChromePalette.of(context);
     final loc = S.of(context);
     final isDark = palette.isDark;
@@ -64,16 +67,16 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
           if (devices.length > 1) ...[
             _DeviceChip(
               label: loc.devicesAll,
-              subtitle: loc.devicesCount(devices.length),
+              subtitle: loc.devicesCount(
+                devices.where((d) => !hidden.contains(d.deviceId)).length,
+              ),
               icon: LucideIcons.layers,
               color: ColorTokens.primary,
               isSelected: selectedId == allDevicesValue,
               palette: palette,
               onTap: () => ref
                   .read(selectedDeviceProvider.notifier)
-                  .select(
-                    selectedId == allDevicesValue ? null : allDevicesValue,
-                  ),
+                  .select(allDevicesValue),
             ),
             const SizedBox(width: 4),
           ],
@@ -88,19 +91,38 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
               itemBuilder: (context, index) {
                 final d = devices[index];
                 final isActive = selectedId == d.deviceId;
+                final isHidden = hidden.contains(d.deviceId);
                 final (icon, color) = platformLook(d.platform, isDark: isDark);
                 return _DeviceChip(
                   label: d.appName,
-                  subtitle: d.osVersion,
+                  // What tells two simulators running the app apart.
+                  subtitle: {
+                    _platformLabel(d.platform),
+                    d.deviceName,
+                    d.osVersion,
+                  }.where((s) => s.isNotEmpty).join(' · '),
                   icon: icon,
                   color: color,
                   isSelected: isActive,
                   palette: palette,
                   device: d,
                   sdkVersion: reportedSdkVersion(d.sdkVersion),
+                  hidden: isHidden,
+                  onToggleHidden: devices.length > 1 || isHidden
+                      ? () {
+                          if (!isHidden && isActive) {
+                            ref
+                                .read(selectedDeviceProvider.notifier)
+                                .select(allDevicesValue);
+                          }
+                          ref
+                              .read(hiddenDevicesProvider.notifier)
+                              .toggle(d.deviceId);
+                        }
+                      : null,
                   onTap: () => ref
                       .read(selectedDeviceProvider.notifier)
-                      .select(isActive ? null : d.deviceId),
+                      .select(d.deviceId),
                 );
               },
             ),
@@ -108,6 +130,17 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
           // Device tools for the selected app, or every app when none is.
           Container(width: 1, height: 16, color: palette.border),
           const SizedBox(width: 6),
+          if (selected.length == 1)
+            _BarButton(
+              icon: LucideIcons.fileDown,
+              tooltip: loc.historyExportSession,
+              palette: palette,
+              onPressed: () => exportSession(
+                context,
+                ref,
+                ref.read(lastConnectedProvider.notifier).snapshot(selected.single),
+              ),
+            ),
           _BarButton(
             icon: LucideIcons.link,
             tooltip: loc.deepLinkTitle,
@@ -239,6 +272,13 @@ class _DeviceChip extends StatefulWidget {
   final String? sdkVersion;
   final VoidCallback onTap;
 
+  /// Whether the device is hidden from "All devices": its chip stays, faded.
+  final bool hidden;
+
+  /// Hides the device from "All devices" or shows it there again; null
+  /// where hiding means nothing, as on the "All" chip.
+  final VoidCallback? onToggleHidden;
+
   const _DeviceChip({
     required this.label,
     required this.subtitle,
@@ -249,6 +289,8 @@ class _DeviceChip extends StatefulWidget {
     this.device,
     this.sdkVersion,
     required this.onTap,
+    this.hidden = false,
+    this.onToggleHidden,
   });
 
   @override
@@ -334,31 +376,144 @@ class _DeviceChipState extends State<_DeviceChip> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(widget.icon, size: 13, color: widget.color),
-                  const SizedBox(width: 7),
-                  Text(
-                    widget.label,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected || _hovered ? p.text : p.textMuted,
+                  AnimatedOpacity(
+                    opacity: widget.hidden ? 0.45 : 1,
+                    duration: const Duration(milliseconds: 140),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(widget.icon, size: 13, color: widget.color),
+                        const SizedBox(width: 7),
+                        Text(
+                          widget.label,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: selected || _hovered ? p.text : p.textMuted,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 260),
+                          child: Text(
+                            widget.subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: p.textMuted,
+                            ),
+                          ),
+                        ),
+                        if (widget.device?.trust case final trust?) ...[
+                          const SizedBox(width: 6),
+                          _TrustBadge(trust: trust, palette: p),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 140),
-                    child: Text(
-                      widget.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10.5, color: p.textMuted),
+                  if (widget.onToggleHidden case final toggle?) ...[
+                    const SizedBox(width: 4),
+                    Visibility(
+                      visible: _hovered || widget.hidden,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _HideButton(
+                        hidden: widget.hidden,
+                        palette: p,
+                        onTap: toggle,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The chip's eye: hides its device from "All devices", or, crossed out
+/// while it's hidden, shows it there again.
+class _HideButton extends StatelessWidget {
+  final bool hidden;
+  final ChromePalette palette;
+  final VoidCallback onTap;
+
+  const _HideButton({
+    required this.hidden,
+    required this.palette,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = S.of(context);
+    return Tooltip(
+      message: hidden ? loc.deviceShow : loc.deviceHide,
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox.square(
+            dimension: 18,
+            child: Icon(
+              hidden ? LucideIcons.eyeOff : LucideIcons.eye,
+              size: 12,
+              color: hidden ? palette.text : palette.textMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// How the app reached this desktop: on this machine, paired, or over
+/// Wi-Fi without pairing (commands refused, credentials masked).
+class _TrustBadge extends StatelessWidget {
+  final String trust;
+  final ChromePalette palette;
+
+  const _TrustBadge({required this.trust, required this.palette});
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, dot) = switch (trust) {
+      'loopback' => (S.of(context).shellTrustLocal, palette.textMuted),
+      'pairing' => (S.of(context).shellTrustPaired, palette.success),
+      _ => (S.of(context).shellTrustNotPaired, ColorTokens.warning),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        border: Border.all(color: palette.border),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
+              color: palette.textMuted,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -559,7 +714,7 @@ class _DevicePopupState extends State<_DevicePopup>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Live',
+                                    S.of(context).shellDeviceLive,
                                     style: TextStyle(
                                       fontSize: 9,
                                       fontWeight: FontWeight.w600,
@@ -583,7 +738,7 @@ class _DevicePopupState extends State<_DevicePopup>
                         // Info rows
                         _PopupInfoRow(
                           icon: LucideIcons.monitor,
-                          label: 'Device',
+                          label: S.of(context).eventsDevice,
                           value: d.deviceName,
                           isDark: isDark,
                         ),
@@ -597,7 +752,7 @@ class _DevicePopupState extends State<_DevicePopup>
                         const SizedBox(height: 6),
                         _PopupInfoRow(
                           icon: LucideIcons.tag,
-                          label: 'App Version',
+                          label: S.of(context).shellAppVersion,
                           value: d.versionCode != null
                               ? '${d.appVersion}(${d.versionCode})'
                               : d.appVersion,
@@ -652,7 +807,7 @@ class _PopupInfoRow extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
-              color: isDark ? Colors.white38 : Colors.black38,
+              color: ColorTokens.mutedText(context),
             ),
           ),
         ),
@@ -684,6 +839,8 @@ String _platformLabel(String platform) {
       return 'React Native';
     case 'android':
       return 'Android';
+    case 'ios':
+      return 'iOS';
     default:
       return platform;
   }

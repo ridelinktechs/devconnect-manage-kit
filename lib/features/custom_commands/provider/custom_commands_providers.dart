@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/ws_constants.dart';
 import '../../../server/providers/server_providers.dart';
 
 /// The custom commands each connected device's app registered, by device id.
@@ -50,6 +51,9 @@ class CommandRun {
   /// What the app's handler returned.
   final Object? result;
   final String? error;
+
+  /// Why the app refused to run it, as the SDK said; null unless it did.
+  final String? refusal;
   final Duration? took;
 
   const CommandRun({
@@ -61,10 +65,11 @@ class CommandRun {
     this.status = CommandRunStatus.pending,
     this.result,
     this.error,
+    this.refusal,
     this.took,
   });
 
-  CommandRun settle(CommandRunStatus status, {Object? result, String? error}) =>
+  CommandRun settle(CommandRunStatus status, {Object? result, String? error, String? refusal}) =>
       CommandRun(
         id: id,
         deviceId: deviceId,
@@ -74,6 +79,7 @@ class CommandRun {
         status: status,
         result: result,
         error: error,
+        refusal: refusal,
         took: DateTime.now().difference(sentAt),
       );
 }
@@ -90,11 +96,32 @@ class CommandRunsNotifier extends Notifier<List<CommandRun>> {
 
   @override
   List<CommandRun> build() {
-    final sub = ref
-        .watch(wsMessageHandlerProvider)
-        .onCustomResult
-        .listen(_onResult);
-    ref.onDispose(sub.cancel);
+    final handler = ref.watch(wsMessageHandlerProvider);
+    final subs = [
+      handler.onCustomResult.listen(_onResult),
+      // A refusal without the run's id settles the device's oldest pending one.
+      handler.onCommandRejected.listen((r) {
+        if (r.command != WsMessageTypes.serverCustomCommand) return;
+        final i = r.correlationId != null
+            ? state.indexWhere((run) => run.id == r.correlationId)
+            : state.lastIndexWhere(
+                (run) =>
+                    run.status == CommandRunStatus.pending &&
+                    run.deviceId == r.deviceId,
+              );
+        if (i < 0) return;
+        state = [...state]
+          ..[i] = state[i].settle(
+            CommandRunStatus.error,
+            refusal: r.reason,
+          );
+      }),
+    ];
+    ref.onDispose(() {
+      for (final s in subs) {
+        s.cancel();
+      }
+    });
     return const [];
   }
 

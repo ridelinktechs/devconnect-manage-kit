@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 
 /// Tinted red code block used for stack traces and error payloads. Same
@@ -26,12 +26,12 @@ class ErrorBlock extends StatelessWidget {
       ),
       child: TextComponent(
         text,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 11,
+        style: chromeMono(
+          context,
+          size: 11,
           color: ColorTokens.error.withValues(alpha: 0.9),
-          height: 1.5,
-        ),
+          weight: FontWeight.w400,
+        ).copyWith(height: 1.5),
       ),
     );
   }

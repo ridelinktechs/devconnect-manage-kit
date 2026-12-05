@@ -3,17 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/providers/tab_visibility_provider.dart';
+import '../../core/routes/page_hooks.dart';
 import '../../core/theme/color_tokens.dart';
 import '../../core/theme/theme_provider.dart';
 import '../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../features/breakpoints/provider/breakpoint_providers.dart';
+import '../../l10n/generated/app_localizations.dart';
 import '../../server/providers/server_providers.dart';
+import '../inputs/focusable_tap.dart';
 
 class SidebarItem {
-  final String label;
+  final String Function(S loc) label;
   final IconData icon;
   final String routePath;
 
-  const SidebarItem({
+  SidebarItem({
     required this.label,
     required this.icon,
     required this.routePath,
@@ -21,92 +25,106 @@ class SidebarItem {
 }
 
 final sidebarItems = [
-  const SidebarItem(
-    label: 'All',
+  SidebarItem(
+    label: (loc) => loc.shellNavAll,
     icon: LucideIcons.layoutDashboard,
     routePath: '/all',
   ),
-  const SidebarItem(
-    label: 'Console',
+  SidebarItem(
+    label: (loc) => loc.shellNavConsole,
     icon: LucideIcons.terminal,
     routePath: '/console',
   ),
-  const SidebarItem(
-    label: 'Network',
+  SidebarItem(
+    label: (loc) => loc.network,
     icon: LucideIcons.globe,
     routePath: '/network',
   ),
-  const SidebarItem(
-    label: 'State',
+  SidebarItem(
+    label: (loc) => loc.state,
     icon: LucideIcons.layers,
     routePath: '/state',
   ),
-  const SidebarItem(
-    label: 'Storage',
+  SidebarItem(
+    label: (loc) => loc.storage,
     icon: LucideIcons.database,
     routePath: '/storage',
   ),
-  const SidebarItem(
-    label: 'Database',
+  SidebarItem(
+    label: (loc) => loc.shellNavDatabase,
     icon: LucideIcons.hardDrive,
     routePath: '/database',
   ),
-  const SidebarItem(
-    label: 'Perf',
+  SidebarItem(
+    label: (loc) => loc.shellNavPerf,
     icon: LucideIcons.gauge,
     routePath: '/performance',
   ),
-  const SidebarItem(
-    label: 'Leaks',
+  SidebarItem(
+    label: (loc) => loc.shellNavLeaks,
     icon: LucideIcons.bug,
     routePath: '/memory-leaks',
   ),
-  const SidebarItem(
-    label: 'Bench',
+  SidebarItem(
+    label: (loc) => loc.shellNavBench,
     icon: LucideIcons.timer,
     routePath: '/benchmark',
   ),
-  const SidebarItem(
-    label: 'Errors',
+  SidebarItem(
+    label: (loc) => loc.errors,
     icon: LucideIcons.alertTriangle,
     routePath: '/errors',
   ),
-  const SidebarItem(
-    label: 'Display',
+  SidebarItem(
+    label: (loc) => loc.tabDisplay,
     icon: LucideIcons.eye,
     routePath: '/display',
   ),
-  const SidebarItem(
-    label: 'Async',
+  SidebarItem(
+    label: (loc) => loc.shellNavAsync,
     icon: LucideIcons.workflow,
     routePath: '/async',
   ),
-  const SidebarItem(
-    label: 'Layout',
+  SidebarItem(
+    label: (loc) => loc.layoutTitle,
     icon: LucideIcons.scanSearch,
     routePath: '/layout',
   ),
-  const SidebarItem(
-    label: 'Commands',
+  SidebarItem(
+    label: (loc) => loc.shellNavCommands,
     icon: LucideIcons.squareTerminal,
     routePath: '/commands',
   ),
-  const SidebarItem(
-    label: 'Mock',
+  SidebarItem(
+    label: (loc) => loc.shellNavMock,
     icon: LucideIcons.server,
     routePath: '/mock-server',
   ),
-  const SidebarItem(
-    label: 'History',
+  SidebarItem(
+    label: (loc) => loc.history,
     icon: LucideIcons.history,
     routePath: '/history',
   ),
-  const SidebarItem(
-    label: 'Settings',
+  SidebarItem(
+    label: (loc) => loc.settings,
     icon: LucideIcons.settings,
     routePath: '/settings',
   ),
 ];
+
+/// The indexes in [sidebarItems] of the pages that are switched on, in
+/// sidebar order: ⌘1–⌘9 go to the first nine.
+List<int> shownSidebarIndexes(Set<TabKey> enabledTabs) => [
+  for (var i = 0; i < sidebarItems.length; i++)
+    if (isTabEnabled(enabledTabs, sidebarItems[i].routePath)) i,
+];
+
+/// [item]'s tooltip: its label, and its ⌘ shortcut when it has one.
+String _tooltip(S loc, SidebarItem item, List<int> shown) {
+  final n = shown.indexOf(sidebarItems.indexOf(item)) + 1;
+  final label = item.label(loc);
+  return n >= 1 && n <= 9 ? '$label  ${commandLabel('$n')}' : label;
+}
 
 class Sidebar extends ConsumerStatefulWidget {
   final int selectedIndex;
@@ -138,10 +156,21 @@ class _SidebarState extends ConsumerState<Sidebar> {
     final isDark = theme.brightness == Brightness.dark;
     final devices = ref.watch(connectedDevicesProvider);
     final isCollapsed = ref.watch(sidebarCollapsedProvider);
+    final enabledTabs = ref.watch(tabVisibilityProvider);
+    final shown = shownSidebarIndexes(enabledTabs);
+    final pausedHits = ref.watch(
+      breakpointHitsProvider.select((hits) => hits.length),
+    );
+    int badgeOf(SidebarItem item) =>
+        item.routePath == '/network' ? pausedHits : 0;
 
     if (isCollapsed) {
       return _CollapsedSidebar(
         isDark: isDark,
+        shown: shown,
+        selectedIndex: widget.selectedIndex,
+        badgeOf: badgeOf,
+        onSelect: widget.onItemSelected,
         onExpand: () =>
             ref.read(sidebarCollapsedProvider.notifier).set(false),
       );
@@ -197,27 +226,23 @@ class _SidebarState extends ConsumerState<Sidebar> {
           const SizedBox(height: 8),
           // Navigation items
           Expanded(
-            child: Builder(builder: (context) {
-              final enabledTabs = ref.watch(tabVisibilityProvider);
-              return ListView.builder(
-                controller: _scrollController,
-                itemCount: sidebarItems.length,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                itemBuilder: (context, index) {
-                  final item = sidebarItems[index];
-                  final isSelected = index == selectedIndex;
-                  final isLocked =
-                      !isTabEnabled(enabledTabs, item.routePath);
-                  return _SidebarButton(
-                    icon: item.icon,
-                    label: item.label,
-                    isSelected: isSelected,
-                    isLocked: isLocked,
-                    onTap: () => widget.onItemSelected(index),
-                  );
-                },
-              );
-            }),
+            child: ListView.builder(
+              controller: _scrollController,
+              itemCount: sidebarItems.length,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              itemBuilder: (context, index) {
+                final item = sidebarItems[index];
+                return _SidebarButton(
+                  icon: item.icon,
+                  label: item.label(S.of(context)),
+                  tooltip: _tooltip(S.of(context), item, shown),
+                  badge: badgeOf(item),
+                  isSelected: index == selectedIndex,
+                  isLocked: !shown.contains(index),
+                  onTap: () => widget.onItemSelected(index),
+                );
+              },
+            ),
           ),
           const SizedBox(height: 4),
           // Theme toggle
@@ -225,7 +250,7 @@ class _SidebarState extends ConsumerState<Sidebar> {
             padding: const EdgeInsets.all(8.0),
             child: _SidebarButton(
               icon: isDark ? LucideIcons.sun : LucideIcons.moon,
-              label: isDark ? 'Light' : 'Dark',
+              label: isDark ? S.of(context).light : S.of(context).dark,
               isSelected: false,
               onTap: () => ref.read(themeModeProvider.notifier).toggle(),
             ),
@@ -235,7 +260,7 @@ class _SidebarState extends ConsumerState<Sidebar> {
             padding: const EdgeInsets.only(bottom: 8, left: 8, right: 8),
             child: _CollapseExpandButton(
               icon: LucideIcons.panelLeftClose,
-              tooltip: 'Collapse sidebar',
+              tooltip: S.of(context).shellCollapseSidebar,
               isDark: isDark,
               onTap: () =>
                   ref.read(sidebarCollapsedProvider.notifier).set(true),
@@ -248,11 +273,24 @@ class _SidebarState extends ConsumerState<Sidebar> {
   }
 }
 
+/// The narrow rail: Expand, then an icon for every page that is switched
+/// on, so pages stay one click away at any window width.
 class _CollapsedSidebar extends StatelessWidget {
   final bool isDark;
+  final List<int> shown;
+  final int selectedIndex;
+  final int Function(SidebarItem) badgeOf;
+  final ValueChanged<int> onSelect;
   final VoidCallback onExpand;
 
-  const _CollapsedSidebar({required this.isDark, required this.onExpand});
+  const _CollapsedSidebar({
+    required this.isDark,
+    required this.shown,
+    required this.selectedIndex,
+    required this.badgeOf,
+    required this.onSelect,
+    required this.onExpand,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -272,12 +310,130 @@ class _CollapsedSidebar extends StatelessWidget {
           const SizedBox(height: 64),
           _CollapseExpandButton(
             icon: LucideIcons.panelLeftOpen,
-            tooltip: 'Expand sidebar',
+            tooltip: S.of(context).shellExpandSidebar,
             isDark: isDark,
             onTap: onExpand,
           ),
+          const SizedBox(height: 6),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 8),
+              children: [
+                for (final index in shown)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Center(
+                      child: _RailButton(
+                        item: sidebarItems[index],
+                        tooltip: _tooltip(S.of(context), sidebarItems[index], shown),
+                        badge: badgeOf(sidebarItems[index]),
+                        isSelected: index == selectedIndex,
+                        isDark: isDark,
+                        onTap: () => onSelect(index),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// One page's icon on the collapsed rail.
+class _RailButton extends StatelessWidget {
+  final SidebarItem item;
+  final String tooltip;
+  final int badge;
+  final bool isSelected;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  const _RailButton({
+    required this.item,
+    required this.tooltip,
+    required this.badge,
+    required this.isSelected,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      preferBelow: false,
+      child: FocusableTap(
+        onTap: onTap,
+        radius: 6,
+        child: Container(
+          width: 28,
+          height: 28,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected
+                ? ColorTokens.primary.withValues(alpha: 0.15)
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: _Badged(
+            count: badge,
+            child: Icon(
+              item.icon,
+              size: 15,
+              color: isSelected
+                  ? ColorTokens.primary
+                  : isDark
+                      ? const Color(0xFF8B949E)
+                      : const Color(0xFF656D76),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// [child] with a red [count] bubble at its top-right while it's above 0.
+class _Badged extends StatelessWidget {
+  final int count;
+  final Widget child;
+
+  const _Badged({required this.count, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return child;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        child,
+        Positioned(
+          top: -1,
+          right: -2,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1),
+            decoration: BoxDecoration(
+              color: ColorTokens.error,
+              borderRadius: BorderRadius.circular(7),
+            ),
+            child: Text(
+              count > 99 ? '99+' : '$count',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 8.5,
+                height: 1.2,
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -338,7 +494,7 @@ class _CollapseExpandButtonState extends State<_CollapseExpandButton> {
               size: 14,
               color: _hovered
                   ? (widget.isDark ? Colors.white70 : Colors.black54)
-                  : Colors.grey[500],
+                  : ColorTokens.mutedText(context),
             ),
           ),
         ),
@@ -350,6 +506,8 @@ class _CollapseExpandButtonState extends State<_CollapseExpandButton> {
 class _SidebarButton extends StatefulWidget {
   final IconData icon;
   final String label;
+  final String? tooltip;
+  final int badge;
   final bool isSelected;
   final bool isLocked;
   final VoidCallback onTap;
@@ -357,6 +515,8 @@ class _SidebarButton extends StatefulWidget {
   const _SidebarButton({
     required this.icon,
     required this.label,
+    this.tooltip,
+    this.badge = 0,
     required this.isSelected,
     this.isLocked = false,
     required this.onTap,
@@ -391,13 +551,14 @@ class _SidebarButtonState extends State<_SidebarButton> {
             ? const Color(0xFF8B949E)
             : const Color(0xFF656D76);
 
-    return Padding(
+    final button = Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
-        child: GestureDetector(
+        child: FocusableTap(
           onTap: widget.onTap,
+          radius: 10,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             width: 52,
@@ -424,7 +585,10 @@ class _SidebarButtonState extends State<_SidebarButton> {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    Icon(widget.icon, size: 20, color: iconColor),
+                    _Badged(
+                      count: widget.badge,
+                      child: Icon(widget.icon, size: 20, color: iconColor),
+                    ),
                     if (widget.isLocked)
                       Positioned(
                         right: -6,
@@ -432,7 +596,7 @@ class _SidebarButtonState extends State<_SidebarButton> {
                         child: Icon(
                           LucideIcons.lock,
                           size: 9,
-                          color: Colors.grey[500],
+                          color: ColorTokens.mutedText(context),
                         ),
                       ),
                   ],
@@ -464,6 +628,10 @@ class _SidebarButtonState extends State<_SidebarButton> {
         ),
       ),
     );
+    final tooltip = widget.tooltip;
+    return tooltip == null
+        ? button
+        : Tooltip(message: tooltip, preferBelow: false, child: button);
   }
 }
 

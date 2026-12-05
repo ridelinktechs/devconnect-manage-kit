@@ -178,6 +178,7 @@ void main() {
     expect(find.text('orders'), findsOneWidget);
     expect(find.text('users'), findsNothing);
     expect(find.text('cache.db'), findsNothing, reason: 'no table matches');
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('with no database registered, the sidebar says how to add '
@@ -189,6 +190,7 @@ void main() {
       find.textContaining('DevConnect.registerDatabase(name, query)'),
       findsOneWidget,
     );
+    await letCommandsTimeOut(tester);
   });
 
   testWidgets('picking a table previews it on its database; the rows come '
@@ -218,6 +220,55 @@ void main() {
     expect(find.text('2 rows'), findsOneWidget);
     expect(find.text('12ms'), findsOneWidget);
     expect(find.text('okicom.db'), findsNWidgets(2), reason: 'status bar too');
+    await _drain(tester);
+  });
+
+  testWidgets('a table picked on one device is dropped when another is '
+      'picked, so Run asks the new device\'s own database', (tester) async {
+    final page = await _open(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DatabaseViewerPage)),
+    );
+    page.schema(_schema);
+    await _deliver(tester);
+    await tester.tap(find.text('http_cache'));
+    await tester.pump();
+    expect(
+      page.sent(WsMessageTypes.serverDatabaseQuery).single.payload['database'],
+      'cache.db',
+    );
+
+    page.server.connect(
+      const DeviceInfo(
+        deviceId: 'dev2',
+        deviceName: 'Pixel 8',
+        platform: 'android',
+        osVersion: '15',
+        appName: 'okicom',
+        appVersion: '1.0.0',
+      ),
+    );
+    container.read(selectedDeviceProvider.notifier).select('dev2');
+    await _deliver(tester);
+    page.server.emit(
+      DCMessage(
+        id: 'schema2',
+        type: WsMessageTypes.clientDatabaseSchema,
+        deviceId: 'dev2',
+        timestamp: 1763600002000,
+        payload: {
+          'databases': [
+            {'name': 'pixel.db', 'tables': <Object>[]},
+          ],
+        },
+      ),
+    );
+    await _deliver(tester);
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    final runs = page.sent(WsMessageTypes.serverDatabaseQuery);
+    expect(page.server.sentTo.last, 'dev2');
+    expect(runs.last.payload['database'], 'pixel.db');
     await _drain(tester);
   });
 

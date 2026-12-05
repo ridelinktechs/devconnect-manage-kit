@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../components/feedback/empty_state.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../core/theme/chrome_palette.dart';
@@ -296,7 +297,7 @@ class _CommandTile extends StatelessWidget {
             Icon(
               LucideIcons.command,
               size: 13,
-              color: selected ? ColorTokens.selectedAccent : Colors.grey[500],
+              color: selected ? ColorTokens.selectedAccent : ColorTokens.mutedText(context),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -413,7 +414,7 @@ class _Editor extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               loc.commandsTarget('${target.appName} · ${target.deviceName}'),
-              style: TextStyle(fontSize: 11.5, color: Colors.grey[500]),
+              style: TextStyle(fontSize: 11.5, color: ColorTokens.mutedText(context)),
             ),
           ],
         ],
@@ -472,7 +473,7 @@ class _RunTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = S.of(context);
-    final muted = TextStyle(fontSize: 11, color: Colors.grey[500]);
+    final muted = TextStyle(fontSize: 11, color: ColorTokens.mutedText(context));
     final (Widget icon, String? body, Color bodyColor) = switch (run.status) {
       CommandRunStatus.pending => (
         const SizedBox.square(
@@ -491,13 +492,13 @@ class _RunTile extends StatelessWidget {
       ),
       CommandRunStatus.error => (
         Icon(LucideIcons.circleX, size: 14, color: ColorTokens.error),
-        run.error,
+        run.refusal == null ? run.error : loc.commandsRefused(rejectionText(loc, run.refusal)),
         ColorTokens.error,
       ),
       CommandRunStatus.noResponse => (
-        Icon(LucideIcons.clock, size: 14, color: Colors.grey[500]),
+        Icon(LucideIcons.clock, size: 14, color: ColorTokens.mutedText(context)),
         loc.commandsNoResponse,
-        Colors.grey[500]!,
+        ColorTokens.mutedText(context),
       ),
     };
     return Column(

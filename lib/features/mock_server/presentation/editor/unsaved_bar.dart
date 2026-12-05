@@ -6,14 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 
 enum _Mode { hidden, dirty, warn, saved }
 
-/// Lucian #250's unsaved-changes bar over [child]: it drops in from the top
-/// while [changes] > 0, shakes red when [nudge] fires (an attempt to leave)
-/// or saving fails, and turns green with "Saved" before sliding away.
-/// ⌘S or Ctrl+S inside [child] saves.
+/// Lucian #250's unsaved-changes bar under [child], which it never covers:
+/// it rises in while [changes] > 0, shakes red when [nudge] fires (an
+/// attempt to leave) or saving fails, and turns green with "Saved" before
+/// sliding away. ⌘S or Ctrl+S inside [child] saves.
 class UnsavedBar extends StatefulWidget {
   final Widget child;
   final int changes;
@@ -38,8 +39,6 @@ class UnsavedBar extends StatefulWidget {
 
 class _UnsavedBarState extends State<UnsavedBar>
     with SingleTickerProviderStateMixin {
-  static const _drop = Cubic(0.3, 1.3, 0.5, 1);
-
   late final AnimationController _shake = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 450),
@@ -80,7 +79,7 @@ class _UnsavedBarState extends State<UnsavedBar>
 
   void _onNudge() {
     if (widget.changes == 0) return;
-    _warn('Save or discard first');
+    _warn(S.of(context).mockSaveOrDiscard);
     _saveNode.requestFocus();
   }
 
@@ -142,8 +141,8 @@ class _UnsavedBarState extends State<UnsavedBar>
         mode,
         switch (mode) {
           _Mode.warn => _warning!,
-          _Mode.saved => 'Saved',
-          _ => 'Unsaved changes: ${widget.changes}',
+          _Mode.saved => S.of(context).mockSaved,
+          _ => S.of(context).mockUnsavedChanges(widget.changes),
         },
       );
     }
@@ -189,7 +188,7 @@ class _UnsavedBarState extends State<UnsavedBar>
               child: Row(
                 children: [
                   _BarButton(
-                    label: 'Discard',
+                    label: S.of(context).mockDiscard,
                     fill: fg.withValues(alpha: 0.14),
                     ink: fg,
                     style: base,
@@ -197,7 +196,7 @@ class _UnsavedBarState extends State<UnsavedBar>
                   ),
                   const SizedBox(width: 6),
                   _BarButton(
-                    label: 'Save changes',
+                    label: S.of(context).mockSaveChanges,
                     fill: p.surface,
                     ink: p.text,
                     style: base,
@@ -217,43 +216,34 @@ class _UnsavedBarState extends State<UnsavedBar>
         const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
       },
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Positioned.fill(child: widget.child),
-          Positioned.fill(
-            child: ClipRect(
-              child: Stack(
-                children: [
-                  Positioned(
-                    left: 8,
-                    right: 8,
-                    top: 8,
-                    child: IgnorePointer(
-                      ignoring: mode == _Mode.hidden,
-                      child: AnimatedSlide(
-                        offset: mode == _Mode.hidden
-                            ? const Offset(0, -1.4)
-                            : Offset.zero,
-                        duration: _motion
-                            ? const Duration(milliseconds: 450)
-                            : Duration.zero,
-                        curve: _drop,
-                        child: AnimatedBuilder(
-                          animation: _shake,
-                          builder: (context, child) => Transform.translate(
-                            offset: Offset(
-                              _shake.isAnimating ? _shakeAt(_shake.value) : 0,
-                              0,
-                            ),
-                            child: child,
-                          ),
-                          child: bar,
-                        ),
+          Expanded(child: widget.child),
+          ClipRect(
+            child: AnimatedAlign(
+              alignment: Alignment.topCenter,
+              heightFactor: mode == _Mode.hidden ? 0 : 1,
+              duration: _motion
+                  ? const Duration(milliseconds: 300)
+                  : Duration.zero,
+              curve: Curves.easeOutCubic,
+              child: IgnorePointer(
+                ignoring: mode == _Mode.hidden,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: AnimatedBuilder(
+                    animation: _shake,
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(
+                        _shake.isAnimating ? _shakeAt(_shake.value) : 0,
+                        0,
                       ),
+                      child: child,
                     ),
+                    child: bar,
                   ),
-                ],
+                ),
               ),
             ),
           ),

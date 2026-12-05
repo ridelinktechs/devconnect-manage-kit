@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/chrome_palette.dart';
 import '../../core/theme/color_tokens.dart';
+import 'edge_fade_scroll.dart';
 
 /// One tab of a [SegmentedTabBar].
 class SegmentedTab {
@@ -53,13 +54,15 @@ class SegmentedTabBar extends StatelessWidget {
       ),
       child: ListenableBuilder(
         listenable: controller,
-        builder: (context, _) => SegmentedTabs(
-          tabs: tabs,
-          index: controller.index,
-          onSelect: controller.animateTo,
-          accent: accent,
-          secondary: secondary,
-          animate: controller.animationDuration > Duration.zero,
+        builder: (context, _) => EdgeFadeScroll(
+          child: SegmentedTabs(
+            tabs: tabs,
+            index: controller.index,
+            onSelect: controller.animateTo,
+            accent: accent,
+            secondary: secondary,
+            animate: controller.animationDuration > Duration.zero,
+          ),
         ),
       ),
     );

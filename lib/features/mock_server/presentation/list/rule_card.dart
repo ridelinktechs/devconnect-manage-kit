@@ -1,12 +1,10 @@
-// Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072
 // Lucian UX/UI Prompt #227 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#227
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../components/labels/tag_label.dart';
 import '../../../../core/theme/chrome_palette.dart';
-import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/round/mock_entry.dart';
 import '../../../settings/presentation/controls/stretch_switch.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
@@ -14,11 +12,11 @@ import '../shared/mock_look.dart';
 
 final _time = DateFormat('HH:mm:ss');
 
-/// One rule in the Mock Server list, as a card like the Console's logs
-/// (Lucian #072): a 3px bar in the answer's status color, the method and
-/// name with the rule's switch, the URL pattern, then labels for the answer
-/// and the requests the device answered with it. A new hit makes the card
-/// glow for a moment, like the new orders of Lucian #227.
+/// One rule in the Mock Server list, as a bordered card: the status it
+/// answers on a tile, the name over the method and URL pattern it matches,
+/// the requests it answered, then its switch. Selecting it outlines the
+/// card in purple; a new hit makes it glow for a moment, like the new
+/// orders of Lucian #227.
 class RuleCard extends StatefulWidget {
   final MockRule rule;
   final bool selected;
@@ -56,10 +54,10 @@ class _RuleCardState extends State<RuleCard> {
   @override
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
+    final loc = S.of(context);
     final rule = widget.rule;
     final on = rule.enabled;
-    final accent = p.isDark ? ColorTokens.primaryLight : ColorTokens.primary;
-    final tint = on ? statusTint(rule.statusCode) : p.border;
+    final accent = mockAccent(p.isDark);
     final md = rule.metadata ?? const <String, dynamic>{};
     final delay = (md['delayMs'] as num?)?.toInt() ?? 0;
     final scope = md['scope'];
@@ -69,170 +67,129 @@ class _RuleCardState extends State<RuleCard> {
     final expires = md['expiresAt'] is String
         ? DateTime.tryParse(md['expiresAt'] as String)
         : null;
-    final name = rule.name.trim().isEmpty ? '(unnamed rule)' : rule.name;
+    final name = rule.name.trim().isEmpty ? loc.mockUnnamedRule : rule.name;
+    final status = rule.statusCode;
     final base = DefaultTextStyle.of(context).style;
-    final dim = on ? 1.0 : 0.5;
 
-    final body = Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            height: 24,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Opacity(
-                    opacity: dim,
-                    child: Row(
-                      children: [
-                        TagLabel(
-                          text: rule.method.toUpperCase(),
-                          color: methodInk(rule.method, isDark: p.isDark),
-                          fill: ColorTokens.httpMethodColor(
-                            rule.method,
-                          ).withValues(alpha: p.isDark ? 0.16 : 0.12),
-                          mono: true,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: base.copyWith(
-                              fontSize: 13.5,
-                              height: 1.3,
-                              fontWeight: FontWeight.w700,
-                              color: p.text,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                StretchSwitch(
-                  value: on,
-                  onChanged: widget.onToggle,
-                  label: '${on ? 'Pause' : 'Turn on'} $name',
-                ),
-              ],
-            ),
+    Widget condition(IconData icon, String tip, {Color? ink}) => Tooltip(
+      message: tip,
+      child: Icon(icon, size: 12, color: ink ?? p.textMuted),
+    );
+
+    final tile = Tooltip(
+      message: '$status ${statusReason(status)}'.trim(),
+      child: Container(
+        width: 42,
+        height: 42,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: on
+              ? statusTint(status).withValues(alpha: p.isDark ? 0.18 : 0.12)
+              : p.selected,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          '$status',
+          style: chromeMono(
+            context,
+            size: 13,
+            color: on ? statusInk(status, isDark: p.isDark) : p.textMuted,
+            weight: FontWeight.w800,
           ),
-          const SizedBox(height: 4),
-          Opacity(
-            opacity: dim,
-            child: Text(
-              rule.urlPattern.isEmpty ? '—' : rule.urlPattern,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: chromeMono(context, size: 12, color: p.textMuted),
-            ),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 20,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Opacity(
-                    opacity: dim,
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: TagLabel(
-                            text:
-                                '${rule.statusCode} ${statusReason(rule.statusCode)}'
-                                    .trim(),
-                            color: statusInk(rule.statusCode, isDark: p.isDark),
-                            fill: statusTint(
-                              rule.statusCode,
-                            ).withValues(alpha: p.isDark ? 0.16 : 0.12),
-                          ),
-                        ),
-                        for (final (maxWidth, tip, label) in [
-                          if (delay > 0)
-                            (
-                              64.0,
-                              'Answers after ${formatDelay(delay)}',
-                              TagLabel(
-                                icon: LucideIcons.timer,
-                                text: formatDelay(delay),
-                                color: p.textMuted,
-                                fill: p.selected,
-                                edge: p.border.withValues(alpha: 0.6),
-                              ),
-                            ),
-                          if (ids > 0)
-                            (
-                              44.0,
-                              'Only on $ids device${ids == 1 ? '' : 's'}',
-                              TagLabel(
-                                icon: LucideIcons.smartphone,
-                                text: '$ids',
-                                color: p.textMuted,
-                                fill: p.selected,
-                                edge: p.border.withValues(alpha: 0.6),
-                              ),
-                            ),
-                          if (expires != null)
-                            expires.isBefore(DateTime.now())
-                                ? (
-                                    72.0,
-                                    'Expired at ${md['expiresAt']}: it no '
-                                        'longer answers',
-                                    TagLabel(
-                                      icon: LucideIcons.clock3,
-                                      text: 'expired',
-                                      color: mockDanger(p.isDark),
-                                      fill: p.selected,
-                                      edge: p.border.withValues(alpha: 0.6),
-                                    ),
-                                  )
-                                : (
-                                    28.0,
-                                    'Answers until ${md['expiresAt']}',
-                                    TagLabel(
-                                      icon: LucideIcons.clock3,
-                                      text: '',
-                                      color: p.textMuted,
-                                      fill: p.selected,
-                                      edge: p.border.withValues(alpha: 0.6),
-                                    ),
-                                  ),
-                        ]) ...[
-                          const SizedBox(width: 6),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: maxWidth),
-                            child: Tooltip(message: tip, child: label),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _Hits(hits: widget.hits, lastHitAt: widget.lastHitAt),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
+    );
+
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: base.copyWith(
+            fontSize: 13.5,
+            height: 1.35,
+            fontWeight: FontWeight.w600,
+            color: p.text,
+          ),
+        ),
+        const SizedBox(height: 3),
+        Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  Text(
+                    rule.method.toUpperCase(),
+                    style: chromeMono(
+                      context,
+                      size: 11,
+                      color: methodInk(rule.method, isDark: p.isDark),
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      rule.urlPattern.isEmpty ? '—' : rule.urlPattern,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: chromeMono(
+                        context,
+                        size: 11.5,
+                        color: p.textMuted,
+                      ),
+                    ),
+                  ),
+                  for (final c in [
+                    if (delay > 0)
+                      condition(
+                        LucideIcons.timer,
+                        loc.mockAnswersAfter(formatDelay(delay)),
+                      ),
+                    if (ids > 0)
+                      condition(
+                        LucideIcons.smartphone,
+                        loc.mockOnlyOnDevices(ids),
+                      ),
+                    if (expires != null)
+                      expires.isBefore(DateTime.now())
+                          ? condition(
+                              LucideIcons.clock3,
+                              loc.mockExpiredTip(md['expiresAt']),
+                              ink: mockDanger(p.isDark),
+                            )
+                          : condition(
+                              LucideIcons.clock3,
+                              loc.mockAnswersUntil(md['expiresAt']),
+                            ),
+                  ]) ...[const SizedBox(width: 7), c],
+                ],
+              ),
+            ),
+            if (widget.hits > 0) ...[
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 96),
+                child: _Hits(hits: widget.hits, lastHitAt: widget.lastHitAt!),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
 
     var fill = p.surface;
     if (_hover) fill = Color.alphaBlend(p.hover, fill);
     if (widget.selected) {
       fill = Color.alphaBlend(
-        accent.withValues(alpha: p.isDark ? 0.12 : 0.08),
+        accent.withValues(alpha: p.isDark ? 0.10 : 0.06),
         fill,
       );
     }
     final edge = widget.selected
-        ? accent.withValues(alpha: 0.75)
+        ? accent
         : _hover
         ? p.textMuted.withValues(alpha: 0.5)
         : p.border;
@@ -251,8 +208,8 @@ class _RuleCardState extends State<RuleCard> {
             : const Duration(milliseconds: 1400),
         curve: Curves.ease,
         builder: (context, glow, child) => AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          clipBehavior: Clip.antiAlias,
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.fromLTRB(10, 10, 12, 10),
           decoration: BoxDecoration(
             color: Color.alphaBlend(
               accent.withValues(alpha: 0.22 * glow),
@@ -263,23 +220,18 @@ class _RuleCardState extends State<RuleCard> {
           ),
           child: child,
         ),
-        child: Stack(
+        child: Row(
           children: [
-            body,
-            Positioned(
-              left: 0,
-              top: 12,
-              bottom: 12,
-              width: 3,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: const BorderRadius.horizontal(
-                    right: Radius.circular(3),
-                  ),
-                ),
-              ),
+            tile,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Opacity(opacity: on ? 1 : 0.5, child: details),
+            ),
+            const SizedBox(width: 12),
+            StretchSwitch(
+              value: on,
+              onChanged: widget.onToggle,
+              label: on ? loc.mockPauseRule(name) : loc.mockTurnOnRule(name),
             ),
           ],
         ),
@@ -288,44 +240,44 @@ class _RuleCardState extends State<RuleCard> {
   }
 }
 
-/// How many requests the device answered with the rule: a green dot once
-/// it has, with the time of the last one in the tooltip.
+/// How many requests the device answered with the rule, after a green dot,
+/// with the time of the last one in the tooltip.
 class _Hits extends StatelessWidget {
   final int hits;
-  final int? lastHitAt;
+  final int lastHitAt;
 
-  const _Hits({required this.hits, this.lastHitAt});
+  const _Hits({required this.hits, required this.lastHitAt});
 
   @override
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
-    final at = lastHitAt;
-    final text = hits == 0 ? 'no hits' : '$hits hit${hits == 1 ? '' : 's'}';
     return Tooltip(
-      message: at == null
-          ? 'The device hasn\'t answered a request with this rule yet'
-          : 'Last answered at ${_time.format(DateTime.fromMillisecondsSinceEpoch(at))}',
+      message: S
+          .of(context)
+          .mockLastHitAt(
+            _time.format(DateTime.fromMillisecondsSinceEpoch(lastHitAt)),
+          ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (hits > 0) ...[
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: p.success,
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: p.success),
+          ),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              S.of(context).mockHits(hits),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: DefaultTextStyle.of(context).style.copyWith(
+                fontSize: 11.5,
+                height: 1.3,
+                color: p.text,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
-            ),
-            const SizedBox(width: 5),
-          ],
-          Text(
-            text,
-            style: chromeMono(
-              context,
-              size: 11,
-              color: hits == 0 ? p.textMuted : p.text,
-              weight: hits == 0 ? FontWeight.w500 : FontWeight.w700,
             ),
           ),
         ],

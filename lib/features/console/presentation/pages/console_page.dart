@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -61,6 +64,11 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/console'] = () {
+      if (_selectedId.value == null) return false;
+      _selectedId.value = null;
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     // Mirror the network_inspector listener pattern: always bump
     // `_generation` on every provider change. The earlier incremental
@@ -79,27 +87,83 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
             ? {for (final e in next.entries.skip(_entries.length)) e.id}
             : const {};
         _primed = true;
+        final extent = consoleRowExtent(ref.read(consoleRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _entries.length,
+                idAt: (i) => _entries[i].id,
+              );
         _entries..clear()..addAll(next.entries);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
         _runs = next.runs;
         _entryCount.value = _entries.length;
         _visibleCount = _entries.length;
         _generation++;
         setState(() {});
         if (_autoScroll) _autoScrollIfNeeded();
+        _showRevealed();
       },
     );
+    listenWhileShown(revealProvider, (_, next) {
+      if (next == null || next.path != '/console') return;
+      _revealed = next.id;
+      // Providers can't change while the tree builds, which this may.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(revealProvider.notifier).done();
+        if (_showRevealed()) return;
+        // Hidden by the filters: show every level, drop the search.
+        _search.clear();
+        ref.read(consoleSearchProvider.notifier).set('');
+        ref.read(consoleFilterProvider.notifier).set(LogLevel.values.toSet());
+      });
+    });
+  }
+
+  /// The log the palette or an error asked for, until it's listed.
+  String? _revealed;
+
+  /// Selects [_revealed] and scrolls to it once it's listed (a repeated
+  /// log as its run); true when nothing is left to show.
+  bool _showRevealed() {
+    final id = _revealed;
+    if (id == null) return true;
+    final i = _entries.indexWhere(
+      (e) => e.id == id || (_runs[e.id]?.any((l) => l.id == id) ?? false),
+    );
+    if (i < 0) return false;
+    _revealed = null;
+    _selectedId.value = _entries[i].id;
+    _autoScroll = false;
+    _programmaticScroll = false;
+    _visibleCount = _entries.length;
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.jumpTo(
+        _scrollController.position.centering(
+          i,
+          consoleRowExtent(ref.read(consoleRowStyleProvider)),
+          padding: 8,
+        ),
+      );
+    });
+    return true;
   }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
-    final atBottom = reversed
-        ? pos.pixels <= pos.minScrollExtent + 2.0
-        : pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = reversed
-        ? pos.pixels - pos.minScrollExtent
-        : pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
     if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
@@ -150,13 +214,9 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
         _programmaticScroll = false;
         return;
       }
-      final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
       final pos = _scrollController.position;
-      final target = reversed ? pos.minScrollExtent : pos.maxScrollExtent;
-      final atTarget = reversed
-          ? pos.pixels <= pos.minScrollExtent + 2.0
-          : pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      final target = pos.maxScrollExtent;
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -169,11 +229,7 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = reversed
-            ? p.pixels <= p.minScrollExtent + 2.0
-            : p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -245,6 +301,7 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/console');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _selectedId.dispose();
@@ -258,6 +315,8 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
     final theme = Theme.of(context);
     final scrollDir = ref.watch(scrollDirectionProvider);
     final isReversed = scrollDir == ScrollDirection.top;
+    final rowExtent = consoleRowExtent(ref.watch(consoleRowStyleProvider));
+    final namesSource = ref.watch(namesSourceProvider);
 
     return Column(
       children: [
@@ -294,6 +353,11 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
               ? Consumer(
                   builder: (context, ref, _) {
                     final logs = ref.watch(consoleDeviceEntriesProvider);
+                    if (logs.isEmpty &&
+                        ref.watch(selectedDeviceProvider) == null &&
+                        ref.watch(consoleEntriesProvider).isNotEmpty) {
+                      return const NoDeviceHint();
+                    }
                     if (logs.isEmpty) {
                       return EmptyStateWithPulse(
                         icon: LucideIcons.terminal,
@@ -310,9 +374,6 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                       children: [
                         // ── List panel ──
                         // The list never rebuilds due to selection change.
-                        // PositionRetainedScrollPhysics is ALWAYS used to
-                        // guarantee the user's scroll position is stable when
-                        // new entries arrive.
                         Expanded(
                           child: NotificationListener<UserScrollNotification>(
                             onNotification: _onUserScroll,
@@ -324,10 +385,9 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             itemPadding: const EdgeInsets.symmetric(
                               horizontal: 10,
-                              vertical: 3,
                             ),
                             entries: _entries,
-                            itemExtent: 70,
+                            itemExtent: rowExtent,
                             idOf: (e) => e.id,
                             selectedId: _selectedId,
                             onSelect: (entry) {
@@ -344,7 +404,9 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                             },
                             contentBuilder: (context, entry) {
                               final devices = ref.read(connectedDevicesProvider);
-                              final device = devices.where((d) => d.deviceId == entry.deviceId).firstOrNull;
+                              final device = namesSource
+                                  ? devices.where((d) => d.deviceId == entry.deviceId).firstOrNull
+                                  : null;
                               return LogEntryContent(
                                 entry: entry,
                                 platform: device?.platform,
@@ -380,11 +442,13 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                                     key: ValueKey(selected.id),
                                     entry: selected,
                                     occurrences: _runs[selected.id] ?? const [],
-                                    source: ref
-                                        .read(connectedDevicesProvider)
-                                        .where((d) => d.deviceId == selected.deviceId)
-                                        .map((d) => '${d.appName} · ${d.deviceName}')
-                                        .firstOrNull,
+                                    source: namesSource
+                                        ? ref
+                                            .read(connectedDevicesProvider)
+                                            .where((d) => d.deviceId == selected.deviceId)
+                                            .map((d) => '${d.appName} · ${d.deviceName}')
+                                            .firstOrNull
+                                        : null,
                                     onClose: () => _selectedId.value = null,
                                   ),
                                 ),

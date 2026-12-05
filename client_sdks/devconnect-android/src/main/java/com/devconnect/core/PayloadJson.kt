@@ -1,5 +1,6 @@
 package com.devconnect.core
 
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Keys whose values must be redacted before they leave the device.
@@ -20,17 +21,59 @@ internal fun redactSensitiveValue(key: String, value: Any?): Any? {
     return value
 }
 
+/** Base64 without line breaks: java.util's (API 26+, and the JVM tests), else Android's. */
+@android.annotation.SuppressLint("NewApi")
+internal fun base64(bytes: ByteArray): String = try {
+    java.util.Base64.getEncoder().encodeToString(bytes)
+} catch (_: NoClassDefFoundError) {
+    android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+}
+
 internal fun buildPayload(block: JSONObject.() -> Unit): JSONObject {
     return JSONObject().apply(block)
 }
 
 /**
- * [v] as a value [JSONObject.put] writes as JSON. Android's org.json
- * stores a Kotlin Map/List as-is and writes it with toString()
- * ("{k=v}"); `wrap` converts it, nested values included. The org.json
- * jar the JVM unit tests run on converts either way, so they can't see this.
+ * [v] as a value [JSONObject.put] writes as JSON: maps, lists and arrays
+ * converted at any depth, a Kotlin data class as an object of its
+ * properties, anything else as its toString(). Android's org.json `wrap`
+ * gives null for any object outside java.* (a `StateFlow<UiState>` showed
+ * `{"uiState":null}`) while the org.json jar the JVM tests run on turns
+ * beans into objects, so this never leaves app objects to `wrap`.
  */
-internal fun jsonValue(v: Any?): Any = JSONObject.wrap(v) ?: v.toString()
+internal fun jsonValue(v: Any?): Any = jsonValue(v, 0)
+
+private const val MAX_JSON_DEPTH = 12
+
+private fun jsonValue(v: Any?, depth: Int): Any = when {
+    v == null -> JSONObject.NULL
+    v is JSONObject || v is JSONArray || v === JSONObject.NULL || v is String || v is Boolean -> v
+    v is Double && !v.isFinite() || v is Float && !v.isFinite() -> v.toString()
+    v is Number -> v
+    v is Char || v is CharSequence -> v.toString()
+    v is Enum<*> -> v.name
+    depth >= MAX_JSON_DEPTH -> v.toString()
+    v is Map<*, *> -> JSONObject().apply { for ((key, value) in v) put(key.toString(), jsonValue(value, depth + 1)) }
+    v is Iterable<*> -> JSONArray().apply { for (item in v) put(jsonValue(item, depth + 1)) }
+    v.javaClass.isArray -> JSONArray().apply {
+        for (i in 0 until java.lang.reflect.Array.getLength(v)) put(jsonValue(java.lang.reflect.Array.get(v, i), depth + 1))
+    }
+    isDataClass(v) -> JSONObject().apply {
+        for (field in v.javaClass.declaredFields) {
+            if (java.lang.reflect.Modifier.isStatic(field.modifiers) || field.isSynthetic) continue
+            runCatching {
+                field.isAccessible = true
+                put(field.name, jsonValue(field.get(v), depth + 1))
+            }
+        }
+    }
+    else -> v.toString()
+}
+
+/** A Kotlin data class: it has `component1()` and `copy`, which nothing else declares together. */
+private fun isDataClass(v: Any): Boolean = v.javaClass.methods.let { methods ->
+    methods.any { it.name == "component1" && it.parameterCount == 0 } && methods.any { it.name == "copy" }
+}
 
 /**
  * Recursively convert a `Map<String, Any?>` (and any nested

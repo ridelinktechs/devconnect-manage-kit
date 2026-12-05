@@ -166,6 +166,13 @@ class _SdkCatalog {
       './gradlew :app:dependencies | grep devconnect-android',
       ['implementation("io.github.buivietphi:devconnect-android:<version>")'],
     ),
+    _SdkEntry(
+      SdkPlatform.ios,
+      'xcodebuild -showPackageDependencies | grep devconnect',
+      [
+        '.package(url: "https://github.com/ridelinktechs/devconnect-manage-kit", branch: "main")',
+      ],
+    ),
   ];
 }
 
@@ -206,6 +213,7 @@ String _platformLabel(S loc, SdkPlatform p) => switch (p) {
   SdkPlatform.flutter => loc.sdkTipsFlutter,
   SdkPlatform.reactNative => loc.sdkTipsReactNative,
   SdkPlatform.android => loc.sdkTipsAndroid,
+  SdkPlatform.ios => loc.sdkTipsIos,
 };
 
 class _SdkRow extends StatelessWidget {

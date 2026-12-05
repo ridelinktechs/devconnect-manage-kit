@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/performance/performance_entry.dart';
 
 /// Red count badge with a rich tooltip summarizing the recent jank
@@ -32,8 +33,8 @@ class JankBadge extends StatelessWidget {
     final recent = entries.length > 5 ? entries.sublist(entries.length - 5) : entries;
 
     final lines = <String>[
-      'Slow Frames: $count',
-      'Avg: ${avgMs.toStringAsFixed(1)}ms  Max: ${maxMs.toStringAsFixed(1)}ms',
+      S.of(context).slowFrames(count),
+      '${S.of(context).avg}: ${avgMs.toStringAsFixed(1)}ms  ${S.of(context).max}: ${maxMs.toStringAsFixed(1)}ms',
       '',
       ...recent.reversed.map((e) {
         final build = e.metadata?['buildDuration'] as num?;

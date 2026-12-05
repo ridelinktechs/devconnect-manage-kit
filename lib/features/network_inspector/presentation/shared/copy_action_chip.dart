@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
+import '../../../../core/theme/color_tokens.dart';
 
 /// Compact chip-shaped button with icon + label, used in the network
 /// detail panel for copy-style actions (Copy URL, Copy as cURL, …).
@@ -45,7 +46,7 @@ class CopyActionChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 12, color: Colors.grey[500]),
+              Icon(icon, size: 12, color: ColorTokens.mutedText(context)),
               const SizedBox(width: 4),
               TextComponent(
                 label,

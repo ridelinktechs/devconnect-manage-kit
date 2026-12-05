@@ -96,4 +96,31 @@ void main() {
     );
     expect(entry['_error'], 'x');
   });
+
+  test('HAR keeps a query that isn\'t UTF-8 and sizes bodies in bytes', () {
+    final har = buildHar([
+      const NetworkEntry(
+        id: 'r',
+        deviceId: 'd',
+        method: 'POST',
+        url: 'https://x.dev/s?q=caf%E9&ok=%C3%A9&flag',
+        statusCode: 200,
+        requestBody: 'é',
+        responseBody: '日本',
+        startTime: 0,
+        isComplete: true,
+      ),
+    ]);
+    final entry = ((har['log'] as Map)['entries'] as List).single as Map;
+    final request = entry['request'] as Map;
+    expect(request['queryString'], [
+      {'name': 'q', 'value': 'caf%E9'},
+      {'name': 'ok', 'value': 'é'},
+      {'name': 'flag', 'value': ''},
+    ]);
+    expect(request['bodySize'], 2);
+    final response = entry['response'] as Map;
+    expect((response['content'] as Map)['size'], 6);
+    expect(response['bodySize'], 6);
+  });
 }

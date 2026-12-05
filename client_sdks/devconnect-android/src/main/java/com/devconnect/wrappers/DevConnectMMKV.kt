@@ -21,6 +21,9 @@ class DevConnectMMKV private constructor(
     companion object {
         fun wrap(mmkv: Any, label: String = "mmkv"): DevConnectMMKV {
             val wrapped = DevConnectMMKV(mmkv, label)
+            // An instance opened with a crypt key is secure storage: its values are sent as `***`.
+            val encrypted = runCatching { mmkv.javaClass.getMethod("cryptKey").invoke(mmkv) != null }.getOrDefault(false)
+            if (encrypted) DevConnect.secureStorages += "mmkv:$label"
             // Lets the desktop's Storage tab list and edit it. Listing reads
             // the raw instance so it doesn't flood the log with reads.
             DevConnect.registerStorage("mmkv:$label", object : DevConnect.StorageAdapter {
@@ -35,7 +38,7 @@ class DevConnectMMKV private constructor(
                     wrapped.encode(
                         key,
                         if (value is Collection<*> || value is Map<*, *>) {
-                            org.json.JSONObject.wrap(value).toString()
+                            com.devconnect.core.jsonValue(value).toString()
                         } else value,
                     )
                 }

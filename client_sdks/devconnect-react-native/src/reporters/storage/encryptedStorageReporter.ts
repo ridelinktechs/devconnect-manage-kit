@@ -21,7 +21,7 @@ export class DevConnectEncryptedStorage {
     storage.getItem = async (key: string) => {
       const value = await origGet(key);
       DevConnect.reportStorageOperation({
-        storageType: 'encrypted_storage', key, value, operation: 'read',
+        storageType: 'encrypted_storage', key, value: value == null ? null : '***', operation: 'read',
       });
       return value;
     };

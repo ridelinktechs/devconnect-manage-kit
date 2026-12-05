@@ -165,12 +165,6 @@ abstract class S {
   /// **'On'**
   String get on;
 
-  /// No description provided for @off.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get off;
-
   /// No description provided for @autoScroll.
   ///
   /// In en, this message translates to:
@@ -195,42 +189,6 @@ abstract class S {
   /// **'Clear all'**
   String get clearAll;
 
-  /// No description provided for @maintenance.
-  ///
-  /// In en, this message translates to:
-  /// **'Maintenance'**
-  String get maintenance;
-
-  /// No description provided for @clearAllCache.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear All Cache'**
-  String get clearAllCache;
-
-  /// No description provided for @clearAllCacheDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect every device and clear all in-memory data (logs, network captures, state changes, performance, etc.). Your settings (theme, language, port) are preserved.'**
-  String get clearAllCacheDesc;
-
-  /// No description provided for @clearAllCacheConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear all caches?\n\nThis will disconnect every connected device and erase every in-memory log, network capture, state change, performance metric, and benchmark result.\n\nYour settings (theme, language, port) will be kept.'**
-  String get clearAllCacheConfirm;
-
-  /// No description provided for @cacheCleared.
-  ///
-  /// In en, this message translates to:
-  /// **'All caches cleared. Settings preserved.'**
-  String get cacheCleared;
-
-  /// No description provided for @clearAllCacheFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to clear cache: {error}'**
-  String clearAllCacheFailed(Object error);
-
   /// No description provided for @deviceHistory.
   ///
   /// In en, this message translates to:
@@ -248,12 +206,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'No devices have connected yet'**
   String get noDeviceHistory;
-
-  /// No description provided for @deviceHistoryEmptyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a device via the SDK and it will appear here. Entries persist across restarts.'**
-  String get deviceHistoryEmptyHint;
 
   /// No description provided for @restarting.
   ///
@@ -285,83 +237,17 @@ abstract class S {
   /// **'Mark offline'**
   String get markOffline;
 
-  /// No description provided for @deviceOnline.
-  ///
-  /// In en, this message translates to:
-  /// **'Online'**
-  String get deviceOnline;
-
-  /// No description provided for @deviceOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Offline'**
-  String get deviceOffline;
-
-  /// No description provided for @lastSeen.
-  ///
-  /// In en, this message translates to:
-  /// **'Last seen {time}'**
-  String lastSeen(Object time);
-
-  /// No description provided for @firstSeen.
-  ///
-  /// In en, this message translates to:
-  /// **'First seen {time}'**
-  String firstSeen(Object time);
-
   /// No description provided for @forgetDevice.
   ///
   /// In en, this message translates to:
   /// **'Forget'**
   String get forgetDevice;
 
-  /// No description provided for @forgetAllOffline.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget All Offline'**
-  String get forgetAllOffline;
-
-  /// No description provided for @forgetAllDevices.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget All'**
-  String get forgetAllDevices;
-
   /// No description provided for @forgetDeviceConfirm.
   ///
   /// In en, this message translates to:
   /// **'Forget this device?\n\nIt will be removed from the history. The next time it connects it will appear again as a new entry.'**
   String get forgetDeviceConfirm;
-
-  /// No description provided for @forgetAllOfflineConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget all offline devices?\n\nThis removes every entry that\'s not currently connected. Online devices are kept.'**
-  String get forgetAllOfflineConfirm;
-
-  /// No description provided for @forgetAllDevicesConfirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Forget all cached devices?\n\nThis wipes the entire history, including online devices. They will reappear when they (re)connect.'**
-  String get forgetAllDevicesConfirm;
-
-  /// No description provided for @deviceForgotten.
-  ///
-  /// In en, this message translates to:
-  /// **'Device forgotten'**
-  String get deviceForgotten;
-
-  /// No description provided for @devicesForgotten.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No devices forgotten} =1{1 device forgotten} other{{count} devices forgotten}}'**
-  String devicesForgotten(num count);
-
-  /// No description provided for @connectionCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{never connected} =1{1 connection} other{{count} connections}}'**
-  String connectionCount(num count);
 
   /// No description provided for @restartServer.
   ///
@@ -519,23 +405,11 @@ abstract class S {
   /// **'No data'**
   String get noData;
 
-  /// No description provided for @noItems.
-  ///
-  /// In en, this message translates to:
-  /// **'No items'**
-  String get noItems;
-
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
   /// **'Search...'**
   String get searchHint;
-
-  /// No description provided for @filterHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter...'**
-  String get filterHint;
 
   /// No description provided for @value.
   ///
@@ -632,18 +506,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'In Progress...'**
   String get inProgressDots;
-
-  /// No description provided for @hideShowTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} {label}'**
-  String hideShowTooltip(Object action, Object label);
-
-  /// No description provided for @hide.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide'**
-  String get hide;
 
   /// No description provided for @show.
   ///
@@ -873,12 +735,6 @@ abstract class S {
   /// **'Tab animation'**
   String get tabAnimation;
 
-  /// No description provided for @tabAnimationDuration.
-  ///
-  /// In en, this message translates to:
-  /// **'Duration'**
-  String get tabAnimationDuration;
-
   /// No description provided for @codeModeDesc.
   ///
   /// In en, this message translates to:
@@ -986,18 +842,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Quick Start'**
   String get quickStart;
-
-  /// No description provided for @installSdk.
-  ///
-  /// In en, this message translates to:
-  /// **'Install SDK'**
-  String get installSdk;
-
-  /// No description provided for @initialize.
-  ///
-  /// In en, this message translates to:
-  /// **'Initialize'**
-  String get initialize;
 
   /// No description provided for @connect.
   ///
@@ -1124,18 +968,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Clear {count} pending request(s) with no response for over 10 minutes'**
   String clearStaleTooltip(Object count);
-
-  /// No description provided for @clearStaleSnackbar.
-  ///
-  /// In en, this message translates to:
-  /// **'Cleared {count} stale request(s) (pending > 10min)'**
-  String clearStaleSnackbar(Object count);
-
-  /// No description provided for @memorySafetyOverflow.
-  ///
-  /// In en, this message translates to:
-  /// **'Memory safety: dropped {count} stale network entry(ies) from the open-trips cache'**
-  String memorySafetyOverflow(Object count);
 
   /// No description provided for @sdkTipsPill.
   ///
@@ -1281,6 +1113,18 @@ abstract class S {
   /// **'{count, plural, =1{1 device} other{{count} devices}}'**
   String devicesCount(num count);
 
+  /// No description provided for @deviceHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from All'**
+  String get deviceHide;
+
+  /// No description provided for @deviceShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in All'**
+  String get deviceShow;
+
   /// No description provided for @commandsTitle.
   ///
   /// In en, this message translates to:
@@ -1340,12 +1184,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'No response. Is the command registered in the app?'**
   String get commandsNoResponse;
-
-  /// No description provided for @dbTables.
-  ///
-  /// In en, this message translates to:
-  /// **'Tables'**
-  String get dbTables;
 
   /// No description provided for @dbRefresh.
   ///
@@ -1527,12 +1365,6 @@ abstract class S {
   /// **'Snapshot saved'**
   String get stateSnapshotSaved;
 
-  /// No description provided for @stateRestoreSent.
-  ///
-  /// In en, this message translates to:
-  /// **'State restore sent'**
-  String get stateRestoreSent;
-
   /// No description provided for @stateDispatch.
   ///
   /// In en, this message translates to:
@@ -1682,6 +1514,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Showing the first {shown} of {total} lines. Copy or save to get all of them.'**
   String jsonPrettyCut(int shown, int total);
+
+  /// No description provided for @jsonCodeCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {shown} of {total} lines. Copy to get all of them.'**
+  String jsonCodeCut(int shown, int total);
 
   /// No description provided for @jsonTableTruncated.
   ///
@@ -2006,6 +1844,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Offline'**
   String get networkPresetOffline;
+
+  /// No description provided for @networkPresetVerySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very slow (+5 s)'**
+  String get networkPresetVerySlow;
+
+  /// No description provided for @networkPresetStalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Stalled (+30 s)'**
+  String get networkPresetStalled;
+
+  /// No description provided for @networkPresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get networkPresetCustom;
+
+  /// No description provided for @networkCustomLatencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom latency'**
+  String get networkCustomLatencyTitle;
+
+  /// No description provided for @networkCustomLatencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Added before every request the apps send, from 0 to 120000 ms.'**
+  String get networkCustomLatencyHint;
+
+  /// No description provided for @networkCustomLatencyApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get networkCustomLatencyApply;
 
   /// No description provided for @networkTabHttpHint.
   ///
@@ -2529,12 +2403,6 @@ abstract class S {
   /// **'Close panel'**
   String get closePanel;
 
-  /// No description provided for @hideShowLogs.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} {label} logs'**
-  String hideShowLogs(Object action, Object label);
-
   /// No description provided for @errors.
   ///
   /// In en, this message translates to:
@@ -2552,30 +2420,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Clear errors'**
   String get clearErrors;
-
-  /// No description provided for @totalErrors.
-  ///
-  /// In en, this message translates to:
-  /// **'Total Errors'**
-  String get totalErrors;
-
-  /// No description provided for @fatalCrash.
-  ///
-  /// In en, this message translates to:
-  /// **'Fatal/Crash'**
-  String get fatalCrash;
-
-  /// No description provided for @noErrorsCaptured.
-  ///
-  /// In en, this message translates to:
-  /// **'No errors captured'**
-  String get noErrorsCaptured;
-
-  /// No description provided for @errorsAppearHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Errors from React Native and Flutter will appear here'**
-  String get errorsAppearHere;
 
   /// No description provided for @stackTraceCopied.
   ///
@@ -2624,12 +2468,6 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Details'**
   String get details;
-
-  /// No description provided for @hideShowErrors.
-  ///
-  /// In en, this message translates to:
-  /// **'{action} {label} errors'**
-  String hideShowErrors(Object action, Object label);
 
   /// No description provided for @noStateChanges.
   ///
@@ -3264,7 +3102,7 @@ abstract class S {
   /// No description provided for @tipLeaksBody.
   ///
   /// In en, this message translates to:
-  /// **'Leak warnings from your app: steady memory growth caught automatically by all three SDKs, more than 50 active timers on React Native, and anything you send with DevConnect.reportMemoryLeak.'**
+  /// **'Leak warnings from your app: steady memory growth caught automatically by the Flutter, React Native and Android SDKs, more than 50 active timers on React Native, and anything you send with DevConnect.reportMemoryLeak.'**
   String get tipLeaksBody;
 
   /// No description provided for @tipLeaksSteps.
@@ -3348,7 +3186,7 @@ abstract class S {
   /// No description provided for @tipMockTip.
   ///
   /// In en, this message translates to:
-  /// **'Rules live only in DevConnect\'s memory — quitting loses them, but a synced device gets them back when it reconnects.'**
+  /// **'Rules are saved on this computer and sent again to a synced device when it reconnects; the import/export button moves them to another machine as a file.'**
   String get tipMockTip;
 
   /// No description provided for @tipHistoryTitle.
@@ -3360,19 +3198,19 @@ abstract class S {
   /// No description provided for @tipHistoryBody.
   ///
   /// In en, this message translates to:
-  /// **'When a device disconnects and stays away 15 seconds, its logs, network calls, state changes and storage operations stay here as a read-only session until it reconnects or DevConnect quits.'**
+  /// **'When an app disconnects — or reloads while \"Clear data when an app reloads\" is on — its data moves here as a read-only session that keeps every event type. History is saved on disk (the newest 50 sessions, up to 200 MB), so it stays when the app reconnects or DevConnect restarts.'**
   String get tipHistoryBody;
 
   /// No description provided for @tipHistorySteps.
   ///
   /// In en, this message translates to:
-  /// **'Click a session to open its \"All\", \"Logs\", \"Network\", \"State\" and \"Storage\" tabs\nRead each tile\'s disconnect time and its event counts\nPress × on a tile to remove that session\nPress \"Clear All\" to empty the list'**
+  /// **'Click a session to open its \"All\", \"Logs\", \"Network\", \"State\" and \"Storage\" tabs\nRead each tile\'s origin, time and event counts\nExport a session as a .devconnect.json file from its tile, or the live device with \"Export session\" in the bottom bar\nPress \"Import\" to open a .devconnect.json file as a session\nPress × on a tile to remove that session, or \"Clear All\" to empty History'**
   String get tipHistorySteps;
 
   /// No description provided for @tipHistoryTip.
   ///
   /// In en, this message translates to:
-  /// **'A session disappears as soon as the same device — or any app on the same IP — reconnects, so check it before relaunching.'**
+  /// **'A reload no longer wipes anything by default: the app\'s data stays and Console and All Events mark the spot with \"── App reloaded ──\". Turn on \"Clear data when an app reloads\" in Settings › \"Display & data\" to move it here instead.'**
   String get tipHistoryTip;
 
   /// No description provided for @tipDisplayTitle.
@@ -3384,7 +3222,7 @@ abstract class S {
   /// No description provided for @tipDisplayBody.
   ///
   /// In en, this message translates to:
-  /// **'Shows what your app sends with DevConnect.display() — a name, optional preview text, a JSON value and metadata. All three SDKs have it.'**
+  /// **'Shows what your app sends with DevConnect.display() — a name, optional preview text, a JSON value and metadata. Every SDK has it.'**
   String get tipDisplayBody;
 
   /// No description provided for @tipDisplaySteps.
@@ -3804,7 +3642,7 @@ abstract class S {
   /// No description provided for @guideIosSimulatorTip.
   ///
   /// In en, this message translates to:
-  /// **'Start order doesn\'t matter: React Native and Flutter apps keep retrying, so they join a few seconds after DevConnect starts.'**
+  /// **'Start order doesn\'t matter: apps keep retrying, so they join a few seconds after DevConnect starts.'**
   String get guideIosSimulatorTip;
 
   /// No description provided for @guideIphoneTitle.
@@ -3822,7 +3660,7 @@ abstract class S {
   /// No description provided for @guideIphoneSteps.
   ///
   /// In en, this message translates to:
-  /// **'Put the iPhone and the Mac on the same Wi‑Fi — guest networks often block this\nRun the debug build and allow local network access when iOS asks\nWait a few seconds: React Native finds the Mac through Metro, Flutter through a broadcast\nNot listed? Copy the Mac\'s address from Settings › \"Connection\" › \"Network\"\nSet it as host in the SDK\'s init (code below), then restart the app'**
+  /// **'Put the iPhone and the Mac on the same Wi‑Fi — guest networks often block this\nPass the code from Settings › \"Connection\" › \"Pairing code\" to the SDK (code below) — without it commands are off and credentials are masked\nRun the debug build and allow local network access when iOS asks\nWait a few seconds: React Native finds the Mac through Metro, the other SDKs through a broadcast or a scan of the network\nStill not listed? Set the Mac\'s address from Settings › \"Connection\" › \"Network\" as host (code below), then restart the app'**
   String get guideIphoneSteps;
 
   /// No description provided for @guideIphoneTip.
@@ -3846,7 +3684,7 @@ abstract class S {
   /// No description provided for @guideTroubleshootSteps.
   ///
   /// In en, this message translates to:
-  /// **'Settings › \"Connection\" › \"Server\" shows \"Server Running\" and no port error\nThe app is a debug build; native Android also needs enabled = BuildConfig.DEBUG\nThe SDK\'s port matches the server\'s — both start at 9090\nPhones share the Mac\'s Wi‑Fi, or Android\'s port is forwarded with adb reverse\nOn Wi‑Fi, macOS lets DevConnect accept incoming connections (System Settings › Network › Firewall)'**
+  /// **'Settings › \"Connection\" › \"Server\" shows \"Server Running\" and no port error\nThe app is a debug build; native Android also needs enabled = BuildConfig.DEBUG\nThe SDK\'s port matches the server\'s — both start at 9090\nPhones share the Mac\'s Wi‑Fi, or Android\'s port is forwarded with adb reverse\nA phone on Wi‑Fi passes the current pairing code — after regenerating it, update every app\nOn Wi‑Fi, macOS lets DevConnect accept incoming connections (System Settings › Network › Firewall)'**
   String get guideTroubleshootSteps;
 
   /// No description provided for @guideTroubleshootTip.
@@ -4190,6 +4028,2748 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Android over USB'**
   String get quickStartUsb;
+
+  /// No description provided for @expand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand'**
+  String get expand;
+
+  /// No description provided for @asyncNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No operations match'**
+  String get asyncNoMatchTitle;
+
+  /// No description provided for @asyncNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every operation from this device.'**
+  String get asyncNoMatchSubtitle;
+
+  /// No description provided for @asyncEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No async operations'**
+  String get asyncEmptyTitle;
+
+  /// No description provided for @asyncEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:async:operation events appear here — saga hops, async tasks, and background jobs from the SDK.'**
+  String get asyncEmptySubtitle;
+
+  /// No description provided for @asyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Async operations'**
+  String get asyncTitle;
+
+  /// No description provided for @asyncSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search operations'**
+  String get asyncSearchHint;
+
+  /// No description provided for @asyncNoDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'(no description)'**
+  String get asyncNoDescription;
+
+  /// No description provided for @asyncMetaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get asyncMetaType;
+
+  /// No description provided for @asyncMetaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get asyncMetaStatus;
+
+  /// No description provided for @asyncMetaSaga.
+  ///
+  /// In en, this message translates to:
+  /// **'Saga'**
+  String get asyncMetaSaga;
+
+  /// No description provided for @asyncResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get asyncResult;
+
+  /// No description provided for @asyncSagaTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Saga timeline (1 op)} other{Saga timeline ({count} ops)}}'**
+  String asyncSagaTimeline(int count);
+
+  /// No description provided for @benchFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'finish'**
+  String get benchFinish;
+
+  /// No description provided for @benchNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No benchmarks match'**
+  String get benchNoMatchTitle;
+
+  /// No description provided for @benchNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every benchmark from this device.'**
+  String get benchNoMatchSubtitle;
+
+  /// No description provided for @benchStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 step} other{{count} steps}}'**
+  String benchStepCount(int count);
+
+  /// No description provided for @displayNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No snapshots match'**
+  String get displayNoMatchTitle;
+
+  /// No description provided for @displayNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every snapshot from this device.'**
+  String get displayNoMatchSubtitle;
+
+  /// No description provided for @displayEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No display snapshots'**
+  String get displayEmptyTitle;
+
+  /// No description provided for @displayEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:display events appear here — widget inspector snapshots, layout dumps, and image previews.'**
+  String get displayEmptySubtitle;
+
+  /// No description provided for @displayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display snapshots'**
+  String get displayTitle;
+
+  /// No description provided for @displaySearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search snapshots'**
+  String get displaySearchHint;
+
+  /// No description provided for @displayImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get displayImage;
+
+  /// No description provided for @displayPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get displayPreview;
+
+  /// No description provided for @displayImageNotBase64.
+  ///
+  /// In en, this message translates to:
+  /// **'<image: {count} chars, not base64>'**
+  String displayImageNotBase64(Object count);
+
+  /// No description provided for @displayImageNotPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'<image: {count} bytes, not a picture>'**
+  String displayImageNotPicture(Object count);
+
+  /// No description provided for @eventsMessageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied'**
+  String get eventsMessageCopied;
+
+  /// No description provided for @eventsCopyStackTrace.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy stack trace'**
+  String get eventsCopyStackTrace;
+
+  /// No description provided for @eventsSourceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get eventsSourceUnknown;
+
+  /// No description provided for @eventsScreenshotFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot failed: {error}'**
+  String eventsScreenshotFailed(Object error);
+
+  /// No description provided for @eventsPreviousState.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous State'**
+  String get eventsPreviousState;
+
+  /// No description provided for @eventsNextState.
+  ///
+  /// In en, this message translates to:
+  /// **'Next State'**
+  String get eventsNextState;
+
+  /// No description provided for @eventsShapeEmptyString.
+  ///
+  /// In en, this message translates to:
+  /// **'String · empty'**
+  String get eventsShapeEmptyString;
+
+  /// No description provided for @eventsShapeJsonString.
+  ///
+  /// In en, this message translates to:
+  /// **'String · JSON-shaped'**
+  String get eventsShapeJsonString;
+
+  /// No description provided for @eventsShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get eventsShape;
+
+  /// No description provided for @eventsSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get eventsSize;
+
+  /// No description provided for @eventsDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get eventsDevice;
+
+  /// No description provided for @eventsCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured'**
+  String get eventsCaptured;
+
+  /// No description provided for @eventsFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get eventsFieldTitle;
+
+  /// No description provided for @eventsRawData.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw Data'**
+  String get eventsRawData;
+
+  /// No description provided for @eventsParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Params'**
+  String get eventsParams;
+
+  /// No description provided for @eventsCopyAsCurl.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as cURL'**
+  String get eventsCopyAsCurl;
+
+  /// No description provided for @eventsCopyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy action'**
+  String get eventsCopyAction;
+
+  /// No description provided for @eventsActionCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Action copied'**
+  String get eventsActionCopied;
+
+  /// No description provided for @eventsTabPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get eventsTabPrevious;
+
+  /// No description provided for @eventsTabNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get eventsTabNext;
+
+  /// No description provided for @eventsNoDiff.
+  ///
+  /// In en, this message translates to:
+  /// **'No diff'**
+  String get eventsNoDiff;
+
+  /// No description provided for @eventsNoPreviousState.
+  ///
+  /// In en, this message translates to:
+  /// **'No previous state'**
+  String get eventsNoPreviousState;
+
+  /// No description provided for @eventsNoNextState.
+  ///
+  /// In en, this message translates to:
+  /// **'No next state'**
+  String get eventsNoNextState;
+
+  /// No description provided for @eventsShowingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {count} of {total}'**
+  String eventsShowingCount(int count, int total);
+
+  /// No description provided for @eventsServerPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port}'**
+  String eventsServerPort(int port);
+
+  /// No description provided for @eventsDeviceUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'device'**
+  String get eventsDeviceUnit;
+
+  /// No description provided for @eventsDevicesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'devices'**
+  String get eventsDevicesUnit;
+
+  /// No description provided for @eventsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No events match'**
+  String get eventsNoMatchTitle;
+
+  /// No description provided for @eventsNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every event from this device.'**
+  String get eventsNoMatchSubtitle;
+
+  /// No description provided for @eventsShowEveryType.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every type'**
+  String get eventsShowEveryType;
+
+  /// No description provided for @eventsErrorsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'ERRORS ONLY'**
+  String get eventsErrorsOnly;
+
+  /// No description provided for @eventsShowEveryLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every level'**
+  String get eventsShowEveryLevel;
+
+  /// No description provided for @eventsNoValueStored.
+  ///
+  /// In en, this message translates to:
+  /// **'No value stored'**
+  String get eventsNoValueStored;
+
+  /// No description provided for @eventsShowRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Show raw'**
+  String get eventsShowRaw;
+
+  /// No description provided for @eventsFormatJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Format JSON'**
+  String get eventsFormatJson;
+
+  /// No description provided for @eventsQueryParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Query Parameters'**
+  String get eventsQueryParams;
+
+  /// No description provided for @eventsNoParams.
+  ///
+  /// In en, this message translates to:
+  /// **'No params'**
+  String get eventsNoParams;
+
+  /// No description provided for @eventsParamCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Param copied'**
+  String get eventsParamCopied;
+
+  /// No description provided for @eventsSpeedFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast'**
+  String get eventsSpeedFast;
+
+  /// No description provided for @eventsSpeedSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get eventsSpeedSlow;
+
+  /// No description provided for @eventsSpeedVerySlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Very Slow'**
+  String get eventsSpeedVerySlow;
+
+  /// No description provided for @eventsWaitingForResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for response...'**
+  String get eventsWaitingForResponse;
+
+  /// No description provided for @eventsMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get eventsMethod;
+
+  /// No description provided for @eventsCustomDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'custom display'**
+  String get eventsCustomDisplay;
+
+  /// No description provided for @consoleHideLevelLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {level} logs'**
+  String consoleHideLevelLogs(Object level);
+
+  /// No description provided for @consoleShowLevelLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {level} logs'**
+  String consoleShowLevelLogs(Object level);
+
+  /// No description provided for @eventsShapeMapKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Map · {count, plural, =1{1 key} other{{count} keys}}'**
+  String eventsShapeMapKeys(int count);
+
+  /// No description provided for @eventsShapeListItems.
+  ///
+  /// In en, this message translates to:
+  /// **'List · {count, plural, =1{1 item} other{{count} items}}'**
+  String eventsShapeListItems(int count);
+
+  /// No description provided for @breakpointLetGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Request let go'**
+  String get breakpointLetGo;
+
+  /// No description provided for @breakpointPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused requests'**
+  String get breakpointPausedTitle;
+
+  /// No description provided for @breakpointPausedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests a rule stops wait here until you let them go, or the app does after a minute.'**
+  String get breakpointPausedEmpty;
+
+  /// No description provided for @breakpointNothingPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing paused'**
+  String get breakpointNothingPaused;
+
+  /// No description provided for @breakpointNothingPausedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A request a breakpoint rule stops opens here, to edit before it goes on.'**
+  String get breakpointNothingPausedHint;
+
+  /// No description provided for @breakpointStatusInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a status code from 100 to 599'**
+  String get breakpointStatusInvalid;
+
+  /// No description provided for @breakpointUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full URL'**
+  String get breakpointUrlInvalid;
+
+  /// No description provided for @breakpointPausedAtResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused with its response'**
+  String get breakpointPausedAtResponse;
+
+  /// No description provided for @breakpointPausedAtRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused before it is sent'**
+  String get breakpointPausedAtRequest;
+
+  /// No description provided for @breakpointBinaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary body ({body}): it goes on as the app has it.'**
+  String breakpointBinaryBody(Object body);
+
+  /// No description provided for @breakpointAbort.
+  ///
+  /// In en, this message translates to:
+  /// **'Abort'**
+  String get breakpointAbort;
+
+  /// No description provided for @breakpointContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get breakpointContinue;
+
+  /// No description provided for @breakpointContinueWithEdits.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with edits'**
+  String get breakpointContinueWithEdits;
+
+  /// No description provided for @breakpointRequestTag.
+  ///
+  /// In en, this message translates to:
+  /// **'REQ'**
+  String get breakpointRequestTag;
+
+  /// No description provided for @breakpointResponseTag.
+  ///
+  /// In en, this message translates to:
+  /// **'RES'**
+  String get breakpointResponseTag;
+
+  /// No description provided for @breakpointResumesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'goes on by itself in {seconds} s'**
+  String breakpointResumesIn(int seconds);
+
+  /// No description provided for @breakpointResuming.
+  ///
+  /// In en, this message translates to:
+  /// **'going on by itself'**
+  String get breakpointResuming;
+
+  /// No description provided for @breakpointAnyMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get breakpointAnyMethod;
+
+  /// No description provided for @breakpointPatternHint.
+  ///
+  /// In en, this message translates to:
+  /// **'URL regex, e.g. /api/users/\\d+'**
+  String get breakpointPatternHint;
+
+  /// No description provided for @breakpointDeleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get breakpointDeleteRule;
+
+  /// No description provided for @breakpointStageBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get breakpointStageBoth;
+
+  /// No description provided for @breakpointSyncNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'not paired'**
+  String get breakpointSyncNotPaired;
+
+  /// No description provided for @breakpointSyncUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'SDK has no breakpoints'**
+  String get breakpointSyncUnsupported;
+
+  /// No description provided for @breakpointSyncNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'not sent'**
+  String get breakpointSyncNotSent;
+
+  /// No description provided for @breakpointSyncSending.
+  ///
+  /// In en, this message translates to:
+  /// **'sending…'**
+  String get breakpointSyncSending;
+
+  /// No description provided for @breakpointSyncNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer'**
+  String get breakpointSyncNoAnswer;
+
+  /// No description provided for @breakpointSyncLive.
+  ///
+  /// In en, this message translates to:
+  /// **'live'**
+  String get breakpointSyncLive;
+
+  /// No description provided for @breakpointRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakpoint rules'**
+  String get breakpointRulesTitle;
+
+  /// No description provided for @breakpointAddRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get breakpointAddRule;
+
+  /// No description provided for @breakpointRulesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a rule to pause matching requests on trusted devices, before they are sent or once their response is in.'**
+  String get breakpointRulesEmpty;
+
+  /// No description provided for @breakpointPatternEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a pattern; .* matches every URL'**
+  String get breakpointPatternEmpty;
+
+  /// No description provided for @breakpointPatternInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid regex: {error}'**
+  String breakpointPatternInvalid(Object error);
+
+  /// No description provided for @networkBodyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String networkBodyCopied(Object label);
+
+  /// No description provided for @networkTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'TRUNCATED'**
+  String get networkTruncated;
+
+  /// No description provided for @networkTruncatedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cut a captured body to its size limit (maxBodyBytes, 256 KB by default)'**
+  String get networkTruncatedHint;
+
+  /// No description provided for @networkReplayOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay of {request}'**
+  String networkReplayOf(Object request);
+
+  /// No description provided for @networkHeaderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get networkHeaderHint;
+
+  /// No description provided for @networkRemoveHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove header'**
+  String get networkRemoveHeader;
+
+  /// No description provided for @networkAddHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Add header'**
+  String get networkAddHeader;
+
+  /// No description provided for @networkTabProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocols'**
+  String get networkTabProtocols;
+
+  /// No description provided for @networkTabMockAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock Audit'**
+  String get networkTabMockAudit;
+
+  /// No description provided for @networkTabBreakpoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakpoints'**
+  String get networkTabBreakpoints;
+
+  /// No description provided for @networkTabBreakpointsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules that pause requests, and the requests paused on any device'**
+  String get networkTabBreakpointsHint;
+
+  /// No description provided for @networkUrlInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a full URL, e.g. https://api.example.com/users'**
+  String get networkUrlInvalid;
+
+  /// No description provided for @networkEditResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit & resend'**
+  String get networkEditResend;
+
+  /// No description provided for @networkResendBodyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The captured body isn\'t what the app sent (cut or binary): the app sends the text below instead.'**
+  String get networkResendBodyNote;
+
+  /// No description provided for @networkRequestBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Request body'**
+  String get networkRequestBodyLabel;
+
+  /// No description provided for @networkResponseBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Response body'**
+  String get networkResponseBodyLabel;
+
+  /// No description provided for @networkSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get networkSend;
+
+  /// No description provided for @networkShowEveryMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every method'**
+  String get networkShowEveryMethod;
+
+  /// No description provided for @networkShowEverySource.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every source'**
+  String get networkShowEverySource;
+
+  /// No description provided for @networkShowEveryStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every status'**
+  String get networkShowEveryStatus;
+
+  /// No description provided for @networkNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests match'**
+  String get networkNoMatchTitle;
+
+  /// No description provided for @networkNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters or the search hide every request.'**
+  String get networkNoMatchSubtitle;
+
+  /// No description provided for @networkSourceApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get networkSourceApp;
+
+  /// No description provided for @networkSourceLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get networkSourceLibrary;
+
+  /// No description provided for @networkSourceSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get networkSourceSystem;
+
+  /// No description provided for @networkSourceAppTag.
+  ///
+  /// In en, this message translates to:
+  /// **'APP'**
+  String get networkSourceAppTag;
+
+  /// No description provided for @networkSourceLibTag.
+  ///
+  /// In en, this message translates to:
+  /// **'LIB'**
+  String get networkSourceLibTag;
+
+  /// No description provided for @networkSourceSysTag.
+  ///
+  /// In en, this message translates to:
+  /// **'SYS'**
+  String get networkSourceSysTag;
+
+  /// No description provided for @networkReplayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t replay as is: the captured body isn\'t what the app sent (cut or binary). Use Edit & resend'**
+  String get networkReplayUnavailable;
+
+  /// No description provided for @networkCreateMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a mock from this response'**
+  String get networkCreateMock;
+
+  /// No description provided for @networkCreateMockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No response to make a mock from'**
+  String get networkCreateMockUnavailable;
+
+  /// No description provided for @networkMockAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock rule \"{name}\" added, switched off'**
+  String networkMockAdded(Object name);
+
+  /// No description provided for @networkMockBinaryBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Its binary body was left empty.'**
+  String get networkMockBinaryBodyEmpty;
+
+  /// No description provided for @networkMockBodyCut.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cut the body: check its end.'**
+  String get networkMockBodyCut;
+
+  /// No description provided for @networkMockSaveEditingFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or discard the rule you are editing, then open it.'**
+  String get networkMockSaveEditingFirst;
+
+  /// No description provided for @networkMockCheckThenEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it, then switch it on.'**
+  String get networkMockCheckThenEnable;
+
+  /// No description provided for @networkBlobPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'{bytes, plural, =1{{type} payload (1 byte) — binary, cannot be inspected.} other{{type} payload ({bytes} bytes) — binary, cannot be inspected.}}'**
+  String networkBlobPayload(Object type, int bytes);
+
+  /// No description provided for @networkProtocolsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter operations, URLs, calls'**
+  String get networkProtocolsSearchHint;
+
+  /// No description provided for @networkMockAuditSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter URLs and rules'**
+  String get networkMockAuditSearchHint;
+
+  /// No description provided for @networkClearedStale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cleared 1 stale request (pending > 10min)} other{Cleared {count} stale requests (pending > 10min)}}'**
+  String networkClearedStale(int count);
+
+  /// No description provided for @networkClearProtocols.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear GraphQL, WebSocket and gRPC'**
+  String get networkClearProtocols;
+
+  /// No description provided for @networkClearMockAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the mock audit'**
+  String get networkClearMockAudit;
+
+  /// No description provided for @networkHarExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'HAR export failed'**
+  String get networkHarExportFailed;
+
+  /// No description provided for @protocolAuditRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get protocolAuditRule;
+
+  /// No description provided for @protocolAuditMatchedPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched pattern'**
+  String get protocolAuditMatchedPattern;
+
+  /// No description provided for @protocolAuditNotKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'not known'**
+  String get protocolAuditNotKnown;
+
+  /// No description provided for @protocolAuditDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay'**
+  String get protocolAuditDelay;
+
+  /// No description provided for @protocolAuditNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get protocolAuditNone;
+
+  /// No description provided for @protocolAuditTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get protocolAuditTime;
+
+  /// No description provided for @protocolAuditMockedRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Mocked request'**
+  String get protocolAuditMockedRequest;
+
+  /// No description provided for @protocolAuditEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit entries'**
+  String get protocolAuditEmptyTitle;
+
+  /// No description provided for @protocolAuditEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests the app answered with a Mock Server rule instead of the network appear here.'**
+  String get protocolAuditEmptySubtitle;
+
+  /// No description provided for @protocolAuditMatched.
+  ///
+  /// In en, this message translates to:
+  /// **'matched: {rule}'**
+  String protocolAuditMatched(Object rule);
+
+  /// No description provided for @protocolAuditNoRule.
+  ///
+  /// In en, this message translates to:
+  /// **'no rule → real network'**
+  String get protocolAuditNoRule;
+
+  /// No description provided for @protocolVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get protocolVariables;
+
+  /// No description provided for @protocolMetaType.
+  ///
+  /// In en, this message translates to:
+  /// **'type'**
+  String get protocolMetaType;
+
+  /// No description provided for @protocolMetaLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'latency'**
+  String get protocolMetaLatency;
+
+  /// No description provided for @protocolMetaCache.
+  ///
+  /// In en, this message translates to:
+  /// **'cache'**
+  String get protocolMetaCache;
+
+  /// No description provided for @protocolCacheHit.
+  ///
+  /// In en, this message translates to:
+  /// **'hit'**
+  String get protocolCacheHit;
+
+  /// No description provided for @protocolCacheMiss.
+  ///
+  /// In en, this message translates to:
+  /// **'miss'**
+  String get protocolCacheMiss;
+
+  /// No description provided for @protocolMetaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get protocolMetaStatus;
+
+  /// No description provided for @protocolStatusComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'complete'**
+  String get protocolStatusComplete;
+
+  /// No description provided for @protocolStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'pending'**
+  String get protocolStatusPending;
+
+  /// No description provided for @protocolNoVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'No variables'**
+  String get protocolNoVariables;
+
+  /// No description provided for @protocolAwaitingResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting response...'**
+  String get protocolAwaitingResponse;
+
+  /// No description provided for @protocolNoErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors'**
+  String get protocolNoErrors;
+
+  /// No description provided for @protocolNoMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'(no message)'**
+  String get protocolNoMessage;
+
+  /// No description provided for @protocolPendingDots.
+  ///
+  /// In en, this message translates to:
+  /// **'pending...'**
+  String get protocolPendingDots;
+
+  /// No description provided for @protocolGraphqlEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No GraphQL operations'**
+  String get protocolGraphqlEmptyTitle;
+
+  /// No description provided for @protocolGraphqlEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:graphql_operation / client:graphql_response events appear here.'**
+  String get protocolGraphqlEmptySubtitle;
+
+  /// No description provided for @protocolGraphqlSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an operation'**
+  String get protocolGraphqlSelect;
+
+  /// No description provided for @protocolGraphqlSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a row to inspect variables + response + errors.'**
+  String get protocolGraphqlSelectHint;
+
+  /// No description provided for @protocolMetaCode.
+  ///
+  /// In en, this message translates to:
+  /// **'code'**
+  String get protocolMetaCode;
+
+  /// No description provided for @protocolMetaReq.
+  ///
+  /// In en, this message translates to:
+  /// **'req'**
+  String get protocolMetaReq;
+
+  /// No description provided for @protocolMetaRes.
+  ///
+  /// In en, this message translates to:
+  /// **'res'**
+  String get protocolMetaRes;
+
+  /// No description provided for @protocolNoResponseYet.
+  ///
+  /// In en, this message translates to:
+  /// **'(no response yet)'**
+  String get protocolNoResponseYet;
+
+  /// No description provided for @protocolNoError.
+  ///
+  /// In en, this message translates to:
+  /// **'(no error)'**
+  String get protocolNoError;
+
+  /// No description provided for @protocolGrpcBodyNotCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'({bytes} bytes — message bodies are not captured)'**
+  String protocolGrpcBodyNotCaptured(Object bytes);
+
+  /// No description provided for @protocolNotCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'(not captured)'**
+  String get protocolNotCaptured;
+
+  /// No description provided for @protocolGrpcEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No gRPC calls'**
+  String get protocolGrpcEmptyTitle;
+
+  /// No description provided for @protocolGrpcEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'gRPC calls from the Android SDK (client:grpc_call_start / _end) appear here.'**
+  String get protocolGrpcEmptySubtitle;
+
+  /// No description provided for @protocolGrpcSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a call'**
+  String get protocolGrpcSelect;
+
+  /// No description provided for @protocolGrpcSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a row to inspect request + response.'**
+  String get protocolGrpcSelectHint;
+
+  /// No description provided for @protocolEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'(empty)'**
+  String get protocolEmpty;
+
+  /// No description provided for @protocolNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches the search'**
+  String get protocolNoMatchTitle;
+
+  /// No description provided for @protocolNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The search hides every entry from this device.'**
+  String get protocolNoMatchSubtitle;
+
+  /// No description provided for @protocolWsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No WebSocket frames'**
+  String get protocolWsEmptyTitle;
+
+  /// No description provided for @protocolWsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'client:ws_open / ws_frame / ws_close events appear here: connections and every frame sent or received.'**
+  String get protocolWsEmptySubtitle;
+
+  /// No description provided for @protocolWsSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a frame'**
+  String get protocolWsSelect;
+
+  /// No description provided for @protocolWsSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a row to inspect the raw payload.'**
+  String get protocolWsSelectHint;
+
+  /// No description provided for @protocolNoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'(no url)'**
+  String get protocolNoUrl;
+
+  /// No description provided for @protocolFrameCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame copied'**
+  String get protocolFrameCopied;
+
+  /// No description provided for @protocolMetaDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'dir'**
+  String get protocolMetaDirection;
+
+  /// No description provided for @protocolMetaSize.
+  ///
+  /// In en, this message translates to:
+  /// **'size'**
+  String get protocolMetaSize;
+
+  /// No description provided for @protocolMetaAt.
+  ///
+  /// In en, this message translates to:
+  /// **'at'**
+  String get protocolMetaAt;
+
+  /// No description provided for @protocolWsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'sent'**
+  String get protocolWsSent;
+
+  /// No description provided for @protocolWsReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'received'**
+  String get protocolWsReceived;
+
+  /// No description provided for @protocolWsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'open'**
+  String get protocolWsOpen;
+
+  /// No description provided for @protocolWsClose.
+  ///
+  /// In en, this message translates to:
+  /// **'close'**
+  String get protocolWsClose;
+
+  /// No description provided for @protocolError.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get protocolError;
+
+  /// No description provided for @protocolGrpcOk.
+  ///
+  /// In en, this message translates to:
+  /// **'ok'**
+  String get protocolGrpcOk;
+
+  /// No description provided for @protocolGrpcCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get protocolGrpcCancelled;
+
+  /// No description provided for @protocolGrpcUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get protocolGrpcUnknown;
+
+  /// No description provided for @layoutRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The app refused the capture: {reason}'**
+  String layoutRefused(Object reason);
+
+  /// No description provided for @storageOperation.
+  ///
+  /// In en, this message translates to:
+  /// **'Operation'**
+  String get storageOperation;
+
+  /// No description provided for @storageNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'(no key)'**
+  String get storageNoKey;
+
+  /// No description provided for @storageKvSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{key}\"'**
+  String storageKvSaved(Object key);
+
+  /// No description provided for @storageKvCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared {storage}'**
+  String storageKvCleared(Object storage);
+
+  /// No description provided for @storageKvDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted \"{key}\"'**
+  String storageKvDeleted(Object key);
+
+  /// No description provided for @mockBodyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get mockBodyEmpty;
+
+  /// No description provided for @mockBodyNotJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Not JSON, sent as text'**
+  String get mockBodyNotJson;
+
+  /// No description provided for @mockFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get mockFormat;
+
+  /// No description provided for @mockIndentJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Indent the JSON'**
+  String get mockIndentJson;
+
+  /// No description provided for @mockHoldToDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to delete'**
+  String get mockHoldToDelete;
+
+  /// No description provided for @mockHoldToDeleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to delete {name}'**
+  String mockHoldToDeleteRule(Object name);
+
+  /// No description provided for @mockErrorNoPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a pattern; .* matches every URL'**
+  String get mockErrorNoPattern;
+
+  /// No description provided for @mockErrorStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a status code from 100 to 599'**
+  String get mockErrorStatus;
+
+  /// No description provided for @mockErrorDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Use whole milliseconds, 0 or more'**
+  String get mockErrorDelay;
+
+  /// No description provided for @mockErrorHeaderLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {line} needs key: value'**
+  String mockErrorHeaderLine(int line);
+
+  /// No description provided for @mockErrorExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Use ISO-8601, e.g. 2026-12-31T23:59:59Z'**
+  String get mockErrorExpires;
+
+  /// No description provided for @mockFixFields.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Fix 1 field first} other{Fix {count} fields first}}'**
+  String mockFixFields(int count);
+
+  /// No description provided for @mockRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule name'**
+  String get mockRuleName;
+
+  /// No description provided for @mockWhenAppSends.
+  ///
+  /// In en, this message translates to:
+  /// **'When the app sends'**
+  String get mockWhenAppSends;
+
+  /// No description provided for @mockUrlPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'URL pattern'**
+  String get mockUrlPattern;
+
+  /// No description provided for @mockUrlPatternHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'A regex found anywhere in the URL, e.g. /api/users/\\d+'**
+  String get mockUrlPatternHelper;
+
+  /// No description provided for @mockAnswerWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer with'**
+  String get mockAnswerWith;
+
+  /// No description provided for @mockStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get mockStatus;
+
+  /// No description provided for @mockDelayMs.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay (ms)'**
+  String get mockDelayMs;
+
+  /// No description provided for @mockAnswersAtOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers at once'**
+  String get mockAnswersAtOnce;
+
+  /// No description provided for @mockAnswersAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers after {delay}'**
+  String mockAnswersAfter(Object delay);
+
+  /// No description provided for @mockDelayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get mockDelayNone;
+
+  /// No description provided for @mockResponseHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'Response headers'**
+  String get mockResponseHeaders;
+
+  /// No description provided for @mockHeadersHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, key: value'**
+  String get mockHeadersHelper;
+
+  /// No description provided for @mockLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get mockLimits;
+
+  /// No description provided for @mockOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get mockOptional;
+
+  /// No description provided for @mockOnlyOnDeviceIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on device IDs'**
+  String get mockOnlyOnDeviceIds;
+
+  /// No description provided for @mockDeviceIdsHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated; empty means every device the rules are pushed to'**
+  String get mockDeviceIdsHelper;
+
+  /// No description provided for @mockExpiresAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires at'**
+  String get mockExpiresAt;
+
+  /// No description provided for @mockExpiresHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO-8601 such as 2026-12-31T23:59:59Z; empty means never'**
+  String get mockExpiresHelper;
+
+  /// No description provided for @mockUnnamedRule.
+  ///
+  /// In en, this message translates to:
+  /// **'(unnamed rule)'**
+  String get mockUnnamedRule;
+
+  /// No description provided for @mockSummaryPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get mockSummaryPaused;
+
+  /// No description provided for @mockSummaryAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers {status}'**
+  String mockSummaryAnswers(Object status);
+
+  /// No description provided for @mockSummaryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'after {delay}'**
+  String mockSummaryAfter(Object delay);
+
+  /// No description provided for @mockSummaryOnlyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{only on 1 device} other{only on {count} devices}}'**
+  String mockSummaryOnlyOn(int count);
+
+  /// No description provided for @mockSummaryUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String mockSummaryUntil(Object time);
+
+  /// No description provided for @mockSaveOrDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or discard first'**
+  String get mockSaveOrDiscard;
+
+  /// No description provided for @mockSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get mockSaved;
+
+  /// No description provided for @mockUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes: {count}'**
+  String mockUnsavedChanges(int count);
+
+  /// No description provided for @mockDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get mockDiscard;
+
+  /// No description provided for @mockSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get mockSaveChanges;
+
+  /// No description provided for @mockEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No mock rules yet'**
+  String get mockEmptyTitle;
+
+  /// No description provided for @mockEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a template to answer the app\'s requests yourself, without a server.'**
+  String get mockEmptyBody;
+
+  /// No description provided for @mockTemplateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get mockTemplateSuccess;
+
+  /// No description provided for @mockTemplateServerError.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error'**
+  String get mockTemplateServerError;
+
+  /// No description provided for @mockTemplateSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow'**
+  String get mockTemplateSlow;
+
+  /// No description provided for @mockNewSuccessRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New success rule'**
+  String get mockNewSuccessRule;
+
+  /// No description provided for @mockNewServerErrorRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New server error rule'**
+  String get mockNewServerErrorRule;
+
+  /// No description provided for @mockNewSlowRule.
+  ///
+  /// In en, this message translates to:
+  /// **'New slow rule'**
+  String get mockNewSlowRule;
+
+  /// No description provided for @mockDeletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick another rule, or press Add rule'**
+  String get mockDeletedHint;
+
+  /// No description provided for @mockRuleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule deleted'**
+  String get mockRuleDeleted;
+
+  /// No description provided for @mockUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get mockUndo;
+
+  /// No description provided for @mockImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 rule} other{Import {count} rules}}'**
+  String mockImportTitle(int count);
+
+  /// No description provided for @mockImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You have 1 rule already. Merge keeps it, replacing only rules with the same id; Replace removes it first.} other{You have {count} rules already. Merge keeps them, replacing only rules with the same id; Replace removes them first.}}'**
+  String mockImportBody(int count);
+
+  /// No description provided for @mockReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get mockReplace;
+
+  /// No description provided for @mockMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get mockMerge;
+
+  /// No description provided for @mockAllDevicesPickOne.
+  ///
+  /// In en, this message translates to:
+  /// **'All devices: pick one'**
+  String get mockAllDevicesPickOne;
+
+  /// No description provided for @mockNoDeviceSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No device selected'**
+  String get mockNoDeviceSelected;
+
+  /// No description provided for @mockPickDeviceTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one device in the bottom bar to push the rules to it'**
+  String get mockPickDeviceTip;
+
+  /// No description provided for @mockSyncNotPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'not pushed'**
+  String get mockSyncNotPushed;
+
+  /// No description provided for @mockNotPushedTip.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Push all\" sends every rule; after that, saves, switches and deletes reach the device on their own'**
+  String get mockNotPushedTip;
+
+  /// No description provided for @mockSendingTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the device to confirm the rules'**
+  String get mockSendingTip;
+
+  /// No description provided for @mockNoAnswerTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The device took the rules without confirming: apps on an older SDK never answer. Saves, switches and deletes still go to it'**
+  String get mockNoAnswerTip;
+
+  /// No description provided for @mockLiveTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves, switches and deletes reach this device on their own; it gets the rules back when it reconnects'**
+  String get mockLiveTip;
+
+  /// No description provided for @mockClearDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear device'**
+  String get mockClearDevice;
+
+  /// No description provided for @mockPushAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Push all'**
+  String get mockPushAll;
+
+  /// No description provided for @mockImportRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Import rules…'**
+  String get mockImportRules;
+
+  /// No description provided for @mockExportRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Export rules…'**
+  String get mockExportRules;
+
+  /// No description provided for @mockImportExportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Import or export rules'**
+  String get mockImportExportTip;
+
+  /// No description provided for @mockPauseRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {name}'**
+  String mockPauseRule(Object name);
+
+  /// No description provided for @mockTurnOnRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on {name}'**
+  String mockTurnOnRule(Object name);
+
+  /// No description provided for @mockOnlyOnDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only on 1 device} other{Only on {count} devices}}'**
+  String mockOnlyOnDevices(int count);
+
+  /// No description provided for @mockExpiredTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired at {time}: it no longer answers'**
+  String mockExpiredTip(Object time);
+
+  /// No description provided for @mockAnswersUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers until {time}'**
+  String mockAnswersUntil(Object time);
+
+  /// No description provided for @mockHits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{no hits} =1{1 hit} other{{count} hits}}'**
+  String mockHits(int count);
+
+  /// No description provided for @mockLastHitAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last answered at {time}'**
+  String mockLastHitAt(Object time);
+
+  /// No description provided for @mockRuleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 rule} other{{count} rules}}'**
+  String mockRuleCount(int count);
+
+  /// No description provided for @mockRulesPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} paused'**
+  String mockRulesPaused(int count);
+
+  /// No description provided for @mockPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pushed 1 rule} other{Pushed {count} rules}}'**
+  String mockPushed(int count);
+
+  /// No description provided for @mockCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared the rules on the device'**
+  String get mockCleared;
+
+  /// No description provided for @mockRulesFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock rules'**
+  String get mockRulesFileType;
+
+  /// No description provided for @mockImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t import {file}'**
+  String mockImportFailed(Object file);
+
+  /// No description provided for @mockImportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules in {file}'**
+  String mockImportEmpty(Object file);
+
+  /// No description provided for @mockImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Imported 1 rule} other{Imported {count} rules}}'**
+  String mockImported(int count);
+
+  /// No description provided for @mockPickRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a rule to edit'**
+  String get mockPickRule;
+
+  /// No description provided for @mockPickRuleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Or press Add rule to make a new one.'**
+  String get mockPickRuleHint;
+
+  /// No description provided for @mockImportNoList.
+  ///
+  /// In en, this message translates to:
+  /// **'No list of rules in the file'**
+  String get mockImportNoList;
+
+  /// No description provided for @mockImportDuplicateId.
+  ///
+  /// In en, this message translates to:
+  /// **'Two rules have the id \"{id}\"'**
+  String mockImportDuplicateId(Object id);
+
+  /// No description provided for @mockImportNoId.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {index} has no id'**
+  String mockImportNoId(int index);
+
+  /// No description provided for @mockImportWrongType.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {index} has a field of the wrong type'**
+  String mockImportWrongType(int index);
+
+  /// No description provided for @mockImportBadRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule {index} ({name}): {error}'**
+  String mockImportBadRule(int index, String name, String error);
+
+  /// No description provided for @commandsRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: {reason}'**
+  String commandsRefused(Object reason);
+
+  /// No description provided for @mockDefaultRuleName.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule'**
+  String get mockDefaultRuleName;
+
+  /// No description provided for @mockDefaultUsersList.
+  ///
+  /// In en, this message translates to:
+  /// **'Users list'**
+  String get mockDefaultUsersList;
+
+  /// No description provided for @mockDefaultSlowNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow network'**
+  String get mockDefaultSlowNetwork;
+
+  /// No description provided for @errorsContextNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network around this time'**
+  String get errorsContextNetwork;
+
+  /// No description provided for @errorsContextNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests from this device'**
+  String get errorsContextNoRequests;
+
+  /// No description provided for @errorsContextState.
+  ///
+  /// In en, this message translates to:
+  /// **'State around this time'**
+  String get errorsContextState;
+
+  /// No description provided for @errorsContextNoState.
+  ///
+  /// In en, this message translates to:
+  /// **'No state changes from this device'**
+  String get errorsContextNoState;
+
+  /// No description provided for @errorsContextLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs around this time'**
+  String get errorsContextLogs;
+
+  /// No description provided for @errorsContextNoLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'No logs from this device'**
+  String get errorsContextNoLogs;
+
+  /// No description provided for @errorsMessageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied'**
+  String get errorsMessageCopied;
+
+  /// No description provided for @errorsSeverityFatal.
+  ///
+  /// In en, this message translates to:
+  /// **'Fatal'**
+  String get errorsSeverityFatal;
+
+  /// No description provided for @errorsSeverityCrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Crash'**
+  String get errorsSeverityCrash;
+
+  /// No description provided for @errorsHidePlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {label} errors'**
+  String errorsHidePlatform(Object label);
+
+  /// No description provided for @errorsShowPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {label} errors'**
+  String errorsShowPlatform(Object label);
+
+  /// No description provided for @errorsSeverityAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity: all'**
+  String get errorsSeverityAll;
+
+  /// No description provided for @errorsSeverityCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Severity: {shown} of {total}'**
+  String errorsSeverityCount(int shown, int total);
+
+  /// No description provided for @errorsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors recorded'**
+  String get errorsEmptyTitle;
+
+  /// No description provided for @errorsEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When the connected app reports an error, it\'ll show up here.'**
+  String get errorsEmptySubtitle;
+
+  /// No description provided for @errorsNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors match'**
+  String get errorsNoMatchTitle;
+
+  /// No description provided for @errorsNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every error from this device.'**
+  String get errorsNoMatchSubtitle;
+
+  /// No description provided for @errorsShowEveryPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every platform'**
+  String get errorsShowEveryPlatform;
+
+  /// No description provided for @errorsShowEverySeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every severity'**
+  String get errorsShowEverySeverity;
+
+  /// No description provided for @errorsPlatformNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get errorsPlatformNative;
+
+  /// No description provided for @perfAgoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get perfAgoNow;
+
+  /// No description provided for @perfAgoSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s ago'**
+  String perfAgoSeconds(int count);
+
+  /// No description provided for @perfAgoMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m ago'**
+  String perfAgoMinutes(int count);
+
+  /// No description provided for @perfAgoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h ago'**
+  String perfAgoHours(int count);
+
+  /// No description provided for @perfMetricSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'SLOW'**
+  String get perfMetricSlow;
+
+  /// No description provided for @perfChartBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Build'**
+  String get perfChartBuild;
+
+  /// No description provided for @perfChartMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get perfChartMemory;
+
+  /// No description provided for @perfChartThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get perfChartThreads;
+
+  /// No description provided for @perfPausedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: the charts are frozen. Samples still arrive in the background and show when you resume.'**
+  String get perfPausedBanner;
+
+  /// No description provided for @perfUnnamedMetric.
+  ///
+  /// In en, this message translates to:
+  /// **'(unnamed)'**
+  String get perfUnnamedMetric;
+
+  /// No description provided for @perfNetAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'avg'**
+  String get perfNetAvg;
+
+  /// No description provided for @perfBatteryLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'~{time} left'**
+  String perfBatteryLeft(Object time);
+
+  /// No description provided for @leaksNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No leaks match'**
+  String get leaksNoMatchTitle;
+
+  /// No description provided for @leaksNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every leak from this device.'**
+  String get leaksNoMatchSubtitle;
+
+  /// No description provided for @leaksShowEverySeverity.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every severity'**
+  String get leaksShowEverySeverity;
+
+  /// No description provided for @leaksShowOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only {label}'**
+  String leaksShowOnly(Object label);
+
+  /// No description provided for @leaksSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search leaks'**
+  String get leaksSearchHint;
+
+  /// No description provided for @stateTimelineTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get stateTimelineTab;
+
+  /// No description provided for @stateTimelineTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes from every state library, with their actions'**
+  String get stateTimelineTooltip;
+
+  /// No description provided for @stateNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes match'**
+  String get stateNoMatchTitle;
+
+  /// No description provided for @stateNoMatchSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The filters hide every change from this device.'**
+  String get stateNoMatchSubtitle;
+
+  /// No description provided for @stateShowEveryLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Show every library'**
+  String get stateShowEveryLibrary;
+
+  /// No description provided for @stateNoneReported.
+  ///
+  /// In en, this message translates to:
+  /// **'No state reported'**
+  String get stateNoneReported;
+
+  /// No description provided for @stateKeysList.
+  ///
+  /// In en, this message translates to:
+  /// **'state: {keys}'**
+  String stateKeysList(Object keys);
+
+  /// No description provided for @stateNoActionName.
+  ///
+  /// In en, this message translates to:
+  /// **'(no action name)'**
+  String get stateNoActionName;
+
+  /// No description provided for @stateDiffAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} added'**
+  String stateDiffAdded(int count);
+
+  /// No description provided for @stateDiffChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changed'**
+  String stateDiffChanged(int count);
+
+  /// No description provided for @stateDiffRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} removed'**
+  String stateDiffRemoved(int count);
+
+  /// No description provided for @stateHideChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {label} changes'**
+  String stateHideChanges(Object label);
+
+  /// No description provided for @stateShowChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {label} changes'**
+  String stateShowChanges(Object label);
+
+  /// No description provided for @stateRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'State restored'**
+  String get stateRestored;
+
+  /// No description provided for @stateManagerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get stateManagerUnknown;
+
+  /// No description provided for @shellNavAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get shellNavAll;
+
+  /// No description provided for @shellNavConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Console'**
+  String get shellNavConsole;
+
+  /// No description provided for @shellNavDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Database'**
+  String get shellNavDatabase;
+
+  /// No description provided for @shellNavPerf.
+  ///
+  /// In en, this message translates to:
+  /// **'Perf'**
+  String get shellNavPerf;
+
+  /// No description provided for @shellNavLeaks.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaks'**
+  String get shellNavLeaks;
+
+  /// No description provided for @shellNavBench.
+  ///
+  /// In en, this message translates to:
+  /// **'Bench'**
+  String get shellNavBench;
+
+  /// No description provided for @shellNavAsync.
+  ///
+  /// In en, this message translates to:
+  /// **'Async'**
+  String get shellNavAsync;
+
+  /// No description provided for @shellNavCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Commands'**
+  String get shellNavCommands;
+
+  /// No description provided for @shellNavMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock'**
+  String get shellNavMock;
+
+  /// No description provided for @shellCollapseSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse sidebar'**
+  String get shellCollapseSidebar;
+
+  /// No description provided for @shellExpandSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand sidebar'**
+  String get shellExpandSidebar;
+
+  /// No description provided for @shellTabDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab Disabled'**
+  String get shellTabDisabled;
+
+  /// No description provided for @shellTabDisabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable this tab in Settings > Tab Visibility'**
+  String get shellTabDisabledHint;
+
+  /// No description provided for @shellDeviceRefusedCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} refused {command}'**
+  String shellDeviceRefusedCommand(Object command, Object device);
+
+  /// No description provided for @shellDeviceRefusedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'{device} refused a command'**
+  String shellDeviceRefusedGeneric(Object device);
+
+  /// No description provided for @shellUnpairedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected over Wi-Fi without pairing: commands are disabled and credentials are masked. Add pairingCode: \'{code}\' to {call}.'**
+  String shellUnpairedBanner(String code, String call);
+
+  /// No description provided for @shellCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get shellCopyCode;
+
+  /// No description provided for @shellPairingCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code copied'**
+  String get shellPairingCodeCopied;
+
+  /// No description provided for @commonDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get commonDismiss;
+
+  /// No description provided for @shellTrustLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get shellTrustLocal;
+
+  /// No description provided for @shellTrustPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired'**
+  String get shellTrustPaired;
+
+  /// No description provided for @shellTrustNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired'**
+  String get shellTrustNotPaired;
+
+  /// No description provided for @shellDeviceLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get shellDeviceLive;
+
+  /// No description provided for @shellAppVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'App Version'**
+  String get shellAppVersion;
+
+  /// No description provided for @historyExportSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Export session'**
+  String get historyExportSession;
+
+  /// No description provided for @paletteSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search pages, actions and recent events'**
+  String get paletteSearchHint;
+
+  /// No description provided for @paletteNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches'**
+  String get paletteNoMatch;
+
+  /// No description provided for @paletteKindPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get paletteKindPage;
+
+  /// No description provided for @paletteKindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get paletteKindAction;
+
+  /// No description provided for @paletteKindLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get paletteKindLog;
+
+  /// No description provided for @paletteClearPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this page'**
+  String get paletteClearPage;
+
+  /// No description provided for @paletteThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to the light theme'**
+  String get paletteThemeLight;
+
+  /// No description provided for @paletteThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to the dark theme'**
+  String get paletteThemeDark;
+
+  /// No description provided for @paletteOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get paletteOpenSettings;
+
+  /// No description provided for @paletteToggleSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Fold or unfold the sidebar'**
+  String get paletteToggleSidebar;
+
+  /// No description provided for @paletteCaptureLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture layout'**
+  String get paletteCaptureLayout;
+
+  /// No description provided for @paletteNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get paletteNetworkFailed;
+
+  /// No description provided for @shortcutsSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'[⌘ K] Open the command palette: pages, actions and recent events\n[⌘ 1–9] Go to the 1st–9th page in the sidebar\n[⌘ F] Focus the page\'s search box\n[↑ ↓] Move through the focused list (click a row first)\n[↵] Open the focused row\'s detail\n[Esc] Close the detail panel\n[⌘ R] Reload the selected app\n[⇧ ⌘ R] Hot restart the selected app'**
+  String get shortcutsSteps;
+
+  /// No description provided for @jsonCodeTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Types'**
+  String get jsonCodeTypes;
+
+  /// No description provided for @jsonTypeDefinitionCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Type definition copied'**
+  String get jsonTypeDefinitionCopied;
+
+  /// No description provided for @jsonCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'{language} code copied'**
+  String jsonCodeCopied(Object language);
+
+  /// No description provided for @jsonLineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String jsonLineCount(int count);
+
+  /// No description provided for @jsonSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved JSON'**
+  String get jsonSavedToast;
+
+  /// No description provided for @jsonSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed'**
+  String get jsonSaveFailed;
+
+  /// No description provided for @jsonCopyJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON'**
+  String get jsonCopyJson;
+
+  /// No description provided for @jsonCopiedJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON copied'**
+  String get jsonCopiedJson;
+
+  /// No description provided for @jsonSaveAsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as file'**
+  String get jsonSaveAsFile;
+
+  /// No description provided for @jsonTreeCopiedAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Tree copied as JSON'**
+  String get jsonTreeCopiedAsJson;
+
+  /// No description provided for @jsonCopyTreeAsJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy entire tree as JSON'**
+  String get jsonCopyTreeAsJson;
+
+  /// No description provided for @commonJumpToLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get commonJumpToLatest;
+
+  /// No description provided for @commonNoDeviceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries show for the device picked in the bottom bar. Connect an app to pick one.'**
+  String get commonNoDeviceSubtitle;
+
+  /// No description provided for @commonUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get commonUnlimited;
+
+  /// No description provided for @commonRejectNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paired: add the pairing code to DevConnect.init / DevConnect.start on this device'**
+  String get commonRejectNotPaired;
+
+  /// No description provided for @commonRejectUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This SDK doesn\'t support it'**
+  String get commonRejectUnsupported;
+
+  /// No description provided for @commonRejectNoHandler.
+  ///
+  /// In en, this message translates to:
+  /// **'The app has nothing set up to handle it'**
+  String get commonRejectNoHandler;
+
+  /// No description provided for @commonRejectBodyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app no longer has this request\'s exact body: use Edit & resend'**
+  String get commonRejectBodyUnavailable;
+
+  /// No description provided for @commonRejectNoReason.
+  ///
+  /// In en, this message translates to:
+  /// **'No reason given'**
+  String get commonRejectNoReason;
+
+  /// No description provided for @commonRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'refused: {reason}'**
+  String commonRefused(Object reason);
+
+  /// No description provided for @commonRefusedToastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The app refused it'**
+  String get commonRefusedToastTitle;
+
+  /// No description provided for @commonSentNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent, no answer from the app'**
+  String get commonSentNoAnswer;
+
+  /// No description provided for @commonOlderSdkNeverConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps on an older SDK never confirm'**
+  String get commonOlderSdkNeverConfirm;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Connected'**
+  String get historyTitle;
+
+  /// No description provided for @historyImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get historyImport;
+
+  /// No description provided for @historyClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get historyClearAll;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No history'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sessions of devices that disconnected or reloaded, and imported ones, appear here'**
+  String get historyEmptySubtitle;
+
+  /// No description provided for @historyEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String historyEventCount(int count);
+
+  /// No description provided for @historyStatusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get historyStatusDone;
+
+  /// No description provided for @historyNoStorageOps.
+  ///
+  /// In en, this message translates to:
+  /// **'No storage operations'**
+  String get historyNoStorageOps;
+
+  /// No description provided for @historyRemoveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from History'**
+  String get historyRemoveSession;
+
+  /// No description provided for @historyOriginDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get historyOriginDisconnected;
+
+  /// No description provided for @historyOriginReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Before reload'**
+  String get historyOriginReload;
+
+  /// No description provided for @historyOriginImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get historyOriginImported;
+
+  /// No description provided for @historyExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export the session'**
+  String get historyExportFailed;
+
+  /// No description provided for @historyImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t import {name}'**
+  String historyImportFailed(Object name);
+
+  /// No description provided for @historySessionImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Session imported'**
+  String get historySessionImported;
+
+  /// No description provided for @historySessionFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'DevConnect session'**
+  String get historySessionFileType;
+
+  /// No description provided for @historyTabLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get historyTabLogs;
+
+  /// No description provided for @commonNoAnswerOlderSdk.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer (older SDK?)'**
+  String get commonNoAnswerOlderSdk;
+
+  /// No description provided for @settingsClearOnReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data when an app reloads'**
+  String get settingsClearOnReload;
+
+  /// No description provided for @settingsClearOnReloadOnDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A reloading app\'s data moves to History, and its pages start empty.'**
+  String get settingsClearOnReloadOnDesc;
+
+  /// No description provided for @settingsClearOnReloadOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A reloading app\'s data stays, with an \"App reloaded\" line in Console and All Events where it happened.'**
+  String get settingsClearOnReloadOffDesc;
+
+  /// No description provided for @settingsKeyboardShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get settingsKeyboardShortcuts;
+
+  /// No description provided for @settingsReadAddressesAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the addresses again'**
+  String get settingsReadAddressesAgain;
+
+  /// No description provided for @settingsPairingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get settingsPairingCode;
+
+  /// No description provided for @settingsPairingRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate (apps using the old code must be updated)'**
+  String get settingsPairingRegenerate;
+
+  /// No description provided for @settingsPairingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only needed for physical devices over Wi-Fi: pass it as pairingCode when the SDK starts. Simulators, emulators and USB don\'t need it.'**
+  String get settingsPairingHint;
+
+  /// No description provided for @guideSdkIosSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the Swift package and call DevConnect.start once at launch: logs, crashes, performance, UserDefaults and the layout inspector work from then on, and URLSession traffic once you call enableNetworkCapture().'**
+  String get guideSdkIosSummary;
+
+  /// No description provided for @guideSdkIosSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'In Xcode, choose File › Add Package Dependencies… and enter the URL below\nAdd the DevConnect library to your app target\nCall DevConnect.start in application(_:didFinishLaunchingWithOptions:), or in your App\'s init() with SwiftUI\nCall DevConnect.enableNetworkCapture() to capture URLSession requests\nRun a debug build: in the Simulator it connects to this Mac by itself'**
+  String get guideSdkIosSteps;
+
+  /// No description provided for @guideSdkIosTip.
+  ///
+  /// In en, this message translates to:
+  /// **'start does nothing in a build without DEBUG, so the calls can stay in release code; on an iPhone over Wi‑Fi, also pass pairingCode (see the iPhone guide).'**
+  String get guideSdkIosTip;
+
+  /// No description provided for @sdkTipsIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS'**
+  String get sdkTipsIos;
+
+  /// No description provided for @sdkTipsUntracked.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows the main branch, no release check'**
+  String get sdkTipsUntracked;
+
+  /// No description provided for @quickStartPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone on Wi‑Fi: start the SDK with'**
+  String get quickStartPairing;
+
+  /// No description provided for @timeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get timeStart;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -40,11 +40,16 @@ class WsMessageTypes {
   // Round 4: Mock server push. Message types must match what the SDKs
   // listen for — see client_sdks/devconnect_{flutter,react-native,android}.
   static const String serverMockRulesInstall = 'server:mock_rules_update';
-  static const String serverMockRulesClear = 'server:mock:clear';
-  static const String serverMockRuleToggle = 'server:mock:toggle';
 
   /// Asks for the next [clientChunk] of a message.
   static const String serverChunkAck = 'server:chunk_ack';
+
+  /// `{rules: [{id, enabled, method, urlPattern, stage}]}` replaces the
+  /// app's breakpoint rules.
+  static const String serverBreakpointsUpdate = 'server:breakpoints:update';
+
+  /// `{hitId, action, request?, response?}` releases a held request.
+  static const String serverBreakpointResume = 'server:breakpoint:resume';
 
   // Client -> Server
   static const String clientHandshake = 'client:handshake';
@@ -66,6 +71,8 @@ class WsMessageTypes {
   static const String clientDatabaseSchema = 'client:database:schema';
   static const String clientLayoutSnapshot = 'client:layout:snapshot';
   static const String clientBenchmark = 'client:benchmark';
+
+  /// Not sent by any SDK; handled as [clientCustomCommandResult].
   static const String clientCustom = 'client:custom';
   static const String clientCustomCommandResult =
       'client:custom:command_result';
@@ -80,13 +87,6 @@ class WsMessageTypes {
   static const String clientAsyncOperation = 'client:async:operation';
   static const String clientError = 'client:error';
   static const String clientCrash = 'client:crash';
-
-  // Round 2: extended state managers (Flutter BLoC, Provider, RN React
-  // Query, RN Apollo)
-  static const String clientBlocChange = 'client:bloc_change';
-  static const String clientProviderUpdate = 'client:provider_update';
-  static const String clientReactQueryChange = 'client:react_query_change';
-  static const String clientApolloOperation = 'client:apollo_operation';
 
   // Round 3: protocol inspectors (GraphQL, WebSocket, gRPC).
   // All three SDKs send ws_open / ws_frame / ws_close as the lifecycle
@@ -107,13 +107,25 @@ class WsMessageTypes {
   static const String clientGrpcCallEnd = 'client:grpc_call_end';
   static const String clientGrpcCall = 'client:grpc_call';
 
-  // Per-step benchmark events emitted by the Flutter SDK in addition
-  // to the full `client:benchmark` summary. Lets the desktop show
-  // fine-grained frame / event timings as they happen.
+  // A step of a running benchmark (iOS and Flutter SDKs), sent before
+  // the `client:benchmark` that ends the run; the handler hands the
+  // steps to it when it lists none of its own.
   static const String clientBenchmarkStep = 'client:benchmark:step';
 
   // Round 4: mock server audit
   static const String clientMockedRequest = 'client:mocked_request';
 
   static const String clientSourceMapUpload = 'client:source_map_upload';
+
+  /// `{command}`: the app applied a command that has no result message.
+  static const String clientCommandAck = 'client:command_ack';
+
+  /// `{command, reason}`: the app refused or failed a command.
+  static const String clientCommandRejected = 'client:command_rejected';
+
+  /// A request held by a breakpoint until `server:breakpoint:resume`.
+  static const String clientBreakpointHit = 'client:breakpoint:hit';
+
+  /// `{hitId}`: the app stopped waiting and let the request go on.
+  static const String clientBreakpointTimeout = 'client:breakpoint:timeout';
 }

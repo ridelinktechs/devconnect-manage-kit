@@ -8,7 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/chrome_palette.dart';
+import '../../../core/theme/color_tokens.dart';
 import '../../../core/utils/collections/lru_cache.dart';
 import '../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../core/utils/ui/toast_utils.dart';
@@ -252,6 +253,27 @@ class _Rows {
   }
 }
 
+/// Where each row of [line] starts when rows hold [perRow] characters:
+/// after the last space that fits (one that would start a row ends the one
+/// before), or mid-word when there's none.
+Int32List _asciiRowStarts(String line, int perRow) {
+  final starts = <int>[0];
+  var start = 0;
+  while (line.length - start > perRow) {
+    final limit = start + perRow;
+    final space = line.lastIndexOf(' ', limit - 1);
+    final cut = line.codeUnitAt(limit) == 0x20
+        ? limit + 1
+        : space > start
+        ? space + 1
+        : limit;
+    if (cut >= line.length) break;
+    starts.add(cut);
+    start = cut;
+  }
+  return Int32List.fromList(starts);
+}
+
 /// The part of [spans] (plain text, no children) from character [from] up
 /// to [to], or to the end.
 List<TextSpan> _slice(List<TextSpan> spans, int from, int? to) {
@@ -471,7 +493,8 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
   )..layout(maxWidth: width);
 
   /// [_rows] for text [width] wide: a line that surely fits takes one row;
-  /// a longer one is laid out to find where it wraps.
+  /// a longer one is laid out to find where it wraps, unless it's all ASCII:
+  /// then no glyph is wider than a cell, so it's cut by counting.
   _Rows _rowsFor(double width, bool isDark) {
     final cached = _rows;
     if (cached != null && _rowsWidth == width) return cached;
@@ -481,7 +504,19 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
     final breaks = <int, Int32List>{};
     for (var i = 0; i < formatted.lineCount; i++) {
       var rows = 1;
-      if (formatted.cells[i] > oneRow) {
+      final length = i + 1 < formatted.lineCount
+          ? formatted.lineStarts[i + 1] - 1 - formatted.lineStarts[i]
+          : formatted.text.length - formatted.lineStarts[i];
+      if (formatted.cells[i] > oneRow &&
+          formatted.cells[i] == length &&
+          length <= _maxLineChars) {
+        final starts = _asciiRowStarts(
+          formatted.line(i),
+          math.max(1, oneRow.floor()),
+        );
+        breaks[i] = starts;
+        rows = starts.length;
+      } else if (formatted.cells[i] > oneRow) {
         final painter = _layoutLine(i, width, isDark);
         final starts = <int>[];
         for (final metrics in painter.computeLineMetrics()) {
@@ -569,7 +604,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
       if (cut)
         TextSpan(
           text: '  ${S.of(context).jsonLongValue(whole.length)}',
-          style: TextStyle(color: Colors.grey[500]),
+          style: TextStyle(color: ColorTokens.mutedText(context)),
         ),
     ];
   }
@@ -599,7 +634,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
             softWrap: false,
             textAlign: TextAlign.right,
             style: _textStyle.copyWith(
-              color: isDark ? Colors.grey[600] : Colors.grey[500],
+              color: isDark ? Colors.grey[600] : ColorTokens.mutedTextLight,
             ),
           ),
         ),
@@ -688,7 +723,7 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   S.of(context).jsonPrettyCut(shown, formatted.lineCount),
-                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                  style: TextStyle(fontSize: 11, color: ColorTokens.mutedText(context)),
                 ),
               ),
           ],
@@ -763,10 +798,10 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
     try {
       await File(location.path).writeAsString(content);
       if (!mounted) return;
-      showSuccessToast(context, message: 'Saved JSON', subtitle: fileName);
+      showSuccessToast(context, message: S.of(context).jsonSavedToast, subtitle: fileName);
     } catch (e) {
       if (!mounted) return;
-      showErrorToast(context, message: 'Save failed', error: e.toString());
+      showErrorToast(context, message: S.of(context).jsonSaveFailed, error: e.toString());
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -776,11 +811,12 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final style = DefaultTextStyle.of(context).style.merge(
-      const TextStyle(
-        fontFamily: AppConstants.monoFontFamily,
-        fontSize: 12,
-        height: 1.5,
-      ),
+      chromeMono(
+        context,
+        size: 12,
+        color: ChromePalette.of(context).text,
+        weight: FontWeight.w400,
+      ).copyWith(height: 1.5),
     );
     final scaler = MediaQuery.textScalerOf(context);
     if (style != _textStyle || scaler != _textScaler) {
@@ -847,21 +883,22 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                     const SizedBox(width: 6),
                     Text(
                       'JSON',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                        fontFamily: AppConstants.monoFontFamily,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                      style: chromeMono(
+                        context,
+                        size: 10,
+                        color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                        weight: FontWeight.w600,
                       ),
                     ),
                     if (!_loading) ...[
                       const SizedBox(width: 8),
                       Text(
-                        '$lineCount lines',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontFamily: AppConstants.monoFontFamily,
-                          color: Colors.grey[500],
+                        S.of(context).jsonLineCount(lineCount),
+                        style: chromeMono(
+                          context,
+                          size: 10,
+                          color: ColorTokens.mutedText(context),
+                          weight: FontWeight.w400,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -880,19 +917,19 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
                     if (!_loading && _formatted != null) ...[
                       JsonMiniButton(
                         icon: LucideIcons.copy,
-                        tooltip: 'Copy JSON',
+                        tooltip: S.of(context).jsonCopyJson,
                         isDark: isDark,
                         onTap: () {
                           Clipboard.setData(
                             ClipboardData(text: _formatted!.text),
                           );
-                          showCopiedToast(context, label: 'JSON copied');
+                          showCopiedToast(context, label: S.of(context).jsonCopiedJson);
                         },
                       ),
                       const SizedBox(width: 4),
                       JsonMiniButton(
                         icon: LucideIcons.download,
-                        tooltip: 'Save as file',
+                        tooltip: S.of(context).jsonSaveAsFile,
                         isDark: isDark,
                         loading: _saving,
                         onTap: _saving

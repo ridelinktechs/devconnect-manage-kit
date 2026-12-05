@@ -3,8 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
 
 class StorageList extends StatelessWidget {
@@ -18,7 +19,7 @@ class StorageList extends StatelessWidget {
     if (entries.isEmpty) {
       return EmptyState(
         icon: LucideIcons.database,
-        title: 'No storage operations',
+        title: S.of(context).historyNoStorageOps,
       );
     }
     return ListView.builder(
@@ -61,10 +62,11 @@ class StorageList extends StatelessWidget {
                 width: 80,
                 child: Text(
                   time,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 9,
-                    color: Colors.grey[500],
+                  style: chromeMono(
+                    context,
+                    size: 9,
+                    color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -87,10 +89,11 @@ class StorageList extends StatelessWidget {
               Expanded(
                 child: Text(
                   e.key,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 11,
+                  style: chromeMono(
+                    context,
+                    size: 11,
                     color: isDark ? Colors.white : Colors.black87,
+                    weight: FontWeight.w400,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -98,7 +101,7 @@ class StorageList extends StatelessWidget {
               ),
               Text(
                 e.storageType.name,
-                style: TextStyle(fontSize: 9, color: Colors.grey[500]),
+                style: TextStyle(fontSize: 9, color: ColorTokens.mutedText(context)),
               ),
             ],
           ),

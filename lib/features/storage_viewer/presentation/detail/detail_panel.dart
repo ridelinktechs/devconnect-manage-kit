@@ -84,7 +84,7 @@ class _StorageDetailPanelState extends ConsumerState<StorageDetailPanel> {
             devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
       ),
     );
-    final source = device == null
+    final source = device == null || !ref.watch(namesSourceProvider)
         ? null
         : '${device.appName} · ${device.deviceName}';
     final codeLang = CodeGenerator.langForPlatform(
@@ -123,7 +123,7 @@ class _StorageDetailPanelState extends ConsumerState<StorageDetailPanel> {
                     children: [
                       _ValueHeading(
                         size: size,
-                        shape: storageShapeOf(entry.value),
+                        shape: storageShapeOf(S.of(context), entry.value),
                       ),
                       const SizedBox(height: 8),
                       if (!isJson)
@@ -179,7 +179,12 @@ class _StorageDetailPanelState extends ConsumerState<StorageDetailPanel> {
                         ),
                       ],
                       const SizedBox(height: 20),
-                      MetadataFooter(entry: entry, source: source, size: size),
+                      MetadataFooter(
+                        entry: entry,
+                        source: source,
+                        size: size,
+                        showsDevice: ref.watch(namesSourceProvider),
+                      ),
                     ],
                   ),
                 );

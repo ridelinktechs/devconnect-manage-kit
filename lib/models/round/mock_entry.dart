@@ -12,6 +12,11 @@ class MockedRequestEntry {
   final int timestamp;
   final Map<String, dynamic>? metadata;
 
+  /// The matched rule's URL pattern and delay when the request was
+  /// answered, if the desktop knew the rule.
+  final String? matchedPattern;
+  final int? delayMs;
+
   const MockedRequestEntry({
     required this.id,
     required this.deviceId,
@@ -22,6 +27,8 @@ class MockedRequestEntry {
     required this.statusCode,
     required this.timestamp,
     this.metadata,
+    this.matchedPattern,
+    this.delayMs,
   });
 
   Map<String, dynamic> toJson() => {
@@ -34,6 +41,8 @@ class MockedRequestEntry {
         'statusCode': statusCode,
         'timestamp': timestamp,
         if (metadata != null) 'metadata': metadata,
+        if (matchedPattern != null) 'matchedPattern': matchedPattern,
+        if (delayMs != null) 'delayMs': delayMs,
       };
 
   /// Parses the SDK's `client:mocked_request` audit payload. The wire
@@ -53,26 +62,62 @@ class MockedRequestEntry {
       MockedRequestEntry(
         id: id,
         deviceId: deviceId,
-        method: p['method'] as String? ?? method,
-        url: p['url'] as String? ?? url,
-        matchedRuleId: p['ruleId'] as String? ?? (p['matchedRuleId'] as String? ?? ''),
+        method: p['method'] is String ? p['method'] as String : method,
+        url: p['url'] is String ? p['url'] as String : url,
+        matchedRuleId: switch ((p['ruleId'], p['matchedRuleId'])) {
+          (final String id, _) || (_, final String id) => id,
+          _ => '',
+        },
         matchedRuleName: matchedRuleName,
-        statusCode: p['status'] as int? ?? (p['statusCode'] as int? ?? 200),
+        statusCode: switch ((p['status'], p['statusCode'])) {
+          (final num code, _) || (_, final num code) => code.toInt(),
+          _ => 200,
+        },
         timestamp: timestamp,
-        metadata: metadata ?? (p['metadata'] as Map?)?.cast<String, dynamic>(),
+        metadata: metadata ??
+            (p['metadata'] is Map
+                ? (p['metadata'] as Map).cast<String, dynamic>()
+                : null),
       );
 
-  factory MockedRequestEntry.fromJson(Map<String, dynamic> json) =>
-      MockedRequestEntry.fromAuditPayload(
-        json,
-        id: json['id'] as String,
-        deviceId: json['deviceId'] as String,
-        timestamp: json['timestamp'] as int? ?? 0,
-        method: json['method'] as String? ?? 'GET',
-        url: json['url'] as String? ?? '',
-        matchedRuleName: json['matchedRuleName'] as String? ?? '',
-        metadata: (json['metadata'] as Map?)?.cast<String, dynamic>(),
-      );
+  factory MockedRequestEntry.fromJson(Map<String, dynamic> json) {
+    final e = MockedRequestEntry.fromAuditPayload(
+      json,
+      id: json['id'] as String,
+      deviceId: json['deviceId'] as String,
+      timestamp: json['timestamp'] as int? ?? 0,
+      method: json['method'] as String? ?? 'GET',
+      url: json['url'] as String? ?? '',
+      matchedRuleName: json['matchedRuleName'] as String? ?? '',
+      metadata: (json['metadata'] as Map?)?.cast<String, dynamic>(),
+    );
+    return e.withRule(
+      name: e.matchedRuleName,
+      pattern: json['matchedPattern'] as String?,
+      delayMs: (json['delayMs'] as num?)?.toInt(),
+    );
+  }
+
+  /// This entry with what the desktop knows of its rule; the request's own
+  /// method and URL are kept when the SDK sent them.
+  MockedRequestEntry withRule({
+    required String name,
+    String? method,
+    String? pattern,
+    int? delayMs,
+  }) => MockedRequestEntry(
+    id: id,
+    deviceId: deviceId,
+    method: url.isEmpty && method != null ? method : this.method,
+    url: url.isEmpty && pattern != null ? pattern : url,
+    matchedRuleId: matchedRuleId,
+    matchedRuleName: name,
+    statusCode: statusCode,
+    timestamp: timestamp,
+    metadata: metadata,
+    matchedPattern: pattern,
+    delayMs: delayMs,
+  );
 }
 
 /// Round 4: a mock rule the desktop pushes to the SDK. Designed so a

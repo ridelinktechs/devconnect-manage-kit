@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../provider/layout_providers.dart';
 import '../shared/layout_style.dart';
 import '../shared/tag_chip.dart';
@@ -120,7 +121,7 @@ class ElementTree extends StatelessWidget {
                           SizedBox(
                             width: 16,
                             child: hasChildren
-                                ? GestureDetector(
+                                ? Semantics(button: true, label: expanded.contains(node.id) ? S.of(context).collapse : S.of(context).expand, child: GestureDetector(
                                     onTap: () => onToggle(node.id),
                                     child: Icon(
                                       expanded.contains(node.id)
@@ -129,7 +130,7 @@ class ElementTree extends StatelessWidget {
                                       size: 13,
                                       color: palette.textMuted,
                                     ),
-                                  )
+                                  ))
                                 : null,
                           ),
                           const SizedBox(width: 4),

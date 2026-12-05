@@ -12,176 +12,155 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../misc/color_sample.dart';
 import '../json_paths.dart';
 
-/// What every node of one [JsonViewer] shares: the search (lowercased
-/// [query], the [currentPath] match, the containers to [reveal]) and the
-/// last expand / collapse all.
-class JsonScope extends InheritedWidget {
-  final String query;
-  final String? currentPath;
-  final Set<String> reveal;
-  final int generation;
-  final bool? expandAll;
-
-  const JsonScope({
-    super.key,
-    required this.query,
-    required this.currentPath,
-    required this.reveal,
-    required this.generation,
-    required this.expandAll,
-    required super.child,
-  });
-
-  static JsonScope? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<JsonScope>();
-
-  @override
-  bool updateShouldNotify(JsonScope old) =>
-      query != old.query ||
-      currentPath != old.currentPath ||
-      generation != old.generation ||
-      !identical(reveal, old.reveal);
-}
-
-class JsonNode extends StatefulWidget {
+/// One line of a JSON tree: a key and its value, or the "show more" after
+/// a container's shown children.
+class JsonLine {
   /// Map key or list index; null for the root.
-  final Object? keyName;
-  final dynamic value;
+  final Object? key;
+  final Object? value;
   final String path;
   final int depth;
-  final bool initiallyExpanded;
 
-  const JsonNode({
-    super.key,
-    required this.keyName,
+  /// Whether a container is open; null for a leaf and a "show more".
+  final bool? open;
+
+  /// For a "show more": how many of the container at [path] still hide.
+  final int hidden;
+
+  const JsonLine({
+    required this.key,
     required this.value,
     required this.path,
     required this.depth,
-    this.initiallyExpanded = false,
+    this.open,
+    this.hidden = 0,
   });
-
-  @override
-  State<JsonNode> createState() => _JsonNodeState();
 }
 
-class _JsonNodeState extends State<JsonNode> {
-  /// Children are built a page at a time: a list of thousands would build
-  /// thousands of rows at once.
-  static const _page = 200;
+/// Children are listed a page at a time: a list of thousands would list
+/// thousands of lines at once.
+const jsonPage = 200;
+
+/// The lines a tree of [data] shows: [isOpen] says which containers are
+/// open, [shown] how many children each lists (a page unless set, raised
+/// to reach [current], the search match on show).
+List<JsonLine> jsonLines(
+  Object? data, {
+  required bool Function(String path, int depth) isOpen,
+  required Map<String, int> shown,
+  String? current,
+}) {
+  final lines = <JsonLine>[];
+  void walk(Object? key, Object? value, String path, int depth) {
+    final container = value is Map || value is List;
+    final open = container && isOpen(path, depth);
+    lines.add(
+      JsonLine(
+        key: key,
+        value: value,
+        path: path,
+        depth: depth,
+        open: container ? open : null,
+      ),
+    );
+    if (!open) return;
+    final length = value is Map ? value.length : (value as List).length;
+    var listed = shown[path] ?? jsonPage;
+    final at = _childOnPath(path, value, current);
+    if (at != null && at >= listed) {
+      listed = shown[path] = (at ~/ jsonPage + 1) * jsonPage;
+    }
+    final Iterable<(Object?, Object?)> entries = value is Map
+        ? value.entries.map((e) => (e.key, e.value))
+        : (value as List).indexed;
+    for (final (k, v) in entries.take(listed)) {
+      walk(k, v, jsonChildPath(path, k), depth + 1);
+    }
+    if (length > listed) {
+      lines.add(
+        JsonLine(
+          key: null,
+          value: null,
+          path: path,
+          depth: depth + 1,
+          hidden: length - listed,
+        ),
+      );
+    }
+  }
+
+  walk(null, data, '', 0);
+  return lines;
+}
+
+/// Index of the child of the container [value] at [own] that [path] is in
+/// or under.
+int? _childOnPath(String own, Object? value, String? path) {
+  if (path == null || path.length <= own.length || !path.startsWith(own)) {
+    return null;
+  }
+  if (value is List) {
+    final index = RegExp(r'^\[(\d+)\]').firstMatch(path.substring(own.length));
+    return index == null ? null : int.parse(index.group(1)!);
+  }
+  if (value is! Map) return null;
+  var i = 0;
+  for (final key in value.keys) {
+    final child = jsonChildPath(own, key);
+    if (path == child ||
+        path.startsWith('$child.') ||
+        path.startsWith('$child[')) {
+      return i;
+    }
+    i++;
+  }
+  return null;
+}
+
+/// A [JsonLine] drawn: a row, or the "show more" after a container's
+/// children.
+class JsonTreeRow extends StatelessWidget {
+  final JsonLine line;
+
+  /// The search, lowercased.
+  final String query;
+
+  /// Whether this is the current search match.
+  final bool current;
+  final VoidCallback onToggle;
+  final VoidCallback onMore;
+
+  const JsonTreeRow({
+    super.key,
+    required this.line,
+    required this.query,
+    required this.current,
+    required this.onToggle,
+    required this.onMore,
+  });
 
   /// A string value longer than this shows only its start.
   static const _maxChars = 2000;
 
-  late bool _expanded = widget.initiallyExpanded && widget.depth < 2;
-  int _shown = _page;
-  List<JsonNode>? _cachedChildren;
-  int _generation = 0;
-  String _query = '';
-  bool _wasCurrent = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final scope = JsonScope.of(context);
-    if (scope == null) return;
-    if (scope.generation != _generation) {
-      _generation = scope.generation;
-      if (scope.expandAll case final all?) _expanded = all;
-    }
-    if (scope.query != _query) {
-      _query = scope.query;
-      if (scope.reveal.contains(widget.path)) _expanded = true;
-    }
-    final at = _childOnPath(scope.currentPath);
-    if (at != null && at >= _shown) {
-      _shown = (at ~/ _page + 1) * _page;
-      _cachedChildren = null;
-    }
-  }
-
-  /// Index of the child that [path] (the current search match) is in or
-  /// under, when it's one of this node's.
-  int? _childOnPath(String? path) {
-    final own = widget.path;
-    if (path == null || path.length <= own.length || !path.startsWith(own)) {
-      return null;
-    }
-    final value = widget.value;
-    if (value is List) {
-      final index = RegExp(
-        r'^\[(\d+)\]',
-      ).firstMatch(path.substring(own.length));
-      return index == null ? null : int.parse(index.group(1)!);
-    }
-    if (value is! Map) return null;
-    var i = 0;
-    for (final key in value.keys) {
-      final child = jsonChildPath(own, key);
-      if (path == child ||
-          path.startsWith('$child.') ||
-          path.startsWith('$child[')) {
-        return i;
-      }
-      i++;
-    }
-    return null;
-  }
-
-  @override
-  void didUpdateWidget(JsonNode oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Invalidate cache if value identity changes
-    if (!identical(oldWidget.value, widget.value)) {
-      _cachedChildren = null;
-    }
-  }
-
-  List<JsonNode> _buildChildren() {
-    if (_cachedChildren != null) return _cachedChildren!;
-    final value = widget.value;
-    final Iterable<(Object?, Object?)> entries = value is Map
-        ? value.entries.map((e) => (e.key, e.value))
-        : value is List
-        ? value.indexed
-        : const [];
-    return _cachedChildren = [
-      for (final (key, child) in entries.take(_shown))
-        JsonNode(
-          keyName: key,
-          value: child,
-          path: jsonChildPath(widget.path, key),
-          depth: widget.depth + 1,
-        ),
-    ];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final scope = JsonScope.of(context);
-    final query = scope?.query ?? '';
-    final current = query.isNotEmpty && scope?.currentPath == widget.path;
-    if (current && !_wasCurrent) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          Scrollable.ensureVisible(
-            context,
-            alignment: 0.3,
-            duration: const Duration(milliseconds: 150),
-          );
-        }
-      });
+    if (line.hidden > 0) {
+      return _ShowMore(
+        indent: line.depth * 16.0 + 16,
+        count: line.hidden < jsonPage ? line.hidden : jsonPage,
+        remaining: line.hidden,
+        onTap: onMore,
+      );
     }
-    _wasCurrent = current;
-
-    final value = widget.value;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final value = line.value;
     final container = value is Map || value is List;
     final cut = value is String && value.length > _maxChars
         ? value.substring(0, _maxChars)
         : null;
     final (String text, Color color) = switch (value) {
-      Map() => ('{${value.length}}', Colors.grey[500]!),
-      List() => ('[${value.length}]', Colors.grey[500]!),
+      Map() => ('{${value.length}}', ColorTokens.mutedText(context)),
+      List() => ('[${value.length}]', ColorTokens.mutedText(context)),
       String() => (
         cut == null ? '"$value"' : '"$cut…"',
         isDark ? const Color(0xFF98C379) : const Color(0xFF50A14F),
@@ -196,15 +175,15 @@ class _JsonNodeState extends State<JsonNode> {
       ),
       _ => ('null', Colors.grey),
     };
-    final row = _JsonRow(
-      indent: widget.depth * 16.0,
-      expanded: container ? _expanded : null,
-      onToggle: () => setState(() => _expanded = !_expanded),
-      keyText: widget.keyName?.toString(),
+    return _JsonRow(
+      indent: line.depth * 16.0,
+      expanded: line.open,
+      onToggle: onToggle,
+      keyText: line.key?.toString(),
       valueText: text,
       valueColor: color,
       valueSamples: value is String
-          ? _colorSamples(cut ?? value, widget.keyName)
+          ? _colorSamples(cut ?? value, line.key)
           : const [],
       note: cut == null
           ? null
@@ -213,29 +192,9 @@ class _JsonNodeState extends State<JsonNode> {
       query: query,
       valueSearchable: !container,
       current: current,
-      path: widget.path,
+      path: line.path,
       copyValue: () => _copyValue(value),
       isDark: isDark,
-    );
-    if (!container || !_expanded) return row;
-    final more =
-        (value is Map ? value.length : (value as List).length) - _shown;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        row,
-        ..._buildChildren(),
-        if (more > 0)
-          _ShowMore(
-            indent: (widget.depth + 1) * 16.0 + 16,
-            count: more < _page ? more : _page,
-            remaining: more,
-            onTap: () => setState(() {
-              _shown += _page;
-              _cachedChildren = null;
-            }),
-          ),
-      ],
     );
   }
 
@@ -347,7 +306,7 @@ class _JsonRowState extends State<_JsonRow> {
             SelectionContainer.disabled(
               child: widget.expanded == null
                   ? const SizedBox(width: 16)
-                  : GestureDetector(
+                  : Semantics(button: true, label: widget.expanded! ? S.of(context).collapse : S.of(context).expand, child: GestureDetector(
                       onTap: widget.onToggle,
                       behavior: HitTestBehavior.opaque,
                       child: MouseRegion(
@@ -360,7 +319,7 @@ class _JsonRowState extends State<_JsonRow> {
                           color: Colors.grey,
                         ),
                       ),
-                    ),
+                    )),
             ),
             Flexible(
               child: Text.rich(
@@ -388,9 +347,17 @@ class _JsonRowState extends State<_JsonRow> {
                 ),
               ),
             ),
-            if (_hovered)
-              SelectionContainer.disabled(
-                child: Row(
+            SelectionContainer.disabled(
+              child: !_hovered
+                  ? SizedBox(
+                      width:
+                          6 +
+                          _RowAction.width *
+                              ((keyText != null ? 1 : 0) +
+                                  1 +
+                                  (widget.path.isNotEmpty ? 1 : 0)),
+                    )
+                  : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const SizedBox(width: 6),
@@ -462,6 +429,10 @@ class _ShowMore extends StatelessWidget {
 }
 
 class _RowAction extends StatelessWidget {
+  /// How wide one is: rows keep the room for theirs, so a value doesn't
+  /// wrap differently when they show.
+  static const width = 18.0;
+
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
@@ -481,7 +452,7 @@ class _RowAction extends StatelessWidget {
         borderRadius: BorderRadius.circular(4),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-          child: Icon(icon, size: 12, color: Colors.grey[500]),
+          child: Icon(icon, size: 12, color: ColorTokens.mutedText(context)),
         ),
       ),
     );

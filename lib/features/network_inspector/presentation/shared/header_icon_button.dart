@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// Compact 28×28 icon button with a static neutral background, used in
 /// the Network Inspector's detail header for screenshot / close actions.
 ///
@@ -11,7 +13,9 @@ import 'package:flutter/material.dart';
 class HeaderIconButton extends StatelessWidget {
   final IconData icon;
   final String tooltip;
-  final VoidCallback onPressed;
+
+  /// Null shows the button dimmed; [tooltip] then says why.
+  final VoidCallback? onPressed;
 
   const HeaderIconButton({
     super.key,
@@ -27,15 +31,20 @@ class HeaderIconButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onPressed,
         child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              color: Colors.grey.withValues(alpha: 0.1),
+          cursor: onPressed == null
+              ? SystemMouseCursors.basic
+              : SystemMouseCursors.click,
+          child: Opacity(
+            opacity: onPressed == null ? 0.4 : 1,
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                color: Colors.grey.withValues(alpha: 0.1),
+              ),
+              child: Icon(icon, size: 14, color: ColorTokens.mutedText(context)),
             ),
-            child: Icon(icon, size: 14, color: Colors.grey[500]),
           ),
         ),
       ),

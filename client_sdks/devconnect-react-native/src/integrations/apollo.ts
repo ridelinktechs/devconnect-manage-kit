@@ -1,4 +1,5 @@
 import { DevConnect } from '../client';
+import { truncateUtf8, utf8Length } from '../core/util';
 
 /**
  * Integrates `@apollo/client` with DevConnect.
@@ -42,24 +43,17 @@ export interface ApolloIntegrationOptions {
 
 /**
  * Build a snapshot payload from the cache's JSON, capped at `maxBytes`
- * UTF-8 bytes. Returns the payload plus a flag indicating whether the
- * data was truncated and the original UTF-8 byte size.
+ * UTF-8 bytes: past it, `state` is `{ truncated: true, preview }` with the
+ * JSON's start as the preview. Also returns the original UTF-8 byte size.
  */
 function buildCappedSnapshot(json: string, maxBytes: number): { state: any; truncated: boolean; originalSize: number } {
-  const encoder = new TextEncoder();
-  const originalSize = encoder.encode(json).byteLength;
+  const originalSize = utf8Length(json);
   if (originalSize <= maxBytes) {
     return { state: JSON.parse(json), truncated: false, originalSize };
   }
-  // Truncate at a valid code-point boundary, keeping `…` suffix budget.
-  const suffix = '…';
-  const budget = Math.max(0, maxBytes - encoder.encode(suffix).byteLength);
-  const { read } = encoder.encodeInto(json, new Uint8Array(budget));
-  return {
-    state: json.slice(0, read) + suffix,
-    truncated: true,
-    originalSize,
-  };
+  // The cut keeps room for the 3-byte `…` suffix.
+  const preview = (truncateUtf8(json, Math.max(0, maxBytes - 3)) ?? json) + '…';
+  return { state: { truncated: true, preview }, truncated: true, originalSize };
 }
 
 export function setupApolloDevConnect(

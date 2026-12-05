@@ -2,6 +2,7 @@ package com.devconnect.plugins
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
+import com.devconnect.TestDevConnect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -161,11 +162,14 @@ class ComposeStateObserverTest {
 
     @Test
     fun `a state the app dropped can be garbage collected`() {
+        TestDevConnect.enable()
         ComposeStateObserver.start()
         try {
             val lastValues = observerClass.getDeclaredField("lastValues").apply { isAccessible = true }
                 .get(ComposeStateObserver) as Map<*, *>
             val dropped = writeAndDrop()
+            val deadline = System.currentTimeMillis() + 2_000
+            while (lastValues.isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(10)
             assertEquals("the observer saw the write", 1, lastValues.size)
 
             repeat(50) {
@@ -176,6 +180,31 @@ class ComposeStateObserverTest {
             fail("the observer keeps every state it ever saw alive")
         } finally {
             ComposeStateObserver.stop()
+            TestDevConnect.disable()
+        }
+    }
+
+    /** An endless animation wrote a state every frame: one event per frame flooded the socket. */
+    @Test
+    fun `rapid writes to a state are reported at most once per window, with the latest value`() {
+        TestDevConnect.enable()
+        ComposeStateObserver.start()
+        try {
+            val state = mutableStateOf(0)
+            repeat(100) { frame -> Snapshot.withMutableSnapshot { state.value = frame + 1 } }
+
+            val deadline = System.currentTimeMillis() + 2_000
+            while (TestDevConnect.payloads("client:state:change").isEmpty() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(10)
+            }
+            Thread.sleep(400)
+            val reports = TestDevConnect.payloads("client:state:change")
+            assertTrue("one report per write: ${reports.size}", reports.size in 1..3)
+            assertEquals("100", reports.last().getJSONObject("nextState").getString("value"))
+            assertTrue(reports.last().getString("stateManager").startsWith("Compose::Integer@"))
+        } finally {
+            ComposeStateObserver.stop()
+            TestDevConnect.disable()
         }
     }
 

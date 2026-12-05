@@ -10,9 +10,10 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const clientModule = require('../dist-test/client.js');
+global.__DEV__ = true;
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const linkModule = require('../dist-test/interceptors/network/apollo/devConnectApolloLink.js');
+const linkModule = require('../dist/interceptors/network/apollo/devConnectApolloLink.js');
 const { devConnectApolloLink } = linkModule;
 
 test.after(() => { Module._load = originalLoad; });
@@ -31,14 +32,14 @@ test('devConnectApolloLink throws a clear error when @apollo/client is not insta
     return realLoad.call(this, request, parent, isMain);
   };
   // The require cache may already hold a previous resolution; clear it.
-  delete require.cache[require.resolve('../dist-test/interceptors/network/apollo/devConnectApolloLink.js')];
+  delete require.cache[require.resolve('../dist/interceptors/network/apollo/devConnectApolloLink.js')];
   // Re-require to reset the lazy loader state.
-  const fresh = require('../dist-test/interceptors/network/apollo/devConnectApolloLink.js');
+  const fresh = require('../dist/interceptors/network/apollo/devConnectApolloLink.js');
   try {
     assert.throws(() => fresh.devConnectApolloLink(), /@apollo\/client is not installed/);
   } finally {
     Module._load = realLoad;
-    delete require.cache[require.resolve('../dist-test/interceptors/network/apollo/devConnectApolloLink.js')];
+    delete require.cache[require.resolve('../dist/interceptors/network/apollo/devConnectApolloLink.js')];
   }
 });
 
@@ -56,7 +57,7 @@ test("uses Apollo's Observable, pairs events by operationId, unsubscribes downst
     if (request === '@apollo/client') return { ApolloLink, Observable };
     return realLoad.call(this, request, parent, isMain);
   };
-  const path = require.resolve('../dist-test/interceptors/network/apollo/devConnectApolloLink.js');
+  const path = require.resolve('../dist/interceptors/network/apollo/devConnectApolloLink.js');
   delete require.cache[path];
   try {
     const link = require(path).devConnectApolloLink();
@@ -90,6 +91,17 @@ test("uses Apollo's Observable, pairs events by operationId, unsubscribes downst
     assert.deepEqual(res1.errors, [{ message: 'denied', locations: [] }]);
     assert.equal(res2.error, 'offline');
     assert.equal(typeof res2.latencyMs, 'number');
+
+    // A release build: the operation goes straight downstream, nothing reported or cloned.
+    global.__DEV__ = false;
+    try {
+      events.length = 0;
+      const downstream = new Observable(() => {});
+      assert.equal(link.request(operation, () => downstream), downstream);
+      assert.deepEqual(events, []);
+    } finally {
+      global.__DEV__ = true;
+    }
   } finally {
     Module._load = realLoad;
     delete require.cache[path];

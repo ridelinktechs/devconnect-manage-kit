@@ -6,14 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../shared/detect_blob_payload.dart';
+import '../shared/header_icon_button.dart';
 import 'blob_info.dart';
 import 'image_body.dart';
 
@@ -67,7 +70,7 @@ class _BodyTabState extends ConsumerState<BodyTab> {
         (widget.body is String && (widget.body as String).trim().isEmpty)) {
       return EmptyState(
         icon: LucideIcons.fileText,
-        title: 'No ${widget.label}',
+        title: S.of(context).noLabel(widget.label),
       );
     }
 
@@ -106,7 +109,7 @@ class _BodyTabState extends ConsumerState<BodyTab> {
           children: [
             // Toggle bar — 3-way Tree / JSON / Code segmented toggle
             Container(
-              height: 36,
+              height: 40,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 border: Border(
@@ -119,50 +122,40 @@ class _BodyTabState extends ConsumerState<BodyTab> {
               ),
               child: Row(
                 children: [
-                  TextComponent(widget.label, style: theme.textTheme.titleSmall),
+                  if (canToggle)
+                    SegmentedTabs(
+                      secondary: true,
+                      index: effectiveMode.index,
+                      animate: ref.watch(tabAnimationProvider) > Duration.zero,
+                      onSelect: (i) => ref
+                          .read(bodyViewModeProvider.notifier)
+                          .set(BodyViewMode.values[i]),
+                      tabs: [
+                        SegmentedTab(
+                          icon: LucideIcons.listTree,
+                          label: S.of(context).tree,
+                        ),
+                        const SegmentedTab(icon: LucideIcons.braces, label: 'JSON'),
+                        SegmentedTab(
+                          icon: LucideIcons.fileCode,
+                          label: CodeGenerator.labelFor(codeLang),
+                        ),
+                      ],
+                    )
+                  else
+                    TextComponent(widget.label, style: theme.textTheme.titleSmall),
                   const Spacer(),
-                  if (canToggle) ...[
-                    ViewModeSegment(
-                      label: 'Tree',
-                      active: effectiveMode == BodyViewMode.tree,
-                      position: ViewSegmentPosition.start,
-                      onTap: () => ref
-                          .read(bodyViewModeProvider.notifier)
-                          .set(BodyViewMode.tree),
-                    ),
-                    ViewModeSegment(
-                      label: 'JSON',
-                      active: effectiveMode == BodyViewMode.json,
-                      position: ViewSegmentPosition.middle,
-                      onTap: () => ref
-                          .read(bodyViewModeProvider.notifier)
-                          .set(BodyViewMode.json),
-                    ),
-                    ViewModeSegment(
-                      label: CodeGenerator.labelFor(codeLang),
-                      active: effectiveMode == BodyViewMode.code,
-                      position: ViewSegmentPosition.end,
-                      onTap: () => ref
-                          .read(bodyViewModeProvider.notifier)
-                          .set(BodyViewMode.code),
-                    ),
-                  ],
-                  const SizedBox(width: 8),
-                  // Copy body button
-                  GestureDetector(
-                    onTap: () {
+                  HeaderIconButton(
+                    icon: LucideIcons.copy,
+                    tooltip: S.of(context).copy,
+                    onPressed: () {
                       final text = parsedBody is String
                           ? parsedBody
                           : const JsonEncoder.withIndent('  ')
                               .convert(parsedBody);
                       Clipboard.setData(ClipboardData(text: text));
-                      showCopiedToast(context, label: '${widget.label} copied');
+                      showCopiedToast(context, label: S.of(context).networkBodyCopied(widget.label));
                     },
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(LucideIcons.copy,
-                          size: 14, color: Colors.grey[500]),
-                    ),
                   ),
                 ],
               ),

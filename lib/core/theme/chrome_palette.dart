@@ -76,12 +76,17 @@ class ChromePalette {
       Theme.of(context).brightness == Brightness.dark ? _dark : _light;
 }
 
+/// Flutter's mark and Android's robot head, which Lucide doesn't draw, from
+/// the app's own glyph font on Lucide's 24-unit grid.
+const flutterMark = IconData(0xE900, fontFamily: 'DevConnectBrands');
+const androidMark = IconData(0xE901, fontFamily: 'DevConnectBrands');
+
 /// Glyph and brand color of a handshake `platform`. Brand colors are
 /// darkened in light mode to keep 3:1 against their tinted tile.
 (IconData, Color) platformLook(String platform, {required bool isDark}) =>
     switch (platform.toLowerCase()) {
       'flutter' => (
-        LucideIcons.smartphone,
+        flutterMark,
         isDark ? const Color(0xFF54C5F8) : const Color(0xFF02569B),
       ),
       'react_native' || 'reactnative' => (
@@ -89,8 +94,12 @@ class ChromePalette {
         isDark ? const Color(0xFF61DAFB) : const Color(0xFF087EA4),
       ),
       'android' => (
-        LucideIcons.tablet,
+        androidMark,
         isDark ? const Color(0xFF3DDC84) : const Color(0xFF0F9D58),
+      ),
+      'ios' => (
+        LucideIcons.apple,
+        isDark ? const Color(0xFFF05138) : const Color(0xFFC2410C),
       ),
       _ => (LucideIcons.monitor, const Color(0xFF8B949E)),
     };

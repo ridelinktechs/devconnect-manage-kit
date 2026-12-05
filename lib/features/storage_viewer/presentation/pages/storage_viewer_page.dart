@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
+import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/utils/scroll/position_retained_scroll_physics.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
@@ -47,6 +51,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
   Set<String> _fresh = const {};
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   int _generation = 0;
   final List<StorageEntry> _entries = [];
@@ -54,6 +59,11 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/storage'] = () {
+      if (ref.read(selectedStorageIdProvider) == null) return false;
+      ref.read(selectedStorageIdProvider.notifier).set(null);
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown(
       filteredStorageEntriesProvider,
@@ -66,7 +76,22 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
         _fresh = previous == null || !grew
             ? const {}
             : {for (final e in next) if (!known.contains(e.id)) e.id};
+        final extent = storageRowExtent(ref.read(storageRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _entries.length,
+                idAt: (i) => _entries[i].id,
+              );
         _entries..clear()..addAll(next);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
         _entryCount.value = _entries.length;
         if (grew || shrunk || _autoScroll) _visibleCount = _entries.length;
         _generation++;
@@ -78,28 +103,19 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
     // short-circuits shouldRebuild when generation is unchanged, which
     // would otherwise leave tile decorations (selected bg, accent border)
     // stuck on the previously-selected item.
-    ref.listenManual<String?>(
-      selectedStorageIdProvider,
-      (_, _) {
-        _generation++;
-        setState(() {});
-      },
-      fireImmediately: false,
-    );
+    listenWhileShown<String?>(selectedStorageIdProvider, (_, _) {
+      _generation++;
+      setState(() {});
+    });
   }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
-    final atBottom = reversed
-        ? pos.pixels <= pos.minScrollExtent + 2.0
-        : pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = reversed
-        ? pos.pixels - pos.minScrollExtent
-        : pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _entries.length;
       setState(() {});
@@ -120,6 +136,22 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
     }
   }
 
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new storage write; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
+  }
+
   void _autoScrollIfNeeded() {
     if (!_autoScroll || _programmaticScroll) return;
     _programmaticScroll = true;
@@ -132,13 +164,9 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
         _programmaticScroll = false;
         return;
       }
-      final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
       final pos = _scrollController.position;
-      final target = reversed ? pos.minScrollExtent : pos.maxScrollExtent;
-      final atTarget = reversed
-          ? pos.pixels <= pos.minScrollExtent + 2.0
-          : pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      final target = pos.maxScrollExtent;
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -151,11 +179,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = reversed
-            ? p.pixels <= p.minScrollExtent + 2.0
-            : p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -166,6 +190,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
 
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/storage');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _entryCount.dispose();
@@ -210,8 +235,8 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
             child: TabBarView(
               physics: const NeverScrollableScrollPhysics(),
               children: [
-                _history(theme, isReversed),
-                const StorageKeyValuePanel(),
+                KeepAlivePage(child: _history(theme, isReversed)),
+                const KeepAlivePage(child: StorageKeyValuePanel()),
               ],
             ),
           ),
@@ -225,11 +250,11 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
   List<NoMatchFix> _fixes() {
     final loc = S.of(context);
     final all = ref.watch(storageDisplayProvider).items;
-    final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final hiddenOps = ref.watch(storageHiddenOpsProvider);
     final types = ref.watch(storageTypeFilterProvider);
     final search = ref.watch(storageSearchProvider).toLowerCase();
-    final mine = [for (final e in all) if (storageOnDevice(e, device)) e];
+    final mine = [for (final e in all) if (shows(e.deviceId)) e];
     bool opOk(StorageEntry e) => !hiddenOps.contains(e.operation.toLowerCase());
     bool typeOk(StorageEntry e) => types.contains(e.storageType);
     final withAllOps = mine
@@ -241,7 +266,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
     final withoutSearch = mine.where((e) => opOk(e) && typeOk(e)).length;
     final hiddenTypes = {
       for (final e in mine)
-        if (!typeOk(e)) storageTypeName(e.storageType),
+        if (!typeOk(e)) storageTypeName(loc, e.storageType),
     };
     String drops(Iterable<String> names) => names.length <= 2
         ? names.join(' · ')
@@ -293,10 +318,11 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
 
   Widget _history(ThemeData theme, bool isReversed) {
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final hasAny = _entries.isNotEmpty ||
         ref.watch(
           storageDisplayProvider.select(
-            (c) => c.items.any((e) => storageOnDevice(e, device)),
+            (c) => c.items.any((e) => shows(e.deviceId)),
           ),
         );
     return Column(
@@ -309,6 +335,9 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                       subtitle: S.of(context).storageNoMatchSubtitle,
                       fixes: _fixes(),
                     )
+                  : device == null &&
+                        ref.watch(storageDisplayProvider).items.isNotEmpty
+                  ? const NoDeviceHint()
                   : EmptyStateWithPulse(
                       icon: LucideIcons.database,
                       title: S.of(context).noStorageData,
@@ -325,12 +354,13 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                             // Key list
                             Expanded(
                               flex: 2,
-                              child: ListView.custom(
+                              child: NotificationListener<UserScrollNotification>(
+                                onNotification: _onUserScroll,
+                                child: ListView.custom(
                                 controller: _scrollController,
                                 reverse: isReversed,
-                                physics: isReversed ? const PositionRetainedScrollPhysics() : null,
                                 padding: const EdgeInsets.symmetric(vertical: 8),
-                                itemExtent: 90,
+                                itemExtent: storageRowExtent(ref.watch(storageRowStyleProvider)),
                                 childrenDelegate: StableBuilderDelegate(
                                   generation: _generation,
                                   childCount: _visibleCount,
@@ -347,7 +377,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                                     return RepaintBoundary(
                                       key: ValueKey(entry.id),
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10),
                                         child: StorageEntryTile(
                                         entry: entry,
                                         isSelected: isSelected,
@@ -370,6 +400,7 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
                                     );
                                   },
                                 ),
+                              ),
                               ),
                             ),
                             if (selected != null) ...[

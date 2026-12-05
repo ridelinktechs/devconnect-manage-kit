@@ -62,7 +62,7 @@ let respondWith = () => new Response('');
 global.fetch = async () => respondWith();
 global.__DEV__ = true;
 
-const { DevConnect } = require('../dist-test/client.js');
+const { DevConnect } = require('../dist/client.js');
 
 let socket;
 test.before(async () => {
@@ -72,7 +72,7 @@ test.before(async () => {
     autoPerformance: false, autoMemoryLeak: false, autoBenchmark: false, autoError: false,
   });
   socket = FakeSocket.last;
-  socket.onopen();
+  require('./helpers.js').hello(socket);
 });
 test.after(() => { DevConnect.disconnect(); Module._load = originalLoad; });
 
@@ -127,7 +127,8 @@ test('binary request bodies are reported as their size', async () => {
   assert.equal(started('https://example.com/xhr-upload').requestBody, '<5 bytes>');
 });
 
-test('text bodies are reported whole at any size; past 1 MB as text, unparsed', async () => {
+test('text bodies past 256 KB are cut on a character boundary and flagged; the request can\'t be replayed as shown', async () => {
+  const KB256 = 256 * 1024;
   const json = JSON.stringify(Array.from({ length: 300_000 }, (_, i) => ({ i })));
   await fetch('https://example.com/big-upload', { method: 'POST', body: 'u'.repeat(MB + 1) });
   respondWith = () => new Response('x'.repeat(MB + 1));
@@ -136,15 +137,26 @@ test('text bodies are reported whole at any size; past 1 MB as text, unparsed', 
   await fetch('https://example.com/big-json');
   respondWith = () => new Response('{"a":1}', { headers: { 'content-length': String(11 * MB) } });
   await fetch('https://example.com/declared-huge');
+  respondWith = () => new Response('é'.repeat(KB256));
+  await fetch('https://example.com/accents');
   await sleep(100);
-  assert.equal(started('https://example.com/big-upload').requestBody, 'u'.repeat(MB + 1));
-  assert.equal(completed('https://example.com/big').responseBody, 'x'.repeat(MB + 1));
-  assert.equal(completed('https://example.com/big-json').responseBody, json);
+  const upload = started('https://example.com/big-upload');
+  assert.equal(upload.requestBody, 'u'.repeat(KB256));
+  assert.equal(upload.bodyTruncated, true);
+  assert.equal(upload.bodyReplayable, false);
+  const big = completed('https://example.com/big');
+  assert.equal(big.responseBody, 'x'.repeat(KB256));
+  assert.equal(big.bodyTruncated, true);
+  assert.equal(big.bodyReplayable, true); // no request body: nothing lost
+  assert.equal(completed('https://example.com/big-json').responseBody, json.slice(0, KB256));
   assert.deepEqual(completed('https://example.com/declared-huge').responseBody, { a: 1 });
+  assert.equal(completed('https://example.com/declared-huge').bodyTruncated, undefined);
+  assert.equal(completed('https://example.com/accents').responseBody, 'é'.repeat(KB256 / 2));
 
   await xhr('GET', 'https://example.com/xhr-big').respond({ responseText: 'y'.repeat(MB + 1) });
   await sleep(50);
-  assert.equal(completed('https://example.com/xhr-big').responseBody, 'y'.repeat(MB + 1));
+  assert.equal(completed('https://example.com/xhr-big').responseBody, 'y'.repeat(KB256));
+  assert.equal(completed('https://example.com/xhr-big').bodyTruncated, true);
 
   await xhr('GET', 'https://example.com/xhr-huge').respond({
     responseType: 'blob', response: { size: 11 * MB, text: async () => '{"ok":true}' }, headers: { 'content-type': 'application/json' },
@@ -154,11 +166,10 @@ test('text bodies are reported whole at any size; past 1 MB as text, unparsed', 
 
 test('a message longer than a chunk goes out a chunk at a time and arrives whole', async () => {
   const chunks = socket.chunks;
-  respondWith = () => new Response('z'.repeat(3 * MB), { headers: { 'content-type': 'text/plain' } });
-  await fetch('https://example.com/chunked');
+  DevConnect.getInstance().send('client:log', { message: 'z'.repeat(3 * MB) });
   await sleep(100);
-  assert.equal(completed('https://example.com/chunked').responseBody, 'z'.repeat(3 * MB));
-  assert.ok(socket.chunks - chunks >= 3);
+  assert.equal(socket.sent.findLast((m) => m.type === 'client:log').payload.message, 'z'.repeat(3 * MB));
+  assert.ok(socket.chunks - chunks >= 12); // 256 KB pieces
   assert.equal(socket.maxUnacked, 1);
 });
 

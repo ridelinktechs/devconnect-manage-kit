@@ -10,6 +10,7 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 import '../../provider/storage_providers.dart';
+import '../event_row/storage_entry_tile.dart';
 import 'icon_btn.dart';
 import 'storage_filter_row.dart';
 
@@ -123,6 +124,8 @@ class Toolbar extends ConsumerWidget {
                                 ),
                           ),
                           const SizedBox(width: 2),
+                          const _RowStylePicker(),
+                          const SizedBox(width: 2),
                           Container(width: 1, height: 18, color: rule),
                           const SizedBox(width: 2),
                           IconBtn(
@@ -142,6 +145,41 @@ class Toolbar extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Picks the history rows' layout from a menu, as the Console's and the
+/// State Inspector's pickers do.
+class _RowStylePicker extends ConsumerWidget {
+  const _RowStylePicker();
+
+  static const _styles = [
+    (LucideIcons.tags, 'A'),
+    (LucideIcons.panelLeft, 'B'),
+    (LucideIcons.rows3, 'C'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(storageRowStyleProvider);
+    return MenuAnchor(
+      menuChildren: [
+        for (final (i, (icon, label)) in _styles.indexed)
+          MenuItemButton(
+            leadingIcon: Icon(icon, size: 14),
+            trailingIcon: i == style
+                ? const Icon(LucideIcons.check, size: 14)
+                : null,
+            onPressed: () => ref.read(storageRowStyleProvider.notifier).set(i),
+            child: Text(label),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: _styles[style].$1,
+        tooltip: S.of(context).layoutTitle,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }

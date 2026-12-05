@@ -1,4 +1,5 @@
 import { DevConnect, generateId } from '../../client';
+import { utf8Length } from '../../core/util';
 
 /**
  * WebSocket inspector for React Native.
@@ -42,19 +43,9 @@ function describeFrame(data: any): { opcode: string; payload: string; sizeBytes:
   return { opcode: 'binary', payload: `<binary ${size} bytes>`, sizeBytes: size };
 }
 
-/** UTF-8 byte count without TextEncoder (missing on older RN engines). */
-function utf8Length(s: string): number {
-  let bytes = s.length;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    // < U+0800 takes 2 bytes; each surrogate half adds 1 (a pair is 4); the rest take 3.
-    if (c >= 0x80) bytes += c < 0x800 || (c >= 0xd800 && c <= 0xdfff) ? 1 : 2;
-  }
-  return bytes;
-}
-
 export function installWebSocketInterceptor(): () => void {
-  if (_installed) return () => {};
+  // Release builds (or enabled: false) keep RN's own WebSocket.
+  if (_installed || !DevConnect._enabled()) return () => {};
   _installed = true;
 
   _originalWebSocket = (globalThis as any).WebSocket;
@@ -128,6 +119,11 @@ export function installWebSocketInterceptor(): () => void {
     close(code?: number, reason?: string): void {
       // The native onclose reports it — once.
       this._inner.close(code, reason);
+    }
+
+    /** React Native's own extra: sends a ping frame. */
+    ping(): void {
+      (this._inner as any).ping();
     }
 
     addEventListener(type: string, listener: any, options?: any): void {

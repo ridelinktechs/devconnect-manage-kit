@@ -29,12 +29,15 @@ await DevConnect.init({ appName: "MyApp" });
 await DevConnect.init({
   appName: "MyApp",
   appVersion: "1.0.0",
-  host: undefined, // undefined = auto-detect, '192.168.1.5' = manual
+  host: undefined, // undefined = auto-detect, '192.168.1.5' = manual (never replaced)
   port: 9090, // default: 9090
+  pairingCode: "K7QM-2PXA", // physical device over Wi-Fi: see Pairing below
   enabled: __DEV__, // false in production
   autoInterceptFetch: true, // true = auto-capture all fetch requests
   autoInterceptXHR: true, // true = auto-capture all XHR requests
   autoInterceptConsole: true, // true = auto-capture console.log/warn/error
+  maxBodyBytes: 262144, // captured text bodies are cut past this (default 256 KB)
+  breakpointTimeoutMs: 60000, // a request held at a breakpoint goes on after this
 });
 ```
 
@@ -49,17 +52,96 @@ await DevConnect.init({
 });
 ```
 
+## Connecting
+
+- **iOS Simulator, Android emulator**: nothing to set up — the app finds
+  the desktop on `localhost` / `10.0.2.2`.
+- **Android device over USB**: forward the port once per connection of the
+  cable, then the device reaches the desktop on `localhost`:
+
+  ```bash
+  adb reverse tcp:9090 tcp:9090
+  ```
+
+- **Physical device over Wi-Fi**: the app looks for the desktop on Metro's
+  host, then listens for the desktop's UDP beacon (when
+  [`react-native-udp`](https://github.com/tradle/react-native-udp) is
+  installed — optional, picked up automatically), then scans the device's
+  own /24 subnet. Only a host that answers as DevConnect is taken, and
+  discovery runs at most once a minute (never in the background); in
+  between, reconnects retry the last desktop with a growing delay (1 s up
+  to 30 s). Or set `host: '192.168.1.5'`: a host you set is never replaced.
+  Add the pairing code (below) so the desktop can run commands.
+
+### Pairing over Wi-Fi
+
+The desktop shows a pairing code in **Settings › Connection**. Pass it to
+`init`:
+
+```typescript
+await DevConnect.init({ appName: "MyApp", pairingCode: "K7QM-2PXA" });
+```
+
+On connecting, the desktop proves it knows the code (an HMAC of a fresh
+challenge) before the app sends it anything — logs, requests, state. A
+desktop that fails the check is closed and skipped, and the app logs
+`DevConnect: <host> failed the pairing check` (a wrong or regenerated
+code). The code is trimmed and upper-cased.
+
+### Trust and masked data
+
+| Connection | Trust | Desktop commands | Credential headers |
+| --- | --- | --- | --- |
+| Simulator, emulator, `adb reverse` (localhost) | Local | ✓ | shown |
+| Wi-Fi with the right `pairingCode` | Paired | ✓ | shown |
+| Wi-Fi without `pairingCode` | Not paired | refused (`not_paired`) | `[REDACTED]` |
+
+On an unpaired connection the app refuses every desktop command (storage
+edits, SQL, deep links, mocks, breakpoints, replays…) and masks the
+`Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`,
+`X-Api-Key` and `X-Auth-Token` headers of captured requests. Always,
+whatever the connection: password fields (`secureTextEntry`) show as
+`••••` in the Layout tab, and encrypted storage values as `***`.
+
 ## Features
 
 ### Network
 
 Auto-captured: fetch, XHR, axios, got, ky, superagent, apisauce, Apollo, urql, TanStack Query, SWR, RTK Query.
 
+Axios needs no setup: the XHR capture sees each request as axios sends it
+(params included). `setupAxiosInterceptor` only adds Firebase / OAuth2
+tags to the log — and reports the requests itself when
+`autoInterceptXHR` is off:
+
 ```typescript
-// Axios (optional, for extra tagging)
 import { setupAxiosInterceptor } from "devconnect-manage-kit";
 setupAxiosInterceptor(axios);
 ```
+
+Text bodies are sent up to `maxBodyBytes` (256 KB) and marked truncated
+past it; images up to 1 MB are shown, other binaries as `<N bytes>`.
+
+### Edit & resend
+
+**Replay** in a request's detail sends it again from the app, exactly as
+it went out the first time (the last 100 requests are kept, with their
+original headers and body). **Edit & resend** sends the method, URL,
+headers and body you edited. The new request shows in the Network tab
+with a link to the original. A request whose body the desktop only has
+as a summary (a multipart upload, a binary body, a cut text) can be
+replayed as-is only while the app still has it.
+
+### Breakpoints
+
+Rules in the desktop's **Network › Breakpoints** (method, URL pattern,
+request and/or response) pause matching `fetch` and XHR requests: the
+request — or the response, before the app sees it — waits in the desktop,
+where you **Continue**, continue with edits (method, URL, headers, body;
+status, headers, body) or **Abort** (the app gets the error
+`Aborted by DevConnect breakpoint`). After `breakpointTimeoutMs` (60 s)
+it goes on unchanged. Binary bodies can't be edited and pass through as
+they are. Breakpoints only apply on a Local or Paired connection.
 
 ### WebSocket
 
@@ -80,12 +162,14 @@ DevConnect's own connection is never captured.
 Rules you save in the desktop's **Mock** tab reach the app when you click
 **Push all**, and apply right away, with no setup call
 (`installMockServerInterceptor()` is now a no-op kept for older code). A
-matching `fetch` gets the mocked response without touching the network. It
-still shows in the Network tab, with an `x-devconnect-mock: <ruleId>`
-response header, and in **Network › Mock Audit**.
+matching `fetch` or `XMLHttpRequest` (axios included) gets the mocked
+response without touching the network, after the desktop's latency
+throttle (offline fails it like a dead network). It still shows in the
+Network tab, with an `x-devconnect-mock: <ruleId>` response header, and
+in **Network › Mock Audit**.
 
-> Only `fetch` is mocked. `XMLHttpRequest` requests (axios included) always
-> go to the network.
+> An XHR expecting a `blob` or `arraybuffer` response always goes to the
+> network.
 
 ### GraphQL (Apollo)
 
@@ -193,9 +277,9 @@ storage.reportWrite("token", "abc"); // only this gets reported
 #### MMKV
 
 ```typescript
-// Option 1: Auto
+// Option 1: Auto — wrap() returns the reporting storage: use it from now on
 import { DevConnectMMKV } from "devconnect-manage-kit";
-DevConnectMMKV.wrap(storage);
+storage = DevConnectMMKV.wrap(storage);
 storage.set("token", "abc"); // auto-reported
 
 // Option 2: Manual
@@ -315,9 +399,10 @@ const orders = await benchmarkAsync("loadOrders", () => api.getOrders());
 
 ### Errors
 
-Uncaught JS errors are captured on their own (`autoError`, on by default)
-through React Native's global error handler. Each shows in the desktop's
-**Errors** tab with its stack trace.
+Uncaught JS errors and unhandled promise rejections are captured on their
+own (`autoError`, on by default) through React Native's global error
+handler and rejection tracking. Each shows in the desktop's **Errors** tab
+with its stack trace.
 
 ### Memory Leaks
 
@@ -467,6 +552,9 @@ DevConnect.registerReloadHandler(() => {
 ## Production Safety
 
 Disabled by default when `__DEV__` is false — zero runtime overhead. Metro bundler strips `__DEV__` blocks in production.
+`installWebSocketInterceptor()` and `devConnectApolloLink()` do nothing
+then either: release builds keep React Native's own WebSocket and an
+Apollo link that just passes operations on.
 
 ```typescript
 // Explicitly disable

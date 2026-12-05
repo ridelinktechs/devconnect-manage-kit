@@ -39,9 +39,6 @@ class SZh extends S {
   String get on => '开启';
 
   @override
-  String get off => '关闭';
-
-  @override
   String get autoScroll => '自动滚动';
 
   @override
@@ -54,28 +51,6 @@ class SZh extends S {
   String get clearAll => '全部清除';
 
   @override
-  String get maintenance => '维护';
-
-  @override
-  String get clearAllCache => '清除所有缓存';
-
-  @override
-  String get clearAllCacheDesc =>
-      '断开所有设备并清除所有内存数据（日志、网络捕获、状态、性能等）。您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      '清除所有缓存？\n\n这将断开所有已连接的设备并清除内存中的所有日志、网络捕获、状态变更、性能指标和基准测试结果。\n\n您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get cacheCleared => '已清除所有缓存。设置已保留。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return '清除缓存失败：$error';
-  }
-
-  @override
   String get deviceHistory => '已缓存的设备';
 
   @override
@@ -83,9 +58,6 @@ class SZh extends S {
 
   @override
   String get noDeviceHistory => '尚无设备连接';
-
-  @override
-  String get deviceHistoryEmptyHint => '通过 SDK 连接设备后,设备将显示在此处。条目跨重启持久保存。';
 
   @override
   String get restarting => '正在重启…';
@@ -103,66 +75,10 @@ class SZh extends S {
   String get markOffline => '标记为离线';
 
   @override
-  String get deviceOnline => '在线';
-
-  @override
-  String get deviceOffline => '离线';
-
-  @override
-  String lastSeen(Object time) {
-    return '最后在线 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '首次连接 $time';
-  }
-
-  @override
   String get forgetDevice => '忘记';
 
   @override
-  String get forgetAllOffline => '忘记所有离线';
-
-  @override
-  String get forgetAllDevices => '全部忘记';
-
-  @override
   String get forgetDeviceConfirm => '忘记此设备?\n\n将从历史记录中删除。下次连接时会作为新条目重新出现。';
-
-  @override
-  String get forgetAllOfflineConfirm => '忘记所有离线设备?\n\n将删除所有未连接的条目。在线设备会保留。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      '忘记所有已缓存的设备?\n\n将清除整个历史记录,包括在线设备。它们会在重新连接时再次出现。';
-
-  @override
-  String get deviceForgotten => '设备已忘记';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忘记 $count 台设备',
-      one: '已忘记 1 台设备',
-      zero: '未忘记任何设备',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '连接 $count 次',
-      one: '连接 1 次',
-      zero: '从未连接',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => '重启服务器';
@@ -271,13 +187,7 @@ class SZh extends S {
   String get noData => '无数据';
 
   @override
-  String get noItems => '无项目';
-
-  @override
   String get searchHint => '搜索...';
-
-  @override
-  String get filterHint => '筛选...';
 
   @override
   String get value => '值';
@@ -326,14 +236,6 @@ class SZh extends S {
 
   @override
   String get inProgressDots => '处理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '隐藏';
 
   @override
   String get show => '显示';
@@ -470,9 +372,6 @@ class SZh extends S {
   String get tabAnimation => '标签页动画';
 
   @override
-  String get tabAnimationDuration => '持续时间';
-
-  @override
   String get codeModeDesc => '代码模式根据已连接的 SDK 导出为 TypeScript / Dart / Kotlin。';
 
   @override
@@ -534,12 +433,6 @@ class SZh extends S {
 
   @override
   String get quickStart => '快速入门';
-
-  @override
-  String get installSdk => '安装 SDK';
-
-  @override
-  String get initialize => '初始化';
 
   @override
   String get connect => '连接';
@@ -607,16 +500,6 @@ class SZh extends S {
   @override
   String clearStaleTooltip(Object count) {
     return '清除 $count 个超过 10 分钟未响应的挂起请求';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return '内存安全: 已从 open-trips 缓存中丢弃 $count 个过期网络条目';
   }
 
   @override
@@ -707,6 +590,12 @@ class SZh extends S {
   }
 
   @override
+  String get deviceHide => '在全部中隐藏';
+
+  @override
+  String get deviceShow => '在全部中显示';
+
+  @override
   String get commandsTitle => '自定义命令';
 
   @override
@@ -738,9 +627,6 @@ class SZh extends S {
 
   @override
   String get commandsNoResponse => '无响应。应用是否注册了该命令？';
-
-  @override
-  String get dbTables => '表';
 
   @override
   String get dbRefresh => '重新加载表';
@@ -868,9 +754,6 @@ class SZh extends S {
   String get stateSnapshotSaved => '快照已保存';
 
   @override
-  String get stateRestoreSent => '已发送状态恢复';
-
-  @override
   String get stateDispatch => '派发 action';
 
   @override
@@ -970,6 +853,18 @@ class SZh extends S {
     final String totalString = totalNumberFormat.format(total);
 
     return '显示前 $shownString 行，共 $totalString 行。复制或保存可获取全部内容。';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '显示前 $shownString 行，共 $totalString 行。复制可获取全部内容。';
   }
 
   @override
@@ -1143,6 +1038,24 @@ class SZh extends S {
 
   @override
   String get networkPresetOffline => '离线';
+
+  @override
+  String get networkPresetVerySlow => '极慢 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '卡住 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => '自定义';
+
+  @override
+  String get networkCustomLatencyTitle => '自定义延迟';
+
+  @override
+  String get networkCustomLatencyHint => '在应用发出的每个请求之前添加，0 到 120000 ms。';
+
+  @override
+  String get networkCustomLatencyApply => '应用';
 
   @override
   String get networkTabHttpHint =>
@@ -1412,11 +1325,6 @@ class SZh extends S {
   String get closePanel => '关闭面板';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label 日志';
-  }
-
-  @override
   String get errors => '错误';
 
   @override
@@ -1424,18 +1332,6 @@ class SZh extends S {
 
   @override
   String get clearErrors => '清除错误';
-
-  @override
-  String get totalErrors => '错误总数';
-
-  @override
-  String get fatalCrash => '致命/崩溃';
-
-  @override
-  String get noErrorsCaptured => '未捕获到错误';
-
-  @override
-  String get errorsAppearHere => '来自 React Native 和 Flutter 的错误将显示在这里';
 
   @override
   String get stackTraceCopied => '已复制堆栈跟踪';
@@ -1460,11 +1356,6 @@ class SZh extends S {
 
   @override
   String get details => '详细信息';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label 错误';
-  }
 
   @override
   String get noStateChanges => '无状态变更';
@@ -1722,7 +1613,7 @@ class SZh extends S {
 
   @override
   String get tipAllEventsSteps =>
-      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"Tab\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
+      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"标签页\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
 
   @override
   String get tipAllEventsTip =>
@@ -1737,7 +1628,7 @@ class SZh extends S {
 
   @override
   String get tipNetworkSteps =>
-      '点击某个请求，查看其\"Headers\"、\"Request\"、\"Response\"和\"Timing\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"Protocols\"查看 GraphQL、WebSocket 和 gRPC，或打开\"Mock Audit\"查看被模拟的请求';
+      '点击某个请求，查看其\"标头\"、\"请求\"、\"响应\"和\"计时\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"协议\"查看 GraphQL、WebSocket 和 gRPC，或打开\"模拟记录\"查看被模拟的请求';
 
   @override
   String get tipNetworkTip =>
@@ -1782,11 +1673,11 @@ class SZh extends S {
 
   @override
   String get tipStorageSteps =>
-      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"Key-Value\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
+      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"键值\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
 
   @override
   String get tipStorageTip =>
-      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"Key-Value\"中，\"全部清除\"会删除应用存储中的所有键。';
+      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"键值\"中，\"全部清除\"会删除应用存储中的所有键。';
 
   @override
   String get tipDatabaseTitle => 'SQLite 数据库';
@@ -1811,7 +1702,7 @@ class SZh extends S {
 
   @override
   String get tipPerformanceSteps =>
-      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"SLOW\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
+      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"慢帧\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
 
   @override
   String get tipPerformanceTip =>
@@ -1822,7 +1713,7 @@ class SZh extends S {
 
   @override
   String get tipLeaksBody =>
-      '来自应用的泄漏警告：三个 SDK 都会自动检测到的内存持续增长、React Native 上超过 50 个活跃的 timer，以及你用 DevConnect.reportMemoryLeak 上报的任何内容。';
+      '来自应用的泄漏警告：Flutter、React Native 和 Android SDK 自动检测到的内存持续增长、React Native 上超过 50 个活动计时器，以及你通过 DevConnect.reportMemoryLeak 发送的内容。';
 
   @override
   String get tipLeaksSteps =>
@@ -1855,7 +1746,7 @@ class SZh extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"Native\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"Message\"、\"Stack Trace\"和\"Details\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
+      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"原生\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"消息\"、\"堆栈跟踪\"和\"详细信息\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
 
   @override
   String get tipErrorsTip =>
@@ -1870,37 +1761,37 @@ class SZh extends S {
 
   @override
   String get tipMockSteps =>
-      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"Add rule\"，填写各字段，再点击\"Save changes\"\n点击\"Push all\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"Hold to delete\"删除它（Undo 可恢复）\n点击\"Clear device\"，移除设备上的所有规则并停止同步';
+      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"添加规则\"，填写各字段，再点击\"保存更改\"\n点击\"全部推送\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"按住删除\"删除它（Undo 可恢复）\n点击\"从设备清除\"，移除设备上的所有规则并停止同步';
 
   @override
   String get tipMockTip =>
-      '规则只保存在 DevConnect 的内存中——退出后就会丢失，但已同步的设备重新连接时会把规则拿回来。';
+      '规则会保存在这台电脑上，已同步的设备重新连接时会再次收到；用导入/导出按钮可以把规则以文件形式带到其他电脑。';
 
   @override
   String get tipHistoryTitle => '会话历史';
 
   @override
   String get tipHistoryBody =>
-      '设备断开连接并持续 15 秒未重新连接后，它的日志、网络调用、state 变更和存储操作会作为只读会话保留在这里，直到它重新连接或 DevConnect 退出。';
+      '当应用断开连接，或在开启\"应用重新加载时清除数据\"时重新加载，其数据会作为只读会话移到这里，并保留所有事件类型。历史记录保存在磁盘上(最新 50 个会话，最多 200 MB)，应用重新连接或 DevConnect 重启后仍会保留。';
 
   @override
   String get tipHistorySteps =>
-      '点击某个会话，打开其\"All\"、\"Logs\"、\"Network\"、\"State\"和\"Storage\"标签页\n查看每张卡片上的断开时间和事件数量\n点击卡片上的 × 即可移除该会话\n点击\"Clear All\"清空列表';
+      '点击会话打开其\"全部\"、\"日志\"、\"网络\"、\"状态\"和\"存储\"标签页\n查看每个卡片的来源、时间和事件数\n从卡片把会话导出为 .devconnect.json 文件，或在底部栏用\"导出会话\"导出当前连接的设备\n按\"导入\"把 .devconnect.json 文件作为会话打开\n按卡片上的 × 移除该会话，或按\"全部清除\"清空历史记录';
 
   @override
   String get tipHistoryTip =>
-      '同一台设备——或同一 IP 上的任何应用——一重新连接，会话就会消失，所以请在重新启动应用之前先查看。';
+      '默认情况下，重新加载不再清除任何内容：应用的数据会保留，控制台和所有事件会在该处标记\"── App reloaded ──\"。要改为移到这里，请在设置 › \"显示与数据\"中开启\"应用重新加载时清除数据\"。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。三个 SDK 都支持。';
+      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。所有 SDK 都支持。';
 
   @override
   String get tipDisplaySteps =>
-      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"Preview\"、JSON 格式的\"Value\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"预览\"、JSON 格式的\"值\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipDisplayTip => '每次调用都会新增一行，而不是替换上一行——重复使用同一个名称即可形成时间线。';
@@ -1914,11 +1805,11 @@ class SZh extends S {
 
   @override
   String get tipAsyncSteps =>
-      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"Result\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"结果\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipAsyncTip =>
-      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga timeline\"下。';
+      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga 时间线\"下。';
 
   @override
   String get tipLayoutTitle => 'Layout 检查器';
@@ -2134,8 +2025,7 @@ class SZh extends S {
       '确认设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"\n在模拟器中运行应用的调试版本\n在窗口底部的设备栏中找到它';
 
   @override
-  String get guideIosSimulatorTip =>
-      '启动顺序无所谓：React Native 和 Flutter 应用会不断重试，所以在 DevConnect 启动几秒后就会连上。';
+  String get guideIosSimulatorTip => '启动顺序无关紧要：应用会不断重试，DevConnect 启动几秒后就会连上。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2146,7 +2036,7 @@ class SZh extends S {
 
   @override
   String get guideIphoneSteps =>
-      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，Flutter 通过广播找到\n没有出现？从设置 › \"连接\" › \"网络\"中复制 Mac 的地址\n在 SDK 的 init 中把它设为 host（代码见下方），然后重启应用';
+      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n把设置 › \"连接\" › \"配对码\"中的配对码传给 SDK(代码见下方)——没有它，命令会被禁用，凭据会被遮蔽\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，其他 SDK 通过广播或扫描网络找到\n还是没有出现？把设置 › \"连接\" › \"网络\"中 Mac 的地址设为 host(代码见下方)，然后重启应用';
 
   @override
   String get guideIphoneTip => '只插 USB 数据线无法让 iPhone 上的应用连接——手机必须通过网络访问 Mac。';
@@ -2159,7 +2049,7 @@ class SZh extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
+      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\nWi‑Fi 下的手机传入的是当前配对码——重新生成后，要更新每个应用\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
 
   @override
   String get guideTroubleshootTip =>
@@ -2209,7 +2099,7 @@ class SZh extends S {
 
   @override
   String get guideMockApiSteps =>
-      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"Add rule\"\n设置\"Method\"、\"Status\"、\"URL pattern\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"Save changes\"，再点击\"Push all\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"Mock Audit\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"Clear device\"移除所有规则';
+      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"添加规则\"\n设置\"方法\"、\"状态码\"、\"URL 模式\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"保存更改\"，再点击\"全部推送\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"模拟记录\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"从设备清除\"移除所有规则';
 
   @override
   String get guideMockApiTip =>
@@ -2224,7 +2114,7 @@ class SZh extends S {
 
   @override
   String get guideStateControlsSteps =>
-      '在底部栏选择一台设备，打开 State Inspector 并切换到\"Controls\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"Take snapshot\"保存最新的 state；应用处理 onStateRestore 后，\"Restore\"即可把它发回\nDispatch action：输入带 \"type\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"Dispatch\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
+      '在底部栏选择一台设备，打开 State Inspector 并切换到\"控制\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"拍摄快照\"保存最新的 state；应用处理 onStateRestore 后，\"恢复\"即可把它发回\nDispatch action：输入带 \"类型\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"派发\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
 
   @override
   String get guideStateControlsTip =>
@@ -2273,7 +2163,7 @@ class SZh extends S {
 
   @override
   String get guideHarExportTip =>
-      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"Protocols\"中的条目不包含在内。';
+      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"协议\"中的条目不包含在内。';
 
   @override
   String get guideDatabaseQueryTitle => '查询应用的数据库';
@@ -2299,7 +2189,7 @@ class SZh extends S {
 
   @override
   String get guideBigJsonSteps =>
-      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"Copy JSON\"或\"Save as file\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
+      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"复制 JSON\"或\"另存为文件\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
 
   @override
   String get guideBigJsonTip =>
@@ -2364,6 +2254,1549 @@ class SZh extends S {
 
   @override
   String get quickStartUsb => 'USB 连接 Android';
+
+  @override
+  String get expand => '展开';
+
+  @override
+  String get asyncNoMatchTitle => '没有匹配的操作';
+
+  @override
+  String get asyncNoMatchSubtitle => '搜索条件隐藏了此设备的所有操作。';
+
+  @override
+  String get asyncEmptyTitle => '暂无异步操作';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation 事件会显示在这里 — 来自 SDK 的 saga 步骤、异步任务和后台作业。';
+
+  @override
+  String get asyncTitle => '异步操作';
+
+  @override
+  String get asyncSearchHint => '搜索操作';
+
+  @override
+  String get asyncNoDescription => '(无描述)';
+
+  @override
+  String get asyncMetaType => '类型';
+
+  @override
+  String get asyncMetaStatus => '状态';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '结果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga 时间线 ($count 个操作)';
+  }
+
+  @override
+  String get benchFinish => '结束';
+
+  @override
+  String get benchNoMatchTitle => '没有匹配的基准测试';
+
+  @override
+  String get benchNoMatchSubtitle => '搜索条件隐藏了此设备的所有基准测试。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count 个步骤';
+  }
+
+  @override
+  String get displayNoMatchTitle => '没有匹配的快照';
+
+  @override
+  String get displayNoMatchSubtitle => '搜索条件隐藏了此设备的所有快照。';
+
+  @override
+  String get displayEmptyTitle => '暂无显示快照';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display 事件会显示在这里 — 组件检查器快照、布局转储和图片预览。';
+
+  @override
+  String get displayTitle => '显示快照';
+
+  @override
+  String get displaySearchHint => '搜索快照';
+
+  @override
+  String get displayImage => '图片';
+
+  @override
+  String get displayPreview => '预览';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<图片: $count 个字符，不是 base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<图片: $count 字节，不是图片>';
+  }
+
+  @override
+  String get eventsMessageCopied => '已复制消息';
+
+  @override
+  String get eventsCopyStackTrace => '复制堆栈跟踪';
+
+  @override
+  String get eventsSourceUnknown => '未知';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return '截图失败：$error';
+  }
+
+  @override
+  String get eventsPreviousState => '变更前状态';
+
+  @override
+  String get eventsNextState => '变更后状态';
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 格式';
+
+  @override
+  String get eventsShape => '结构';
+
+  @override
+  String get eventsSize => '大小';
+
+  @override
+  String get eventsDevice => '设备';
+
+  @override
+  String get eventsCaptured => '捕获时间';
+
+  @override
+  String get eventsFieldTitle => '标题';
+
+  @override
+  String get eventsRawData => '原始数据';
+
+  @override
+  String get eventsParams => '参数';
+
+  @override
+  String get eventsCopyAsCurl => '复制为 cURL';
+
+  @override
+  String get eventsCopyAction => '复制 action';
+
+  @override
+  String get eventsActionCopied => '已复制 action';
+
+  @override
+  String get eventsTabPrevious => '变更前';
+
+  @override
+  String get eventsTabNext => '变更后';
+
+  @override
+  String get eventsNoDiff => '无差异';
+
+  @override
+  String get eventsNoPreviousState => '无变更前状态';
+
+  @override
+  String get eventsNoNextState => '无变更后状态';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '显示 $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return '端口 $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台设备';
+
+  @override
+  String get eventsDevicesUnit => '台设备';
+
+  @override
+  String get eventsNoMatchTitle => '没有匹配的事件';
+
+  @override
+  String get eventsNoMatchSubtitle => '筛选条件隐藏了此设备的所有事件。';
+
+  @override
+  String get eventsShowEveryType => '显示所有类型';
+
+  @override
+  String get eventsErrorsOnly => '仅 ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => '显示所有级别';
+
+  @override
+  String get eventsNoValueStored => '未存储任何值';
+
+  @override
+  String get eventsShowRaw => '显示原始内容';
+
+  @override
+  String get eventsFormatJson => '格式化 JSON';
+
+  @override
+  String get eventsQueryParams => '查询参数';
+
+  @override
+  String get eventsNoParams => '无参数';
+
+  @override
+  String get eventsParamCopied => '已复制参数';
+
+  @override
+  String get eventsSpeedFast => '快速';
+
+  @override
+  String get eventsSpeedSlow => '缓慢';
+
+  @override
+  String get eventsSpeedVerySlow => '非常慢';
+
+  @override
+  String get eventsWaitingForResponse => '等待响应...';
+
+  @override
+  String get eventsMethod => '方法';
+
+  @override
+  String get eventsCustomDisplay => '自定义显示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '隐藏 $level 日志';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '显示 $level 日志';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 个键';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 项';
+  }
+
+  @override
+  String get breakpointLetGo => '已放行请求';
+
+  @override
+  String get breakpointPausedTitle => '已暂停的请求';
+
+  @override
+  String get breakpointPausedEmpty => '被规则拦下的请求会在此等待，直到你放行，或一分钟后由应用自动放行。';
+
+  @override
+  String get breakpointNothingPaused => '没有已暂停的请求';
+
+  @override
+  String get breakpointNothingPausedHint => '被断点规则拦下的请求会在此打开，可在放行前编辑。';
+
+  @override
+  String get breakpointStatusInvalid => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get breakpointUrlInvalid => '请输入完整的 URL';
+
+  @override
+  String get breakpointPausedAtResponse => '收到响应后已暂停';
+
+  @override
+  String get breakpointPausedAtRequest => '发送前已暂停';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return '二进制正文 ($body)：将按应用中的原样继续。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '继续';
+
+  @override
+  String get breakpointContinueWithEdits => '带修改继续';
+
+  @override
+  String get breakpointRequestTag => '请求';
+
+  @override
+  String get breakpointResponseTag => '响应';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return '$seconds 秒后自动放行';
+  }
+
+  @override
+  String get breakpointResuming => '正在自动放行';
+
+  @override
+  String get breakpointAnyMethod => '任意';
+
+  @override
+  String get breakpointPatternHint => 'URL 正则，例如 /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => '删除规则';
+
+  @override
+  String get breakpointStageBoth => '两者';
+
+  @override
+  String get breakpointSyncNotPaired => '未配对';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK 不支持断点';
+
+  @override
+  String get breakpointSyncNotSent => '未发送';
+
+  @override
+  String get breakpointSyncSending => '发送中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '无应答';
+
+  @override
+  String get breakpointSyncLive => '已生效';
+
+  @override
+  String get breakpointRulesTitle => '断点规则';
+
+  @override
+  String get breakpointAddRule => '添加规则';
+
+  @override
+  String get breakpointRulesEmpty => '添加规则后，可在受信任的设备上于发送前或收到响应后暂停匹配的请求。';
+
+  @override
+  String get breakpointPatternEmpty => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '无效的正则表达式：$error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '已复制$label';
+  }
+
+  @override
+  String get networkTruncated => '已截断';
+
+  @override
+  String get networkTruncatedHint => '应用已按大小上限截断捕获的正文 (maxBodyBytes，默认 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request 的重放';
+  }
+
+  @override
+  String get networkHeaderHint => '标头';
+
+  @override
+  String get networkRemoveHeader => '移除标头';
+
+  @override
+  String get networkAddHeader => '添加标头';
+
+  @override
+  String get networkTabProtocols => '协议';
+
+  @override
+  String get networkTabMockAudit => '模拟记录';
+
+  @override
+  String get networkTabBreakpoints => '断点';
+
+  @override
+  String get networkTabBreakpointsHint => '暂停请求的规则，以及各设备上已暂停的请求';
+
+  @override
+  String get networkUrlInvalid => '请输入完整的 URL，例如 https://api.example.com/users';
+
+  @override
+  String get networkEditResend => '编辑并重发';
+
+  @override
+  String get networkResendBodyNote => '捕获的正文不是应用发送的内容（被截断或为二进制）：应用将改为发送下方文本。';
+
+  @override
+  String get networkRequestBodyLabel => '请求正文';
+
+  @override
+  String get networkResponseBodyLabel => '响应正文';
+
+  @override
+  String get networkSend => '发送';
+
+  @override
+  String get networkShowEveryMethod => '显示所有方法';
+
+  @override
+  String get networkShowEverySource => '显示所有来源';
+
+  @override
+  String get networkShowEveryStatus => '显示所有状态';
+
+  @override
+  String get networkNoMatchTitle => '没有匹配的请求';
+
+  @override
+  String get networkNoMatchSubtitle => '筛选或搜索条件隐藏了所有请求。';
+
+  @override
+  String get networkSourceApp => '应用';
+
+  @override
+  String get networkSourceLibrary => '库';
+
+  @override
+  String get networkSourceSystem => '系统';
+
+  @override
+  String get networkSourceAppTag => '应用';
+
+  @override
+  String get networkSourceLibTag => '库';
+
+  @override
+  String get networkSourceSysTag => '系统';
+
+  @override
+  String get networkReplayUnavailable =>
+      '无法原样重放：捕获的正文不是应用发送的内容（被截断或为二进制）。请使用“编辑并重发”';
+
+  @override
+  String get networkCreateMock => '根据此响应创建模拟规则';
+
+  @override
+  String get networkCreateMockUnavailable => '没有可用于创建模拟规则的响应';
+
+  @override
+  String networkMockAdded(Object name) {
+    return '已添加模拟规则“$name”，处于关闭状态';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => '其二进制正文已留空。';
+
+  @override
+  String get networkMockBodyCut => '应用截断了正文：请检查结尾。';
+
+  @override
+  String get networkMockSaveEditingFirst => '请先保存或放弃正在编辑的规则，再打开它。';
+
+  @override
+  String get networkMockCheckThenEnable => '请检查后再开启。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type 负载（$bytes 字节）— 二进制，无法查看。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '筛选操作、URL、调用';
+
+  @override
+  String get networkMockAuditSearchHint => '筛选 URL 和规则';
+
+  @override
+  String networkClearedStale(int count) {
+    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
+  }
+
+  @override
+  String get networkClearProtocols => '清除 GraphQL、WebSocket 和 gRPC';
+
+  @override
+  String get networkClearMockAudit => '清除模拟记录';
+
+  @override
+  String get networkHarExportFailed => 'HAR 导出失败';
+
+  @override
+  String get protocolAuditRule => '规则';
+
+  @override
+  String get protocolAuditMatchedPattern => '匹配的模式';
+
+  @override
+  String get protocolAuditNotKnown => '未知';
+
+  @override
+  String get protocolAuditDelay => '延迟';
+
+  @override
+  String get protocolAuditNone => '无';
+
+  @override
+  String get protocolAuditTime => '时间';
+
+  @override
+  String get protocolAuditMockedRequest => '被模拟的请求';
+
+  @override
+  String get protocolAuditEmptyTitle => '暂无模拟记录';
+
+  @override
+  String get protocolAuditEmptySubtitle => '应用用 Mock Server 规则代替网络响应的请求会显示在这里。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '匹配：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => '无规则 → 真实网络';
+
+  @override
+  String get protocolVariables => '变量';
+
+  @override
+  String get protocolMetaType => '类型';
+
+  @override
+  String get protocolMetaLatency => '延迟';
+
+  @override
+  String get protocolMetaCache => '缓存';
+
+  @override
+  String get protocolCacheHit => '命中';
+
+  @override
+  String get protocolCacheMiss => '未命中';
+
+  @override
+  String get protocolMetaStatus => '状态';
+
+  @override
+  String get protocolStatusComplete => '已完成';
+
+  @override
+  String get protocolStatusPending => '等待中';
+
+  @override
+  String get protocolNoVariables => '无变量';
+
+  @override
+  String get protocolAwaitingResponse => '等待响应...';
+
+  @override
+  String get protocolNoErrors => '无错误';
+
+  @override
+  String get protocolNoMessage => '(无消息)';
+
+  @override
+  String get protocolPendingDots => '等待中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => '暂无 GraphQL 操作';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response 事件会显示在这里。';
+
+  @override
+  String get protocolGraphqlSelect => '选择一个操作';
+
+  @override
+  String get protocolGraphqlSelectHint => '选择一行以查看变量、响应和错误。';
+
+  @override
+  String get protocolMetaCode => '代码';
+
+  @override
+  String get protocolMetaReq => '请求';
+
+  @override
+  String get protocolMetaRes => '响应';
+
+  @override
+  String get protocolNoResponseYet => '(尚无响应)';
+
+  @override
+  String get protocolNoError => '(无错误)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes 字节 — 不记录消息正文)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(未记录)';
+
+  @override
+  String get protocolGrpcEmptyTitle => '暂无 gRPC 调用';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      '来自 Android SDK 的 gRPC 调用（client:grpc_call_start / _end）会显示在这里。';
+
+  @override
+  String get protocolGrpcSelect => '选择一个调用';
+
+  @override
+  String get protocolGrpcSelectHint => '选择一行以查看请求和响应。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '没有与搜索匹配的条目';
+
+  @override
+  String get protocolNoMatchSubtitle => '搜索条件隐藏了此设备的所有条目。';
+
+  @override
+  String get protocolWsEmptyTitle => '暂无 WebSocket 帧';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close 事件会显示在这里：连接以及每个收发的帧。';
+
+  @override
+  String get protocolWsSelect => '选择一个帧';
+
+  @override
+  String get protocolWsSelectHint => '选择一行以查看原始负载。';
+
+  @override
+  String get protocolNoUrl => '(无 URL)';
+
+  @override
+  String get protocolFrameCopied => '已复制帧';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => '大小';
+
+  @override
+  String get protocolMetaAt => '时间';
+
+  @override
+  String get protocolWsSent => '发送';
+
+  @override
+  String get protocolWsReceived => '接收';
+
+  @override
+  String get protocolWsOpen => '打开';
+
+  @override
+  String get protocolWsClose => '关闭';
+
+  @override
+  String get protocolError => '错误';
+
+  @override
+  String get protocolGrpcOk => '成功';
+
+  @override
+  String get protocolGrpcCancelled => '已取消';
+
+  @override
+  String get protocolGrpcUnknown => '未知';
+
+  @override
+  String layoutRefused(Object reason) {
+    return '应用拒绝了捕获：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(无键)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '已保存“$key”';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '已清空 $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '已删除“$key”';
+  }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => '不是 JSON，按文本发送';
+
+  @override
+  String get mockFormat => '格式化';
+
+  @override
+  String get mockIndentJson => '缩进 JSON';
+
+  @override
+  String get mockHoldToDelete => '按住删除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '按住删除 $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String get mockErrorStatus => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get mockErrorDelay => '请输入 0 或更大的整数毫秒';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '第 $line 行需要是 key: value 格式';
+  }
+
+  @override
+  String get mockErrorExpires => '请使用 ISO-8601 格式，例如 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return '请先修正 $count 个字段';
+  }
+
+  @override
+  String get mockRuleName => '规则名称';
+
+  @override
+  String get mockWhenAppSends => '当应用发送时';
+
+  @override
+  String get mockUrlPattern => 'URL 模式';
+
+  @override
+  String get mockUrlPatternHelper => '在 URL 任意位置匹配的正则表达式，例如 /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => '返回的响应';
+
+  @override
+  String get mockStatus => '状态码';
+
+  @override
+  String get mockDelayMs => '延迟 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => '立即响应';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 后响应';
+  }
+
+  @override
+  String get mockDelayNone => '无';
+
+  @override
+  String get mockResponseHeaders => '响应标头';
+
+  @override
+  String get mockHeadersHelper => '每行一个，格式为 key: value';
+
+  @override
+  String get mockLimits => '限制';
+
+  @override
+  String get mockOptional => '可选';
+
+  @override
+  String get mockOnlyOnDeviceIds => '仅限设备 ID';
+
+  @override
+  String get mockDeviceIdsHelper => '以逗号分隔；留空表示推送了规则的所有设备';
+
+  @override
+  String get mockExpiresAt => '过期时间';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 格式，例如 2026-12-31T23:59:59Z；留空表示永不过期';
+
+  @override
+  String get mockUnnamedRule => '（未命名规则）';
+
+  @override
+  String get mockSummaryPaused => '已暂停';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '返回 $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 后';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '截至 $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '请先保存或放弃';
+
+  @override
+  String get mockSaved => '已保存';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未保存的更改：$count';
+  }
+
+  @override
+  String get mockDiscard => '放弃';
+
+  @override
+  String get mockSaveChanges => '保存更改';
+
+  @override
+  String get mockEmptyTitle => '还没有模拟规则';
+
+  @override
+  String get mockEmptyBody => '选择一个模板，无需服务器即可自行响应应用的请求。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => '服务器错误';
+
+  @override
+  String get mockTemplateSlow => '慢速';
+
+  @override
+  String get mockNewSuccessRule => '新建成功规则';
+
+  @override
+  String get mockNewServerErrorRule => '新建服务器错误规则';
+
+  @override
+  String get mockNewSlowRule => '新建慢速规则';
+
+  @override
+  String get mockDeletedHint => '选择其他规则，或点击\"添加规则\"';
+
+  @override
+  String get mockRuleDeleted => '规则已删除';
+
+  @override
+  String get mockUndo => '撤销';
+
+  @override
+  String mockImportTitle(int count) {
+    return '导入 $count 条规则';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return '已有 $count 条规则。\"合并\"会保留它们，只替换 id 相同的规则；\"替换\"会先删除它们。';
+  }
+
+  @override
+  String get mockReplace => '替换';
+
+  @override
+  String get mockMerge => '合并';
+
+  @override
+  String get mockAllDevicesPickOne => '所有设备：请选择一台';
+
+  @override
+  String get mockNoDeviceSelected => '未选择设备';
+
+  @override
+  String get mockPickDeviceTip => '在底部栏选择一台设备，即可把规则推送到该设备';
+
+  @override
+  String get mockSyncNotPushed => '未推送';
+
+  @override
+  String get mockNotPushedTip => '\"全部推送\"会发送所有规则；之后的保存、开关和删除会自动同步到设备';
+
+  @override
+  String get mockSendingTip => '正在等待设备确认规则';
+
+  @override
+  String get mockNoAnswerTip => '设备已接收规则但未确认：旧版 SDK 的应用从不应答。保存、开关和删除仍会发送到该设备';
+
+  @override
+  String get mockLiveTip => '保存、开关和删除会自动同步到此设备；设备重新连接时会取回规则';
+
+  @override
+  String get mockClearDevice => '从设备清除';
+
+  @override
+  String get mockPushAll => '全部推送';
+
+  @override
+  String get mockImportRules => '导入规则…';
+
+  @override
+  String get mockExportRules => '导出规则…';
+
+  @override
+  String get mockImportExportTip => '导入或导出规则';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '暂停 $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '开启 $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '已于 $time 过期：不再响应';
+  }
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '响应至 $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '命中 $count 次',
+      zero: '未命中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '上次响应于 $time';
+  }
+
+  @override
+  String mockRuleCount(int count) {
+    return '$count 条规则';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '暂停 $count 条';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '已推送 $count 条规则';
+  }
+
+  @override
+  String get mockCleared => '已清除设备上的规则';
+
+  @override
+  String get mockRulesFileType => '模拟规则';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '无法导入 $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file 中没有规则';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '已导入 $count 条规则';
+  }
+
+  @override
+  String get mockPickRule => '选择要编辑的规则';
+
+  @override
+  String get mockPickRuleHint => '或点击\"添加规则\"新建一条。';
+
+  @override
+  String get mockImportNoList => '文件中没有规则列表';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '有两条规则的 id 都是 \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return '第 $index 条规则没有 id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return '第 $index 条规则有字段类型不正确';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return '第 $index 条规则（$name）：$error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '被拒绝：$reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新规则';
+
+  @override
+  String get mockDefaultUsersList => '用户列表';
+
+  @override
+  String get mockDefaultSlowNetwork => '慢速网络';
+
+  @override
+  String get errorsContextNetwork => '此时间前后的网络请求';
+
+  @override
+  String get errorsContextNoRequests => '此设备没有请求';
+
+  @override
+  String get errorsContextState => '此时间前后的状态';
+
+  @override
+  String get errorsContextNoState => '此设备没有状态变更';
+
+  @override
+  String get errorsContextLogs => '此时间前后的日志';
+
+  @override
+  String get errorsContextNoLogs => '此设备没有日志';
+
+  @override
+  String get errorsMessageCopied => '已复制消息';
+
+  @override
+  String get errorsSeverityFatal => '致命';
+
+  @override
+  String get errorsSeverityCrash => '崩溃';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '隐藏 $label 错误';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '显示 $label 错误';
+  }
+
+  @override
+  String get errorsSeverityAll => '严重程度：全部';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '严重程度：$shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => '尚未记录错误';
+
+  @override
+  String get errorsEmptySubtitle => '已连接的应用报告错误后，会显示在这里。';
+
+  @override
+  String get errorsNoMatchTitle => '没有匹配的错误';
+
+  @override
+  String get errorsNoMatchSubtitle => '筛选条件隐藏了此设备的所有错误。';
+
+  @override
+  String get errorsShowEveryPlatform => '显示所有平台';
+
+  @override
+  String get errorsShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String get errorsPlatformNative => '原生';
+
+  @override
+  String get perfAgoNow => '刚刚';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String get perfMetricSlow => '慢帧';
+
+  @override
+  String get perfChartBuild => '构建';
+
+  @override
+  String get perfChartMemory => '内存';
+
+  @override
+  String get perfChartThreads => '线程';
+
+  @override
+  String get perfPausedBanner => '已暂停：图表已冻结。样本仍在后台接收，恢复后显示。';
+
+  @override
+  String get perfUnnamedMetric => '（未命名）';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '剩余约 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '没有匹配的泄漏';
+
+  @override
+  String get leaksNoMatchSubtitle => '筛选条件隐藏了此设备的所有泄漏。';
+
+  @override
+  String get leaksShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '仅显示 $label';
+  }
+
+  @override
+  String get leaksSearchHint => '搜索泄漏';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => '所有 state 库的变更及其 action';
+
+  @override
+  String get stateNoMatchTitle => '没有匹配的变更';
+
+  @override
+  String get stateNoMatchSubtitle => '筛选条件隐藏了此设备的所有变更。';
+
+  @override
+  String get stateShowEveryLibrary => '显示所有库';
+
+  @override
+  String get stateNoneReported => '未报告状态';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '状态：$keys';
+  }
+
+  @override
+  String get stateNoActionName => '（无 action 名称）';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '新增 $count 项';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '修改 $count 项';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '删除 $count 项';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '隐藏 $label 变更';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '显示 $label 变更';
+  }
+
+  @override
+  String get stateRestored => '状态已恢复';
+
+  @override
+  String get stateManagerUnknown => '未知';
+
+  @override
+  String get shellNavAll => '全部';
+
+  @override
+  String get shellNavConsole => '控制台';
+
+  @override
+  String get shellNavDatabase => '数据库';
+
+  @override
+  String get shellNavPerf => '性能';
+
+  @override
+  String get shellNavLeaks => '泄漏';
+
+  @override
+  String get shellNavBench => '基准';
+
+  @override
+  String get shellNavAsync => '异步';
+
+  @override
+  String get shellNavCommands => '命令';
+
+  @override
+  String get shellNavMock => '模拟';
+
+  @override
+  String get shellCollapseSidebar => '收起侧边栏';
+
+  @override
+  String get shellExpandSidebar => '展开侧边栏';
+
+  @override
+  String get shellTabDisabled => '标签页已停用';
+
+  @override
+  String get shellTabDisabledHint => '请在 设置 > 标签页可见性 中启用此标签页';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device 拒绝了 $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device 拒绝了一条命令';
+  }
+
+  @override
+  String shellUnpairedBanner(String code, String call) {
+    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 $call 中添加 pairingCode: \'$code\'。';
+  }
+
+  @override
+  String get shellCopyCode => '复制配对码';
+
+  @override
+  String get shellPairingCodeCopied => '已复制配对码';
+
+  @override
+  String get commonDismiss => '关闭';
+
+  @override
+  String get shellTrustLocal => '本地';
+
+  @override
+  String get shellTrustPaired => '已配对';
+
+  @override
+  String get shellTrustNotPaired => '未配对';
+
+  @override
+  String get shellDeviceLive => '实时';
+
+  @override
+  String get shellAppVersion => '应用版本';
+
+  @override
+  String get historyExportSession => '导出会话';
+
+  @override
+  String get paletteSearchHint => '搜索页面、操作和最近的事件';
+
+  @override
+  String get paletteNoMatch => '没有匹配项';
+
+  @override
+  String get paletteKindPage => '页面';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => '日志';
+
+  @override
+  String get paletteClearPage => '清除此页面';
+
+  @override
+  String get paletteThemeLight => '切换到浅色主题';
+
+  @override
+  String get paletteThemeDark => '切换到深色主题';
+
+  @override
+  String get paletteOpenSettings => '打开设置';
+
+  @override
+  String get paletteToggleSidebar => '收起或展开侧边栏';
+
+  @override
+  String get paletteCaptureLayout => '捕获布局';
+
+  @override
+  String get paletteNetworkFailed => '失败';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] 打开命令面板：页面、操作和最近的事件\n[⌘ 1–9] 跳转到侧边栏的第 1–9 个页面\n[⌘ F] 聚焦页面的搜索框\n[↑ ↓] 在当前列表中移动（先点击一行）\n[↵] 打开当前行的详情\n[Esc] 关闭详情面板\n[⌘ R] 重新加载所选应用\n[⇧ ⌘ R] 热重启所选应用';
+
+  @override
+  String get jsonCodeTypes => '类型';
+
+  @override
+  String get jsonTypeDefinitionCopied => '已复制类型定义';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '已复制 $language 代码';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => '已保存 JSON';
+
+  @override
+  String get jsonSaveFailed => '保存失败';
+
+  @override
+  String get jsonCopyJson => '复制 JSON';
+
+  @override
+  String get jsonCopiedJson => '已复制 JSON';
+
+  @override
+  String get jsonSaveAsFile => '另存为文件';
+
+  @override
+  String get jsonTreeCopiedAsJson => '已将树复制为 JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => '将整棵树复制为 JSON';
+
+  @override
+  String get commonJumpToLatest => '跳到最新';
+
+  @override
+  String get commonNoDeviceSubtitle => '此处显示在底部栏中所选设备的条目。请连接应用后选择设备。';
+
+  @override
+  String get commonUnlimited => '无限制';
+
+  @override
+  String get commonRejectNotPaired =>
+      '未配对：请在此设备的 DevConnect.init / DevConnect.start 中添加配对码';
+
+  @override
+  String get commonRejectUnsupported => '此 SDK 不支持该功能';
+
+  @override
+  String get commonRejectNoHandler => '应用未设置对应的处理程序';
+
+  @override
+  String get commonRejectBodyUnavailable => '应用已不再保留此请求的完整正文：请使用“编辑并重发”';
+
+  @override
+  String get commonRejectNoReason => '未说明原因';
+
+  @override
+  String commonRefused(Object reason) {
+    return '已拒绝：$reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => '应用拒绝了该操作';
+
+  @override
+  String get commonSentNoAnswer => '已发送，应用无应答';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '使用旧版 SDK 的应用从不确认';
+
+  @override
+  String get historyTitle => '最近连接';
+
+  @override
+  String get historyImport => '导入';
+
+  @override
+  String get historyClearAll => '全部清除';
+
+  @override
+  String get historyEmptyTitle => '暂无历史记录';
+
+  @override
+  String get historyEmptySubtitle => '已断开或已重新加载设备的会话，以及导入的会话，会显示在这里';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 个事件';
+  }
+
+  @override
+  String get historyStatusDone => '完成';
+
+  @override
+  String get historyNoStorageOps => '无存储操作';
+
+  @override
+  String get historyRemoveSession => '从历史记录中移除';
+
+  @override
+  String get historyOriginDisconnected => '已断开';
+
+  @override
+  String get historyOriginReload => '重新加载前';
+
+  @override
+  String get historyOriginImported => '已导入';
+
+  @override
+  String get historyExportFailed => '无法导出会话';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '无法导入 $name';
+  }
+
+  @override
+  String get historySessionImported => '已导入会话';
+
+  @override
+  String get historySessionFileType => 'DevConnect 会话';
+
+  @override
+  String get historyTabLogs => '日志';
+
+  @override
+  String get commonNoAnswerOlderSdk => '无应答（旧版 SDK？）';
+
+  @override
+  String get settingsClearOnReload => '应用重新加载时清除数据';
+
+  @override
+  String get settingsClearOnReloadOnDesc => '重新加载的应用的数据会移到历史记录，其页面从空白开始。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '重新加载的应用的数据会保留，并在控制台和所有事件中发生处插入一行“App reloaded”。';
+
+  @override
+  String get settingsKeyboardShortcuts => '键盘快捷键';
+
+  @override
+  String get settingsReadAddressesAgain => '重新读取地址';
+
+  @override
+  String get settingsPairingCode => '配对码';
+
+  @override
+  String get settingsPairingRegenerate => '重新生成 (使用旧配对码的应用需要更新)';
+
+  @override
+  String get settingsPairingHint =>
+      '仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。';
+
+  @override
+  String get guideSdkIosSummary =>
+      '添加 Swift 包并在启动时调用一次 DevConnect.start：此后日志、崩溃、性能、UserDefaults 和布局检查器即可使用，调用 enableNetworkCapture() 后还会捕获 URLSession 流量。';
+
+  @override
+  String get guideSdkIosSteps =>
+      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      '在没有 DEBUG 的构建中 start 不会做任何事，所以这些调用可以留在发布代码里；通过 Wi‑Fi 连接的 iPhone 还要传入 pairingCode(见 iPhone 指南)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => '跟随 main 分支，不检查发布版本';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
+
+  @override
+  String get timeStart => '开始';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -2401,9 +3834,6 @@ class SZhCn extends SZh {
   String get on => '开启';
 
   @override
-  String get off => '关闭';
-
-  @override
   String get autoScroll => '自动滚动';
 
   @override
@@ -2416,28 +3846,6 @@ class SZhCn extends SZh {
   String get clearAll => '全部清除';
 
   @override
-  String get maintenance => '维护';
-
-  @override
-  String get clearAllCache => '清除所有缓存';
-
-  @override
-  String get clearAllCacheDesc =>
-      '断开所有设备并清除所有内存数据（日志、网络捕获、状态、性能等）。您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      '清除所有缓存？\n\n这将断开所有已连接的设备并清除内存中的所有日志、网络捕获、状态变更、性能指标和基准测试结果。\n\n您的设置（主题、语言、端口）将被保留。';
-
-  @override
-  String get cacheCleared => '已清除所有缓存。设置已保留。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return '清除缓存失败：$error';
-  }
-
-  @override
   String get deviceHistory => '已缓存的设备';
 
   @override
@@ -2445,9 +3853,6 @@ class SZhCn extends SZh {
 
   @override
   String get noDeviceHistory => '尚无设备连接';
-
-  @override
-  String get deviceHistoryEmptyHint => '通过 SDK 连接设备后,设备将显示在此处。条目跨重启持久保存。';
 
   @override
   String get restarting => '正在重启…';
@@ -2465,66 +3870,10 @@ class SZhCn extends SZh {
   String get markOffline => '标记为离线';
 
   @override
-  String get deviceOnline => '在线';
-
-  @override
-  String get deviceOffline => '离线';
-
-  @override
-  String lastSeen(Object time) {
-    return '最后在线 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '首次连接 $time';
-  }
-
-  @override
   String get forgetDevice => '忘记';
 
   @override
-  String get forgetAllOffline => '忘记所有离线';
-
-  @override
-  String get forgetAllDevices => '全部忘记';
-
-  @override
   String get forgetDeviceConfirm => '忘记此设备?\n\n将从历史记录中删除。下次连接时会作为新条目重新出现。';
-
-  @override
-  String get forgetAllOfflineConfirm => '忘记所有离线设备?\n\n将删除所有未连接的条目。在线设备会保留。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      '忘记所有已缓存的设备?\n\n将清除整个历史记录,包括在线设备。它们会在重新连接时再次出现。';
-
-  @override
-  String get deviceForgotten => '设备已忘记';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忘记 $count 台设备',
-      one: '已忘记 1 台设备',
-      zero: '未忘记任何设备',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '连接 $count 次',
-      one: '连接 1 次',
-      zero: '从未连接',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => '重启服务器';
@@ -2633,13 +3982,7 @@ class SZhCn extends SZh {
   String get noData => '无数据';
 
   @override
-  String get noItems => '无项目';
-
-  @override
   String get searchHint => '搜索...';
-
-  @override
-  String get filterHint => '筛选...';
 
   @override
   String get value => '值';
@@ -2688,14 +4031,6 @@ class SZhCn extends SZh {
 
   @override
   String get inProgressDots => '处理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '隐藏';
 
   @override
   String get show => '显示';
@@ -2832,9 +4167,6 @@ class SZhCn extends SZh {
   String get tabAnimation => '标签页动画';
 
   @override
-  String get tabAnimationDuration => '持续时间';
-
-  @override
   String get codeModeDesc => '代码模式根据已连接的 SDK 导出为 TypeScript / Dart / Kotlin。';
 
   @override
@@ -2896,12 +4228,6 @@ class SZhCn extends SZh {
 
   @override
   String get quickStart => '快速入门';
-
-  @override
-  String get installSdk => '安装 SDK';
-
-  @override
-  String get initialize => '初始化';
 
   @override
   String get connect => '连接';
@@ -2969,16 +4295,6 @@ class SZhCn extends SZh {
   @override
   String clearStaleTooltip(Object count) {
     return '清除 $count 个超过 10 分钟未响应的挂起请求';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return '内存安全: 已从 open-trips 缓存中丢弃 $count 个过期网络条目';
   }
 
   @override
@@ -3069,6 +4385,12 @@ class SZhCn extends SZh {
   }
 
   @override
+  String get deviceHide => '在全部中隐藏';
+
+  @override
+  String get deviceShow => '在全部中显示';
+
+  @override
   String get commandsTitle => '自定义命令';
 
   @override
@@ -3100,9 +4422,6 @@ class SZhCn extends SZh {
 
   @override
   String get commandsNoResponse => '无响应。应用是否注册了该命令？';
-
-  @override
-  String get dbTables => '表';
 
   @override
   String get dbRefresh => '重新加载表';
@@ -3230,9 +4549,6 @@ class SZhCn extends SZh {
   String get stateSnapshotSaved => '快照已保存';
 
   @override
-  String get stateRestoreSent => '已发送状态恢复';
-
-  @override
   String get stateDispatch => '派发 action';
 
   @override
@@ -3332,6 +4648,18 @@ class SZhCn extends SZh {
     final String totalString = totalNumberFormat.format(total);
 
     return '显示前 $shownString 行，共 $totalString 行。复制或保存可获取全部内容。';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '显示前 $shownString 行，共 $totalString 行。复制可获取全部内容。';
   }
 
   @override
@@ -3505,6 +4833,24 @@ class SZhCn extends SZh {
 
   @override
   String get networkPresetOffline => '离线';
+
+  @override
+  String get networkPresetVerySlow => '极慢 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '卡住 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => '自定义';
+
+  @override
+  String get networkCustomLatencyTitle => '自定义延迟';
+
+  @override
+  String get networkCustomLatencyHint => '在应用发出的每个请求之前添加，0 到 120000 ms。';
+
+  @override
+  String get networkCustomLatencyApply => '应用';
 
   @override
   String get networkTabHttpHint =>
@@ -3774,11 +5120,6 @@ class SZhCn extends SZh {
   String get closePanel => '关闭面板';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label 日志';
-  }
-
-  @override
   String get errors => '错误';
 
   @override
@@ -3786,18 +5127,6 @@ class SZhCn extends SZh {
 
   @override
   String get clearErrors => '清除错误';
-
-  @override
-  String get totalErrors => '错误总数';
-
-  @override
-  String get fatalCrash => '致命/崩溃';
-
-  @override
-  String get noErrorsCaptured => '未捕获到错误';
-
-  @override
-  String get errorsAppearHere => '来自 React Native 和 Flutter 的错误将显示在这里';
 
   @override
   String get stackTraceCopied => '已复制堆栈跟踪';
@@ -3822,11 +5151,6 @@ class SZhCn extends SZh {
 
   @override
   String get details => '详细信息';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label 错误';
-  }
 
   @override
   String get noStateChanges => '无状态变更';
@@ -4084,7 +5408,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipAllEventsSteps =>
-      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"Tab\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
+      '在\"搜索事件...\"中输入，匹配消息、URL 路径、action、存储键或标签\n切换\"LOG\"、\"API\"、\"STATE\"和\"STORE\"筛选按钮；\"ERRORS\"只保留错误和失败的请求\n点击某一行查看详情；\"完整\"或\"标签页\"可将详情保存为图片\n在底部栏选择一台设备或\"全部\"，决定显示哪台设备的事件\n用\"最旧优先\"/\"最新优先\"切换顺序，用\"自动滚动\"跟随新事件';
 
   @override
   String get tipAllEventsTip =>
@@ -4099,7 +5423,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipNetworkSteps =>
-      '点击某个请求，查看其\"Headers\"、\"Request\"、\"Response\"和\"Timing\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"Protocols\"查看 GraphQL、WebSocket 和 gRPC，或打开\"Mock Audit\"查看被模拟的请求';
+      '点击某个请求，查看其\"标头\"、\"请求\"、\"响应\"和\"计时\"标签页\n按方法、\"2xx\"/\"3xx\"/\"错误\"筛选，或在\"筛选 URL...\"中输入部分 URL\n开启\"同时搜索请求和响应正文\"，即可在 payload 内部一并搜索\n点击面板中的\"复制 cURL\"获取 curl 命令；右键点击某一行可选择\"重放请求\"\n打开\"协议\"查看 GraphQL、WebSocket 和 gRPC，或打开\"模拟记录\"查看被模拟的请求';
 
   @override
   String get tipNetworkTip =>
@@ -4144,11 +5468,11 @@ class SZhCn extends SZh {
 
   @override
   String get tipStorageSteps =>
-      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"Key-Value\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
+      '在\"历史记录\"中选择\"读取\"、\"写入\"或\"删除\"，并切换\"AS\"、\"SP\"等存储筛选按钮\n在\"筛选键...\"中输入一个键，查看对它的所有操作；值也会被匹配\n点击某一行，查看该操作的值、大小、存储和时间\n打开\"键值\"查看某个存储的当前键，再使用\"添加键\"、\"编辑值\"或\"删除键\"\n点击\"重新加载\"，从应用获取最新内容';
 
   @override
   String get tipStorageTip =>
-      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"Key-Value\"中，\"全部清除\"会删除应用存储中的所有键。';
+      '在\"历史记录\"中，\"全部清除\"只清空这份日志；在\"键值\"中，\"全部清除\"会删除应用存储中的所有键。';
 
   @override
   String get tipDatabaseTitle => 'SQLite 数据库';
@@ -4173,7 +5497,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipPerformanceSteps =>
-      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"SLOW\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
+      '在底部栏选择一台设备——选择\"全部\"时，图表会混合所有应用的采样数据\n查看工具栏中实时的\"FPS\"、\"MEM\"、\"CPU\"和\"慢帧\"指标\n将鼠标悬停在图表上，查看精确数值以及它是多久之前收到的\n在\"系统状态\"中查看启动时间、电池消耗、温度状态、磁盘 I/O 和 ANR\n用\"截图\"把图表保存为 PNG，用\"清除\"重新开始';
 
   @override
   String get tipPerformanceTip =>
@@ -4184,7 +5508,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipLeaksBody =>
-      '来自应用的泄漏警告：三个 SDK 都会自动检测到的内存持续增长、React Native 上超过 50 个活跃的 timer，以及你用 DevConnect.reportMemoryLeak 上报的任何内容。';
+      '来自应用的泄漏警告：Flutter、React Native 和 Android SDK 自动检测到的内存持续增长、React Native 上超过 50 个活动计时器，以及你通过 DevConnect.reportMemoryLeak 发送的内容。';
 
   @override
   String get tipLeaksSteps =>
@@ -4217,7 +5541,7 @@ class SZhCn extends SZh {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"Native\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"Message\"、\"Stack Trace\"和\"Details\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
+      'Flutter：用 DevConnect.initAndRunApp 启动应用——仅调用 init 不会安装错误捕获钩子\n点击\"JS\"、\"原生\"、\"Android\"和\"iOS\"按钮，显示或隐藏对应平台\n在\"搜索错误...\"中输入，匹配消息、来源或堆栈跟踪\n点击某个错误，打开其\"消息\"、\"堆栈跟踪\"和\"详细信息\"标签页\n对于 React Native 的堆栈，点击\"符号化\"，通过 Metro 把堆栈帧映射到你的源码';
 
   @override
   String get tipErrorsTip =>
@@ -4232,37 +5556,37 @@ class SZhCn extends SZh {
 
   @override
   String get tipMockSteps =>
-      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"Add rule\"，填写各字段，再点击\"Save changes\"\n点击\"Push all\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"Hold to delete\"删除它（Undo 可恢复）\n点击\"Clear device\"，移除设备上的所有规则并停止同步';
+      'Android：先把 DevConnect.mockServerInterceptor() 添加到你的 OkHttpClient\n选择一台设备，点击\"添加规则\"，填写各字段，再点击\"保存更改\"\n点击\"全部推送\"——此后的编辑、开关切换和删除会自动同步到设备\n拨动规则的开关可暂停它，或打开规则并按住\"按住删除\"删除它（Undo 可恢复）\n点击\"从设备清除\"，移除设备上的所有规则并停止同步';
 
   @override
   String get tipMockTip =>
-      '规则只保存在 DevConnect 的内存中——退出后就会丢失，但已同步的设备重新连接时会把规则拿回来。';
+      '规则会保存在这台电脑上，已同步的设备重新连接时会再次收到；用导入/导出按钮可以把规则以文件形式带到其他电脑。';
 
   @override
   String get tipHistoryTitle => '会话历史';
 
   @override
   String get tipHistoryBody =>
-      '设备断开连接并持续 15 秒未重新连接后，它的日志、网络调用、state 变更和存储操作会作为只读会话保留在这里，直到它重新连接或 DevConnect 退出。';
+      '当应用断开连接，或在开启\"应用重新加载时清除数据\"时重新加载，其数据会作为只读会话移到这里，并保留所有事件类型。历史记录保存在磁盘上(最新 50 个会话，最多 200 MB)，应用重新连接或 DevConnect 重启后仍会保留。';
 
   @override
   String get tipHistorySteps =>
-      '点击某个会话，打开其\"All\"、\"Logs\"、\"Network\"、\"State\"和\"Storage\"标签页\n查看每张卡片上的断开时间和事件数量\n点击卡片上的 × 即可移除该会话\n点击\"Clear All\"清空列表';
+      '点击会话打开其\"全部\"、\"日志\"、\"网络\"、\"状态\"和\"存储\"标签页\n查看每个卡片的来源、时间和事件数\n从卡片把会话导出为 .devconnect.json 文件，或在底部栏用\"导出会话\"导出当前连接的设备\n按\"导入\"把 .devconnect.json 文件作为会话打开\n按卡片上的 × 移除该会话，或按\"全部清除\"清空历史记录';
 
   @override
   String get tipHistoryTip =>
-      '同一台设备——或同一 IP 上的任何应用——一重新连接，会话就会消失，所以请在重新启动应用之前先查看。';
+      '默认情况下，重新加载不再清除任何内容：应用的数据会保留，控制台和所有事件会在该处标记\"── App reloaded ──\"。要改为移到这里，请在设置 › \"显示与数据\"中开启\"应用重新加载时清除数据\"。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。三个 SDK 都支持。';
+      '显示应用通过 DevConnect.display() 发送的内容——名称、可选的预览文本、JSON 值和元数据。所有 SDK 都支持。';
 
   @override
   String get tipDisplaySteps =>
-      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"Preview\"、JSON 格式的\"Value\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 DevConnect.display，传入名称，以及可选的值、预览和元数据\n浏览各行，最新的在最前：每行显示名称、预览和时间\n点击某一行，查看其\"预览\"、JSON 格式的\"值\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipDisplayTip => '每次调用都会新增一行，而不是替换上一行——重复使用同一个名称即可形成时间线。';
@@ -4276,11 +5600,11 @@ class SZhCn extends SZh {
 
   @override
   String get tipAsyncSteps =>
-      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"Result\"和\"Metadata\"\n点击\"Clear all\"清空列表';
+      '调用 reportAsyncOperation，传入类型、描述以及状态 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包裹 promise，即可从开始到结束自动上报\n看徽章颜色：橙色表示已开始，绿色表示已 resolve，红色表示已 reject\n点击某一行，查看其详情、\"结果\"和\"元数据\"\n点击\"全部清除\"清空列表';
 
   @override
   String get tipAsyncTip =>
-      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga timeline\"下。';
+      '给相关的调用设置相同的 sagaName——选中其中任何一个，整组调用都会列在\"Saga 时间线\"下。';
 
   @override
   String get tipLayoutTitle => 'Layout 检查器';
@@ -4496,8 +5820,7 @@ class SZhCn extends SZh {
       '确认设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"\n在模拟器中运行应用的调试版本\n在窗口底部的设备栏中找到它';
 
   @override
-  String get guideIosSimulatorTip =>
-      '启动顺序无所谓：React Native 和 Flutter 应用会不断重试，所以在 DevConnect 启动几秒后就会连上。';
+  String get guideIosSimulatorTip => '启动顺序无关紧要：应用会不断重试，DevConnect 启动几秒后就会连上。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -4508,7 +5831,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideIphoneSteps =>
-      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，Flutter 通过广播找到\n没有出现？从设置 › \"连接\" › \"网络\"中复制 Mac 的地址\n在 SDK 的 init 中把它设为 host（代码见下方），然后重启应用';
+      '让 iPhone 和 Mac 连上同一个 Wi‑Fi——访客网络通常会阻止这一点\n把设置 › \"连接\" › \"配对码\"中的配对码传给 SDK(代码见下方)——没有它，命令会被禁用，凭据会被遮蔽\n运行调试版本，iOS 询问时允许访问本地网络\n等待几秒：React Native 通过 Metro 找到 Mac，其他 SDK 通过广播或扫描网络找到\n还是没有出现？把设置 › \"连接\" › \"网络\"中 Mac 的地址设为 host(代码见下方)，然后重启应用';
 
   @override
   String get guideIphoneTip => '只插 USB 数据线无法让 iPhone 上的应用连接——手机必须通过网络访问 Mac。';
@@ -4521,7 +5844,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideTroubleshootSteps =>
-      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
+      '设置 › \"连接\" › \"服务器\"显示\"服务器运行中\"，且没有端口错误\n应用是调试版本；原生 Android 还需要 enabled = BuildConfig.DEBUG\nSDK 的端口与服务器的端口一致——两者默认都是 9090\n手机与 Mac 在同一个 Wi‑Fi 下，或 Android 的端口已通过 adb reverse 转发\nWi‑Fi 下的手机传入的是当前配对码——重新生成后，要更新每个应用\n使用 Wi‑Fi 时，macOS 允许 DevConnect 接受传入连接（系统设置 › 网络 › 防火墙）';
 
   @override
   String get guideTroubleshootTip =>
@@ -4571,7 +5894,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideMockApiSteps =>
-      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"Add rule\"\n设置\"Method\"、\"Status\"、\"URL pattern\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"Save changes\"，再点击\"Push all\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"Mock Audit\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"Clear device\"移除所有规则';
+      '在底部栏选择一台设备，打开\"Mock Server\"，点击\"添加规则\"\n设置\"方法\"、\"状态码\"、\"URL 模式\"（在 URL 任意位置匹配的正则表达式）和正文\n点击\"保存更改\"，再点击\"全部推送\"——会发送完整的规则列表，之后的保存会自动同步到设备\n在 Network › \"模拟记录\"中查看被规则响应的请求\n用规则的开关暂停它，或用\"从设备清除\"移除所有规则';
 
   @override
   String get guideMockApiTip =>
@@ -4586,7 +5909,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideStateControlsSteps =>
-      '在底部栏选择一台设备，打开 State Inspector 并切换到\"Controls\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"Take snapshot\"保存最新的 state；应用处理 onStateRestore 后，\"Restore\"即可把它发回\nDispatch action：输入带 \"type\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"Dispatch\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
+      '在底部栏选择一台设备，打开 State Inspector 并切换到\"控制\"标签页\nSubscriptions：固定 auth.user.name 这样的路径；所有平台都可用，无需在应用中写代码\nSnapshots：\"拍摄快照\"保存最新的 state；应用处理 onStateRestore 后，\"恢复\"即可把它发回\nDispatch action：输入带 \"类型\"（例如 \"LOGOUT\"）的 JSON 对象并点击\"派发\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它们引起的变更会在应用的 state 库上报后出现在\"Timeline\"中';
 
   @override
   String get guideStateControlsTip =>
@@ -4635,7 +5958,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideHarExportTip =>
-      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"Protocols\"中的条目不包含在内。';
+      '只会保存 HTTP 列表中显示的内容，所以筛选条件决定文件内容；\"协议\"中的条目不包含在内。';
 
   @override
   String get guideDatabaseQueryTitle => '查询应用的数据库';
@@ -4661,7 +5984,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideBigJsonSteps =>
-      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"Copy JSON\"或\"Save as file\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
+      '点击长 Tree 列表下方的\"再显示 … 项\"，加载接下来的 200 项\n对 Tree 中的长字符串使用\"复制值\"——Tree 只显示其前 2,000 个字符\n切换到 JSON，即可滚动和搜索整个文档\n在 JSON 中使用\"复制 JSON\"或\"另存为文件\"——两者都会包含完整的正文\n超过 20,000 个字符的 JSON 行只显示开头；复制或保存即可获取全部内容';
 
   @override
   String get guideBigJsonTip =>
@@ -4726,6 +6049,1549 @@ class SZhCn extends SZh {
 
   @override
   String get quickStartUsb => 'USB 连接 Android';
+
+  @override
+  String get expand => '展开';
+
+  @override
+  String get asyncNoMatchTitle => '没有匹配的操作';
+
+  @override
+  String get asyncNoMatchSubtitle => '搜索条件隐藏了此设备的所有操作。';
+
+  @override
+  String get asyncEmptyTitle => '暂无异步操作';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation 事件会显示在这里 — 来自 SDK 的 saga 步骤、异步任务和后台作业。';
+
+  @override
+  String get asyncTitle => '异步操作';
+
+  @override
+  String get asyncSearchHint => '搜索操作';
+
+  @override
+  String get asyncNoDescription => '(无描述)';
+
+  @override
+  String get asyncMetaType => '类型';
+
+  @override
+  String get asyncMetaStatus => '状态';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '结果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga 时间线 ($count 个操作)';
+  }
+
+  @override
+  String get benchFinish => '结束';
+
+  @override
+  String get benchNoMatchTitle => '没有匹配的基准测试';
+
+  @override
+  String get benchNoMatchSubtitle => '搜索条件隐藏了此设备的所有基准测试。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count 个步骤';
+  }
+
+  @override
+  String get displayNoMatchTitle => '没有匹配的快照';
+
+  @override
+  String get displayNoMatchSubtitle => '搜索条件隐藏了此设备的所有快照。';
+
+  @override
+  String get displayEmptyTitle => '暂无显示快照';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display 事件会显示在这里 — 组件检查器快照、布局转储和图片预览。';
+
+  @override
+  String get displayTitle => '显示快照';
+
+  @override
+  String get displaySearchHint => '搜索快照';
+
+  @override
+  String get displayImage => '图片';
+
+  @override
+  String get displayPreview => '预览';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<图片: $count 个字符，不是 base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<图片: $count 字节，不是图片>';
+  }
+
+  @override
+  String get eventsMessageCopied => '已复制消息';
+
+  @override
+  String get eventsCopyStackTrace => '复制堆栈跟踪';
+
+  @override
+  String get eventsSourceUnknown => '未知';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return '截图失败：$error';
+  }
+
+  @override
+  String get eventsPreviousState => '变更前状态';
+
+  @override
+  String get eventsNextState => '变更后状态';
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 格式';
+
+  @override
+  String get eventsShape => '结构';
+
+  @override
+  String get eventsSize => '大小';
+
+  @override
+  String get eventsDevice => '设备';
+
+  @override
+  String get eventsCaptured => '捕获时间';
+
+  @override
+  String get eventsFieldTitle => '标题';
+
+  @override
+  String get eventsRawData => '原始数据';
+
+  @override
+  String get eventsParams => '参数';
+
+  @override
+  String get eventsCopyAsCurl => '复制为 cURL';
+
+  @override
+  String get eventsCopyAction => '复制 action';
+
+  @override
+  String get eventsActionCopied => '已复制 action';
+
+  @override
+  String get eventsTabPrevious => '变更前';
+
+  @override
+  String get eventsTabNext => '变更后';
+
+  @override
+  String get eventsNoDiff => '无差异';
+
+  @override
+  String get eventsNoPreviousState => '无变更前状态';
+
+  @override
+  String get eventsNoNextState => '无变更后状态';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '显示 $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return '端口 $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台设备';
+
+  @override
+  String get eventsDevicesUnit => '台设备';
+
+  @override
+  String get eventsNoMatchTitle => '没有匹配的事件';
+
+  @override
+  String get eventsNoMatchSubtitle => '筛选条件隐藏了此设备的所有事件。';
+
+  @override
+  String get eventsShowEveryType => '显示所有类型';
+
+  @override
+  String get eventsErrorsOnly => '仅 ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => '显示所有级别';
+
+  @override
+  String get eventsNoValueStored => '未存储任何值';
+
+  @override
+  String get eventsShowRaw => '显示原始内容';
+
+  @override
+  String get eventsFormatJson => '格式化 JSON';
+
+  @override
+  String get eventsQueryParams => '查询参数';
+
+  @override
+  String get eventsNoParams => '无参数';
+
+  @override
+  String get eventsParamCopied => '已复制参数';
+
+  @override
+  String get eventsSpeedFast => '快速';
+
+  @override
+  String get eventsSpeedSlow => '缓慢';
+
+  @override
+  String get eventsSpeedVerySlow => '非常慢';
+
+  @override
+  String get eventsWaitingForResponse => '等待响应...';
+
+  @override
+  String get eventsMethod => '方法';
+
+  @override
+  String get eventsCustomDisplay => '自定义显示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '隐藏 $level 日志';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '显示 $level 日志';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 个键';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 项';
+  }
+
+  @override
+  String get breakpointLetGo => '已放行请求';
+
+  @override
+  String get breakpointPausedTitle => '已暂停的请求';
+
+  @override
+  String get breakpointPausedEmpty => '被规则拦下的请求会在此等待，直到你放行，或一分钟后由应用自动放行。';
+
+  @override
+  String get breakpointNothingPaused => '没有已暂停的请求';
+
+  @override
+  String get breakpointNothingPausedHint => '被断点规则拦下的请求会在此打开，可在放行前编辑。';
+
+  @override
+  String get breakpointStatusInvalid => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get breakpointUrlInvalid => '请输入完整的 URL';
+
+  @override
+  String get breakpointPausedAtResponse => '收到响应后已暂停';
+
+  @override
+  String get breakpointPausedAtRequest => '发送前已暂停';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return '二进制正文 ($body)：将按应用中的原样继续。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '继续';
+
+  @override
+  String get breakpointContinueWithEdits => '带修改继续';
+
+  @override
+  String get breakpointRequestTag => '请求';
+
+  @override
+  String get breakpointResponseTag => '响应';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return '$seconds 秒后自动放行';
+  }
+
+  @override
+  String get breakpointResuming => '正在自动放行';
+
+  @override
+  String get breakpointAnyMethod => '任意';
+
+  @override
+  String get breakpointPatternHint => 'URL 正则，例如 /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => '删除规则';
+
+  @override
+  String get breakpointStageBoth => '两者';
+
+  @override
+  String get breakpointSyncNotPaired => '未配对';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK 不支持断点';
+
+  @override
+  String get breakpointSyncNotSent => '未发送';
+
+  @override
+  String get breakpointSyncSending => '发送中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '无应答';
+
+  @override
+  String get breakpointSyncLive => '已生效';
+
+  @override
+  String get breakpointRulesTitle => '断点规则';
+
+  @override
+  String get breakpointAddRule => '添加规则';
+
+  @override
+  String get breakpointRulesEmpty => '添加规则后，可在受信任的设备上于发送前或收到响应后暂停匹配的请求。';
+
+  @override
+  String get breakpointPatternEmpty => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '无效的正则表达式：$error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '已复制$label';
+  }
+
+  @override
+  String get networkTruncated => '已截断';
+
+  @override
+  String get networkTruncatedHint => '应用已按大小上限截断捕获的正文 (maxBodyBytes，默认 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request 的重放';
+  }
+
+  @override
+  String get networkHeaderHint => '标头';
+
+  @override
+  String get networkRemoveHeader => '移除标头';
+
+  @override
+  String get networkAddHeader => '添加标头';
+
+  @override
+  String get networkTabProtocols => '协议';
+
+  @override
+  String get networkTabMockAudit => '模拟记录';
+
+  @override
+  String get networkTabBreakpoints => '断点';
+
+  @override
+  String get networkTabBreakpointsHint => '暂停请求的规则，以及各设备上已暂停的请求';
+
+  @override
+  String get networkUrlInvalid => '请输入完整的 URL，例如 https://api.example.com/users';
+
+  @override
+  String get networkEditResend => '编辑并重发';
+
+  @override
+  String get networkResendBodyNote => '捕获的正文不是应用发送的内容（被截断或为二进制）：应用将改为发送下方文本。';
+
+  @override
+  String get networkRequestBodyLabel => '请求正文';
+
+  @override
+  String get networkResponseBodyLabel => '响应正文';
+
+  @override
+  String get networkSend => '发送';
+
+  @override
+  String get networkShowEveryMethod => '显示所有方法';
+
+  @override
+  String get networkShowEverySource => '显示所有来源';
+
+  @override
+  String get networkShowEveryStatus => '显示所有状态';
+
+  @override
+  String get networkNoMatchTitle => '没有匹配的请求';
+
+  @override
+  String get networkNoMatchSubtitle => '筛选或搜索条件隐藏了所有请求。';
+
+  @override
+  String get networkSourceApp => '应用';
+
+  @override
+  String get networkSourceLibrary => '库';
+
+  @override
+  String get networkSourceSystem => '系统';
+
+  @override
+  String get networkSourceAppTag => '应用';
+
+  @override
+  String get networkSourceLibTag => '库';
+
+  @override
+  String get networkSourceSysTag => '系统';
+
+  @override
+  String get networkReplayUnavailable =>
+      '无法原样重放：捕获的正文不是应用发送的内容（被截断或为二进制）。请使用“编辑并重发”';
+
+  @override
+  String get networkCreateMock => '根据此响应创建模拟规则';
+
+  @override
+  String get networkCreateMockUnavailable => '没有可用于创建模拟规则的响应';
+
+  @override
+  String networkMockAdded(Object name) {
+    return '已添加模拟规则“$name”，处于关闭状态';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => '其二进制正文已留空。';
+
+  @override
+  String get networkMockBodyCut => '应用截断了正文：请检查结尾。';
+
+  @override
+  String get networkMockSaveEditingFirst => '请先保存或放弃正在编辑的规则，再打开它。';
+
+  @override
+  String get networkMockCheckThenEnable => '请检查后再开启。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type 负载（$bytes 字节）— 二进制，无法查看。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '筛选操作、URL、调用';
+
+  @override
+  String get networkMockAuditSearchHint => '筛选 URL 和规则';
+
+  @override
+  String networkClearedStale(int count) {
+    return '已清除 $count 个过期请求 (挂起 > 10 分钟)';
+  }
+
+  @override
+  String get networkClearProtocols => '清除 GraphQL、WebSocket 和 gRPC';
+
+  @override
+  String get networkClearMockAudit => '清除模拟记录';
+
+  @override
+  String get networkHarExportFailed => 'HAR 导出失败';
+
+  @override
+  String get protocolAuditRule => '规则';
+
+  @override
+  String get protocolAuditMatchedPattern => '匹配的模式';
+
+  @override
+  String get protocolAuditNotKnown => '未知';
+
+  @override
+  String get protocolAuditDelay => '延迟';
+
+  @override
+  String get protocolAuditNone => '无';
+
+  @override
+  String get protocolAuditTime => '时间';
+
+  @override
+  String get protocolAuditMockedRequest => '被模拟的请求';
+
+  @override
+  String get protocolAuditEmptyTitle => '暂无模拟记录';
+
+  @override
+  String get protocolAuditEmptySubtitle => '应用用 Mock Server 规则代替网络响应的请求会显示在这里。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '匹配：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => '无规则 → 真实网络';
+
+  @override
+  String get protocolVariables => '变量';
+
+  @override
+  String get protocolMetaType => '类型';
+
+  @override
+  String get protocolMetaLatency => '延迟';
+
+  @override
+  String get protocolMetaCache => '缓存';
+
+  @override
+  String get protocolCacheHit => '命中';
+
+  @override
+  String get protocolCacheMiss => '未命中';
+
+  @override
+  String get protocolMetaStatus => '状态';
+
+  @override
+  String get protocolStatusComplete => '已完成';
+
+  @override
+  String get protocolStatusPending => '等待中';
+
+  @override
+  String get protocolNoVariables => '无变量';
+
+  @override
+  String get protocolAwaitingResponse => '等待响应...';
+
+  @override
+  String get protocolNoErrors => '无错误';
+
+  @override
+  String get protocolNoMessage => '(无消息)';
+
+  @override
+  String get protocolPendingDots => '等待中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => '暂无 GraphQL 操作';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response 事件会显示在这里。';
+
+  @override
+  String get protocolGraphqlSelect => '选择一个操作';
+
+  @override
+  String get protocolGraphqlSelectHint => '选择一行以查看变量、响应和错误。';
+
+  @override
+  String get protocolMetaCode => '代码';
+
+  @override
+  String get protocolMetaReq => '请求';
+
+  @override
+  String get protocolMetaRes => '响应';
+
+  @override
+  String get protocolNoResponseYet => '(尚无响应)';
+
+  @override
+  String get protocolNoError => '(无错误)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes 字节 — 不记录消息正文)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(未记录)';
+
+  @override
+  String get protocolGrpcEmptyTitle => '暂无 gRPC 调用';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      '来自 Android SDK 的 gRPC 调用（client:grpc_call_start / _end）会显示在这里。';
+
+  @override
+  String get protocolGrpcSelect => '选择一个调用';
+
+  @override
+  String get protocolGrpcSelectHint => '选择一行以查看请求和响应。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '没有与搜索匹配的条目';
+
+  @override
+  String get protocolNoMatchSubtitle => '搜索条件隐藏了此设备的所有条目。';
+
+  @override
+  String get protocolWsEmptyTitle => '暂无 WebSocket 帧';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close 事件会显示在这里：连接以及每个收发的帧。';
+
+  @override
+  String get protocolWsSelect => '选择一个帧';
+
+  @override
+  String get protocolWsSelectHint => '选择一行以查看原始负载。';
+
+  @override
+  String get protocolNoUrl => '(无 URL)';
+
+  @override
+  String get protocolFrameCopied => '已复制帧';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => '大小';
+
+  @override
+  String get protocolMetaAt => '时间';
+
+  @override
+  String get protocolWsSent => '发送';
+
+  @override
+  String get protocolWsReceived => '接收';
+
+  @override
+  String get protocolWsOpen => '打开';
+
+  @override
+  String get protocolWsClose => '关闭';
+
+  @override
+  String get protocolError => '错误';
+
+  @override
+  String get protocolGrpcOk => '成功';
+
+  @override
+  String get protocolGrpcCancelled => '已取消';
+
+  @override
+  String get protocolGrpcUnknown => '未知';
+
+  @override
+  String layoutRefused(Object reason) {
+    return '应用拒绝了捕获：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(无键)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '已保存“$key”';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '已清空 $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '已删除“$key”';
+  }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => '不是 JSON，按文本发送';
+
+  @override
+  String get mockFormat => '格式化';
+
+  @override
+  String get mockIndentJson => '缩进 JSON';
+
+  @override
+  String get mockHoldToDelete => '按住删除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '按住删除 $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => '请输入模式；.* 匹配所有 URL';
+
+  @override
+  String get mockErrorStatus => '请使用 100 到 599 之间的状态码';
+
+  @override
+  String get mockErrorDelay => '请输入 0 或更大的整数毫秒';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '第 $line 行需要是 key: value 格式';
+  }
+
+  @override
+  String get mockErrorExpires => '请使用 ISO-8601 格式，例如 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return '请先修正 $count 个字段';
+  }
+
+  @override
+  String get mockRuleName => '规则名称';
+
+  @override
+  String get mockWhenAppSends => '当应用发送时';
+
+  @override
+  String get mockUrlPattern => 'URL 模式';
+
+  @override
+  String get mockUrlPatternHelper => '在 URL 任意位置匹配的正则表达式，例如 /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => '返回的响应';
+
+  @override
+  String get mockStatus => '状态码';
+
+  @override
+  String get mockDelayMs => '延迟 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => '立即响应';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 后响应';
+  }
+
+  @override
+  String get mockDelayNone => '无';
+
+  @override
+  String get mockResponseHeaders => '响应标头';
+
+  @override
+  String get mockHeadersHelper => '每行一个，格式为 key: value';
+
+  @override
+  String get mockLimits => '限制';
+
+  @override
+  String get mockOptional => '可选';
+
+  @override
+  String get mockOnlyOnDeviceIds => '仅限设备 ID';
+
+  @override
+  String get mockDeviceIdsHelper => '以逗号分隔；留空表示推送了规则的所有设备';
+
+  @override
+  String get mockExpiresAt => '过期时间';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 格式，例如 2026-12-31T23:59:59Z；留空表示永不过期';
+
+  @override
+  String get mockUnnamedRule => '（未命名规则）';
+
+  @override
+  String get mockSummaryPaused => '已暂停';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '返回 $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 后';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '截至 $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '请先保存或放弃';
+
+  @override
+  String get mockSaved => '已保存';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未保存的更改：$count';
+  }
+
+  @override
+  String get mockDiscard => '放弃';
+
+  @override
+  String get mockSaveChanges => '保存更改';
+
+  @override
+  String get mockEmptyTitle => '还没有模拟规则';
+
+  @override
+  String get mockEmptyBody => '选择一个模板，无需服务器即可自行响应应用的请求。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => '服务器错误';
+
+  @override
+  String get mockTemplateSlow => '慢速';
+
+  @override
+  String get mockNewSuccessRule => '新建成功规则';
+
+  @override
+  String get mockNewServerErrorRule => '新建服务器错误规则';
+
+  @override
+  String get mockNewSlowRule => '新建慢速规则';
+
+  @override
+  String get mockDeletedHint => '选择其他规则，或点击\"添加规则\"';
+
+  @override
+  String get mockRuleDeleted => '规则已删除';
+
+  @override
+  String get mockUndo => '撤销';
+
+  @override
+  String mockImportTitle(int count) {
+    return '导入 $count 条规则';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return '已有 $count 条规则。\"合并\"会保留它们，只替换 id 相同的规则；\"替换\"会先删除它们。';
+  }
+
+  @override
+  String get mockReplace => '替换';
+
+  @override
+  String get mockMerge => '合并';
+
+  @override
+  String get mockAllDevicesPickOne => '所有设备：请选择一台';
+
+  @override
+  String get mockNoDeviceSelected => '未选择设备';
+
+  @override
+  String get mockPickDeviceTip => '在底部栏选择一台设备，即可把规则推送到该设备';
+
+  @override
+  String get mockSyncNotPushed => '未推送';
+
+  @override
+  String get mockNotPushedTip => '\"全部推送\"会发送所有规则；之后的保存、开关和删除会自动同步到设备';
+
+  @override
+  String get mockSendingTip => '正在等待设备确认规则';
+
+  @override
+  String get mockNoAnswerTip => '设备已接收规则但未确认：旧版 SDK 的应用从不应答。保存、开关和删除仍会发送到该设备';
+
+  @override
+  String get mockLiveTip => '保存、开关和删除会自动同步到此设备；设备重新连接时会取回规则';
+
+  @override
+  String get mockClearDevice => '从设备清除';
+
+  @override
+  String get mockPushAll => '全部推送';
+
+  @override
+  String get mockImportRules => '导入规则…';
+
+  @override
+  String get mockExportRules => '导出规则…';
+
+  @override
+  String get mockImportExportTip => '导入或导出规则';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '暂停 $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '开启 $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '仅限 $count 台设备';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '已于 $time 过期：不再响应';
+  }
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '响应至 $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '命中 $count 次',
+      zero: '未命中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '上次响应于 $time';
+  }
+
+  @override
+  String mockRuleCount(int count) {
+    return '$count 条规则';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '暂停 $count 条';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '已推送 $count 条规则';
+  }
+
+  @override
+  String get mockCleared => '已清除设备上的规则';
+
+  @override
+  String get mockRulesFileType => '模拟规则';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '无法导入 $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file 中没有规则';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '已导入 $count 条规则';
+  }
+
+  @override
+  String get mockPickRule => '选择要编辑的规则';
+
+  @override
+  String get mockPickRuleHint => '或点击\"添加规则\"新建一条。';
+
+  @override
+  String get mockImportNoList => '文件中没有规则列表';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '有两条规则的 id 都是 \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return '第 $index 条规则没有 id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return '第 $index 条规则有字段类型不正确';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return '第 $index 条规则（$name）：$error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '被拒绝：$reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新规则';
+
+  @override
+  String get mockDefaultUsersList => '用户列表';
+
+  @override
+  String get mockDefaultSlowNetwork => '慢速网络';
+
+  @override
+  String get errorsContextNetwork => '此时间前后的网络请求';
+
+  @override
+  String get errorsContextNoRequests => '此设备没有请求';
+
+  @override
+  String get errorsContextState => '此时间前后的状态';
+
+  @override
+  String get errorsContextNoState => '此设备没有状态变更';
+
+  @override
+  String get errorsContextLogs => '此时间前后的日志';
+
+  @override
+  String get errorsContextNoLogs => '此设备没有日志';
+
+  @override
+  String get errorsMessageCopied => '已复制消息';
+
+  @override
+  String get errorsSeverityFatal => '致命';
+
+  @override
+  String get errorsSeverityCrash => '崩溃';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '隐藏 $label 错误';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '显示 $label 错误';
+  }
+
+  @override
+  String get errorsSeverityAll => '严重程度：全部';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '严重程度：$shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => '尚未记录错误';
+
+  @override
+  String get errorsEmptySubtitle => '已连接的应用报告错误后，会显示在这里。';
+
+  @override
+  String get errorsNoMatchTitle => '没有匹配的错误';
+
+  @override
+  String get errorsNoMatchSubtitle => '筛选条件隐藏了此设备的所有错误。';
+
+  @override
+  String get errorsShowEveryPlatform => '显示所有平台';
+
+  @override
+  String get errorsShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String get errorsPlatformNative => '原生';
+
+  @override
+  String get perfAgoNow => '刚刚';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分钟前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 小时前';
+  }
+
+  @override
+  String get perfMetricSlow => '慢帧';
+
+  @override
+  String get perfChartBuild => '构建';
+
+  @override
+  String get perfChartMemory => '内存';
+
+  @override
+  String get perfChartThreads => '线程';
+
+  @override
+  String get perfPausedBanner => '已暂停：图表已冻结。样本仍在后台接收，恢复后显示。';
+
+  @override
+  String get perfUnnamedMetric => '（未命名）';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '剩余约 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '没有匹配的泄漏';
+
+  @override
+  String get leaksNoMatchSubtitle => '筛选条件隐藏了此设备的所有泄漏。';
+
+  @override
+  String get leaksShowEverySeverity => '显示所有严重程度';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '仅显示 $label';
+  }
+
+  @override
+  String get leaksSearchHint => '搜索泄漏';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => '所有 state 库的变更及其 action';
+
+  @override
+  String get stateNoMatchTitle => '没有匹配的变更';
+
+  @override
+  String get stateNoMatchSubtitle => '筛选条件隐藏了此设备的所有变更。';
+
+  @override
+  String get stateShowEveryLibrary => '显示所有库';
+
+  @override
+  String get stateNoneReported => '未报告状态';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '状态：$keys';
+  }
+
+  @override
+  String get stateNoActionName => '（无 action 名称）';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '新增 $count 项';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '修改 $count 项';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '删除 $count 项';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '隐藏 $label 变更';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '显示 $label 变更';
+  }
+
+  @override
+  String get stateRestored => '状态已恢复';
+
+  @override
+  String get stateManagerUnknown => '未知';
+
+  @override
+  String get shellNavAll => '全部';
+
+  @override
+  String get shellNavConsole => '控制台';
+
+  @override
+  String get shellNavDatabase => '数据库';
+
+  @override
+  String get shellNavPerf => '性能';
+
+  @override
+  String get shellNavLeaks => '泄漏';
+
+  @override
+  String get shellNavBench => '基准';
+
+  @override
+  String get shellNavAsync => '异步';
+
+  @override
+  String get shellNavCommands => '命令';
+
+  @override
+  String get shellNavMock => '模拟';
+
+  @override
+  String get shellCollapseSidebar => '收起侧边栏';
+
+  @override
+  String get shellExpandSidebar => '展开侧边栏';
+
+  @override
+  String get shellTabDisabled => '标签页已停用';
+
+  @override
+  String get shellTabDisabledHint => '请在 设置 > 标签页可见性 中启用此标签页';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device 拒绝了 $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device 拒绝了一条命令';
+  }
+
+  @override
+  String shellUnpairedBanner(String code, String call) {
+    return '通过 Wi-Fi 连接但未配对：命令已停用，凭据已被遮蔽。请在 $call 中添加 pairingCode: \'$code\'。';
+  }
+
+  @override
+  String get shellCopyCode => '复制配对码';
+
+  @override
+  String get shellPairingCodeCopied => '已复制配对码';
+
+  @override
+  String get commonDismiss => '关闭';
+
+  @override
+  String get shellTrustLocal => '本地';
+
+  @override
+  String get shellTrustPaired => '已配对';
+
+  @override
+  String get shellTrustNotPaired => '未配对';
+
+  @override
+  String get shellDeviceLive => '实时';
+
+  @override
+  String get shellAppVersion => '应用版本';
+
+  @override
+  String get historyExportSession => '导出会话';
+
+  @override
+  String get paletteSearchHint => '搜索页面、操作和最近的事件';
+
+  @override
+  String get paletteNoMatch => '没有匹配项';
+
+  @override
+  String get paletteKindPage => '页面';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => '日志';
+
+  @override
+  String get paletteClearPage => '清除此页面';
+
+  @override
+  String get paletteThemeLight => '切换到浅色主题';
+
+  @override
+  String get paletteThemeDark => '切换到深色主题';
+
+  @override
+  String get paletteOpenSettings => '打开设置';
+
+  @override
+  String get paletteToggleSidebar => '收起或展开侧边栏';
+
+  @override
+  String get paletteCaptureLayout => '捕获布局';
+
+  @override
+  String get paletteNetworkFailed => '失败';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] 打开命令面板：页面、操作和最近的事件\n[⌘ 1–9] 跳转到侧边栏的第 1–9 个页面\n[⌘ F] 聚焦页面的搜索框\n[↑ ↓] 在当前列表中移动（先点击一行）\n[↵] 打开当前行的详情\n[Esc] 关闭详情面板\n[⌘ R] 重新加载所选应用\n[⇧ ⌘ R] 热重启所选应用';
+
+  @override
+  String get jsonCodeTypes => '类型';
+
+  @override
+  String get jsonTypeDefinitionCopied => '已复制类型定义';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '已复制 $language 代码';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => '已保存 JSON';
+
+  @override
+  String get jsonSaveFailed => '保存失败';
+
+  @override
+  String get jsonCopyJson => '复制 JSON';
+
+  @override
+  String get jsonCopiedJson => '已复制 JSON';
+
+  @override
+  String get jsonSaveAsFile => '另存为文件';
+
+  @override
+  String get jsonTreeCopiedAsJson => '已将树复制为 JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => '将整棵树复制为 JSON';
+
+  @override
+  String get commonJumpToLatest => '跳到最新';
+
+  @override
+  String get commonNoDeviceSubtitle => '此处显示在底部栏中所选设备的条目。请连接应用后选择设备。';
+
+  @override
+  String get commonUnlimited => '无限制';
+
+  @override
+  String get commonRejectNotPaired =>
+      '未配对：请在此设备的 DevConnect.init / DevConnect.start 中添加配对码';
+
+  @override
+  String get commonRejectUnsupported => '此 SDK 不支持该功能';
+
+  @override
+  String get commonRejectNoHandler => '应用未设置对应的处理程序';
+
+  @override
+  String get commonRejectBodyUnavailable => '应用已不再保留此请求的完整正文：请使用“编辑并重发”';
+
+  @override
+  String get commonRejectNoReason => '未说明原因';
+
+  @override
+  String commonRefused(Object reason) {
+    return '已拒绝：$reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => '应用拒绝了该操作';
+
+  @override
+  String get commonSentNoAnswer => '已发送，应用无应答';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '使用旧版 SDK 的应用从不确认';
+
+  @override
+  String get historyTitle => '最近连接';
+
+  @override
+  String get historyImport => '导入';
+
+  @override
+  String get historyClearAll => '全部清除';
+
+  @override
+  String get historyEmptyTitle => '暂无历史记录';
+
+  @override
+  String get historyEmptySubtitle => '已断开或已重新加载设备的会话，以及导入的会话，会显示在这里';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 个事件';
+  }
+
+  @override
+  String get historyStatusDone => '完成';
+
+  @override
+  String get historyNoStorageOps => '无存储操作';
+
+  @override
+  String get historyRemoveSession => '从历史记录中移除';
+
+  @override
+  String get historyOriginDisconnected => '已断开';
+
+  @override
+  String get historyOriginReload => '重新加载前';
+
+  @override
+  String get historyOriginImported => '已导入';
+
+  @override
+  String get historyExportFailed => '无法导出会话';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '无法导入 $name';
+  }
+
+  @override
+  String get historySessionImported => '已导入会话';
+
+  @override
+  String get historySessionFileType => 'DevConnect 会话';
+
+  @override
+  String get historyTabLogs => '日志';
+
+  @override
+  String get commonNoAnswerOlderSdk => '无应答（旧版 SDK？）';
+
+  @override
+  String get settingsClearOnReload => '应用重新加载时清除数据';
+
+  @override
+  String get settingsClearOnReloadOnDesc => '重新加载的应用的数据会移到历史记录，其页面从空白开始。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '重新加载的应用的数据会保留，并在控制台和所有事件中发生处插入一行“App reloaded”。';
+
+  @override
+  String get settingsKeyboardShortcuts => '键盘快捷键';
+
+  @override
+  String get settingsReadAddressesAgain => '重新读取地址';
+
+  @override
+  String get settingsPairingCode => '配对码';
+
+  @override
+  String get settingsPairingRegenerate => '重新生成 (使用旧配对码的应用需要更新)';
+
+  @override
+  String get settingsPairingHint =>
+      '仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。';
+
+  @override
+  String get guideSdkIosSummary =>
+      '添加 Swift 包并在启动时调用一次 DevConnect.start：此后日志、崩溃、性能、UserDefaults 和布局检查器即可使用，调用 enableNetworkCapture() 后还会捕获 URLSession 流量。';
+
+  @override
+  String get guideSdkIosSteps =>
+      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      '在没有 DEBUG 的构建中 start 不会做任何事，所以这些调用可以留在发布代码里；通过 Wi‑Fi 连接的 iPhone 还要传入 pairingCode(见 iPhone 指南)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => '跟随 main 分支，不检查发布版本';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
+
+  @override
+  String get timeStart => '开始';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -4763,9 +7629,6 @@ class SZhTw extends SZh {
   String get on => '開啟';
 
   @override
-  String get off => '關閉';
-
-  @override
   String get autoScroll => '自動捲動';
 
   @override
@@ -4778,28 +7641,6 @@ class SZhTw extends SZh {
   String get clearAll => '全部清除';
 
   @override
-  String get maintenance => '維護';
-
-  @override
-  String get clearAllCache => '清除所有快取';
-
-  @override
-  String get clearAllCacheDesc =>
-      '斷開所有設備並清除所有記憶體數據（日誌、網路擷取、狀態、效能等）。您的設定（主題、語言、連接埠）將被保留。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      '清除所有快取？\n\n這將斷開所有已連接的設備並清除記憶體中的所有日誌、網路擷取、狀態變更、效能指標和基準測試結果。\n\n您的設定（主題、語言、連接埠）將被保留。';
-
-  @override
-  String get cacheCleared => '已清除所有快取。設定已保留。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return '清除快取失敗：$error';
-  }
-
-  @override
   String get deviceHistory => '已快取的裝置';
 
   @override
@@ -4807,9 +7648,6 @@ class SZhTw extends SZh {
 
   @override
   String get noDeviceHistory => '尚無裝置連線';
-
-  @override
-  String get deviceHistoryEmptyHint => '透過 SDK 連線裝置後,裝置將顯示在此處。條目跨重啟持久保存。';
 
   @override
   String get restarting => '正在重新啟動…';
@@ -4827,66 +7665,10 @@ class SZhTw extends SZh {
   String get markOffline => '標記為離線';
 
   @override
-  String get deviceOnline => '線上';
-
-  @override
-  String get deviceOffline => '離線';
-
-  @override
-  String lastSeen(Object time) {
-    return '最後上線 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '首次連線 $time';
-  }
-
-  @override
   String get forgetDevice => '忘記';
 
   @override
-  String get forgetAllOffline => '忘記所有離線';
-
-  @override
-  String get forgetAllDevices => '全部忘記';
-
-  @override
   String get forgetDeviceConfirm => '忘記此裝置?\n\n將從歷史記錄中刪除。下次連線時會作為新條目重新出現。';
-
-  @override
-  String get forgetAllOfflineConfirm => '忘記所有離線裝置?\n\n將刪除所有未連線的條目。在線裝置會保留。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      '忘記所有已快取的裝置?\n\n將清除整個歷史記錄,包括在線裝置。它們會在重新連線時再次出現。';
-
-  @override
-  String get deviceForgotten => '裝置已忘記';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '已忘記 $count 台裝置',
-      one: '已忘記 1 台裝置',
-      zero: '未忘記任何裝置',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '連線 $count 次',
-      one: '連線 1 次',
-      zero: '從未連線',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => '重新啟動伺服器';
@@ -4995,13 +7777,7 @@ class SZhTw extends SZh {
   String get noData => '無資料';
 
   @override
-  String get noItems => '無項目';
-
-  @override
   String get searchHint => '搜尋...';
-
-  @override
-  String get filterHint => '篩選...';
 
   @override
   String get value => '值';
@@ -5050,14 +7826,6 @@ class SZhTw extends SZh {
 
   @override
   String get inProgressDots => '處理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '隱藏';
 
   @override
   String get show => '顯示';
@@ -5194,9 +7962,6 @@ class SZhTw extends SZh {
   String get tabAnimation => '分頁動畫';
 
   @override
-  String get tabAnimationDuration => '持續時間';
-
-  @override
   String get codeModeDesc => '程式碼模式根據已連線的 SDK 匯出為 TypeScript / Dart / Kotlin。';
 
   @override
@@ -5258,12 +8023,6 @@ class SZhTw extends SZh {
 
   @override
   String get quickStart => '快速入門';
-
-  @override
-  String get installSdk => '安裝 SDK';
-
-  @override
-  String get initialize => '初始化';
 
   @override
   String get connect => '連線';
@@ -5331,16 +8090,6 @@ class SZhTw extends SZh {
   @override
   String clearStaleTooltip(Object count) {
     return '清除 $count 個超過 10 分鐘未回應的掛起請求';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '已清除 $count 個過期請求 (掛起 > 10 分鐘)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return '記憶體安全: 已從 open-trips 快取中丟棄 $count 個過期網路條目';
   }
 
   @override
@@ -5431,6 +8180,12 @@ class SZhTw extends SZh {
   }
 
   @override
+  String get deviceHide => '在全部中隱藏';
+
+  @override
+  String get deviceShow => '在全部中顯示';
+
+  @override
   String get commandsTitle => '自訂指令';
 
   @override
@@ -5462,9 +8217,6 @@ class SZhTw extends SZh {
 
   @override
   String get commandsNoResponse => '無回應。應用是否註冊了此指令？';
-
-  @override
-  String get dbTables => '資料表';
 
   @override
   String get dbRefresh => '重新載入資料表';
@@ -5592,9 +8344,6 @@ class SZhTw extends SZh {
   String get stateSnapshotSaved => '快照已儲存';
 
   @override
-  String get stateRestoreSent => '已送出狀態還原';
-
-  @override
   String get stateDispatch => '派發 action';
 
   @override
@@ -5694,6 +8443,18 @@ class SZhTw extends SZh {
     final String totalString = totalNumberFormat.format(total);
 
     return '顯示前 $shownString 行，共 $totalString 行。複製或儲存可取得全部內容。';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '顯示前 $shownString 行，共 $totalString 行。複製可取得全部內容。';
   }
 
   @override
@@ -5867,6 +8628,24 @@ class SZhTw extends SZh {
 
   @override
   String get networkPresetOffline => '離線';
+
+  @override
+  String get networkPresetVerySlow => '極慢 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '卡住 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => '自訂';
+
+  @override
+  String get networkCustomLatencyTitle => '自訂延遲';
+
+  @override
+  String get networkCustomLatencyHint => '在應用程式發出的每個請求之前加入，0 到 120000 ms。';
+
+  @override
+  String get networkCustomLatencyApply => '套用';
 
   @override
   String get networkTabHttpHint =>
@@ -6137,11 +8916,6 @@ class SZhTw extends SZh {
   String get closePanel => '關閉面板';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label 日誌';
-  }
-
-  @override
   String get errors => '錯誤';
 
   @override
@@ -6149,18 +8923,6 @@ class SZhTw extends SZh {
 
   @override
   String get clearErrors => '清除錯誤';
-
-  @override
-  String get totalErrors => '錯誤總數';
-
-  @override
-  String get fatalCrash => '致命/當機';
-
-  @override
-  String get noErrorsCaptured => '未擷取到錯誤';
-
-  @override
-  String get errorsAppearHere => '來自 React Native 和 Flutter 的錯誤將顯示在這裡';
 
   @override
   String get stackTraceCopied => '已複製堆疊追蹤';
@@ -6185,11 +8947,6 @@ class SZhTw extends SZh {
 
   @override
   String get details => '詳細資訊';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label 錯誤';
-  }
 
   @override
   String get noStateChanges => '無狀態變更';
@@ -6447,7 +9204,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipAllEventsSteps =>
-      '在\"搜尋事件...\"中輸入，比對訊息、URL 路徑、action、儲存鍵或標籤\n切換\"LOG\"、\"API\"、\"STATE\"與\"STORE\"篩選按鈕；\"ERRORS\"只保留錯誤與失敗的請求\n點擊某一列查看詳情；\"完整\"或\"Tab\"可將詳情儲存為圖片\n在底部列選擇一台裝置或\"全部\"，決定顯示哪台裝置的事件\n用\"最舊優先\"/\"最新優先\"切換順序，用\"自動捲動\"跟隨新事件';
+      '在\"搜尋事件...\"中輸入，比對訊息、URL 路徑、action、儲存鍵或標籤\n切換\"LOG\"、\"API\"、\"STATE\"與\"STORE\"篩選按鈕；\"ERRORS\"只保留錯誤與失敗的請求\n點擊某一列查看詳情；\"完整\"或\"分頁\"可將詳情儲存為圖片\n在底部列選擇一台裝置或\"全部\"，決定顯示哪台裝置的事件\n用\"最舊優先\"/\"最新優先\"切換順序，用\"自動捲動\"跟隨新事件';
 
   @override
   String get tipAllEventsTip =>
@@ -6462,7 +9219,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipNetworkSteps =>
-      '點擊某個請求，查看其\"Headers\"、\"Request\"、\"Response\"與\"Timing\"分頁\n依方法、\"2xx\"/\"3xx\"/\"錯誤\"篩選，或在\"篩選 URL...\"中輸入部分 URL\n開啟\"同時搜尋請求與回應內文\"，即可在 payload 內部一併搜尋\n點擊面板中的\"複製 cURL\"取得 curl 指令；在某一列按右鍵可選擇\"重送請求\"\n開啟\"Protocols\"查看 GraphQL、WebSocket 與 gRPC，或開啟\"Mock Audit\"查看被模擬的請求';
+      '點擊某個請求，查看其\"標頭\"、\"請求\"、\"回應\"與\"計時\"分頁\n依方法、\"2xx\"/\"3xx\"/\"錯誤\"篩選，或在\"篩選 URL...\"中輸入部分 URL\n開啟\"同時搜尋請求與回應內文\"，即可在 payload 內部一併搜尋\n點擊面板中的\"複製 cURL\"取得 curl 指令；在某一列按右鍵可選擇\"重送請求\"\n開啟\"協定\"查看 GraphQL、WebSocket 與 gRPC，或開啟\"模擬紀錄\"查看被模擬的請求';
 
   @override
   String get tipNetworkTip =>
@@ -6507,11 +9264,11 @@ class SZhTw extends SZh {
 
   @override
   String get tipStorageSteps =>
-      '在\"歷史記錄\"中選擇\"讀取\"、\"寫入\"或\"刪除\"，並切換\"AS\"、\"SP\"等儲存篩選按鈕\n在\"篩選鍵...\"中輸入一個鍵，查看對它的所有操作；值也會被比對\n點擊某一列，查看該操作的值、大小、儲存與時間\n開啟\"Key-Value\"查看某個儲存的目前鍵，再使用\"新增鍵\"、\"編輯值\"或\"刪除鍵\"\n點擊\"重新載入\"，從應用程式取得最新內容';
+      '在\"歷史記錄\"中選擇\"讀取\"、\"寫入\"或\"刪除\"，並切換\"AS\"、\"SP\"等儲存篩選按鈕\n在\"篩選鍵...\"中輸入一個鍵，查看對它的所有操作；值也會被比對\n點擊某一列，查看該操作的值、大小、儲存與時間\n開啟\"鍵值\"查看某個儲存的目前鍵，再使用\"新增鍵\"、\"編輯值\"或\"刪除鍵\"\n點擊\"重新載入\"，從應用程式取得最新內容';
 
   @override
   String get tipStorageTip =>
-      '在\"歷史記錄\"中，\"全部清除\"只清空這份日誌；在\"Key-Value\"中，\"全部清除\"會刪除應用程式儲存中的所有鍵。';
+      '在\"歷史記錄\"中，\"全部清除\"只清空這份日誌；在\"鍵值\"中，\"全部清除\"會刪除應用程式儲存中的所有鍵。';
 
   @override
   String get tipDatabaseTitle => 'SQLite 資料庫';
@@ -6536,7 +9293,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipPerformanceSteps =>
-      '在底部列選擇一台裝置——選擇\"全部\"時，圖表會混合所有應用程式的取樣資料\n查看工具列中即時的\"FPS\"、\"MEM\"、\"CPU\"與\"SLOW\"指標\n將滑鼠停在圖表上，查看精確數值以及它是多久之前收到的\n在\"系統狀態\"中查看啟動時間、電池消耗、溫度狀態、磁碟 I/O 與 ANR\n用\"截圖為圖片\"把圖表儲存為 PNG，用\"清除\"重新開始';
+      '在底部列選擇一台裝置——選擇\"全部\"時，圖表會混合所有應用程式的取樣資料\n查看工具列中即時的\"FPS\"、\"MEM\"、\"CPU\"與\"慢幀\"指標\n將滑鼠停在圖表上，查看精確數值以及它是多久之前收到的\n在\"系統狀態\"中查看啟動時間、電池消耗、溫度狀態、磁碟 I/O 與 ANR\n用\"截圖為圖片\"把圖表儲存為 PNG，用\"清除\"重新開始';
 
   @override
   String get tipPerformanceTip =>
@@ -6547,7 +9304,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipLeaksBody =>
-      '來自應用程式的洩漏警告：三個 SDK 都會自動偵測到的記憶體持續增長、React Native 上超過 50 個作用中的 timer，以及你用 DevConnect.reportMemoryLeak 回報的任何內容。';
+      '來自應用程式的洩漏警告：Flutter、React Native 與 Android SDK 自動偵測到的記憶體持續增長、React Native 上超過 50 個作用中的計時器，以及你透過 DevConnect.reportMemoryLeak 傳送的內容。';
 
   @override
   String get tipLeaksSteps =>
@@ -6581,7 +9338,7 @@ class SZhTw extends SZh {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：用 DevConnect.initAndRunApp 啟動應用程式——僅呼叫 init 不會安裝錯誤擷取掛鉤\n點擊\"JS\"、\"Native\"、\"Android\"與\"iOS\"按鈕，顯示或隱藏對應平台\n在\"搜尋錯誤...\"中輸入，比對訊息、來源或堆疊追蹤\n點擊某個錯誤，開啟其\"Message\"、\"Stack Trace\"與\"Details\"分頁\n對於 React Native 的堆疊，點擊\"符號化\"，透過 Metro 把堆疊框架對應到你的原始碼';
+      'Flutter：用 DevConnect.initAndRunApp 啟動應用程式——僅呼叫 init 不會安裝錯誤擷取掛鉤\n點擊\"JS\"、\"原生\"、\"Android\"與\"iOS\"按鈕，顯示或隱藏對應平台\n在\"搜尋錯誤...\"中輸入，比對訊息、來源或堆疊追蹤\n點擊某個錯誤，開啟其\"訊息\"、\"堆疊追蹤\"與\"詳細資訊\"分頁\n對於 React Native 的堆疊，點擊\"符號化\"，透過 Metro 把堆疊框架對應到你的原始碼';
 
   @override
   String get tipErrorsTip =>
@@ -6596,37 +9353,37 @@ class SZhTw extends SZh {
 
   @override
   String get tipMockSteps =>
-      'Android：先把 DevConnect.mockServerInterceptor() 加到你的 OkHttpClient\n選擇一台裝置，點擊\"Add rule\"，填寫各欄位，再點擊\"Save changes\"\n點擊\"Push all\"——此後的編輯、開關切換與刪除會自動同步到裝置\n撥動規則的開關可暫停它，或開啟規則並按住\"Hold to delete\"刪除它（Undo 可復原）\n點擊\"Clear device\"，移除裝置上的所有規則並停止同步';
+      'Android：先把 DevConnect.mockServerInterceptor() 加到你的 OkHttpClient\n選擇一台裝置，點擊\"新增規則\"，填寫各欄位，再點擊\"儲存變更\"\n點擊\"全部推送\"——此後的編輯、開關切換與刪除會自動同步到裝置\n撥動規則的開關可暫停它，或開啟規則並按住\"按住刪除\"刪除它（Undo 可復原）\n點擊\"從裝置清除\"，移除裝置上的所有規則並停止同步';
 
   @override
   String get tipMockTip =>
-      '規則只儲存在 DevConnect 的記憶體中——結束後就會遺失，但已同步的裝置重新連線時會把規則拿回來。';
+      '規則會儲存在這台電腦上，已同步的裝置重新連線時會再次收到；用匯入/匯出按鈕可以把規則以檔案形式帶到其他電腦。';
 
   @override
   String get tipHistoryTitle => '工作階段歷史';
 
   @override
   String get tipHistoryBody =>
-      '裝置中斷連線並持續 15 秒未重新連線後，它的日誌、網路呼叫、state 變更與儲存操作會以唯讀工作階段的形式保留在這裡，直到它重新連線或 DevConnect 結束。';
+      '當應用程式中斷連線，或在開啟\"應用程式重新載入時清除資料\"時重新載入，其資料會以唯讀工作階段的形式移到這裡，並保留所有事件類型。歷史記錄儲存在磁碟上(最新 50 個工作階段，最多 200 MB)，應用程式重新連線或 DevConnect 重新啟動後仍會保留。';
 
   @override
   String get tipHistorySteps =>
-      '點擊某個工作階段，開啟其\"All\"、\"Logs\"、\"Network\"、\"State\"與\"Storage\"分頁\n查看每張卡片上的中斷連線時間與事件數量\n點擊卡片上的 × 即可移除該工作階段\n點擊\"Clear All\"清空清單';
+      '點擊工作階段以開啟其\"全部\"、\"日誌\"、\"網路\"、\"狀態\"和\"儲存\"分頁\n查看每張卡片的來源、時間與事件數\n從卡片把工作階段匯出為 .devconnect.json 檔案，或在底部列用\"匯出工作階段\"匯出目前連線的裝置\n按\"匯入\"把 .devconnect.json 檔案作為工作階段開啟\n按卡片上的 × 移除該工作階段，或按\"全部清除\"清空歷史記錄';
 
   @override
   String get tipHistoryTip =>
-      '同一台裝置——或同一 IP 上的任何應用程式——一重新連線，工作階段就會消失，所以請在重新啟動應用程式前先查看。';
+      '預設情況下，重新載入不再清除任何內容：應用程式的資料會保留，主控台與所有事件會在該處標記\"── App reloaded ──\"。若要改為移到這裡，請在設定 › \"顯示與資料\"中開啟\"應用程式重新載入時清除資料\"。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      '顯示應用程式透過 DevConnect.display() 傳送的內容——名稱、可選的預覽文字、JSON 值與中繼資料。三個 SDK 都支援。';
+      '顯示應用程式透過 DevConnect.display() 傳送的內容——名稱、選用的預覽文字、JSON 值與中繼資料。所有 SDK 都支援。';
 
   @override
   String get tipDisplaySteps =>
-      '呼叫 DevConnect.display，傳入名稱，以及可選的值、預覽與中繼資料\n瀏覽各列，最新的在最前：每列顯示名稱、預覽與時間\n點擊某一列，查看其\"Preview\"、JSON 格式的\"Value\"與\"Metadata\"\n點擊\"Clear all\"清空清單';
+      '呼叫 DevConnect.display，傳入名稱，以及可選的值、預覽與中繼資料\n瀏覽各列，最新的在最前：每列顯示名稱、預覽與時間\n點擊某一列，查看其\"預覽\"、JSON 格式的\"值\"與\"中繼資料\"\n點擊\"全部清除\"清空清單';
 
   @override
   String get tipDisplayTip => '每次呼叫都會新增一列，而不是取代上一列——重複使用同一個名稱即可形成時間軸。';
@@ -6640,11 +9397,11 @@ class SZhTw extends SZh {
 
   @override
   String get tipAsyncSteps =>
-      '呼叫 reportAsyncOperation，傳入類型、描述以及狀態 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包住 promise，即可從開始到結束自動回報\n看徽章顏色：橘色表示已開始，綠色表示已 resolve，紅色表示已 reject\n點擊某一列，查看其詳情、\"Result\"與\"Metadata\"\n點擊\"Clear all\"清空清單';
+      '呼叫 reportAsyncOperation，傳入類型、描述以及狀態 start、resolve 或 reject\n在 React Native 上，用 trackAsync 包住 promise，即可從開始到結束自動回報\n看徽章顏色：橘色表示已開始，綠色表示已 resolve，紅色表示已 reject\n點擊某一列，查看其詳情、\"結果\"與\"中繼資料\"\n點擊\"全部清除\"清空清單';
 
   @override
   String get tipAsyncTip =>
-      '給相關的呼叫設定相同的 sagaName——選取其中任何一個，整組呼叫都會列在\"Saga timeline\"下。';
+      '給相關的呼叫設定相同的 sagaName——選取其中任何一個，整組呼叫都會列在\"Saga 時間軸\"下。';
 
   @override
   String get tipLayoutTitle => 'Layout 檢查器';
@@ -6861,8 +9618,7 @@ class SZhTw extends SZh {
       '確認設定 › \"連線\" › \"伺服器\"顯示\"伺服器運行中\"\n在模擬器中執行應用程式的除錯版本\n在視窗底部的裝置列中找到它';
 
   @override
-  String get guideIosSimulatorTip =>
-      '啟動順序無所謂：React Native 與 Flutter 應用程式會不斷重試，所以在 DevConnect 啟動幾秒後就會連上。';
+  String get guideIosSimulatorTip => '啟動順序無關緊要：應用程式會持續重試，DevConnect 啟動幾秒後就會連上。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -6873,7 +9629,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideIphoneSteps =>
-      '讓 iPhone 和 Mac 連上同一個 Wi‑Fi——訪客網路通常會阻擋這一點\n執行除錯版本，iOS 詢問時允許存取區域網路\n等待幾秒：React Native 透過 Metro 找到 Mac，Flutter 透過廣播找到\n沒有出現？從設定 › \"連線\" › \"網路\"中複製 Mac 的位址\n在 SDK 的 init 中把它設為 host（程式碼見下方），然後重新啟動應用程式';
+      '讓 iPhone 和 Mac 連上同一個 Wi‑Fi——訪客網路通常會阻擋這一點\n把設定 › \"連線\" › \"配對碼\"中的配對碼傳給 SDK(程式碼見下方)——沒有它，指令會被停用，憑證會被遮蔽\n執行除錯版本，iOS 詢問時允許存取區域網路\n等待幾秒：React Native 透過 Metro 找到 Mac，其他 SDK 透過廣播或掃描網路找到\n還是沒有出現？把設定 › \"連線\" › \"網路\"中 Mac 的位址設為 host(程式碼見下方)，然後重新啟動應用程式';
 
   @override
   String get guideIphoneTip => '只插 USB 傳輸線無法讓 iPhone 上的應用程式連線——手機必須透過網路連到 Mac。';
@@ -6886,7 +9642,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideTroubleshootSteps =>
-      '設定 › \"連線\" › \"伺服器\"顯示\"伺服器運行中\"，且沒有連接埠錯誤\n應用程式是除錯版本；原生 Android 還需要 enabled = BuildConfig.DEBUG\nSDK 的連接埠與伺服器的連接埠一致——兩者預設都是 9090\n手機與 Mac 在同一個 Wi‑Fi 下，或 Android 的連接埠已透過 adb reverse 轉送\n使用 Wi‑Fi 時，macOS 允許 DevConnect 接受傳入連線（系統設定 › 網路 › 防火牆）';
+      '設定 › \"連線\" › \"伺服器\"顯示\"伺服器運行中\"，且沒有連接埠錯誤\n應用程式是除錯版本；原生 Android 還需要 enabled = BuildConfig.DEBUG\nSDK 的連接埠與伺服器的連接埠一致——兩者預設都是 9090\n手機與 Mac 在同一個 Wi‑Fi 下，或 Android 的連接埠已透過 adb reverse 轉送\nWi‑Fi 下的手機傳入的是目前的配對碼——重新產生後，要更新每個應用程式\n使用 Wi‑Fi 時，macOS 允許 DevConnect 接受傳入連線（系統設定 › 網路 › 防火牆）';
 
   @override
   String get guideTroubleshootTip =>
@@ -6937,7 +9693,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideMockApiSteps =>
-      '在底部列選擇一台裝置，開啟\"Mock Server\"，點擊\"Add rule\"\n設定\"Method\"、\"Status\"、\"URL pattern\"（在 URL 任意位置比對的正規表示式）與內文\n點擊\"Save changes\"，再點擊\"Push all\"——會傳送完整的規則清單，之後的儲存會自動同步到裝置\n在 Network › \"Mock Audit\"中查看被規則回應的請求\n用規則的開關暫停它，或用\"Clear device\"移除所有規則';
+      '在底部列選擇一台裝置，開啟\"Mock Server\"，點擊\"新增規則\"\n設定\"方法\"、\"狀態碼\"、\"URL 模式\"（在 URL 任意位置比對的正規表示式）與內文\n點擊\"儲存變更\"，再點擊\"全部推送\"——會傳送完整的規則清單，之後的儲存會自動同步到裝置\n在 Network › \"模擬紀錄\"中查看被規則回應的請求\n用規則的開關暫停它，或用\"從裝置清除\"移除所有規則';
 
   @override
   String get guideMockApiTip =>
@@ -6952,7 +9708,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideStateControlsSteps =>
-      '在底部列選擇一台裝置，開啟 State Inspector 並切換到\"Controls\"分頁\nSubscriptions：固定 auth.user.name 這樣的路徑；所有平台都可用，無需在應用程式中寫程式碼\nSnapshots：\"Take snapshot\"儲存最新的 state；應用程式處理 onStateRestore 後，\"Restore\"即可把它傳回\nDispatch action：輸入帶 \"type\"（例如 \"LOGOUT\"）的 JSON 物件並點擊\"Dispatch\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它們引起的變更會在應用程式的 state 函式庫回報後出現在\"Timeline\"中';
+      '在底部列選擇一台裝置，開啟 State Inspector 並切換到\"控制\"分頁\nSubscriptions：固定 auth.user.name 這樣的路徑；所有平台都可用，無需在應用程式中寫程式碼\nSnapshots：\"拍攝快照\"儲存最新的 state；應用程式處理 onStateRestore 後，\"還原\"即可把它傳回\nDispatch action：輸入帶 \"類型\"（例如 \"LOGOUT\"）的 JSON 物件並點擊\"派發\"；React Native 需要 connectReduxStore(store)，Flutter 和 Android 需要 onReduxDispatch\n它們引起的變更會在應用程式的 state 函式庫回報後出現在\"Timeline\"中';
 
   @override
   String get guideStateControlsTip =>
@@ -7001,7 +9757,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideHarExportTip =>
-      '只會儲存 HTTP 清單中顯示的內容，所以篩選條件決定檔案內容；\"Protocols\"中的項目不包含在內。';
+      '只會儲存 HTTP 清單中顯示的內容，所以篩選條件決定檔案內容；\"協定\"中的項目不包含在內。';
 
   @override
   String get guideDatabaseQueryTitle => '查詢應用程式的資料庫';
@@ -7027,7 +9783,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideBigJsonSteps =>
-      '點擊長 Tree 清單下方的\"再顯示 … 項\"，載入接下來的 200 項\n對 Tree 中的長字串使用\"複製值\"——Tree 只顯示其前 2,000 個字元\n切換到 JSON，即可捲動並搜尋整份文件\n在 JSON 中使用\"Copy JSON\"或\"Save as file\"——兩者都會包含完整的內文\n超過 20,000 個字元的 JSON 行只顯示開頭；複製或儲存即可取得全部內容';
+      '點擊長 Tree 清單下方的\"再顯示 … 項\"，載入接下來的 200 項\n對 Tree 中的長字串使用\"複製值\"——Tree 只顯示其前 2,000 個字元\n切換到 JSON，即可捲動並搜尋整份文件\n在 JSON 中使用\"複製 JSON\"或\"另存為檔案\"——兩者都會包含完整的內文\n超過 20,000 個字元的 JSON 行只顯示開頭；複製或儲存即可取得全部內容';
 
   @override
   String get guideBigJsonTip =>
@@ -7092,4 +9848,1550 @@ class SZhTw extends SZh {
 
   @override
   String get quickStartUsb => 'USB 連接 Android';
+
+  @override
+  String get expand => '展開';
+
+  @override
+  String get asyncNoMatchTitle => '沒有相符的操作';
+
+  @override
+  String get asyncNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有操作。';
+
+  @override
+  String get asyncEmptyTitle => '尚無非同步操作';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation 事件會顯示在這裡 — 來自 SDK 的 saga 步驟、非同步工作與背景作業。';
+
+  @override
+  String get asyncTitle => '非同步操作';
+
+  @override
+  String get asyncSearchHint => '搜尋操作';
+
+  @override
+  String get asyncNoDescription => '(無描述)';
+
+  @override
+  String get asyncMetaType => '類型';
+
+  @override
+  String get asyncMetaStatus => '狀態';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '結果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga 時間軸 ($count 個操作)';
+  }
+
+  @override
+  String get benchFinish => '結束';
+
+  @override
+  String get benchNoMatchTitle => '沒有相符的基準測試';
+
+  @override
+  String get benchNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有基準測試。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count 個步驟';
+  }
+
+  @override
+  String get displayNoMatchTitle => '沒有相符的快照';
+
+  @override
+  String get displayNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有快照。';
+
+  @override
+  String get displayEmptyTitle => '尚無顯示快照';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display 事件會顯示在這裡 — 元件檢查器快照、版面傾印與圖片預覽。';
+
+  @override
+  String get displayTitle => '顯示快照';
+
+  @override
+  String get displaySearchHint => '搜尋快照';
+
+  @override
+  String get displayImage => '圖片';
+
+  @override
+  String get displayPreview => '預覽';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<圖片: $count 個字元，不是 base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<圖片: $count 位元組，不是圖片>';
+  }
+
+  @override
+  String get eventsMessageCopied => '已複製訊息';
+
+  @override
+  String get eventsCopyStackTrace => '複製堆疊追蹤';
+
+  @override
+  String get eventsSourceUnknown => '未知';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return '截圖失敗：$error';
+  }
+
+  @override
+  String get eventsPreviousState => '變更前狀態';
+
+  @override
+  String get eventsNextState => '變更後狀態';
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 格式';
+
+  @override
+  String get eventsShape => '結構';
+
+  @override
+  String get eventsSize => '大小';
+
+  @override
+  String get eventsDevice => '裝置';
+
+  @override
+  String get eventsCaptured => '擷取時間';
+
+  @override
+  String get eventsFieldTitle => '標題';
+
+  @override
+  String get eventsRawData => '原始資料';
+
+  @override
+  String get eventsParams => '參數';
+
+  @override
+  String get eventsCopyAsCurl => '複製為 cURL';
+
+  @override
+  String get eventsCopyAction => '複製 action';
+
+  @override
+  String get eventsActionCopied => '已複製 action';
+
+  @override
+  String get eventsTabPrevious => '變更前';
+
+  @override
+  String get eventsTabNext => '變更後';
+
+  @override
+  String get eventsNoDiff => '無差異';
+
+  @override
+  String get eventsNoPreviousState => '無變更前狀態';
+
+  @override
+  String get eventsNoNextState => '無變更後狀態';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '顯示 $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return '連接埠 $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台裝置';
+
+  @override
+  String get eventsDevicesUnit => '台裝置';
+
+  @override
+  String get eventsNoMatchTitle => '沒有符合的事件';
+
+  @override
+  String get eventsNoMatchSubtitle => '篩選條件隱藏了此裝置的所有事件。';
+
+  @override
+  String get eventsShowEveryType => '顯示所有類型';
+
+  @override
+  String get eventsErrorsOnly => '僅 ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => '顯示所有級別';
+
+  @override
+  String get eventsNoValueStored => '未儲存任何值';
+
+  @override
+  String get eventsShowRaw => '顯示原始內容';
+
+  @override
+  String get eventsFormatJson => '格式化 JSON';
+
+  @override
+  String get eventsQueryParams => '查詢參數';
+
+  @override
+  String get eventsNoParams => '無參數';
+
+  @override
+  String get eventsParamCopied => '已複製參數';
+
+  @override
+  String get eventsSpeedFast => '快速';
+
+  @override
+  String get eventsSpeedSlow => '緩慢';
+
+  @override
+  String get eventsSpeedVerySlow => '非常慢';
+
+  @override
+  String get eventsWaitingForResponse => '等待回應...';
+
+  @override
+  String get eventsMethod => '方法';
+
+  @override
+  String get eventsCustomDisplay => '自訂顯示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '隱藏 $level 日誌';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '顯示 $level 日誌';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 個鍵';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 項';
+  }
+
+  @override
+  String get breakpointLetGo => '已放行請求';
+
+  @override
+  String get breakpointPausedTitle => '已暫停的請求';
+
+  @override
+  String get breakpointPausedEmpty => '被規則攔下的請求會在此等待，直到你放行，或一分鐘後由應用程式自動放行。';
+
+  @override
+  String get breakpointNothingPaused => '沒有已暫停的請求';
+
+  @override
+  String get breakpointNothingPausedHint => '被中斷點規則攔下的請求會在此開啟，可在放行前編輯。';
+
+  @override
+  String get breakpointStatusInvalid => '請使用 100 到 599 之間的狀態碼';
+
+  @override
+  String get breakpointUrlInvalid => '請輸入完整的 URL';
+
+  @override
+  String get breakpointPausedAtResponse => '收到回應後已暫停';
+
+  @override
+  String get breakpointPausedAtRequest => '送出前已暫停';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return '二進位內文 ($body)：將依應用程式中的原樣繼續。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '繼續';
+
+  @override
+  String get breakpointContinueWithEdits => '帶修改繼續';
+
+  @override
+  String get breakpointRequestTag => '請求';
+
+  @override
+  String get breakpointResponseTag => '回應';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return '$seconds 秒後自動放行';
+  }
+
+  @override
+  String get breakpointResuming => '正在自動放行';
+
+  @override
+  String get breakpointAnyMethod => '任意';
+
+  @override
+  String get breakpointPatternHint => 'URL 正規表示式，例如 /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => '刪除規則';
+
+  @override
+  String get breakpointStageBoth => '兩者';
+
+  @override
+  String get breakpointSyncNotPaired => '未配對';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK 不支援中斷點';
+
+  @override
+  String get breakpointSyncNotSent => '未送出';
+
+  @override
+  String get breakpointSyncSending => '送出中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '無回應';
+
+  @override
+  String get breakpointSyncLive => '已生效';
+
+  @override
+  String get breakpointRulesTitle => '中斷點規則';
+
+  @override
+  String get breakpointAddRule => '新增規則';
+
+  @override
+  String get breakpointRulesEmpty => '新增規則後，可在受信任的裝置上於送出前或收到回應後暫停相符的請求。';
+
+  @override
+  String get breakpointPatternEmpty => '請輸入模式；.* 符合所有 URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '無效的正規表示式：$error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '已複製$label';
+  }
+
+  @override
+  String get networkTruncated => '已截斷';
+
+  @override
+  String get networkTruncatedHint =>
+      '應用程式已依大小上限截斷擷取的內文 (maxBodyBytes，預設 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request 的重送';
+  }
+
+  @override
+  String get networkHeaderHint => '標頭';
+
+  @override
+  String get networkRemoveHeader => '移除標頭';
+
+  @override
+  String get networkAddHeader => '新增標頭';
+
+  @override
+  String get networkTabProtocols => '協定';
+
+  @override
+  String get networkTabMockAudit => '模擬紀錄';
+
+  @override
+  String get networkTabBreakpoints => '中斷點';
+
+  @override
+  String get networkTabBreakpointsHint => '暫停請求的規則，以及各裝置上已暫停的請求';
+
+  @override
+  String get networkUrlInvalid => '請輸入完整的 URL，例如 https://api.example.com/users';
+
+  @override
+  String get networkEditResend => '編輯並重送';
+
+  @override
+  String get networkResendBodyNote =>
+      '擷取的內文不是應用程式送出的內容（被截斷或為二進位）：應用程式將改為送出下方文字。';
+
+  @override
+  String get networkRequestBodyLabel => '請求內文';
+
+  @override
+  String get networkResponseBodyLabel => '回應內文';
+
+  @override
+  String get networkSend => '送出';
+
+  @override
+  String get networkShowEveryMethod => '顯示所有方法';
+
+  @override
+  String get networkShowEverySource => '顯示所有來源';
+
+  @override
+  String get networkShowEveryStatus => '顯示所有狀態';
+
+  @override
+  String get networkNoMatchTitle => '沒有相符的請求';
+
+  @override
+  String get networkNoMatchSubtitle => '篩選或搜尋條件隱藏了所有請求。';
+
+  @override
+  String get networkSourceApp => '應用程式';
+
+  @override
+  String get networkSourceLibrary => '函式庫';
+
+  @override
+  String get networkSourceSystem => '系統';
+
+  @override
+  String get networkSourceAppTag => '應用';
+
+  @override
+  String get networkSourceLibTag => '函式庫';
+
+  @override
+  String get networkSourceSysTag => '系統';
+
+  @override
+  String get networkReplayUnavailable =>
+      '無法原樣重送：擷取的內文不是應用程式送出的內容（被截斷或為二進位）。請使用「編輯並重送」';
+
+  @override
+  String get networkCreateMock => '根據此回應建立模擬規則';
+
+  @override
+  String get networkCreateMockUnavailable => '沒有可用於建立模擬規則的回應';
+
+  @override
+  String networkMockAdded(Object name) {
+    return '已新增模擬規則「$name」，目前為關閉';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => '其二進位內文已留空。';
+
+  @override
+  String get networkMockBodyCut => '應用程式截斷了內文：請檢查結尾。';
+
+  @override
+  String get networkMockSaveEditingFirst => '請先儲存或捨棄正在編輯的規則，再開啟它。';
+
+  @override
+  String get networkMockCheckThenEnable => '請檢查後再開啟。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type 承載（$bytes 位元組）— 二進位，無法檢視。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '篩選操作、URL、呼叫';
+
+  @override
+  String get networkMockAuditSearchHint => '篩選 URL 與規則';
+
+  @override
+  String networkClearedStale(int count) {
+    return '已清除 $count 個過期請求 (掛起 > 10 分鐘)';
+  }
+
+  @override
+  String get networkClearProtocols => '清除 GraphQL、WebSocket 與 gRPC';
+
+  @override
+  String get networkClearMockAudit => '清除模擬紀錄';
+
+  @override
+  String get networkHarExportFailed => 'HAR 匯出失敗';
+
+  @override
+  String get protocolAuditRule => '規則';
+
+  @override
+  String get protocolAuditMatchedPattern => '符合的模式';
+
+  @override
+  String get protocolAuditNotKnown => '未知';
+
+  @override
+  String get protocolAuditDelay => '延遲';
+
+  @override
+  String get protocolAuditNone => '無';
+
+  @override
+  String get protocolAuditTime => '時間';
+
+  @override
+  String get protocolAuditMockedRequest => '被模擬的請求';
+
+  @override
+  String get protocolAuditEmptyTitle => '尚無模擬紀錄';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      '應用程式以 Mock Server 規則代替網路回應的請求會顯示在這裡。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '符合：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => '無規則 → 真實網路';
+
+  @override
+  String get protocolVariables => '變數';
+
+  @override
+  String get protocolMetaType => '類型';
+
+  @override
+  String get protocolMetaLatency => '延遲';
+
+  @override
+  String get protocolMetaCache => '快取';
+
+  @override
+  String get protocolCacheHit => '命中';
+
+  @override
+  String get protocolCacheMiss => '未命中';
+
+  @override
+  String get protocolMetaStatus => '狀態';
+
+  @override
+  String get protocolStatusComplete => '已完成';
+
+  @override
+  String get protocolStatusPending => '等待中';
+
+  @override
+  String get protocolNoVariables => '無變數';
+
+  @override
+  String get protocolAwaitingResponse => '等待回應...';
+
+  @override
+  String get protocolNoErrors => '無錯誤';
+
+  @override
+  String get protocolNoMessage => '(無訊息)';
+
+  @override
+  String get protocolPendingDots => '等待中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => '尚無 GraphQL 操作';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response 事件會顯示在這裡。';
+
+  @override
+  String get protocolGraphqlSelect => '選擇一個操作';
+
+  @override
+  String get protocolGraphqlSelectHint => '選擇一列以檢視變數、回應與錯誤。';
+
+  @override
+  String get protocolMetaCode => '代碼';
+
+  @override
+  String get protocolMetaReq => '請求';
+
+  @override
+  String get protocolMetaRes => '回應';
+
+  @override
+  String get protocolNoResponseYet => '(尚無回應)';
+
+  @override
+  String get protocolNoError => '(無錯誤)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes 位元組 — 不記錄訊息內容)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(未記錄)';
+
+  @override
+  String get protocolGrpcEmptyTitle => '尚無 gRPC 呼叫';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      '來自 Android SDK 的 gRPC 呼叫（client:grpc_call_start / _end）會顯示在這裡。';
+
+  @override
+  String get protocolGrpcSelect => '選擇一個呼叫';
+
+  @override
+  String get protocolGrpcSelectHint => '選擇一列以檢視請求與回應。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '沒有符合搜尋的項目';
+
+  @override
+  String get protocolNoMatchSubtitle => '搜尋條件隱藏了此裝置的所有項目。';
+
+  @override
+  String get protocolWsEmptyTitle => '尚無 WebSocket 訊框';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close 事件會顯示在這裡：連線以及每個收發的訊框。';
+
+  @override
+  String get protocolWsSelect => '選擇一個訊框';
+
+  @override
+  String get protocolWsSelectHint => '選擇一列以檢視原始承載。';
+
+  @override
+  String get protocolNoUrl => '(無 URL)';
+
+  @override
+  String get protocolFrameCopied => '已複製訊框';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => '大小';
+
+  @override
+  String get protocolMetaAt => '時間';
+
+  @override
+  String get protocolWsSent => '傳送';
+
+  @override
+  String get protocolWsReceived => '接收';
+
+  @override
+  String get protocolWsOpen => '開啟';
+
+  @override
+  String get protocolWsClose => '關閉';
+
+  @override
+  String get protocolError => '錯誤';
+
+  @override
+  String get protocolGrpcOk => '成功';
+
+  @override
+  String get protocolGrpcCancelled => '已取消';
+
+  @override
+  String get protocolGrpcUnknown => '未知';
+
+  @override
+  String layoutRefused(Object reason) {
+    return '應用程式拒絕了擷取：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(無鍵)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '已儲存「$key」';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '已清空 $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '已刪除「$key」';
+  }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => '不是 JSON，以純文字傳送';
+
+  @override
+  String get mockFormat => '格式化';
+
+  @override
+  String get mockIndentJson => '縮排 JSON';
+
+  @override
+  String get mockHoldToDelete => '按住刪除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '按住刪除 $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => '請輸入模式；.* 比對所有 URL';
+
+  @override
+  String get mockErrorStatus => '請使用 100 到 599 之間的狀態碼';
+
+  @override
+  String get mockErrorDelay => '請輸入 0 或更大的整數毫秒';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '第 $line 行需要是 key: value 格式';
+  }
+
+  @override
+  String get mockErrorExpires => '請使用 ISO-8601 格式，例如 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return '請先修正 $count 個欄位';
+  }
+
+  @override
+  String get mockRuleName => '規則名稱';
+
+  @override
+  String get mockWhenAppSends => '當應用程式送出時';
+
+  @override
+  String get mockUrlPattern => 'URL 模式';
+
+  @override
+  String get mockUrlPatternHelper => '在 URL 任意位置比對的正規表示式，例如 /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => '回傳的回應';
+
+  @override
+  String get mockStatus => '狀態碼';
+
+  @override
+  String get mockDelayMs => '延遲 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => '立即回應';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 後回應';
+  }
+
+  @override
+  String get mockDelayNone => '無';
+
+  @override
+  String get mockResponseHeaders => '回應標頭';
+
+  @override
+  String get mockHeadersHelper => '每行一個，格式為 key: value';
+
+  @override
+  String get mockLimits => '限制';
+
+  @override
+  String get mockOptional => '選填';
+
+  @override
+  String get mockOnlyOnDeviceIds => '僅限裝置 ID';
+
+  @override
+  String get mockDeviceIdsHelper => '以逗號分隔；留空表示推送了規則的所有裝置';
+
+  @override
+  String get mockExpiresAt => '到期時間';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 格式，例如 2026-12-31T23:59:59Z；留空表示永不到期';
+
+  @override
+  String get mockUnnamedRule => '（未命名規則）';
+
+  @override
+  String get mockSummaryPaused => '已暫停';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '回傳 $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 後';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '僅限 $count 台裝置';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '截至 $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '請先儲存或捨棄';
+
+  @override
+  String get mockSaved => '已儲存';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未儲存的變更：$count';
+  }
+
+  @override
+  String get mockDiscard => '捨棄';
+
+  @override
+  String get mockSaveChanges => '儲存變更';
+
+  @override
+  String get mockEmptyTitle => '還沒有模擬規則';
+
+  @override
+  String get mockEmptyBody => '選擇一個範本，不需伺服器即可自行回應應用程式的請求。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => '伺服器錯誤';
+
+  @override
+  String get mockTemplateSlow => '慢速';
+
+  @override
+  String get mockNewSuccessRule => '新增成功規則';
+
+  @override
+  String get mockNewServerErrorRule => '新增伺服器錯誤規則';
+
+  @override
+  String get mockNewSlowRule => '新增慢速規則';
+
+  @override
+  String get mockDeletedHint => '選擇其他規則，或點擊\"新增規則\"';
+
+  @override
+  String get mockRuleDeleted => '規則已刪除';
+
+  @override
+  String get mockUndo => '復原';
+
+  @override
+  String mockImportTitle(int count) {
+    return '匯入 $count 條規則';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return '已有 $count 條規則。\"合併\"會保留它們，只取代 id 相同的規則；\"取代\"會先刪除它們。';
+  }
+
+  @override
+  String get mockReplace => '取代';
+
+  @override
+  String get mockMerge => '合併';
+
+  @override
+  String get mockAllDevicesPickOne => '所有裝置：請選擇一台';
+
+  @override
+  String get mockNoDeviceSelected => '未選擇裝置';
+
+  @override
+  String get mockPickDeviceTip => '在底部列選擇一台裝置，即可把規則推送到該裝置';
+
+  @override
+  String get mockSyncNotPushed => '未推送';
+
+  @override
+  String get mockNotPushedTip => '\"全部推送\"會傳送所有規則；之後的儲存、開關與刪除會自動同步到裝置';
+
+  @override
+  String get mockSendingTip => '正在等待裝置確認規則';
+
+  @override
+  String get mockNoAnswerTip => '裝置已接收規則但未確認：舊版 SDK 的應用程式從不回應。儲存、開關與刪除仍會傳送到該裝置';
+
+  @override
+  String get mockLiveTip => '儲存、開關與刪除會自動同步到此裝置；裝置重新連線時會取回規則';
+
+  @override
+  String get mockClearDevice => '從裝置清除';
+
+  @override
+  String get mockPushAll => '全部推送';
+
+  @override
+  String get mockImportRules => '匯入規則…';
+
+  @override
+  String get mockExportRules => '匯出規則…';
+
+  @override
+  String get mockImportExportTip => '匯入或匯出規則';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '暫停 $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '開啟 $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '僅限 $count 台裝置';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '已於 $time 到期：不再回應';
+  }
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '回應至 $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '命中 $count 次',
+      zero: '未命中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '上次回應於 $time';
+  }
+
+  @override
+  String mockRuleCount(int count) {
+    return '$count 條規則';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '暫停 $count 條';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '已推送 $count 條規則';
+  }
+
+  @override
+  String get mockCleared => '已清除裝置上的規則';
+
+  @override
+  String get mockRulesFileType => '模擬規則';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '無法匯入 $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file 中沒有規則';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '已匯入 $count 條規則';
+  }
+
+  @override
+  String get mockPickRule => '選擇要編輯的規則';
+
+  @override
+  String get mockPickRuleHint => '或點擊\"新增規則\"新建一條。';
+
+  @override
+  String get mockImportNoList => '檔案中沒有規則清單';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '有兩條規則的 id 都是 \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return '第 $index 條規則沒有 id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return '第 $index 條規則有欄位型別不正確';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return '第 $index 條規則（$name）：$error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '被拒絕：$reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新規則';
+
+  @override
+  String get mockDefaultUsersList => '使用者清單';
+
+  @override
+  String get mockDefaultSlowNetwork => '慢速網路';
+
+  @override
+  String get errorsContextNetwork => '此時間前後的網路請求';
+
+  @override
+  String get errorsContextNoRequests => '此裝置沒有請求';
+
+  @override
+  String get errorsContextState => '此時間前後的狀態';
+
+  @override
+  String get errorsContextNoState => '此裝置沒有狀態變更';
+
+  @override
+  String get errorsContextLogs => '此時間前後的日誌';
+
+  @override
+  String get errorsContextNoLogs => '此裝置沒有日誌';
+
+  @override
+  String get errorsMessageCopied => '已複製訊息';
+
+  @override
+  String get errorsSeverityFatal => '致命';
+
+  @override
+  String get errorsSeverityCrash => '當機';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '隱藏 $label 錯誤';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '顯示 $label 錯誤';
+  }
+
+  @override
+  String get errorsSeverityAll => '嚴重程度：全部';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '嚴重程度：$shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => '尚未記錄錯誤';
+
+  @override
+  String get errorsEmptySubtitle => '已連線的應用程式回報錯誤後，會顯示在這裡。';
+
+  @override
+  String get errorsNoMatchTitle => '沒有符合的錯誤';
+
+  @override
+  String get errorsNoMatchSubtitle => '篩選條件隱藏了此裝置的所有錯誤。';
+
+  @override
+  String get errorsShowEveryPlatform => '顯示所有平台';
+
+  @override
+  String get errorsShowEverySeverity => '顯示所有嚴重程度';
+
+  @override
+  String get errorsPlatformNative => '原生';
+
+  @override
+  String get perfAgoNow => '剛剛';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分鐘前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 小時前';
+  }
+
+  @override
+  String get perfMetricSlow => '慢幀';
+
+  @override
+  String get perfChartBuild => '建置';
+
+  @override
+  String get perfChartMemory => '記憶體';
+
+  @override
+  String get perfChartThreads => '執行緒';
+
+  @override
+  String get perfPausedBanner => '已暫停：圖表已凍結。樣本仍在背景接收，繼續後顯示。';
+
+  @override
+  String get perfUnnamedMetric => '（未命名）';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '剩餘約 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '沒有符合的洩漏';
+
+  @override
+  String get leaksNoMatchSubtitle => '篩選條件隱藏了此裝置的所有洩漏。';
+
+  @override
+  String get leaksShowEverySeverity => '顯示所有嚴重程度';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '僅顯示 $label';
+  }
+
+  @override
+  String get leaksSearchHint => '搜尋洩漏';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => '所有 state 函式庫的變更及其 action';
+
+  @override
+  String get stateNoMatchTitle => '沒有符合的變更';
+
+  @override
+  String get stateNoMatchSubtitle => '篩選條件隱藏了此裝置的所有變更。';
+
+  @override
+  String get stateShowEveryLibrary => '顯示所有函式庫';
+
+  @override
+  String get stateNoneReported => '未回報狀態';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '狀態：$keys';
+  }
+
+  @override
+  String get stateNoActionName => '（無 action 名稱）';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '新增 $count 項';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '修改 $count 項';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '刪除 $count 項';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '隱藏 $label 變更';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '顯示 $label 變更';
+  }
+
+  @override
+  String get stateRestored => '狀態已還原';
+
+  @override
+  String get stateManagerUnknown => '未知';
+
+  @override
+  String get shellNavAll => '全部';
+
+  @override
+  String get shellNavConsole => '主控台';
+
+  @override
+  String get shellNavDatabase => '資料庫';
+
+  @override
+  String get shellNavPerf => '效能';
+
+  @override
+  String get shellNavLeaks => '洩漏';
+
+  @override
+  String get shellNavBench => '基準';
+
+  @override
+  String get shellNavAsync => '非同步';
+
+  @override
+  String get shellNavCommands => '指令';
+
+  @override
+  String get shellNavMock => '模擬';
+
+  @override
+  String get shellCollapseSidebar => '收合側邊欄';
+
+  @override
+  String get shellExpandSidebar => '展開側邊欄';
+
+  @override
+  String get shellTabDisabled => '分頁已停用';
+
+  @override
+  String get shellTabDisabledHint => '請在 設定 > 分頁可見性 中啟用此分頁';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device 拒絕了 $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device 拒絕了一個指令';
+  }
+
+  @override
+  String shellUnpairedBanner(String code, String call) {
+    return '透過 Wi-Fi 連線但未配對：指令已停用，憑證已遮蔽。請在 $call 中加入 pairingCode: \'$code\'。';
+  }
+
+  @override
+  String get shellCopyCode => '複製配對碼';
+
+  @override
+  String get shellPairingCodeCopied => '已複製配對碼';
+
+  @override
+  String get commonDismiss => '關閉';
+
+  @override
+  String get shellTrustLocal => '本機';
+
+  @override
+  String get shellTrustPaired => '已配對';
+
+  @override
+  String get shellTrustNotPaired => '未配對';
+
+  @override
+  String get shellDeviceLive => '即時';
+
+  @override
+  String get shellAppVersion => '應用程式版本';
+
+  @override
+  String get historyExportSession => '匯出工作階段';
+
+  @override
+  String get paletteSearchHint => '搜尋頁面、操作與最近的事件';
+
+  @override
+  String get paletteNoMatch => '沒有相符項目';
+
+  @override
+  String get paletteKindPage => '頁面';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => '日誌';
+
+  @override
+  String get paletteClearPage => '清除此頁面';
+
+  @override
+  String get paletteThemeLight => '切換至淺色主題';
+
+  @override
+  String get paletteThemeDark => '切換至深色主題';
+
+  @override
+  String get paletteOpenSettings => '開啟設定';
+
+  @override
+  String get paletteToggleSidebar => '收合或展開側邊欄';
+
+  @override
+  String get paletteCaptureLayout => '擷取版面配置';
+
+  @override
+  String get paletteNetworkFailed => '失敗';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] 開啟命令面板：頁面、操作與最近的事件\n[⌘ 1–9] 前往側邊欄的第 1–9 個頁面\n[⌘ F] 聚焦頁面的搜尋框\n[↑ ↓] 在目前的清單中移動（先點擊一列）\n[↵] 開啟目前列的詳細資料\n[Esc] 關閉詳細資料面板\n[⌘ R] 重新載入所選應用程式\n[⇧ ⌘ R] 熱重啟所選應用程式';
+
+  @override
+  String get jsonCodeTypes => '型別';
+
+  @override
+  String get jsonTypeDefinitionCopied => '已複製型別定義';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '已複製 $language 程式碼';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => '已儲存 JSON';
+
+  @override
+  String get jsonSaveFailed => '儲存失敗';
+
+  @override
+  String get jsonCopyJson => '複製 JSON';
+
+  @override
+  String get jsonCopiedJson => '已複製 JSON';
+
+  @override
+  String get jsonSaveAsFile => '另存為檔案';
+
+  @override
+  String get jsonTreeCopiedAsJson => '已將樹複製為 JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => '將整棵樹複製為 JSON';
+
+  @override
+  String get commonJumpToLatest => '跳至最新';
+
+  @override
+  String get commonNoDeviceSubtitle => '此處顯示在底部列所選裝置的項目。請連線應用程式後選擇裝置。';
+
+  @override
+  String get commonUnlimited => '無限制';
+
+  @override
+  String get commonRejectNotPaired =>
+      '未配對：請在此裝置的 DevConnect.init / DevConnect.start 中加入配對碼';
+
+  @override
+  String get commonRejectUnsupported => '此 SDK 不支援此功能';
+
+  @override
+  String get commonRejectNoHandler => '應用程式未設定對應的處理程式';
+
+  @override
+  String get commonRejectBodyUnavailable => '應用程式已不再保留此請求的完整內文：請使用「編輯並重送」';
+
+  @override
+  String get commonRejectNoReason => '未說明原因';
+
+  @override
+  String commonRefused(Object reason) {
+    return '已拒絕：$reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => '應用程式拒絕了該操作';
+
+  @override
+  String get commonSentNoAnswer => '已傳送，應用程式無回應';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '使用舊版 SDK 的應用程式從不確認';
+
+  @override
+  String get historyTitle => '最近連線';
+
+  @override
+  String get historyImport => '匯入';
+
+  @override
+  String get historyClearAll => '全部清除';
+
+  @override
+  String get historyEmptyTitle => '尚無歷史記錄';
+
+  @override
+  String get historyEmptySubtitle => '已中斷連線或已重新載入裝置的工作階段，以及匯入的工作階段，會顯示在這裡';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 個事件';
+  }
+
+  @override
+  String get historyStatusDone => '完成';
+
+  @override
+  String get historyNoStorageOps => '無儲存操作';
+
+  @override
+  String get historyRemoveSession => '從歷史記錄中移除';
+
+  @override
+  String get historyOriginDisconnected => '已中斷連線';
+
+  @override
+  String get historyOriginReload => '重新載入前';
+
+  @override
+  String get historyOriginImported => '已匯入';
+
+  @override
+  String get historyExportFailed => '無法匯出工作階段';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '無法匯入 $name';
+  }
+
+  @override
+  String get historySessionImported => '已匯入工作階段';
+
+  @override
+  String get historySessionFileType => 'DevConnect 工作階段';
+
+  @override
+  String get historyTabLogs => '日誌';
+
+  @override
+  String get commonNoAnswerOlderSdk => '無回應（舊版 SDK？）';
+
+  @override
+  String get settingsClearOnReload => '應用程式重新載入時清除資料';
+
+  @override
+  String get settingsClearOnReloadOnDesc => '重新載入的應用程式資料會移到歷史記錄，其頁面從空白開始。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '重新載入的應用程式資料會保留，並在主控台與所有事件中發生處插入一列「App reloaded」。';
+
+  @override
+  String get settingsKeyboardShortcuts => '鍵盤快捷鍵';
+
+  @override
+  String get settingsReadAddressesAgain => '重新讀取位址';
+
+  @override
+  String get settingsPairingCode => '配對碼';
+
+  @override
+  String get settingsPairingRegenerate => '重新產生 (使用舊配對碼的應用程式需要更新)';
+
+  @override
+  String get settingsPairingHint =>
+      '僅透過 Wi-Fi 連線的實體裝置需要：啟動 SDK 時將其作為 pairingCode 傳入。模擬器與 USB 連線不需要。';
+
+  @override
+  String get guideSdkIosSummary =>
+      '加入 Swift 套件並在啟動時呼叫一次 DevConnect.start：之後日誌、當機、效能、UserDefaults 與版面檢查器即可使用，呼叫 enableNetworkCapture() 後還會擷取 URLSession 流量。';
+
+  @override
+  String get guideSdkIosSteps =>
+      '在 Xcode 中選擇 File › Add Package Dependencies…，輸入下方的 URL\n把 DevConnect 程式庫加入應用程式的 target\n在 application(_:didFinishLaunchingWithOptions:) 中呼叫 DevConnect.start，SwiftUI 則在 App 的 init() 中呼叫\n呼叫 DevConnect.enableNetworkCapture() 以擷取 URLSession 請求\n執行除錯版本：在模擬器中會自動連線到這台 Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      '在沒有 DEBUG 的建置中 start 不會做任何事，所以這些呼叫可以留在發布程式碼裡；透過 Wi‑Fi 連線的 iPhone 還要傳入 pairingCode(見 iPhone 指南)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => '跟隨 main 分支，不檢查發布版本';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi 實體裝置啟動 SDK 時傳入';
+
+  @override
+  String get timeStart => '開始';
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/color_tokens.dart';
+
 class MetaChip extends StatelessWidget {
   final String label;
   final String value;
@@ -26,7 +28,7 @@ class MetaChip extends StatelessWidget {
             '$label:',
             style: TextStyle(
               fontSize: 10,
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
               fontWeight: FontWeight.w600,
             ),
           ),

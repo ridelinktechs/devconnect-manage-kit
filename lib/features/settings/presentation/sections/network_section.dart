@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../header/section_title.dart';
@@ -14,11 +14,15 @@ class NetworkSection extends StatelessWidget {
   final List<NetworkInfo> networkInfos;
   final void Function(String, [String?]) onCopy;
 
+  /// Reads the machine's addresses again.
+  final VoidCallback onRefresh;
+
   const NetworkSection({
     super.key,
     required this.hostName,
     required this.networkInfos,
     required this.onCopy,
+    required this.onRefresh,
   });
 
   @override
@@ -26,21 +30,38 @@ class NetworkSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionTitle(icon: LucideIcons.wifi, title: S.of(context).network),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: SectionTitle(
+                icon: LucideIcons.wifi,
+                title: S.of(context).network,
+              ),
+            ),
+            IconButton(
+              icon: const Icon(LucideIcons.refreshCw, size: 14),
+              tooltip: S.of(context).settingsReadAddressesAgain,
+              visualDensity: VisualDensity.compact,
+              onPressed: onRefresh,
+            ),
+          ],
+        ),
         if (hostName.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
                 Text(S.of(context).hostname,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[500])),
+                    style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context))),
                 const SizedBox(width: 8),
                 Text(
                   hostName,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
+                  style: chromeMono(
+                    context,
+                    size: 12,
+                    color: ChromePalette.of(context).text,
+                    weight: FontWeight.w500,
                   ),
                 ),
               ],
@@ -48,7 +69,7 @@ class NetworkSection extends StatelessWidget {
           ),
         if (networkInfos.isEmpty)
           Text(S.of(context).noNetworkInterfaces,
-              style: TextStyle(fontSize: 12, color: Colors.grey[500]))
+              style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context)))
         else
           ...networkInfos.map((info) => IpRow(info: info, onCopy: onCopy)),
       ],
@@ -96,24 +117,25 @@ class IpRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   info.ip,
-                  style: const TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 13,
                     color: ColorTokens.primary,
+                    weight: FontWeight.w600,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   '${info.interfaceName} · ${info.type}',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey[500],
-                    fontFamily: AppConstants.monoFontFamily,
+                  style: chromeMono(
+                    context,
+                    size: 10,
+                    color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(LucideIcons.copy, size: 11, color: Colors.grey[500]),
+                Icon(LucideIcons.copy, size: 11, color: ColorTokens.mutedText(context)),
               ],
             ),
           ),

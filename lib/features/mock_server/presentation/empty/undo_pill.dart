@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/shared/focus_ring.dart';
 
 const _ease = Cubic(0.2, 0.8, 0.2, 1);
@@ -52,7 +53,7 @@ class _UndoPillState extends State<UndoPill> {
             child: Semantics(
               liveRegion: true,
               child: Text(
-                'Rule deleted',
+                S.of(context).mockRuleDeleted,
                 style: base.copyWith(
                   fontSize: 15,
                   height: 1.2,
@@ -74,7 +75,7 @@ class _UndoPillState extends State<UndoPill> {
                 onTap: widget.onUndo,
                 autofocus: true,
                 radius: 23,
-                label: 'Undo',
+                label: S.of(context).mockUndo,
                 onHover: (v) => setState(() => _hover = v),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
@@ -87,7 +88,7 @@ class _UndoPillState extends State<UndoPill> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    'Undo',
+                    S.of(context).mockUndo,
                     style: base.copyWith(
                       fontSize: 14.5,
                       height: 1.2,

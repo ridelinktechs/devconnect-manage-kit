@@ -39,9 +39,6 @@ class SVi extends S {
   String get on => 'Bật';
 
   @override
-  String get off => 'Tắt';
-
-  @override
   String get autoScroll => 'Tự động cuộn';
 
   @override
@@ -54,28 +51,6 @@ class SVi extends S {
   String get clearAll => 'Xóa tất cả';
 
   @override
-  String get maintenance => 'Bảo trì';
-
-  @override
-  String get clearAllCache => 'Xóa Toàn Bộ Cache';
-
-  @override
-  String get clearAllCacheDesc =>
-      'Ngắt kết nối tất cả thiết bị và xóa mọi dữ liệu trong bộ nhớ (logs, network captures, state, performance, v.v.). Cài đặt của bạn (theme, ngôn ngữ, port) được giữ nguyên.';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'Xóa toàn bộ cache?\n\nThao tác này sẽ ngắt kết nối mọi thiết bị đang kết nối và xóa toàn bộ log, network capture, state change, performance metric và benchmark trong bộ nhớ.\n\nCài đặt của bạn (theme, ngôn ngữ, port) sẽ được giữ lại.';
-
-  @override
-  String get cacheCleared => 'Đã xóa toàn bộ cache. Cài đặt được giữ nguyên.';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'Lỗi khi xóa cache: $error';
-  }
-
-  @override
   String get deviceHistory => 'Thiết bị đã cache';
 
   @override
@@ -84,10 +59,6 @@ class SVi extends S {
 
   @override
   String get noDeviceHistory => 'Chưa có thiết bị nào kết nối';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'Kết nối thiết bị qua SDK và thiết bị sẽ xuất hiện ở đây. Lưu xuyên suốt các lần restart.';
 
   @override
   String get restarting => 'Đang khởi động lại…';
@@ -105,68 +76,11 @@ class SVi extends S {
   String get markOffline => 'Đánh dấu ngoại tuyến';
 
   @override
-  String get deviceOnline => 'Đang online';
-
-  @override
-  String get deviceOffline => 'Offline';
-
-  @override
-  String lastSeen(Object time) {
-    return 'Lần cuối thấy $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return 'Lần đầu $time';
-  }
-
-  @override
   String get forgetDevice => 'Quên';
-
-  @override
-  String get forgetAllOffline => 'Quên tất cả offline';
-
-  @override
-  String get forgetAllDevices => 'Quên tất cả';
 
   @override
   String get forgetDeviceConfirm =>
       'Quên thiết bị này?\n\nSẽ bị xóa khỏi lịch sử. Lần kết nối tiếp theo nó sẽ xuất hiện lại như một entry mới.';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'Quên tất cả thiết bị đang offline?\n\nXóa mọi entry không đang kết nối. Các thiết bị online được giữ lại.';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'Quên tất cả thiết bị đã cache?\n\nXóa toàn bộ lịch sử, kể cả thiết bị đang online. Chúng sẽ xuất hiện lại khi (re)connect.';
-
-  @override
-  String get deviceForgotten => 'Đã quên thiết bị';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Đã quên $count thiết bị',
-      one: 'Đã quên 1 thiết bị',
-      zero: 'Không quên thiết bị nào',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lần kết nối',
-      one: '1 lần kết nối',
-      zero: 'chưa từng kết nối',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'Khởi động lại server';
@@ -275,13 +189,7 @@ class SVi extends S {
   String get noData => 'Không có dữ liệu';
 
   @override
-  String get noItems => 'Không có mục nào';
-
-  @override
   String get searchHint => 'Tìm kiếm...';
-
-  @override
-  String get filterHint => 'Lọc...';
 
   @override
   String get value => 'Giá trị';
@@ -330,14 +238,6 @@ class SVi extends S {
 
   @override
   String get inProgressDots => 'Đang xử lý...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => 'Ẩn';
 
   @override
   String get show => 'Hiện';
@@ -480,9 +380,6 @@ class SVi extends S {
   String get tabAnimation => 'Hoạt ảnh tab';
 
   @override
-  String get tabAnimationDuration => 'Thời lượng';
-
-  @override
   String get codeModeDesc =>
       'Chế độ mã xuất dưới dạng TypeScript / Dart / Kotlin dựa trên SDK đã kết nối.';
 
@@ -548,12 +445,6 @@ class SVi extends S {
 
   @override
   String get quickStart => 'Bắt đầu nhanh';
-
-  @override
-  String get installSdk => 'Cài đặt SDK';
-
-  @override
-  String get initialize => 'Khởi tạo';
 
   @override
   String get connect => 'Kết nối';
@@ -622,16 +513,6 @@ class SVi extends S {
   @override
   String clearStaleTooltip(Object count) {
     return 'Xóa $count yêu cầu đang chờ không có phản hồi trên 10 phút';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return 'Đã xóa $count yêu cầu cũ (chờ > 10 phút)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'An toàn bộ nhớ: đã loại $count mục mạng cũ khỏi bộ nhớ đệm open-trips';
   }
 
   @override
@@ -724,6 +605,12 @@ class SVi extends S {
   }
 
   @override
+  String get deviceHide => 'Ẩn khỏi Tất cả';
+
+  @override
+  String get deviceShow => 'Hiện lại trong Tất cả';
+
+  @override
   String get commandsTitle => 'Lệnh tùy biến';
 
   @override
@@ -756,9 +643,6 @@ class SVi extends S {
   @override
   String get commandsNoResponse =>
       'Không có phản hồi. App đã đăng ký lệnh này chưa?';
-
-  @override
-  String get dbTables => 'Bảng';
 
   @override
   String get dbRefresh => 'Tải lại danh sách bảng';
@@ -888,9 +772,6 @@ class SVi extends S {
   String get stateSnapshotSaved => 'Đã lưu snapshot';
 
   @override
-  String get stateRestoreSent => 'Đã gửi lệnh khôi phục state';
-
-  @override
   String get stateDispatch => 'Dispatch action';
 
   @override
@@ -990,6 +871,18 @@ class SVi extends S {
     final String totalString = totalNumberFormat.format(total);
 
     return 'Đang hiện $shownString/$totalString dòng đầu. Copy hoặc lưu file để lấy đầy đủ.';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Đang hiện $shownString/$totalString dòng đầu. Copy để lấy đầy đủ.';
   }
 
   @override
@@ -1166,6 +1059,25 @@ class SVi extends S {
 
   @override
   String get networkPresetOffline => 'Mất mạng';
+
+  @override
+  String get networkPresetVerySlow => 'Rất chậm (+5 s)';
+
+  @override
+  String get networkPresetStalled => 'Treo (+30 s)';
+
+  @override
+  String get networkPresetCustom => 'Tuỳ chỉnh';
+
+  @override
+  String get networkCustomLatencyTitle => 'Độ trễ tuỳ chỉnh';
+
+  @override
+  String get networkCustomLatencyHint =>
+      'Thêm vào trước mỗi request các app gửi, từ 0 đến 120000 ms.';
+
+  @override
+  String get networkCustomLatencyApply => 'Áp dụng';
 
   @override
   String get networkTabHttpHint =>
@@ -1414,7 +1326,7 @@ class SVi extends S {
   String get tag => 'Thẻ';
 
   @override
-  String get message => 'Tin nhắn';
+  String get message => 'Thông điệp';
 
   @override
   String get stackTrace => 'Dấu vết ngăn xếp';
@@ -1445,11 +1357,6 @@ class SVi extends S {
   String get closePanel => 'Đóng bảng';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action $label nhật ký';
-  }
-
-  @override
   String get errors => 'Lỗi';
 
   @override
@@ -1457,19 +1364,6 @@ class SVi extends S {
 
   @override
   String get clearErrors => 'Xóa lỗi';
-
-  @override
-  String get totalErrors => 'Tổng lỗi';
-
-  @override
-  String get fatalCrash => 'Nghiêm trọng/Sự cố';
-
-  @override
-  String get noErrorsCaptured => 'Chưa có lỗi nào được ghi nhận';
-
-  @override
-  String get errorsAppearHere =>
-      'Lỗi từ React Native và Flutter sẽ xuất hiện ở đây';
 
   @override
   String get stackTraceCopied => 'Đã sao chép dấu vết ngăn xếp';
@@ -1494,11 +1388,6 @@ class SVi extends S {
 
   @override
   String get details => 'Chi tiết';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action $label lỗi';
-  }
 
   @override
   String get noStateChanges => 'Không có thay đổi trạng thái';
@@ -1779,7 +1668,7 @@ class SVi extends S {
 
   @override
   String get tipNetworkSteps =>
-      'Nhấn một request để xem các tab \"Headers\", \"Request\", \"Response\" và \"Timing\"\nLọc theo method, \"2xx\"/\"3xx\"/\"Lỗi\", hoặc gõ một phần URL vào \"Lọc URL...\"\nBật \"Tìm cả trong body request & response\" để tìm cả trong payload\nBấm \"Sao chép cURL\" trong panel để lấy lệnh curl; nhấn chuột phải một dòng để \"Gửi lại request\"\nMở \"Protocols\" để xem GraphQL, WebSocket, gRPC, hoặc \"Mock Audit\" để xem request bị mock';
+      'Nhấn một request để xem các tab \"Tiêu đề\", \"Yêu cầu\", \"Phản hồi\" và \"Thời gian\"\nLọc theo method, \"2xx\"/\"3xx\"/\"Lỗi\", hoặc gõ một phần URL vào \"Lọc URL...\"\nBật \"Tìm cả trong body request & response\" để tìm cả trong payload\nBấm \"Sao chép cURL\" trong panel để lấy lệnh curl; nhấn chuột phải một dòng để \"Gửi lại request\"\nMở \"Giao thức\" để xem GraphQL, WebSocket, gRPC, hoặc \"Nhật ký mock\" để xem request bị mock';
 
   @override
   String get tipNetworkTip =>
@@ -1854,7 +1743,7 @@ class SVi extends S {
 
   @override
   String get tipPerformanceSteps =>
-      'Chọn một thiết bị ở thanh dưới cùng — chọn \"Tất cả\" thì biểu đồ trộn mẫu của mọi app\nXem các pill \"FPS\", \"MEM\", \"CPU\" và \"SLOW\" trên thanh công cụ\nRê chuột lên biểu đồ để xem giá trị chính xác và thời điểm nhận\nXem \"Trạng thái hệ thống\" để biết thời gian khởi động, mức hao pin, nhiệt độ, I/O ổ đĩa và ANR\nDùng \"Chụp dưới dạng ảnh\" để lưu biểu đồ thành PNG, và \"Xóa\" để bắt đầu lại';
+      'Chọn một thiết bị ở thanh dưới cùng — chọn \"Tất cả\" thì biểu đồ trộn mẫu của mọi app\nXem các pill \"FPS\", \"MEM\", \"CPU\" và \"CHẬM\" trên thanh công cụ\nRê chuột lên biểu đồ để xem giá trị chính xác và thời điểm nhận\nXem \"Trạng thái hệ thống\" để biết thời gian khởi động, mức hao pin, nhiệt độ, I/O ổ đĩa và ANR\nDùng \"Chụp dưới dạng ảnh\" để lưu biểu đồ thành PNG, và \"Xóa\" để bắt đầu lại';
 
   @override
   String get tipPerformanceTip =>
@@ -1865,7 +1754,7 @@ class SVi extends S {
 
   @override
   String get tipLeaksBody =>
-      'Cảnh báo rò rỉ từ app: bộ nhớ tăng đều được cả ba SDK tự phát hiện, hơn 50 timer đang chạy trên React Native, và mọi thứ bạn gửi bằng DevConnect.reportMemoryLeak.';
+      'Cảnh báo rò rỉ từ app: bộ nhớ tăng đều được SDK Flutter, React Native và Android tự phát hiện, hơn 50 timer đang chạy trên React Native, và mọi thứ bạn gửi bằng DevConnect.reportMemoryLeak.';
 
   @override
   String get tipLeaksSteps =>
@@ -1899,7 +1788,7 @@ class SVi extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter: khởi động app bằng DevConnect.initAndRunApp — init thường không cài hook bắt lỗi\nNhấn các chip \"JS\", \"Native\", \"Android\" và \"iOS\" để hiện hoặc ẩn từng nền tảng\nGõ vào \"Tìm kiếm lỗi...\" để tìm trong nội dung, nguồn hoặc stack trace\nNhấn một lỗi để mở các tab \"Message\", \"Stack Trace\" và \"Details\"\nVới stack React Native, bấm \"Giải mã\" để map frame về mã nguồn qua Metro';
+      'Flutter: khởi động app bằng DevConnect.initAndRunApp — init thường không cài hook bắt lỗi\nNhấn các chip \"JS\", \"Native\", \"Android\" và \"iOS\" để hiện hoặc ẩn từng nền tảng\nGõ vào \"Tìm kiếm lỗi...\" để tìm trong nội dung, nguồn hoặc stack trace\nNhấn một lỗi để mở các tab \"Tin nhắn\", \"Dấu vết ngăn xếp\" và \"Chi tiết\"\nVới stack React Native, bấm \"Giải mã\" để map frame về mã nguồn qua Metro';
 
   @override
   String get tipErrorsTip =>
@@ -1914,37 +1803,37 @@ class SVi extends S {
 
   @override
   String get tipMockSteps =>
-      'Android: thêm DevConnect.mockServerInterceptor() vào OkHttpClient trước\nChọn một thiết bị, bấm \"Add rule\", điền các trường rồi bấm \"Save changes\"\nBấm \"Push all\" — sau đó mọi chỉnh sửa, bật/tắt và xóa tự đồng bộ xuống thiết bị\nGạt công tắc của rule để tạm tắt, hoặc mở rule rồi nhấn giữ \"Hold to delete\" để xóa (Undo khôi phục lại)\nBấm \"Clear device\" để gỡ mọi rule khỏi thiết bị và ngừng đồng bộ';
+      'Android: thêm DevConnect.mockServerInterceptor() vào OkHttpClient trước\nChọn một thiết bị, bấm \"Thêm rule\", điền các trường rồi bấm \"Lưu thay đổi\"\nBấm \"Đẩy tất cả\" — sau đó mọi chỉnh sửa, bật/tắt và xóa tự đồng bộ xuống thiết bị\nGạt công tắc của rule để tạm tắt, hoặc mở rule rồi nhấn giữ \"Giữ để xóa\" để xóa (Undo khôi phục lại)\nBấm \"Xóa trên thiết bị\" để gỡ mọi rule khỏi thiết bị và ngừng đồng bộ';
 
   @override
   String get tipMockTip =>
-      'Rule chỉ nằm trong bộ nhớ của DevConnect — thoát app là mất, nhưng thiết bị đã đồng bộ sẽ nhận lại rule khi kết nối lại.';
+      'Rule được lưu trên máy này và được gửi lại cho thiết bị đã đồng bộ khi nó kết nối lại; nút nhập/xuất giúp chuyển rule sang máy khác dưới dạng file.';
 
   @override
   String get tipHistoryTitle => 'Lịch sử phiên';
 
   @override
   String get tipHistoryBody =>
-      'Khi một thiết bị ngắt kết nối và vắng quá 15 giây, log, request mạng, thay đổi state và thao tác storage của nó được giữ ở đây thành phiên chỉ đọc, cho tới khi thiết bị kết nối lại hoặc DevConnect thoát.';
+      'Khi một app ngắt kết nối — hoặc tải lại trong lúc bật \"Xóa dữ liệu khi app tải lại\" — dữ liệu của nó được chuyển vào đây thành một phiên chỉ đọc, giữ đủ mọi loại sự kiện. Lịch sử được lưu trên đĩa (50 phiên mới nhất, tối đa 200 MB), nên vẫn còn khi app kết nối lại hoặc DevConnect khởi động lại.';
 
   @override
   String get tipHistorySteps =>
-      'Nhấn một phiên để mở các tab \"All\", \"Logs\", \"Network\", \"State\" và \"Storage\"\nXem thời điểm ngắt kết nối và số sự kiện trên từng thẻ\nBấm × trên một thẻ để xóa phiên đó\nBấm \"Clear All\" để xóa cả danh sách';
+      'Bấm vào một phiên để mở các tab \"Tất cả\", \"Log\", \"Mạng\", \"Trạng thái\" và \"Lưu trữ\"\nXem nguồn gốc, thời điểm và số sự kiện trên mỗi ô\nXuất một phiên thành file .devconnect.json từ ô của nó, hoặc xuất thiết bị đang kết nối bằng \"Xuất phiên\" ở thanh dưới cùng\nBấm \"Nhập\" để mở một file .devconnect.json thành một phiên\nBấm × trên một ô để xóa phiên đó, hoặc \"Xóa tất cả\" để làm trống Lịch sử';
 
   @override
   String get tipHistoryTip =>
-      'Phiên biến mất ngay khi chính thiết bị đó — hoặc bất kỳ app nào cùng IP — kết nối lại, nên hãy xem trước khi mở lại app.';
+      'Mặc định, tải lại không còn xóa gì: dữ liệu của app được giữ, Console và Tất cả sự kiện đánh dấu chỗ đó bằng \"── App reloaded ──\". Bật \"Xóa dữ liệu khi app tải lại\" trong Cài đặt › \"Hiển thị & dữ liệu\" để chuyển dữ liệu vào đây.';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      'Hiện những gì app gửi bằng DevConnect.display() — một cái tên, đoạn xem trước tùy chọn, một giá trị JSON và metadata. Cả ba SDK đều có lệnh này.';
+      'Hiển thị những gì app gửi bằng DevConnect.display() — tên, văn bản xem trước tùy chọn, một giá trị JSON và metadata. SDK nào cũng có.';
 
   @override
   String get tipDisplaySteps =>
-      'Gọi DevConnect.display với một tên cùng value, preview, metadata tùy chọn\nXem các dòng, mới nhất ở trên: mỗi dòng có tên, đoạn xem trước và thời gian\nNhấn một dòng để xem \"Preview\", \"Value\" dạng JSON và \"Metadata\"\nBấm \"Clear all\" để xóa cả danh sách';
+      'Gọi DevConnect.display với một tên cùng value, preview, metadata tùy chọn\nXem các dòng, mới nhất ở trên: mỗi dòng có tên, đoạn xem trước và thời gian\nNhấn một dòng để xem \"Xem trước\", \"Giá trị\" dạng JSON và \"Siêu dữ liệu\"\nBấm \"Xóa tất cả\" để xóa cả danh sách';
 
   @override
   String get tipDisplayTip =>
@@ -1959,11 +1848,11 @@ class SVi extends S {
 
   @override
   String get tipAsyncSteps =>
-      'Gọi reportAsyncOperation với loại, mô tả và trạng thái start, resolve hoặc reject\nTrên React Native, bọc promise bằng trackAsync để báo từ lúc bắt đầu tới khi xong\nXem màu huy hiệu: cam là đang chạy, xanh lá là resolve, đỏ là reject\nNhấn một dòng để xem chi tiết, \"Result\" và \"Metadata\"\nBấm \"Clear all\" để xóa cả danh sách';
+      'Gọi reportAsyncOperation với loại, mô tả và trạng thái start, resolve hoặc reject\nTrên React Native, bọc promise bằng trackAsync để báo từ lúc bắt đầu tới khi xong\nXem màu huy hiệu: cam là đang chạy, xanh lá là resolve, đỏ là reject\nNhấn một dòng để xem chi tiết, \"Kết quả\" và \"Siêu dữ liệu\"\nBấm \"Xóa tất cả\" để xóa cả danh sách';
 
   @override
   String get tipAsyncTip =>
-      'Đặt cùng sagaName cho các lệnh liên quan — chọn bất kỳ lệnh nào cũng hiện cả nhóm trong \"Saga timeline\".';
+      'Đặt cùng sagaName cho các lệnh liên quan — chọn bất kỳ lệnh nào cũng hiện cả nhóm trong \"Dòng thời gian saga\".';
 
   @override
   String get tipLayoutTitle => 'Layout inspector';
@@ -2187,7 +2076,7 @@ class SVi extends S {
 
   @override
   String get guideIosSimulatorTip =>
-      'Mở cái nào trước cũng được: app React Native và Flutter tự thử lại, nên vài giây sau khi DevConnect chạy là kết nối.';
+      'Thứ tự khởi động không quan trọng: app sẽ tự thử lại, nên vài giây sau khi DevConnect chạy là kết nối được.';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2198,7 +2087,7 @@ class SVi extends S {
 
   @override
   String get guideIphoneSteps =>
-      'Cho iPhone và Mac vào cùng một Wi‑Fi — mạng khách thường chặn việc này\nChạy bản debug và cho phép truy cập mạng cục bộ khi iOS hỏi\nChờ vài giây: React Native tìm Mac qua Metro, Flutter qua tín hiệu quảng bá\nChưa thấy app? Copy địa chỉ của Mac ở Cài đặt › \"Kết nối\" › \"Mạng\"\nĐặt địa chỉ đó làm host trong lệnh init của SDK (code bên dưới), rồi khởi động lại app';
+      'Cho iPhone và Mac vào cùng một Wi‑Fi — mạng khách thường chặn việc này\nTruyền mã ở Cài đặt › \"Kết nối\" › \"Mã ghép nối\" vào SDK (code bên dưới) — thiếu mã thì lệnh bị tắt và thông tin xác thực bị che\nChạy bản debug và cho phép truy cập mạng cục bộ khi iOS hỏi\nChờ vài giây: React Native tìm Mac qua Metro, các SDK khác qua tín hiệu quảng bá hoặc quét mạng\nVẫn chưa thấy? Đặt địa chỉ của Mac ở Cài đặt › \"Kết nối\" › \"Mạng\" làm host (code bên dưới), rồi khởi động lại app';
 
   @override
   String get guideIphoneTip =>
@@ -2213,7 +2102,7 @@ class SVi extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      'Cài đặt › \"Kết nối\" › \"Máy chủ\" hiện \"Máy chủ đang chạy\" và không báo lỗi port\nApp là bản debug; Android native cần thêm enabled = BuildConfig.DEBUG\nPort của SDK khớp với máy chủ — cả hai đều bắt đầu ở 9090\nĐiện thoại dùng chung Wi‑Fi với Mac, hoặc Android đã chuyển port bằng adb reverse\nKhi dùng Wi‑Fi, macOS cho DevConnect nhận kết nối đến (System Settings › Network › Firewall)';
+      'Cài đặt › \"Kết nối\" › \"Máy chủ\" hiện \"Máy chủ đang chạy\" và không báo lỗi port\nApp là bản debug; Android native cần thêm enabled = BuildConfig.DEBUG\nPort của SDK khớp với máy chủ — cả hai đều bắt đầu ở 9090\nĐiện thoại dùng chung Wi‑Fi với Mac, hoặc Android đã chuyển port bằng adb reverse\nĐiện thoại dùng Wi‑Fi truyền đúng mã ghép nối hiện tại — sau khi tạo mã mới, hãy cập nhật mọi app\nKhi dùng Wi‑Fi, macOS cho DevConnect nhận kết nối đến (System Settings › Network › Firewall)';
 
   @override
   String get guideTroubleshootTip =>
@@ -2264,7 +2153,7 @@ class SVi extends S {
 
   @override
   String get guideMockApiSteps =>
-      'Chọn một thiết bị ở thanh dưới cùng, mở \"Mock Server\" rồi bấm \"Add rule\"\nĐặt \"Method\", \"Status\", \"URL pattern\" (regex, khớp ở bất kỳ đâu trong URL) và body\nBấm \"Save changes\" rồi \"Push all\" — toàn bộ danh sách rule được gửi, các lần lưu sau tự đồng bộ xuống thiết bị\nXem Network › \"Mock Audit\" để biết những request nào được rule trả lời\nGạt công tắc của rule để tạm tắt, hoặc bấm \"Clear device\" để gỡ mọi rule';
+      'Chọn một thiết bị ở thanh dưới cùng, mở \"Mock Server\" rồi bấm \"Thêm rule\"\nĐặt \"Phương thức\", \"Status\", \"Mẫu URL\" (regex, khớp ở bất kỳ đâu trong URL) và body\nBấm \"Lưu thay đổi\" rồi \"Đẩy tất cả\" — toàn bộ danh sách rule được gửi, các lần lưu sau tự đồng bộ xuống thiết bị\nXem Network › \"Nhật ký mock\" để biết những request nào được rule trả lời\nGạt công tắc của rule để tạm tắt, hoặc bấm \"Xóa trên thiết bị\" để gỡ mọi rule';
 
   @override
   String get guideMockApiTip =>
@@ -2279,7 +2168,7 @@ class SVi extends S {
 
   @override
   String get guideStateControlsSteps =>
-      'Chọn một thiết bị ở thanh dưới cùng, mở State Inspector rồi chuyển sang tab \"Controls\"\nSubscriptions: ghim một đường dẫn như auth.user.name; chạy trên mọi nền tảng, không cần code trong app\nSnapshots: \"Take snapshot\" lưu state mới nhất; \"Restore\" gửi lại khi app đã xử lý onStateRestore\nDispatch action: nhập một object JSON có \"type\", ví dụ \"LOGOUT\", rồi bấm \"Dispatch\"; React Native cần connectReduxStore(store), Flutter và Android cần onReduxDispatch\nThay đổi do chúng gây ra sẽ hiện trong \"Timeline\" nếu thư viện state của app báo lên';
+      'Chọn một thiết bị ở thanh dưới cùng, mở State Inspector rồi chuyển sang tab \"Điều khiển\"\nSubscriptions: ghim một đường dẫn như auth.user.name; chạy trên mọi nền tảng, không cần code trong app\nSnapshots: \"Chụp state\" lưu state mới nhất; \"Khôi phục\" gửi lại khi app đã xử lý onStateRestore\nDispatch action: nhập một object JSON có \"loại\", ví dụ \"LOGOUT\", rồi bấm \"Dispatch\"; React Native cần connectReduxStore(store), Flutter và Android cần onReduxDispatch\nThay đổi do chúng gây ra sẽ hiện trong \"Timeline\" nếu thư viện state của app báo lên';
 
   @override
   String get guideStateControlsTip =>
@@ -2328,7 +2217,7 @@ class SVi extends S {
 
   @override
   String get guideHarExportTip =>
-      'Chỉ những gì danh sách HTTP đang hiện mới được lưu, nên bộ lọc quyết định nội dung file; mục \"Protocols\" không được xuất.';
+      'Chỉ những gì danh sách HTTP đang hiện mới được lưu, nên bộ lọc quyết định nội dung file; mục \"Giao thức\" không được xuất.';
 
   @override
   String get guideDatabaseQueryTitle => 'Truy vấn database của app';
@@ -2354,7 +2243,7 @@ class SVi extends S {
 
   @override
   String get guideBigJsonSteps =>
-      'Nhấn \"Hiện thêm …\" dưới một danh sách dài trong Tree để tải thêm 200 phần tử\nDùng \"Copy giá trị\" với chuỗi dài trong Tree — Tree chỉ hiện 2.000 ký tự đầu\nChuyển sang JSON để cuộn và tìm trên toàn bộ tài liệu\nDùng \"Copy JSON\" hoặc \"Save as file\" ở đó — cả hai đều lấy đủ body\nDòng JSON dài hơn 20.000 ký tự chỉ hiện phần đầu; copy hoặc lưu file để lấy đủ';
+      'Nhấn \"Hiện thêm …\" dưới một danh sách dài trong Tree để tải thêm 200 phần tử\nDùng \"Copy giá trị\" với chuỗi dài trong Tree — Tree chỉ hiện 2.000 ký tự đầu\nChuyển sang JSON để cuộn và tìm trên toàn bộ tài liệu\nDùng \"Sao chép JSON\" hoặc \"Lưu thành file\" ở đó — cả hai đều lấy đủ body\nDòng JSON dài hơn 20.000 ký tự chỉ hiện phần đầu; copy hoặc lưu file để lấy đủ';
 
   @override
   String get guideBigJsonTip =>
@@ -2419,4 +2308,1585 @@ class SVi extends S {
 
   @override
   String get quickStartUsb => 'Android qua USB';
+
+  @override
+  String get expand => 'Mở rộng';
+
+  @override
+  String get asyncNoMatchTitle => 'Không có thao tác nào khớp';
+
+  @override
+  String get asyncNoMatchSubtitle =>
+      'Bộ lọc tìm kiếm đang ẩn mọi thao tác của thiết bị này.';
+
+  @override
+  String get asyncEmptyTitle => 'Chưa có thao tác bất đồng bộ';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'Các sự kiện client:async:operation hiện ở đây — các bước saga, tác vụ bất đồng bộ và job nền từ SDK.';
+
+  @override
+  String get asyncTitle => 'Thao tác bất đồng bộ';
+
+  @override
+  String get asyncSearchHint => 'Tìm thao tác';
+
+  @override
+  String get asyncNoDescription => '(không có mô tả)';
+
+  @override
+  String get asyncMetaType => 'Loại';
+
+  @override
+  String get asyncMetaStatus => 'Trạng thái';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => 'Kết quả';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Dòng thời gian saga ($count thao tác)';
+  }
+
+  @override
+  String get benchFinish => 'kết thúc';
+
+  @override
+  String get benchNoMatchTitle => 'Không có benchmark nào khớp';
+
+  @override
+  String get benchNoMatchSubtitle =>
+      'Bộ lọc tìm kiếm đang ẩn mọi benchmark của thiết bị này.';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count bước';
+  }
+
+  @override
+  String get displayNoMatchTitle => 'Không có snapshot nào khớp';
+
+  @override
+  String get displayNoMatchSubtitle =>
+      'Bộ lọc tìm kiếm đang ẩn mọi snapshot của thiết bị này.';
+
+  @override
+  String get displayEmptyTitle => 'Chưa có snapshot hiển thị';
+
+  @override
+  String get displayEmptySubtitle =>
+      'Các sự kiện client:display hiện ở đây — snapshot từ widget inspector, bản dump layout và ảnh xem trước.';
+
+  @override
+  String get displayTitle => 'Snapshot hiển thị';
+
+  @override
+  String get displaySearchHint => 'Tìm snapshot';
+
+  @override
+  String get displayImage => 'Hình ảnh';
+
+  @override
+  String get displayPreview => 'Xem trước';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<ảnh: $count ký tự, không phải base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<ảnh: $count byte, không phải hình ảnh>';
+  }
+
+  @override
+  String get eventsMessageCopied => 'Đã sao chép tin nhắn';
+
+  @override
+  String get eventsCopyStackTrace => 'Sao chép dấu vết ngăn xếp';
+
+  @override
+  String get eventsSourceUnknown => 'không rõ';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'Chụp ảnh thất bại: $error';
+  }
+
+  @override
+  String get eventsPreviousState => 'Trạng thái trước';
+
+  @override
+  String get eventsNextState => 'Trạng thái sau';
+
+  @override
+  String get eventsShapeEmptyString => 'String · rỗng';
+
+  @override
+  String get eventsShapeJsonString => 'String · dạng JSON';
+
+  @override
+  String get eventsShape => 'Kiểu';
+
+  @override
+  String get eventsSize => 'Kích thước';
+
+  @override
+  String get eventsDevice => 'Thiết bị';
+
+  @override
+  String get eventsCaptured => 'Ghi lúc';
+
+  @override
+  String get eventsFieldTitle => 'Tiêu đề';
+
+  @override
+  String get eventsRawData => 'Dữ liệu thô';
+
+  @override
+  String get eventsParams => 'Tham số';
+
+  @override
+  String get eventsCopyAsCurl => 'Sao chép dạng cURL';
+
+  @override
+  String get eventsCopyAction => 'Sao chép action';
+
+  @override
+  String get eventsActionCopied => 'Đã sao chép action';
+
+  @override
+  String get eventsTabPrevious => 'Trước';
+
+  @override
+  String get eventsTabNext => 'Sau';
+
+  @override
+  String get eventsNoDiff => 'Không có khác biệt';
+
+  @override
+  String get eventsNoPreviousState => 'Không có trạng thái trước';
+
+  @override
+  String get eventsNoNextState => 'Không có trạng thái sau';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return 'Đang hiện $count/$total';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'Cổng $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => 'thiết bị';
+
+  @override
+  String get eventsDevicesUnit => 'thiết bị';
+
+  @override
+  String get eventsNoMatchTitle => 'Không có sự kiện nào khớp';
+
+  @override
+  String get eventsNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi sự kiện của thiết bị này.';
+
+  @override
+  String get eventsShowEveryType => 'Hiện mọi loại';
+
+  @override
+  String get eventsErrorsOnly => 'CHỈ ERRORS';
+
+  @override
+  String get eventsShowEveryLevel => 'Hiện mọi level';
+
+  @override
+  String get eventsNoValueStored => 'Không có giá trị nào được lưu';
+
+  @override
+  String get eventsShowRaw => 'Xem dạng thô';
+
+  @override
+  String get eventsFormatJson => 'Định dạng JSON';
+
+  @override
+  String get eventsQueryParams => 'Tham số truy vấn';
+
+  @override
+  String get eventsNoParams => 'Không có tham số';
+
+  @override
+  String get eventsParamCopied => 'Đã sao chép tham số';
+
+  @override
+  String get eventsSpeedFast => 'Nhanh';
+
+  @override
+  String get eventsSpeedSlow => 'Chậm';
+
+  @override
+  String get eventsSpeedVerySlow => 'Rất chậm';
+
+  @override
+  String get eventsWaitingForResponse => 'Đang chờ phản hồi...';
+
+  @override
+  String get eventsMethod => 'Phương thức';
+
+  @override
+  String get eventsCustomDisplay => 'display tùy chỉnh';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return 'Ẩn log $level';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return 'Hiện log $level';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count key';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count phần tử';
+  }
+
+  @override
+  String get breakpointLetGo => 'Đã cho request đi tiếp';
+
+  @override
+  String get breakpointPausedTitle => 'Request đang tạm dừng';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'Request bị rule chặn lại sẽ chờ ở đây cho đến khi bạn cho đi tiếp, hoặc app tự cho đi sau một phút.';
+
+  @override
+  String get breakpointNothingPaused => 'Không có request nào tạm dừng';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'Request bị breakpoint rule chặn lại sẽ mở ở đây để bạn sửa trước khi nó đi tiếp.';
+
+  @override
+  String get breakpointStatusInvalid => 'Dùng mã status từ 100 đến 599';
+
+  @override
+  String get breakpointUrlInvalid => 'Nhập URL đầy đủ';
+
+  @override
+  String get breakpointPausedAtResponse => 'Tạm dừng khi đã có response';
+
+  @override
+  String get breakpointPausedAtRequest => 'Tạm dừng trước khi gửi';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'Body nhị phân ($body): sẽ đi tiếp nguyên như app đang có.';
+  }
+
+  @override
+  String get breakpointAbort => 'Hủy bỏ';
+
+  @override
+  String get breakpointContinue => 'Tiếp tục';
+
+  @override
+  String get breakpointContinueWithEdits => 'Tiếp tục với chỉnh sửa';
+
+  @override
+  String get breakpointRequestTag => 'REQ';
+
+  @override
+  String get breakpointResponseTag => 'RES';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'tự đi tiếp sau $seconds giây';
+  }
+
+  @override
+  String get breakpointResuming => 'đang tự đi tiếp';
+
+  @override
+  String get breakpointAnyMethod => 'Bất kỳ';
+
+  @override
+  String get breakpointPatternHint => 'Regex URL, ví dụ /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => 'Xóa rule';
+
+  @override
+  String get breakpointStageBoth => 'Cả hai';
+
+  @override
+  String get breakpointSyncNotPaired => 'chưa ghép đôi';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK không hỗ trợ breakpoint';
+
+  @override
+  String get breakpointSyncNotSent => 'chưa gửi';
+
+  @override
+  String get breakpointSyncSending => 'đang gửi…';
+
+  @override
+  String get breakpointSyncNoAnswer => 'không phản hồi';
+
+  @override
+  String get breakpointSyncLive => 'đang áp dụng';
+
+  @override
+  String get breakpointRulesTitle => 'Rule breakpoint';
+
+  @override
+  String get breakpointAddRule => 'Thêm rule';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'Thêm rule để tạm dừng các request khớp trên thiết bị tin cậy, trước khi gửi hoặc khi đã có response.';
+
+  @override
+  String get breakpointPatternEmpty => 'Nhập pattern; .* khớp mọi URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return 'Regex không hợp lệ: $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return 'Đã sao chép $label';
+  }
+
+  @override
+  String get networkTruncated => 'ĐÃ CẮT';
+
+  @override
+  String get networkTruncatedHint =>
+      'App đã cắt body được ghi lại theo giới hạn kích thước (maxBodyBytes, mặc định 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return 'Gửi lại từ $request';
+  }
+
+  @override
+  String get networkHeaderHint => 'Header';
+
+  @override
+  String get networkRemoveHeader => 'Xóa header';
+
+  @override
+  String get networkAddHeader => 'Thêm header';
+
+  @override
+  String get networkTabProtocols => 'Giao thức';
+
+  @override
+  String get networkTabMockAudit => 'Nhật ký mock';
+
+  @override
+  String get networkTabBreakpoints => 'Breakpoint';
+
+  @override
+  String get networkTabBreakpointsHint =>
+      'Các rule tạm dừng request, và các request đang tạm dừng trên mọi thiết bị';
+
+  @override
+  String get networkUrlInvalid =>
+      'Nhập URL đầy đủ, ví dụ https://api.example.com/users';
+
+  @override
+  String get networkEditResend => 'Sửa & gửi lại';
+
+  @override
+  String get networkResendBodyNote =>
+      'Body được ghi lại không phải thứ app đã gửi (bị cắt hoặc nhị phân): app sẽ gửi đoạn văn bản bên dưới thay thế.';
+
+  @override
+  String get networkRequestBodyLabel => 'Body request';
+
+  @override
+  String get networkResponseBodyLabel => 'Body response';
+
+  @override
+  String get networkSend => 'Gửi';
+
+  @override
+  String get networkShowEveryMethod => 'Hiện tất cả method';
+
+  @override
+  String get networkShowEverySource => 'Hiện tất cả nguồn';
+
+  @override
+  String get networkShowEveryStatus => 'Hiện tất cả status';
+
+  @override
+  String get networkNoMatchTitle => 'Không có request nào khớp';
+
+  @override
+  String get networkNoMatchSubtitle =>
+      'Bộ lọc hoặc tìm kiếm đang ẩn mọi request.';
+
+  @override
+  String get networkSourceApp => 'App';
+
+  @override
+  String get networkSourceLibrary => 'Thư viện';
+
+  @override
+  String get networkSourceSystem => 'Hệ thống';
+
+  @override
+  String get networkSourceAppTag => 'APP';
+
+  @override
+  String get networkSourceLibTag => 'LIB';
+
+  @override
+  String get networkSourceSysTag => 'SYS';
+
+  @override
+  String get networkReplayUnavailable =>
+      'Không thể gửi lại nguyên trạng: body được ghi lại không phải thứ app đã gửi (bị cắt hoặc nhị phân). Hãy dùng Sửa & gửi lại';
+
+  @override
+  String get networkCreateMock => 'Tạo mock từ response này';
+
+  @override
+  String get networkCreateMockUnavailable => 'Chưa có response để tạo mock';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'Đã thêm mock rule \"$name\", đang tắt';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty =>
+      'Body nhị phân của nó được để trống.';
+
+  @override
+  String get networkMockBodyCut => 'App đã cắt body: hãy kiểm tra phần cuối.';
+
+  @override
+  String get networkMockSaveEditingFirst =>
+      'Hãy lưu hoặc hủy rule đang sửa, rồi mở nó.';
+
+  @override
+  String get networkMockCheckThenEnable => 'Hãy kiểm tra rồi bật nó.';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return 'Payload $type ($bytes byte) — nhị phân, không thể xem nội dung.';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => 'Lọc operation, URL, lời gọi';
+
+  @override
+  String get networkMockAuditSearchHint => 'Lọc URL và rule';
+
+  @override
+  String networkClearedStale(int count) {
+    return 'Đã xóa $count request cũ (chờ > 10 phút)';
+  }
+
+  @override
+  String get networkClearProtocols => 'Xóa GraphQL, WebSocket và gRPC';
+
+  @override
+  String get networkClearMockAudit => 'Xóa nhật ký mock';
+
+  @override
+  String get networkHarExportFailed => 'Xuất HAR thất bại';
+
+  @override
+  String get protocolAuditRule => 'Rule';
+
+  @override
+  String get protocolAuditMatchedPattern => 'Pattern khớp';
+
+  @override
+  String get protocolAuditNotKnown => 'không rõ';
+
+  @override
+  String get protocolAuditDelay => 'Độ trễ';
+
+  @override
+  String get protocolAuditNone => 'không có';
+
+  @override
+  String get protocolAuditTime => 'Thời gian';
+
+  @override
+  String get protocolAuditMockedRequest => 'Request được mock';
+
+  @override
+  String get protocolAuditEmptyTitle => 'Nhật ký mock đang trống';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'Các request được app trả lời bằng rule của Mock Server thay cho mạng sẽ hiện ở đây.';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return 'khớp: $rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'không có rule → mạng thật';
+
+  @override
+  String get protocolVariables => 'Biến';
+
+  @override
+  String get protocolMetaType => 'loại';
+
+  @override
+  String get protocolMetaLatency => 'độ trễ';
+
+  @override
+  String get protocolMetaCache => 'cache';
+
+  @override
+  String get protocolCacheHit => 'hit';
+
+  @override
+  String get protocolCacheMiss => 'miss';
+
+  @override
+  String get protocolMetaStatus => 'trạng thái';
+
+  @override
+  String get protocolStatusComplete => 'hoàn tất';
+
+  @override
+  String get protocolStatusPending => 'đang chờ';
+
+  @override
+  String get protocolNoVariables => 'Không có biến';
+
+  @override
+  String get protocolAwaitingResponse => 'Đang chờ response...';
+
+  @override
+  String get protocolNoErrors => 'Không có lỗi';
+
+  @override
+  String get protocolNoMessage => '(không có thông báo)';
+
+  @override
+  String get protocolPendingDots => 'đang chờ...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'Chưa có operation GraphQL nào';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'Các sự kiện client:graphql_operation / client:graphql_response sẽ hiện ở đây.';
+
+  @override
+  String get protocolGraphqlSelect => 'Chọn một operation';
+
+  @override
+  String get protocolGraphqlSelectHint =>
+      'Chọn một dòng để xem biến, response và lỗi.';
+
+  @override
+  String get protocolMetaCode => 'mã';
+
+  @override
+  String get protocolMetaReq => 'req';
+
+  @override
+  String get protocolMetaRes => 'res';
+
+  @override
+  String get protocolNoResponseYet => '(chưa có response)';
+
+  @override
+  String get protocolNoError => '(không có lỗi)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes byte — nội dung message không được ghi lại)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(không được ghi lại)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'Chưa có lời gọi gRPC nào';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'Các lời gọi gRPC từ SDK Android (client:grpc_call_start / _end) sẽ hiện ở đây.';
+
+  @override
+  String get protocolGrpcSelect => 'Chọn một lời gọi';
+
+  @override
+  String get protocolGrpcSelectHint =>
+      'Chọn một dòng để xem request và response.';
+
+  @override
+  String get protocolEmpty => '(trống)';
+
+  @override
+  String get protocolNoMatchTitle => 'Không có mục nào khớp với tìm kiếm';
+
+  @override
+  String get protocolNoMatchSubtitle =>
+      'Tìm kiếm đang ẩn mọi mục của thiết bị này.';
+
+  @override
+  String get protocolWsEmptyTitle => 'Chưa có frame WebSocket nào';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'Các sự kiện client:ws_open / ws_frame / ws_close sẽ hiện ở đây: các kết nối và mọi frame gửi hoặc nhận.';
+
+  @override
+  String get protocolWsSelect => 'Chọn một frame';
+
+  @override
+  String get protocolWsSelectHint => 'Chọn một dòng để xem payload thô.';
+
+  @override
+  String get protocolNoUrl => '(không có URL)';
+
+  @override
+  String get protocolFrameCopied => 'Đã sao chép frame';
+
+  @override
+  String get protocolMetaDirection => 'hướng';
+
+  @override
+  String get protocolMetaSize => 'kích thước';
+
+  @override
+  String get protocolMetaAt => 'lúc';
+
+  @override
+  String get protocolWsSent => 'gửi';
+
+  @override
+  String get protocolWsReceived => 'nhận';
+
+  @override
+  String get protocolWsOpen => 'mở';
+
+  @override
+  String get protocolWsClose => 'đóng';
+
+  @override
+  String get protocolError => 'lỗi';
+
+  @override
+  String get protocolGrpcOk => 'ok';
+
+  @override
+  String get protocolGrpcCancelled => 'đã hủy';
+
+  @override
+  String get protocolGrpcUnknown => 'không rõ';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'App đã từ chối chụp: $reason';
+  }
+
+  @override
+  String get storageOperation => 'Thao tác';
+
+  @override
+  String get storageNoKey => '(không có key)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return 'Đã lưu \"$key\"';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return 'Đã xóa hết $storage';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return 'Đã xóa \"$key\"';
+  }
+
+  @override
+  String get mockBodyEmpty => 'Trống';
+
+  @override
+  String get mockBodyNotJson => 'Không phải JSON, gửi dạng text';
+
+  @override
+  String get mockFormat => 'Định dạng';
+
+  @override
+  String get mockIndentJson => 'Thụt lề JSON';
+
+  @override
+  String get mockHoldToDelete => 'Giữ để xóa';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return 'Giữ để xóa $name';
+  }
+
+  @override
+  String get mockErrorNoPattern => 'Nhập một mẫu; .* khớp với mọi URL';
+
+  @override
+  String get mockErrorStatus => 'Dùng status code từ 100 đến 599';
+
+  @override
+  String get mockErrorDelay => 'Dùng số mili giây nguyên, từ 0 trở lên';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return 'Dòng $line cần có dạng key: value';
+  }
+
+  @override
+  String get mockErrorExpires => 'Dùng ISO-8601, ví dụ 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    return 'Hãy sửa $count trường trước';
+  }
+
+  @override
+  String get mockRuleName => 'Tên rule';
+
+  @override
+  String get mockWhenAppSends => 'Khi app gửi';
+
+  @override
+  String get mockUrlPattern => 'Mẫu URL';
+
+  @override
+  String get mockUrlPatternHelper =>
+      'Regex khớp ở bất kỳ đâu trong URL, ví dụ /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => 'Trả lời bằng';
+
+  @override
+  String get mockStatus => 'Status';
+
+  @override
+  String get mockDelayMs => 'Độ trễ (ms)';
+
+  @override
+  String get mockAnswersAtOnce => 'Trả lời ngay';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return 'Trả lời sau $delay';
+  }
+
+  @override
+  String get mockDelayNone => 'Không';
+
+  @override
+  String get mockResponseHeaders => 'Header response';
+
+  @override
+  String get mockHeadersHelper => 'Mỗi dòng một header, dạng key: value';
+
+  @override
+  String get mockLimits => 'Giới hạn';
+
+  @override
+  String get mockOptional => 'tùy chọn';
+
+  @override
+  String get mockOnlyOnDeviceIds => 'Chỉ trên các device ID';
+
+  @override
+  String get mockDeviceIdsHelper =>
+      'Cách nhau bằng dấu phẩy; để trống là mọi thiết bị được đẩy rule';
+
+  @override
+  String get mockExpiresAt => 'Hết hạn lúc';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601, ví dụ 2026-12-31T23:59:59Z; để trống là không bao giờ hết hạn';
+
+  @override
+  String get mockUnnamedRule => '(rule chưa đặt tên)';
+
+  @override
+  String get mockSummaryPaused => 'Đang tạm dừng';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return 'Trả về $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return 'sau $delay';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return 'chỉ trên $count thiết bị';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return 'đến $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => 'Hãy lưu hoặc hủy trước';
+
+  @override
+  String get mockSaved => 'Đã lưu';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return 'Thay đổi chưa lưu: $count';
+  }
+
+  @override
+  String get mockDiscard => 'Hủy bỏ';
+
+  @override
+  String get mockSaveChanges => 'Lưu thay đổi';
+
+  @override
+  String get mockEmptyTitle => 'Chưa có mock rule nào';
+
+  @override
+  String get mockEmptyBody =>
+      'Chọn một mẫu để tự trả lời request của app, không cần server.';
+
+  @override
+  String get mockTemplateSuccess => 'Thành công';
+
+  @override
+  String get mockTemplateServerError => 'Lỗi server';
+
+  @override
+  String get mockTemplateSlow => 'Chậm';
+
+  @override
+  String get mockNewSuccessRule => 'Rule thành công mới';
+
+  @override
+  String get mockNewServerErrorRule => 'Rule lỗi server mới';
+
+  @override
+  String get mockNewSlowRule => 'Rule chậm mới';
+
+  @override
+  String get mockDeletedHint => 'Chọn rule khác, hoặc bấm \"Thêm rule\"';
+
+  @override
+  String get mockRuleDeleted => 'Đã xóa rule';
+
+  @override
+  String get mockUndo => 'Hoàn tác';
+
+  @override
+  String mockImportTitle(int count) {
+    return 'Nhập $count rule';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return 'Bạn đã có $count rule. \"Gộp\" giữ chúng lại, chỉ thay các rule trùng id; \"Thay thế\" xóa chúng trước.';
+  }
+
+  @override
+  String get mockReplace => 'Thay thế';
+
+  @override
+  String get mockMerge => 'Gộp';
+
+  @override
+  String get mockAllDevicesPickOne => 'Tất cả thiết bị: hãy chọn một';
+
+  @override
+  String get mockNoDeviceSelected => 'Chưa chọn thiết bị';
+
+  @override
+  String get mockPickDeviceTip =>
+      'Chọn một thiết bị ở thanh dưới để đẩy rule lên đó';
+
+  @override
+  String get mockSyncNotPushed => 'chưa đẩy';
+
+  @override
+  String get mockNotPushedTip =>
+      '\"Đẩy tất cả\" gửi mọi rule; sau đó các lần lưu, bật/tắt và xóa tự đến thiết bị';
+
+  @override
+  String get mockSendingTip => 'Đang chờ thiết bị xác nhận rule';
+
+  @override
+  String get mockNoAnswerTip =>
+      'Thiết bị đã nhận rule mà không xác nhận: app dùng SDK cũ không bao giờ phản hồi. Các lần lưu, bật/tắt và xóa vẫn được gửi tới';
+
+  @override
+  String get mockLiveTip =>
+      'Các lần lưu, bật/tắt và xóa tự đến thiết bị này; thiết bị sẽ nhận lại rule khi kết nối lại';
+
+  @override
+  String get mockClearDevice => 'Xóa trên thiết bị';
+
+  @override
+  String get mockPushAll => 'Đẩy tất cả';
+
+  @override
+  String get mockImportRules => 'Nhập rule…';
+
+  @override
+  String get mockExportRules => 'Xuất rule…';
+
+  @override
+  String get mockImportExportTip => 'Nhập hoặc xuất rule';
+
+  @override
+  String mockPauseRule(Object name) {
+    return 'Tạm dừng $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return 'Bật $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return 'Chỉ trên $count thiết bị';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return 'Đã hết hạn lúc $time: rule không còn trả lời nữa';
+  }
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return 'Trả lời đến $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lần khớp',
+      zero: 'chưa khớp lần nào',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockLastHitAt(Object time) {
+    return 'Trả lời lần cuối lúc $time';
+  }
+
+  @override
+  String mockRuleCount(int count) {
+    return '$count rule';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '$count tạm dừng';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return 'Đã đẩy $count rule';
+  }
+
+  @override
+  String get mockCleared => 'Đã xóa rule trên thiết bị';
+
+  @override
+  String get mockRulesFileType => 'Mock rule';
+
+  @override
+  String mockImportFailed(Object file) {
+    return 'Không nhập được $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file không có rule nào';
+  }
+
+  @override
+  String mockImported(int count) {
+    return 'Đã nhập $count rule';
+  }
+
+  @override
+  String get mockPickRule => 'Chọn một rule để sửa';
+
+  @override
+  String get mockPickRuleHint => 'Hoặc bấm \"Thêm rule\" để tạo rule mới.';
+
+  @override
+  String get mockImportNoList => 'File không có danh sách rule';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return 'Có hai rule cùng id \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return 'Rule $index không có id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return 'Rule $index có trường sai kiểu dữ liệu';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return 'Rule $index ($name): $error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return 'Bị từ chối: $reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => 'Quy tắc mới';
+
+  @override
+  String get mockDefaultUsersList => 'Danh sách người dùng';
+
+  @override
+  String get mockDefaultSlowNetwork => 'Mạng chậm';
+
+  @override
+  String get errorsContextNetwork => 'Network quanh thời điểm này';
+
+  @override
+  String get errorsContextNoRequests => 'Thiết bị này chưa có request nào';
+
+  @override
+  String get errorsContextState => 'State quanh thời điểm này';
+
+  @override
+  String get errorsContextNoState => 'Thiết bị này chưa có thay đổi state nào';
+
+  @override
+  String get errorsContextLogs => 'Log quanh thời điểm này';
+
+  @override
+  String get errorsContextNoLogs => 'Thiết bị này chưa có log nào';
+
+  @override
+  String get errorsMessageCopied => 'Đã sao chép tin nhắn';
+
+  @override
+  String get errorsSeverityFatal => 'Nghiêm trọng';
+
+  @override
+  String get errorsSeverityCrash => 'Sự cố';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return 'Ẩn lỗi $label';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return 'Hiện lỗi $label';
+  }
+
+  @override
+  String get errorsSeverityAll => 'Mức độ: tất cả';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return 'Mức độ: $shown/$total';
+  }
+
+  @override
+  String get errorsEmptyTitle => 'Chưa ghi nhận lỗi nào';
+
+  @override
+  String get errorsEmptySubtitle =>
+      'Khi app đang kết nối báo lỗi, lỗi sẽ hiện ở đây.';
+
+  @override
+  String get errorsNoMatchTitle => 'Không có lỗi nào khớp';
+
+  @override
+  String get errorsNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi lỗi của thiết bị này.';
+
+  @override
+  String get errorsShowEveryPlatform => 'Hiện mọi nền tảng';
+
+  @override
+  String get errorsShowEverySeverity => 'Hiện mọi mức độ';
+
+  @override
+  String get errorsPlatformNative => 'Native';
+
+  @override
+  String get perfAgoNow => 'vừa xong';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count giây trước';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count phút trước';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count giờ trước';
+  }
+
+  @override
+  String get perfMetricSlow => 'CHẬM';
+
+  @override
+  String get perfChartBuild => 'Build';
+
+  @override
+  String get perfChartMemory => 'Bộ nhớ';
+
+  @override
+  String get perfChartThreads => 'Thread';
+
+  @override
+  String get perfPausedBanner =>
+      'Đã tạm dừng: biểu đồ đang đứng yên. Mẫu dữ liệu vẫn đến ở nền và sẽ hiện khi bạn tiếp tục.';
+
+  @override
+  String get perfUnnamedMetric => '(chưa đặt tên)';
+
+  @override
+  String get perfNetAvg => 'tb';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return 'còn ~$time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => 'Không có rò rỉ nào khớp';
+
+  @override
+  String get leaksNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi rò rỉ của thiết bị này.';
+
+  @override
+  String get leaksShowEverySeverity => 'Hiện mọi mức độ';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return 'Chỉ hiện $label';
+  }
+
+  @override
+  String get leaksSearchHint => 'Tìm rò rỉ';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip =>
+      'Thay đổi từ mọi thư viện state, kèm các action';
+
+  @override
+  String get stateNoMatchTitle => 'Không có thay đổi nào khớp';
+
+  @override
+  String get stateNoMatchSubtitle =>
+      'Bộ lọc đang ẩn mọi thay đổi của thiết bị này.';
+
+  @override
+  String get stateShowEveryLibrary => 'Hiện mọi thư viện';
+
+  @override
+  String get stateNoneReported => 'Chưa báo cáo state';
+
+  @override
+  String stateKeysList(Object keys) {
+    return 'state: $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(không có tên action)';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '$count thêm mới';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '$count thay đổi';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '$count đã xóa';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return 'Ẩn thay đổi $label';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return 'Hiện thay đổi $label';
+  }
+
+  @override
+  String get stateRestored => 'Đã khôi phục state';
+
+  @override
+  String get stateManagerUnknown => 'Không rõ';
+
+  @override
+  String get shellNavAll => 'Tất cả';
+
+  @override
+  String get shellNavConsole => 'Console';
+
+  @override
+  String get shellNavDatabase => 'Database';
+
+  @override
+  String get shellNavPerf => 'Perf';
+
+  @override
+  String get shellNavLeaks => 'Leaks';
+
+  @override
+  String get shellNavBench => 'Bench';
+
+  @override
+  String get shellNavAsync => 'Async';
+
+  @override
+  String get shellNavCommands => 'Lệnh';
+
+  @override
+  String get shellNavMock => 'Mock';
+
+  @override
+  String get shellCollapseSidebar => 'Thu gọn thanh bên';
+
+  @override
+  String get shellExpandSidebar => 'Mở rộng thanh bên';
+
+  @override
+  String get shellTabDisabled => 'Tab đã tắt';
+
+  @override
+  String get shellTabDisabledHint => 'Bật tab này trong Cài đặt > Hiển thị tab';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device đã từ chối $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device đã từ chối một lệnh';
+  }
+
+  @override
+  String shellUnpairedBanner(String code, String call) {
+    return 'Kết nối qua Wi-Fi mà chưa ghép đôi: lệnh bị tắt và thông tin xác thực bị che. Thêm pairingCode: \'$code\' vào $call.';
+  }
+
+  @override
+  String get shellCopyCode => 'Sao chép mã';
+
+  @override
+  String get shellPairingCodeCopied => 'Đã sao chép mã ghép đôi';
+
+  @override
+  String get commonDismiss => 'Đóng';
+
+  @override
+  String get shellTrustLocal => 'Cục bộ';
+
+  @override
+  String get shellTrustPaired => 'Đã ghép đôi';
+
+  @override
+  String get shellTrustNotPaired => 'Chưa ghép đôi';
+
+  @override
+  String get shellDeviceLive => 'Trực tiếp';
+
+  @override
+  String get shellAppVersion => 'Phiên bản app';
+
+  @override
+  String get historyExportSession => 'Xuất phiên';
+
+  @override
+  String get paletteSearchHint => 'Tìm trang, thao tác và sự kiện gần đây';
+
+  @override
+  String get paletteNoMatch => 'Không có kết quả phù hợp';
+
+  @override
+  String get paletteKindPage => 'Trang';
+
+  @override
+  String get paletteKindAction => 'Thao tác';
+
+  @override
+  String get paletteKindLog => 'Log';
+
+  @override
+  String get paletteClearPage => 'Xóa dữ liệu trang này';
+
+  @override
+  String get paletteThemeLight => 'Chuyển sang giao diện sáng';
+
+  @override
+  String get paletteThemeDark => 'Chuyển sang giao diện tối';
+
+  @override
+  String get paletteOpenSettings => 'Mở cài đặt';
+
+  @override
+  String get paletteToggleSidebar => 'Thu gọn hoặc mở rộng thanh bên';
+
+  @override
+  String get paletteCaptureLayout => 'Chụp layout';
+
+  @override
+  String get paletteNetworkFailed => 'thất bại';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] Mở bảng lệnh: trang, thao tác và sự kiện gần đây\n[⌘ 1–9] Đến trang thứ 1–9 trên thanh bên\n[⌘ F] Chuyển tiêu điểm vào ô tìm kiếm của trang\n[↑ ↓] Di chuyển trong danh sách đang chọn (bấm vào một dòng trước)\n[↵] Mở chi tiết của dòng đang chọn\n[Esc] Đóng bảng chi tiết\n[⌘ R] Tải lại app đang chọn\n[⇧ ⌘ R] Hot restart app đang chọn';
+
+  @override
+  String get jsonCodeTypes => 'Kiểu';
+
+  @override
+  String get jsonTypeDefinitionCopied => 'Đã sao chép định nghĩa kiểu';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return 'Đã sao chép code $language';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count dòng';
+  }
+
+  @override
+  String get jsonSavedToast => 'Đã lưu JSON';
+
+  @override
+  String get jsonSaveFailed => 'Lưu thất bại';
+
+  @override
+  String get jsonCopyJson => 'Sao chép JSON';
+
+  @override
+  String get jsonCopiedJson => 'Đã sao chép JSON';
+
+  @override
+  String get jsonSaveAsFile => 'Lưu thành file';
+
+  @override
+  String get jsonTreeCopiedAsJson => 'Đã sao chép cây dưới dạng JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => 'Sao chép toàn bộ cây dưới dạng JSON';
+
+  @override
+  String get commonJumpToLatest => 'Về mới nhất';
+
+  @override
+  String get commonNoDeviceSubtitle =>
+      'Các mục hiển thị theo thiết bị chọn ở thanh dưới cùng. Hãy kết nối một app để chọn.';
+
+  @override
+  String get commonUnlimited => 'Không giới hạn';
+
+  @override
+  String get commonRejectNotPaired =>
+      'Chưa ghép đôi: thêm mã ghép đôi vào DevConnect.init / DevConnect.start trên thiết bị này';
+
+  @override
+  String get commonRejectUnsupported => 'SDK này không hỗ trợ';
+
+  @override
+  String get commonRejectNoHandler => 'App chưa cài đặt gì để xử lý';
+
+  @override
+  String get commonRejectBodyUnavailable =>
+      'App không còn giữ body chính xác của request này: hãy dùng Sửa & gửi lại';
+
+  @override
+  String get commonRejectNoReason => 'Không có lý do';
+
+  @override
+  String commonRefused(Object reason) {
+    return 'bị từ chối: $reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => 'App đã từ chối';
+
+  @override
+  String get commonSentNoAnswer => 'Đã gửi, app không phản hồi';
+
+  @override
+  String get commonOlderSdkNeverConfirm =>
+      'App dùng SDK cũ không bao giờ xác nhận';
+
+  @override
+  String get historyTitle => 'Kết nối gần đây';
+
+  @override
+  String get historyImport => 'Nhập';
+
+  @override
+  String get historyClearAll => 'Xóa tất cả';
+
+  @override
+  String get historyEmptyTitle => 'Chưa có lịch sử';
+
+  @override
+  String get historyEmptySubtitle =>
+      'Phiên của các thiết bị đã ngắt kết nối hoặc tải lại, cùng các phiên đã nhập, sẽ hiện ở đây';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count sự kiện';
+  }
+
+  @override
+  String get historyStatusDone => 'xong';
+
+  @override
+  String get historyNoStorageOps => 'Không có thao tác lưu trữ';
+
+  @override
+  String get historyRemoveSession => 'Xóa khỏi Lịch sử';
+
+  @override
+  String get historyOriginDisconnected => 'Đã ngắt kết nối';
+
+  @override
+  String get historyOriginReload => 'Trước khi tải lại';
+
+  @override
+  String get historyOriginImported => 'Đã nhập';
+
+  @override
+  String get historyExportFailed => 'Không thể xuất phiên';
+
+  @override
+  String historyImportFailed(Object name) {
+    return 'Không thể nhập $name';
+  }
+
+  @override
+  String get historySessionImported => 'Đã nhập phiên';
+
+  @override
+  String get historySessionFileType => 'Phiên DevConnect';
+
+  @override
+  String get historyTabLogs => 'Log';
+
+  @override
+  String get commonNoAnswerOlderSdk => 'không phản hồi (SDK cũ?)';
+
+  @override
+  String get settingsClearOnReload => 'Xóa dữ liệu khi app tải lại';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      'Dữ liệu của app đang tải lại được chuyển vào Lịch sử, các trang bắt đầu lại từ trống.';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      'Dữ liệu của app đang tải lại được giữ nguyên, kèm một dòng \"App reloaded\" trong Console và Tất cả sự kiện tại thời điểm tải lại.';
+
+  @override
+  String get settingsKeyboardShortcuts => 'Phím tắt';
+
+  @override
+  String get settingsReadAddressesAgain => 'Đọc lại các địa chỉ';
+
+  @override
+  String get settingsPairingCode => 'Mã ghép nối';
+
+  @override
+  String get settingsPairingRegenerate =>
+      'Tạo mã mới (các app dùng mã cũ phải cập nhật)';
+
+  @override
+  String get settingsPairingHint =>
+      'Chỉ cần cho thiết bị thật kết nối qua Wi-Fi: truyền mã này vào pairingCode khi khởi động SDK. Simulator, emulator và USB không cần.';
+
+  @override
+  String get guideSdkIosSummary =>
+      'Thêm Swift package và gọi DevConnect.start một lần khi app khởi động: log, crash, hiệu năng, UserDefaults và layout inspector hoạt động từ đó, còn lưu lượng URLSession thì sau khi gọi enableNetworkCapture().';
+
+  @override
+  String get guideSdkIosSteps =>
+      'Trong Xcode, chọn File › Add Package Dependencies… và nhập URL bên dưới\nThêm thư viện DevConnect vào target của app\nGọi DevConnect.start trong application(_:didFinishLaunchingWithOptions:), hoặc trong init() của App nếu dùng SwiftUI\nGọi DevConnect.enableNetworkCapture() để ghi lại các request URLSession\nChạy bản debug: trên Simulator, app tự kết nối tới Mac này';
+
+  @override
+  String get guideSdkIosTip =>
+      'start không làm gì trong bản build không có DEBUG, nên có thể để nguyên các lệnh gọi trong code release; trên iPhone qua Wi‑Fi, truyền thêm pairingCode (xem hướng dẫn iPhone).';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked =>
+      'Theo nhánh main, không kiểm tra bản phát hành';
+
+  @override
+  String get quickStartPairing => 'Điện thoại qua Wi‑Fi: khởi động SDK với';
+
+  @override
+  String get timeStart => 'Bắt đầu';
 }

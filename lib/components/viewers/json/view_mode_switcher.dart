@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../core/constants/app_constants.dart';
+import '../../../core/theme/chrome_palette.dart';
 import '../../../core/theme/color_tokens.dart';
 import '../../../core/theme/theme_provider.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 enum ViewSegmentPosition { start, middle, end }
 
@@ -65,7 +66,7 @@ class ViewModeSegment extends StatelessWidget {
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: active ? ColorTokens.primary : Colors.grey[500],
+              color: active ? ColorTokens.primary : ColorTokens.mutedText(context),
             ),
           ),
         ),
@@ -153,7 +154,7 @@ class ViewModeSwitcher extends ConsumerWidget {
                 mode: BodyViewMode.tree,
                 current: current,
                 icon: LucideIcons.gitBranch,
-                label: 'Tree',
+                label: S.of(context).jsonTreeView,
                 onTap: onChanged,
               ),
               _Segment(
@@ -234,13 +235,12 @@ class _SegmentState extends State<_Segment> {
                   const SizedBox(width: 5),
                   Text(
                     widget.label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    style: chromeMono(
+                      context,
+                      size: 11,
                       color: color,
-                      fontFamily: AppConstants.monoFontFamily,
-                      letterSpacing: 0.2,
-                    ),
+                      weight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    ).copyWith(letterSpacing: 0.2),
                   ),
                 ],
               ),

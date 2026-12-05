@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../provider/state_providers.dart';
 
 /// How a state library shows in the State Inspector: its name, glyph and
@@ -24,7 +25,7 @@ class ManagerLook {
     required this.color,
   });
 
-  factory ManagerLook.of(String type) {
+  factory ManagerLook.of(String type, [S? loc]) {
     final cut = type.indexOf(':');
     final family = (cut < 0 ? type : type.substring(0, cut)).trim();
     final rest = cut < 0
@@ -51,12 +52,17 @@ class ManagerLook {
       'provider' => ('Provider', LucideIcons.package, const Color(0xFF0F766E)),
       'getx' => ('GetX', LucideIcons.zap, const Color(0xFF8B5CF6)),
       'stateflow' || 'viewmodel' || 'livedata' || 'compose' => (
-        family.isEmpty ? 'ViewModel' : _title(family),
+        switch (key) {
+          'stateflow' => 'StateFlow',
+          'livedata' => 'LiveData',
+          'compose' => 'Compose',
+          _ => 'ViewModel',
+        },
         LucideIcons.activity,
         const Color(0xFF0F9D58),
       ),
       _ => (
-        family.isEmpty ? 'Unknown' : _title(family),
+        family.isEmpty ? (loc?.stateManagerUnknown ?? 'Unknown') : _title(family),
         LucideIcons.layers,
         const Color(0xFF8B949E),
       ),

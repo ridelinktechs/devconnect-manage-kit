@@ -21,6 +21,8 @@ android {
             minCompileSdk = 21
         }
         buildConfigField("String", "SDK_VERSION", "\"$sdkVersion\"")
+        // Shipped in the AAR (proguard.txt): apps that shrink with R8 apply them.
+        consumerProguardFiles("consumer-rules.pro")
         // Native crash handler is built per-ABI and shipped inside
         // the AAR. We don't restrict ABIs because the consumer app's
         // APK packaging already merges the right .so files; letting
@@ -77,6 +79,8 @@ dependencies {
     compileOnly("io.grpc:grpc-okhttp:1.83.1")
     // Optional - Compose state observer (Round 2)
     compileOnly("androidx.compose.runtime:runtime:1.6.8")
+    // Optional - Ktor client plugin (DevConnectKtor); built with Kotlin 2.1, works with Ktor 3.x
+    compileOnly("io.ktor:ktor-client-core:3.2.3")
 
     // Optional - Lifecycle ViewModel observer
     compileOnly("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0")
@@ -106,6 +110,8 @@ dependencies {
     testImplementation("io.grpc:grpc-stub:1.83.1")
     testImplementation("io.grpc:grpc-okhttp:1.83.1")
     testImplementation("androidx.compose.runtime:runtime:1.6.8")
+    testImplementation("io.ktor:ktor-client-core:3.2.3")
+    testImplementation("io.ktor:ktor-client-mock:3.2.3")
 }
 
 // Publishing config for Maven Central via Sonatype Central Portal

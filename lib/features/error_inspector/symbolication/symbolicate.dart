@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -67,11 +68,13 @@ Uri? metroOf(String file) {
 }
 
 /// Maps [frames] to their sources: through the Metro that served the
-/// bundle (dev builds), else the uploaded [sourceMaps] (release builds),
-/// newest first. Null when neither knows them.
+/// bundle (dev builds), else the first of the uploaded [sourceMaps]
+/// (release builds, best first) that knows any of them. Each map is as
+/// the app sent it — see [SourceMapConsumer.decode] — and is parsed once
+/// by its `id`. Null when nothing knows them.
 Future<List<JsFrame>?> symbolicate(
   List<JsFrame> frames,
-  Iterable<Map<String, dynamic>> sourceMaps, {
+  Iterable<({String id, Object map})> sourceMaps, {
   http.Client? client,
 }) async {
   if (frames.isEmpty) return null;
@@ -80,23 +83,35 @@ Future<List<JsFrame>?> symbolicate(
     final viaMetro = await _metroSymbolicate(metro, frames, client);
     if (viaMetro != null) return viaMetro;
   }
-  final maps = sourceMaps.toList().reversed.toList();
-  if (maps.isEmpty) return null;
-  // Decoding a multi-megabyte map would stall the UI.
-  return Isolate.run(() {
-    for (final map in maps) {
-      final consumer = SourceMapConsumer(map);
-      final mapped = [
-        for (final f in frames)
-          if (consumer.lookup(f.line - 1, f.column - 1) case final p?)
-            JsFrame(p.name ?? f.method, p.source, p.line, p.column)
-          else
-            f,
-      ];
-      if (!_sameFrames(mapped, frames)) return mapped;
-    }
-    return null;
-  });
+  for (final (:id, :map) in sourceMaps) {
+    final consumer = await _parsed(id, map);
+    if (consumer == null) continue;
+    final mapped = [
+      for (final f in frames)
+        if (consumer.lookup(f.line - 1, f.column - 1) case final p?)
+          JsFrame(p.name ?? f.method, p.source, p.line, p.column)
+        else
+          f,
+    ];
+    if (!_sameFrames(mapped, frames)) return mapped;
+  }
+  return null;
+}
+
+/// Parsed source maps by id, most recently used last.
+final _consumers = <String, Future<SourceMapConsumer?>>{};
+
+/// Source map [id], parsed from [map] the first time it is asked for —
+/// off the UI isolate, since a release map runs to megabytes.
+Future<SourceMapConsumer?> _parsed(String id, Object map) {
+  final consumer =
+      _consumers.remove(id) ??
+      Isolate.run(
+        () => SourceMapConsumer.decode(map),
+      ).catchError((Object _) => null);
+  _consumers[id] = consumer;
+  if (_consumers.length > 4) _consumers.remove(_consumers.keys.first);
+  return consumer;
 }
 
 bool _sameFrames(List<JsFrame> a, List<JsFrame> b) {
@@ -153,9 +168,11 @@ class SourceMapConsumer {
   final List<String> _sources;
   final List<String> _names;
 
-  /// Per generated line, its segments `[column, source, line, column, name?]`
-  /// with absolute values, ordered by generated column.
-  final List<List<List<int>>> _lines;
+  /// Per generated line, its segments as runs of five ints — generated
+  /// column, source, line, column, name (-1 for none) — with absolute
+  /// values, ordered by generated column. Flat, so a parsed release map
+  /// stays small enough to keep.
+  final List<Int32List> _lines;
 
   SourceMapConsumer._(this._sources, this._names, this._lines);
 
@@ -165,31 +182,53 @@ class SourceMapConsumer {
       for (final s in map['sources'] as List? ?? const []) '$root$s',
     ];
     final names = [for (final n in map['names'] as List? ?? const []) '$n'];
-    final lines = <List<List<int>>>[];
+    final lines = <Int32List>[];
     var source = 0, line = 0, column = 0, name = 0;
     for (final generatedLine in (map['mappings'] as String? ?? '').split(';')) {
       var generatedColumn = 0;
-      final segments = <List<int>>[];
+      final segments = <int>[];
       for (final segment in generatedLine.split(',')) {
         if (segment.isEmpty) continue;
         final v = _decodeVlq(segment);
+        if (v.isEmpty) continue;
         generatedColumn += v[0];
         if (v.length < 4) continue; // maps to no source
         source += v[1];
         line += v[2];
         column += v[3];
         if (v.length > 4) name += v[4];
-        segments.add([
+        segments.addAll([
           generatedColumn,
           source,
           line,
           column,
-          if (v.length > 4) name,
+          v.length > 4 ? name : -1,
         ]);
       }
-      lines.add(segments);
+      lines.add(Int32List.fromList(segments));
     }
     return SourceMapConsumer._(sources, names, lines);
+  }
+
+  /// A source map as an app sends it: a JSON object, JSON text, or base64
+  /// of UTF-8 JSON text (React Native); null when it is none of them.
+  static SourceMapConsumer? decode(Object map) {
+    try {
+      var json = map;
+      if (json is String) {
+        final text = json.trim();
+        json = jsonDecode(
+          text.startsWith('{')
+              ? text
+              : utf8.decode(base64.decode(base64.normalize(text))),
+        );
+      }
+      return json is Map
+          ? SourceMapConsumer(json.cast<String, dynamic>())
+          : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Original position of the 0-based generated [line] / [column], or null.
@@ -200,10 +239,10 @@ class SourceMapConsumer {
     if (line < 0 || line >= _lines.length) return null;
     final segments = _lines[line];
     // Last segment starting at or before [column].
-    var lo = 0, hi = segments.length - 1, found = -1;
+    var lo = 0, hi = segments.length ~/ 5 - 1, found = -1;
     while (lo <= hi) {
       final mid = (lo + hi) >> 1;
-      if (segments[mid][0] <= column) {
+      if (segments[mid * 5] <= column) {
         found = mid;
         lo = mid + 1;
       } else {
@@ -211,13 +250,16 @@ class SourceMapConsumer {
       }
     }
     if (found < 0) return null;
-    final s = segments[found];
-    if (s[1] >= _sources.length) return null;
+    final [_, source, sourceLine, sourceColumn, name] = segments.sublist(
+      found * 5,
+      found * 5 + 5,
+    );
+    if (source < 0 || source >= _sources.length) return null;
     return (
-      source: _sources[s[1]],
-      line: s[2] + 1,
-      column: s[3] + 1,
-      name: s.length > 4 && s[4] < _names.length ? _names[s[4]] : null,
+      source: _sources[source],
+      line: sourceLine + 1,
+      column: sourceColumn + 1,
+      name: name >= 0 && name < _names.length ? _names[name] : null,
     );
   }
 

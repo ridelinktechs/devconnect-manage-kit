@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
+import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
+import '../../../../server/providers/server_providers.dart';
 import '../shared/copy_button.dart';
 import '../shared/error_block.dart';
 import 'platform_badge.dart';
@@ -35,7 +39,7 @@ class _ErrorDetailState extends State<ErrorDetail> {
 
   void _copyText(BuildContext context, String text, String label) {
     Clipboard.setData(ClipboardData(text: text));
-    showCopiedToast(context, label: '$label copied');
+    showCopiedToast(context, label: label);
   }
 
   @override
@@ -62,27 +66,32 @@ class _ErrorDetailState extends State<ErrorDetail> {
           Row(
             children: [
               Text(
-                'Message',
+                S.of(context).message,
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey[500],
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
               const Spacer(),
               CopyButton(
-                tooltip: 'Copy message',
-                onTap: () => _copyText(context, entry.message, 'Message'),
+                tooltip: S.of(context).copyMessage,
+                onTap: () => _copyText(
+                  context,
+                  entry.message,
+                  S.of(context).eventsMessageCopied,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 6),
           TextComponent(
             entry.message,
-            style: TextStyle(
-              fontFamily: AppConstants.monoFontFamily,
-              fontSize: 12,
+            style: chromeMono(
+              context,
+              size: 12,
               color: isDark ? Colors.white : Colors.black87,
+              weight: FontWeight.w400,
             ),
           ),
           // Stack trace
@@ -91,20 +100,20 @@ class _ErrorDetailState extends State<ErrorDetail> {
             Row(
               children: [
                 Text(
-                  'Stack Trace',
+                  S.of(context).stackTrace,
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey[500],
+                    color: ColorTokens.mutedText(context),
                   ),
                 ),
                 const Spacer(),
                 CopyButton(
-                  tooltip: 'Copy stack trace',
+                  tooltip: S.of(context).eventsCopyStackTrace,
                   onTap: () => _copyText(
                     context,
                     entry.stackTrace!,
-                    'Stack trace',
+                    S.of(context).stackTraceCopied,
                   ),
                 ),
               ],
@@ -115,20 +124,29 @@ class _ErrorDetailState extends State<ErrorDetail> {
           // Details
           const SizedBox(height: 16),
           Text(
-            'Details',
+            S.of(context).details,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
             ),
           ),
           const SizedBox(height: 6),
-          _DetailRow('Platform', entry.platform.name),
-          _DetailRow('Severity', entry.severity.name),
-          _DetailRow('Source', entry.source ?? 'unknown'),
-          _DetailRow('Device ID', entry.deviceId),
-          if (entry.deviceInfo != null)
-            _DetailRow('Device Info', entry.deviceInfo!),
+          _DetailRow(S.of(context).platform, entry.platform.name),
+          _DetailRow(S.of(context).severity, entry.severity.name),
+          _DetailRow(S.of(context).source, entry.source ?? S.of(context).eventsSourceUnknown),
+          Consumer(
+            builder: (context, ref, _) => !ref.watch(namesSourceProvider)
+                ? const SizedBox.shrink()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _DetailRow(S.of(context).deviceId, entry.deviceId),
+                      if (entry.deviceInfo != null)
+                        _DetailRow(S.of(context).deviceInfo, entry.deviceInfo!),
+                    ],
+                  ),
+          ),
         ],
       ),
     );
@@ -155,19 +173,20 @@ class _DetailRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
               ),
             ),
           ),
           Expanded(
             child: TextComponent(
               value,
-              style: TextStyle(
-                fontFamily: AppConstants.monoFontFamily,
-                fontSize: 11,
+              style: chromeMono(
+                context,
+                size: 11,
                 color: Theme.of(context).brightness == Brightness.dark
                     ? Colors.white70
                     : Colors.black87,
+                weight: FontWeight.w400,
               ),
             ),
           ),

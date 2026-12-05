@@ -48,8 +48,8 @@ for (const m of methods) {
 }
 
 global.__DEV__ = true;
-const { DevConnect } = require('../dist-test/client.js');
-const { startErrorMonitor } = require('../dist-test/plugins/errors/errorMonitor.js');
+const { DevConnect } = require('../dist/client.js');
+const { startErrorMonitor } = require('../dist/plugins/errors/errorMonitor.js');
 
 // Queued before init(), which flushes it: JSON can't encode a cycle.
 const loop = { name: 'loop' };
@@ -66,7 +66,7 @@ test.before(async () => {
     autoPerformance: false, autoMemoryLeak: false, autoBenchmark: false, autoError: true,
   }).catch((e) => { initError = e; });
   socket = FakeSocket.last;
-  socket.onopen();
+  require('./helpers.js').hello(socket);
 });
 
 test.after(() => {
@@ -186,4 +186,14 @@ test('a desktop SELECT loads at most 1001 rows from the app\'s database; other s
   assert.equal(dml.error, undefined);
 
   assert.equal((await run('SELECT * FROM missing')).error, 'syntax error');
+});
+
+test('a query for a database the app did not register fails instead of running on another', async () => {
+  const issued = [];
+  DevConnect.registerDatabase('app.db', (sql) => { issued.push(sql); return []; });
+  fromDesktop('server:database:query', { database: 'other.db', sql: 'DELETE FROM users' });
+  await sleep(0);
+  const result = socket.sent.findLast((m) => m.type === 'client:database:query_result').payload;
+  assert.equal(result.error, "No database named 'other.db' is registered with DevConnect.registerDatabase");
+  assert.deepEqual(issued, []);
 });

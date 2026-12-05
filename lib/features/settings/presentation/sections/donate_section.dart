@@ -47,7 +47,7 @@ class DonateSection extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           S.of(context).supportDevConnectDesc,
-          style: TextStyle(fontSize: 12, color: Colors.grey[500], height: 1.4),
+          style: TextStyle(fontSize: 12, color: ColorTokens.mutedText(context), height: 1.4),
         ),
         const SizedBox(height: 16),
         Row(

@@ -28,6 +28,13 @@ const stateRestoreSetup = {
         '    viewModel.restore(state)\n'
         '}',
   ),
+  'ios': (
+    'AppDelegate.swift',
+    '// runs on the main thread\n'
+        'DevConnect.onStateRestore = { state in\n'
+        '    store.restore(state)\n'
+        '}',
+  ),
 };
 
 /// The code an app adds so State Inspector › Controls can dispatch actions
@@ -47,6 +54,13 @@ const stateDispatchSetup = {
         '    viewModel.handle(action)\n'
         '}',
   ),
+  'ios': (
+    'AppDelegate.swift',
+    '// runs on the main thread\n'
+        'DevConnect.onDispatch = { action in\n'
+        '    store.handle(action)\n'
+        '}',
+  ),
 };
 
 /// [platform]'s restore and dispatch code as one block, a comment they
@@ -64,5 +78,6 @@ String platformName(String platform) => switch (platform) {
   'react_native' => 'React Native',
   'flutter' => 'Flutter',
   'android' => 'Android',
+  'ios' => 'iOS',
   _ => platform,
 };

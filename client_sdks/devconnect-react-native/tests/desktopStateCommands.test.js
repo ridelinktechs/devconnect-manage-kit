@@ -17,8 +17,8 @@ class FakeSocket {
 }
 global.WebSocket = FakeSocket;
 
-const { DevConnect } = require('../dist-test/client.js');
-const { devConnectReduxMiddleware } = require('../dist-test/interceptors/state/reduxMiddleware.js');
+const { DevConnect } = require('../dist/client.js');
+const { devConnectReduxMiddleware } = require('../dist/interceptors/state/reduxMiddleware.js');
 
 let socket;
 let store;
@@ -56,7 +56,7 @@ test.before(async () => {
     autoPerformance: false, autoMemoryLeak: false, autoBenchmark: false, autoError: false,
   });
   socket = FakeSocket.last;
-  socket.onopen();
+  require('./helpers.js').hello(socket);
 });
 
 test.after(() => { DevConnect.disconnect(); Module._load = originalLoad; });

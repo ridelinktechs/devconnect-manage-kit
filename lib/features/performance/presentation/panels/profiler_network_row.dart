@@ -64,7 +64,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white54 : Colors.black45,
+                    color: isDark ? Colors.white54 : ColorTokens.mutedTextLight,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -72,7 +72,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '${networkHistory.length} reqs',
+                    '${networkHistory.length} ${S.of(context).reqs}',
                     maxLines: 1,
                     style: TextStyle(
                       fontSize: 17,
@@ -91,7 +91,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      '$activeRequests live',
+                      '$activeRequests ${S.of(context).live}',
                       style: TextStyle(
                         fontSize: 8,
                         fontWeight: FontWeight.w600,
@@ -120,7 +120,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                         isDark: isDark,
                       ),
                       NetStatChip(
-                        label: 'avg',
+                        label: S.of(context).perfNetAvg,
                         value: avgResponse != null
                             ? '${avgResponse!.toStringAsFixed(0)}ms'
                             : '--',
@@ -128,7 +128,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                         isDark: isDark,
                       ),
                       NetStatChip(
-                        label: 'err',
+                        label: S.of(context).err,
                         value: '${errorRate.toStringAsFixed(1)}%',
                         color: errorRate > 0
                             ? ColorTokens.chartRed
@@ -158,7 +158,7 @@ class ProfilerNetworkRow extends StatelessWidget {
                               S.of(context).waitingForRequests,
                               style: TextStyle(
                                 fontSize: 11,
-                                color: isDark ? Colors.white30 : Colors.black26,
+                                color: ColorTokens.mutedText(context),
                               ),
                             ),
                           )

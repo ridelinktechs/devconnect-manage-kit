@@ -15,7 +15,7 @@ class FakeSocket {
 }
 global.WebSocket = FakeSocket;
 
-const { DevConnect } = require('../dist-test/client.js');
+const { DevConnect } = require('../dist/client.js');
 
 test('state changes are kept while the first connection attempt runs, dropped once the desktop is known absent', async () => {
   await DevConnect.init({

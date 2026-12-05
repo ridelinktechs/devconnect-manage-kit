@@ -1,16 +1,22 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../core/utils/files/save_file.dart';
 import '../../../core/utils/ui/toast_utils.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/round/mock_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../../components/feedback/command_feedback.dart';
 import '../../round/provider/round_providers.dart';
+import '../export/mock_rules_file.dart';
 import 'editor/rule_editor.dart';
 import 'empty/empty_rules_state.dart';
 import 'empty/rule_deleted_view.dart';
 import 'empty/undo_pill.dart';
+import 'header/import_rules_dialog.dart';
 import 'header/mock_toolbar.dart';
 import 'list/rule_list.dart';
 import 'shared/rule_templates.dart';
@@ -27,8 +33,7 @@ class MockServerPage extends ConsumerStatefulWidget {
 }
 
 class _MockServerPageState extends ConsumerState<MockServerPage> {
-  /// Whether the open editor holds unsaved changes.
-  final _dirty = ValueNotifier(false);
+  ValueNotifier<bool> get _dirty => ref.read(mockEditorDirtyProvider);
 
   /// Fired to make the editor's unsaved bar refuse a move away.
   final _nudge = ValueNotifier(0);
@@ -38,7 +43,6 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
 
   @override
   void dispose() {
-    _dirty.dispose();
     _nudge.dispose();
     super.dispose();
   }
@@ -58,7 +62,7 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
 
   void _add([RuleTemplate? template]) {
     if (!_canLeave()) return;
-    final rule = newMockRule(template);
+    final rule = newMockRule(S.of(context), template);
     ref.read(mockRulesProvider.notifier).add(rule);
     ref.read(selectedMockRuleIdProvider.notifier).set(rule.id);
     setState(() => _deleted = null);
@@ -91,35 +95,95 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
           ?.deviceName ??
       id;
 
-  void _push() {
+  Future<void> _push() async {
     final target = ref.read(roundActionTargetProvider);
     if (target == null || !_canLeave()) return;
+    final loc = S.of(context);
     final count = ref.read(mockRulesProvider).length;
-    try {
-      ref.read(mockRulesSyncProvider.notifier).push(target);
-      showSuccessToast(
-        context,
-        message: 'Pushed $count rule${count == 1 ? '' : 's'}',
-        subtitle: _deviceName(target),
-      );
-    } catch (e) {
-      showErrorToast(context, message: 'Push failed', error: e.toString());
-    }
+    final name = _deviceName(target);
+    final result = await ref.read(mockRulesSyncProvider.notifier).push(target);
+    if (!mounted) return;
+    showCommandResult(
+      context,
+      result,
+      done: loc.mockPushed(count),
+      subtitle: name,
+    );
   }
 
-  void _clear() {
+  Future<void> _clear() async {
     final target = ref.read(roundActionTargetProvider);
     if (target == null) return;
+    final loc = S.of(context);
+    final name = _deviceName(target);
+    final result = await ref.read(mockRulesSyncProvider.notifier).clear(target);
+    if (!mounted) return;
+    showCommandResult(
+      context,
+      result,
+      done: loc.mockCleared,
+      subtitle: name,
+    );
+  }
+
+  Future<void> _export() => saveTextFile(
+    context,
+    suggestedName: exportFileName('mock-rules', 'json'),
+    typeLabel: S.of(context).mockRulesFileType,
+    extension: 'json',
+    content: encodeMockRules(ref.read(mockRulesProvider)),
+  );
+
+  Future<void> _import() async {
+    if (!_canLeave()) return;
+    final loc = S.of(context);
+    final file = await openFile(
+      acceptedTypeGroups: [
+        XTypeGroup(label: loc.mockRulesFileType, extensions: const ['json']),
+      ],
+    );
+    if (file == null || !mounted) return;
+    final List<MockRule> imported;
     try {
-      ref.read(mockRulesSyncProvider.notifier).clear(target);
-      showSuccessToast(
-        context,
-        message: 'Cleared the rules on the device',
-        subtitle: _deviceName(target),
-      );
+      imported = decodeMockRules(loc, await file.readAsString());
     } catch (e) {
-      showErrorToast(context, message: 'Clear failed', error: e.toString());
+      if (mounted) {
+        showErrorToast(
+          context,
+          message: loc.mockImportFailed(file.name),
+          error: e is FormatException ? e.message : '$e',
+        );
+      }
+      return;
     }
+    if (!mounted) return;
+    if (imported.isEmpty) {
+      showInfoToast(context, message: loc.mockImportEmpty(file.name));
+      return;
+    }
+    final current = ref.read(mockRulesProvider);
+    final replace = current.isEmpty
+        ? true
+        : await askImportMode(
+            context,
+            count: imported.length,
+            existing: current.length,
+          );
+    if (replace == null || !mounted) return;
+    ref
+        .read(mockRulesProvider.notifier)
+        .replaceAll(
+          replace
+              ? imported
+              : mergeMockRules(ref.read(mockRulesProvider), imported),
+        );
+    ref.read(selectedMockRuleIdProvider.notifier).set(imported.first.id);
+    setState(() => _deleted = null);
+    showSuccessToast(
+      context,
+      message: loc.mockImported(imported.length),
+      subtitle: file.name,
+    );
   }
 
   @override
@@ -132,7 +196,13 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MockToolbar(onAdd: _add, onPush: _push, onClear: _clear),
+        MockToolbar(
+          onAdd: _add,
+          onPush: _push,
+          onClear: _clear,
+          onImport: _import,
+          onExport: _export,
+        ),
         const Divider(height: 1),
         Expanded(
           child: rules.isEmpty
@@ -170,10 +240,10 @@ class _MockServerPageState extends ConsumerState<MockServerPage> {
                               nudge: _nudge,
                               onDelete: _delete,
                             )
-                          : const EmptyStateWithPulse(
+                          : EmptyStateWithPulse(
                               icon: LucideIcons.mousePointerClick,
-                              title: 'Pick a rule to edit',
-                              subtitle: 'Or press Add rule to make a new one.',
+                              title: S.of(context).mockPickRule,
+                              subtitle: S.of(context).mockPickRuleHint,
                             ),
                     ),
                   ],

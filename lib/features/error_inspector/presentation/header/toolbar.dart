@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../components/inputs/toggle_chip.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -11,12 +12,13 @@ import '../../../../models/log/error_event.dart';
 import '../../../../core/providers/retention_provider.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 import '../../provider/error_providers.dart';
+import '../event_row/error_list_item.dart';
 import '../shared/count_up.dart';
-import '../shared/error_tokens.dart' show platformColor, platformLabel;
+import '../shared/error_tokens.dart'
+    show errorSeverityLabel, platformIcon, platformInk, platformLabel;
 import '../shared/pulsing_dot.dart';
 import 'info_bar.dart';
 import 'icon_btn.dart';
-import 'platform_filter_chip.dart';
 
 /// Top toolbar of the Error Inspector page.
 ///
@@ -47,6 +49,7 @@ class Toolbar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeFilters = ref.watch(errorFilterProvider);
+    final platformCounts = ref.watch(errorPlatformCountsProvider);
     final retentionPreset = ref.watch(retentionLimitProvider);
     final retentionLimit = retentionPreset.limit;
     final retentionLabel = retentionPreset.label;
@@ -122,15 +125,15 @@ class Toolbar extends ConsumerWidget {
                               formatter: (n) => retentionLimit == null
                                   ? '$n'
                                   : '$n / $retentionLabel',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                fontFamily: AppConstants.monoFontFamily,
+                              style: chromeMono(
+                                context,
+                                size: 11,
                                 color: count > 0
                                     ? ColorTokens.logError
                                     : (isDark
-                                        ? Colors.grey[400]
-                                        : Colors.grey[600]),
+                                        ? Colors.grey.shade400
+                                        : Colors.grey.shade600),
+                                weight: FontWeight.w700,
                               ),
                             ),
                           ),
@@ -139,11 +142,12 @@ class Toolbar extends ConsumerWidget {
                       if (isTrimmed) ...[
                         const SizedBox(height: 2),
                         Text(
-                          'Showing $count of ${capped.total}',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontFamily: AppConstants.monoFontFamily,
-                            color: isDark ? Colors.grey[600] : Colors.grey[500],
+                          S.of(context).eventsShowingCount(count, capped.total),
+                          style: chromeMono(
+                            context,
+                            size: 9,
+                            color: isDark ? Colors.grey.shade600 : ColorTokens.mutedTextLight,
+                            weight: FontWeight.w400,
                           ),
                         ),
                       ],
@@ -154,35 +158,42 @@ class Toolbar extends ConsumerWidget {
 
               const SizedBox(width: 16),
 
-              // Platform filter chips — compact, color-tinted
               ...ErrorPlatform.values.map((platform) {
                 final isActive = activeFilters.contains(platform);
+                final label = platformLabel(S.of(context), platform);
                 return Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: PlatformFilterChip(
-                    label: platformLabel(platform),
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ToggleChip(
+                    icon: platformIcon(platform),
+                    color: platformInk(platform, isDark: isDark),
+                    label: label,
+                    count: platformCounts[platform] ?? 0,
                     isActive: isActive,
-                    color: platformColor(platform),
-                    onTap: () {
-                      ref.read(errorFilterProvider.notifier).toggle(platform);
-                    },
+                    tooltip: isActive
+                        ? S.of(context).errorsHidePlatform(label)
+                        : S.of(context).errorsShowPlatform(label),
+                    onTap: () =>
+                        ref.read(errorFilterProvider.notifier).toggle(platform),
                   ),
                 );
               }),
 
-              const Spacer(),
-
               // Search
-              SizedBox(
-                width: 220,
-                child: SearchField(
-                  hintText: S.of(context).searchErrors,
-                  controller: searchController,
-                  onClear: () {
-                    searchController.clear();
-                    ref.read(errorSearchProvider.notifier).set('');
-                  },
-                  onChanged: (v) => ref.read(errorSearchProvider.notifier).set(v),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 220),
+                    child: SearchField(
+                      hintText: S.of(context).searchErrors,
+                      controller: searchController,
+                      onClear: () {
+                        searchController.clear();
+                        ref.read(errorSearchProvider.notifier).set('');
+                      },
+                      onChanged: (v) => ref.read(errorSearchProvider.notifier).set(v),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -199,6 +210,8 @@ class Toolbar extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    const _SeverityMenu(),
+                    const SizedBox(width: 2),
                     IconBtn(
                       icon: LucideIcons.arrowDownToLine,
                       tooltip: autoScroll
@@ -229,6 +242,8 @@ class Toolbar extends ConsumerWidget {
                       },
                     ),
                     const SizedBox(width: 2),
+                    const _RowStylePicker(),
+                    const SizedBox(width: 2),
                     Container(
                       width: 1,
                       height: 18,
@@ -252,12 +267,10 @@ class Toolbar extends ConsumerWidget {
 
         // ── Unified info bar ─────────────────────────────────────────────
         Container(
+          width: double.infinity,
           height: 44,
           padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
-            color: ref.watch(errorCountProvider) > 0
-                ? ColorTokens.logError.withValues(alpha: 0.04)
-                : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: isDark
@@ -269,6 +282,72 @@ class Toolbar extends ConsumerWidget {
           child: const InfoBar(),
         ),
       ],
+    );
+  }
+}
+
+/// Picks the severities the list shows (errorSeverityFilterProvider).
+class _SeverityMenu extends ConsumerWidget {
+  const _SeverityMenu();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(errorSeverityFilterProvider);
+    final all = ErrorSeverity.values.length;
+    return MenuAnchor(
+      menuChildren: [
+        for (final s in ErrorSeverity.values)
+          CheckboxMenuButton(
+            value: shown.contains(s),
+            closeOnActivate: false,
+            onChanged: (_) =>
+                ref.read(errorSeverityFilterProvider.notifier).toggle(s),
+            child: Text(errorSeverityLabel(S.of(context), s).toLowerCase()),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: LucideIcons.listFilter,
+        tooltip: shown.length == all
+            ? S.of(context).errorsSeverityAll
+            : S.of(context).errorsSeverityCount(shown.length, all),
+        isActive: shown.length < all,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
+    );
+  }
+}
+
+/// Picks the rows' layout from a menu, as the Console's and the State
+/// Inspector's pickers do.
+class _RowStylePicker extends ConsumerWidget {
+  const _RowStylePicker();
+
+  static const _styles = [
+    (LucideIcons.tags, 'A'),
+    (LucideIcons.panelLeft, 'B'),
+    (LucideIcons.rows3, 'C'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(errorRowStyleProvider);
+    return MenuAnchor(
+      menuChildren: [
+        for (final (i, (icon, label)) in _styles.indexed)
+          MenuItemButton(
+            leadingIcon: Icon(icon, size: 14),
+            trailingIcon: i == style
+                ? const Icon(LucideIcons.check, size: 14)
+                : null,
+            onPressed: () => ref.read(errorRowStyleProvider.notifier).set(i),
+            child: Text(label),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: _styles[style].$1,
+        tooltip: S.of(context).layoutTitle,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+      ),
     );
   }
 }

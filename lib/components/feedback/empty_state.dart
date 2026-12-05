@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/theme/color_tokens.dart';
+
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -25,7 +27,7 @@ class EmptyState extends StatelessWidget {
           Text(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
-              color: Colors.grey[500],
+              color: ColorTokens.mutedText(context),
             ),
           ),
           if (subtitle.isNotEmpty) ...[

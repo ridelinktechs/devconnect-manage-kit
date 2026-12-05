@@ -39,6 +39,19 @@ abstract class NetworkEntry with _$NetworkEntry {
     String? serviceName,
     String? serviceAction,
     @Default(NetworkVia.unknown) String via,
+
+    /// The app's own id for the request; [id] is made unique per row.
+    String? requestId,
+
+    /// False when the captured request body isn't the bytes the app sent
+    /// (cut, binary, ...): replaying it as shown would send other bytes.
+    @Default(true) bool bodyReplayable,
+
+    /// The SDK cut a captured body to its size limit.
+    @Default(false) bool bodyTruncated,
+
+    /// The [requestId] of the request this one replays.
+    String? replayOf,
   }) = _NetworkEntry;
 
   factory NetworkEntry.fromJson(Map<String, dynamic> json) =>

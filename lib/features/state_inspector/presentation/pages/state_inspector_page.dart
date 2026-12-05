@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import '../../../../l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
+import '../../../../components/feedback/no_device_hint.dart';
+import '../../../../components/layout/keep_alive_page.dart';
 import '../../../../core/routes/listen_while_shown.dart';
+import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../models/state/state_change.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
-import '../../../../core/utils/scroll/position_retained_scroll_physics.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../server/providers/server_providers.dart';
+import '../../../console/presentation/empty/no_match_state.dart';
 import '../../provider/state_providers.dart';
 import '../../provider/state_tools_providers.dart';
-import '../../../round/presentation/state_round_panel.dart';
 import '../detail/state_detail_panel.dart';
 import '../event_row/state_change_tile.dart';
 import '../header/state_manager_tab_bar.dart';
@@ -38,6 +43,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
   Set<String> _fresh = const {};
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   int _generation = 0;
   final List<StateChange> _entries = [];
@@ -45,44 +51,103 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
   @override
   void initState() {
     super.initState();
+    PageHooks.closeDetail['/state'] = () {
+      if (ref.read(selectedStateChangeIdProvider) == null) return false;
+      ref.read(selectedStateChangeIdProvider.notifier).set(null);
+      return true;
+    };
     _scrollController.addListener(_onScroll);
     listenWhileShown(
       filteredStateChangesProvider,
       (previous, next) {
-        final prevLen = _entries.length;
-        if (next.length > prevLen && previous != null && next.length - prevLen == next.length - previous.length) {
-          _fresh = {for (final e in next.sublist(prevLen)) e.id};
-          _entries.addAll(next.sublist(prevLen));
-          _entryCount.value = _entries.length;
-          if (!_autoScroll) return;
-          _visibleCount = _entries.length;
-          setState(() {});
-          _autoScrollIfNeeded();
-        } else {
-          _fresh = const {};
-          _entries..clear()..addAll(next);
-          _entryCount.value = _entries.length;
-          _visibleCount = _entries.length;
-          _generation++;
-          setState(() {});
-          if (_autoScroll) _autoScrollIfNeeded();
-        }
+        final known = {for (final e in _entries) e.id};
+        _fresh = previous == null || next.length <= _entries.length
+            ? const {}
+            : {for (final e in next) if (!known.contains(e.id)) e.id};
+        final extent = stateRowExtent(ref.read(stateRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _entries.length,
+                idAt: (i) => _entries[i].id,
+              );
+        _entries..clear()..addAll(next);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
+        _entryCount.value = _entries.length;
+        _visibleCount = _entries.length;
+        _generation++;
+        setState(() {});
+        if (_autoScroll) _autoScrollIfNeeded();
+        _showRevealed();
       },
     );
+    listenWhileShown(revealProvider, (_, next) {
+      if (next == null || next.path != '/state') return;
+      _revealed = next.id;
+      // Providers can't change while the tree builds, which this may.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ref.read(revealProvider.notifier).done();
+        if (_showRevealed()) return;
+        // Hidden by the filters: show every library, drop the search.
+        _search.clear();
+        ref.read(stateSearchProvider.notifier).set('');
+        final managers = ref.read(stateHiddenManagersProvider.notifier);
+        for (final key in ref.read(stateHiddenManagersProvider)) {
+          managers.toggle(key);
+        }
+      });
+    });
+  }
+
+  /// The page's tabs, to bring the Timeline forward for a reveal.
+  TabController? _tabs;
+
+  /// The change the palette or an error asked for, until it's listed.
+  String? _revealed;
+
+  /// Selects [_revealed] on the Timeline and scrolls to it once it's
+  /// listed; true when nothing is left to show.
+  bool _showRevealed() {
+    final id = _revealed;
+    if (id == null) return true;
+    final i = _entries.indexWhere((e) => e.id == id);
+    if (i < 0) return false;
+    _revealed = null;
+    _autoScroll = false;
+    _programmaticScroll = false;
+    _visibleCount = _entries.length;
+    setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(selectedStateChangeIdProvider.notifier).set(id);
+      _tabs?.animateTo(0);
+      if (!_scrollController.hasClients) return;
+      _scrollController.jumpTo(
+        _scrollController.position.centering(
+          i,
+          stateRowExtent(ref.read(stateRowStyleProvider)),
+          padding: 8,
+        ),
+      );
+    });
+    return true;
   }
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
-    final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
-    final atBottom = reversed
-        ? pos.pixels <= pos.minScrollExtent + 2.0
-        : pos.pixels >= pos.maxScrollExtent - 2.0;
-    final distFromBottom = reversed
-        ? pos.pixels - pos.minScrollExtent
-        : pos.maxScrollExtent - pos.pixels;
+    final atBottom = pos.atLatest;
+    final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _entries.length;
       setState(() {});
@@ -103,6 +168,22 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     }
   }
 
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new state change; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
+  }
+
   void _autoScrollIfNeeded() {
     if (!_autoScroll || _programmaticScroll) return;
     _programmaticScroll = true;
@@ -115,13 +196,9 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
         _programmaticScroll = false;
         return;
       }
-      final reversed = ref.read(scrollDirectionProvider) == ScrollDirection.top;
       final pos = _scrollController.position;
-      final target = reversed ? pos.minScrollExtent : pos.maxScrollExtent;
-      final atTarget = reversed
-          ? pos.pixels <= pos.minScrollExtent + 2.0
-          : pos.pixels >= pos.maxScrollExtent - 2.0;
-      if (atTarget) {
+      final target = pos.maxScrollExtent;
+      if (pos.atLatest) {
         _programmaticScroll = false;
         return;
       }
@@ -134,11 +211,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
           _programmaticScroll = false;
           return;
         }
-        final p = _scrollController.position;
-        final done = reversed
-            ? p.pixels <= p.minScrollExtent + 2.0
-            : p.pixels >= p.maxScrollExtent - 2.0;
-        if (!done) {
+        if (!_scrollController.position.atLatest) {
           _doAutoScroll();
         } else {
           _programmaticScroll = false;
@@ -147,8 +220,83 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     });
   }
 
+  /// No rows: the filters hide them, no device is picked, or none came.
+  Widget _empty() {
+    final loc = S.of(context);
+    final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
+    final all = ref.watch(stateChangesDisplayProvider).items;
+    final mine = [
+      for (final e in all)
+        if (shows(e.deviceId)) e,
+    ];
+    if (mine.isEmpty) {
+      if (device == null && all.isNotEmpty) return const NoDeviceHint();
+      return EmptyStateWithPulse(
+        icon: LucideIcons.layers,
+        title: loc.noStateChanges,
+        subtitle: loc.stateChangesAppearHere,
+      );
+    }
+    final hidden = ref.watch(stateHiddenManagersProvider);
+    final query = ref.watch(stateSearchProvider).toLowerCase();
+    bool managerOk(StateChange e) =>
+        !hidden.contains(stateManagerKey(e.stateManagerType));
+    bool searchOk(StateChange e) =>
+        query.isEmpty ||
+        e.actionName.toLowerCase().contains(query) ||
+        e.stateManagerType.toLowerCase().contains(query);
+    final withAllManagers = mine.where(searchOk).length;
+    final withoutSearch = mine.where(managerOk).length;
+    void showAllManagers() {
+      final managers = ref.read(stateHiddenManagersProvider.notifier);
+      for (final key in hidden) {
+        managers.toggle(key);
+      }
+    }
+
+    void clearSearch() {
+      _search.clear();
+      ref.read(stateSearchProvider.notifier).set('');
+    }
+
+    return NoMatchState(
+      title: S.of(context).stateNoMatchTitle,
+      subtitle: S.of(context).stateNoMatchSubtitle,
+      fixes: [
+        if (hidden.isNotEmpty && withAllManagers > 0)
+          (
+            drops: hidden.length <= 2
+                ? hidden.join(' · ')
+                : '${hidden.first} +${hidden.length - 1}',
+            label: S.of(context).stateShowEveryLibrary,
+            count: withAllManagers,
+            apply: showAllManagers,
+          ),
+        if (query.isNotEmpty && withoutSearch > 0)
+          (
+            drops: '"${_search.text}"',
+            label: loc.consoleClearSearch,
+            count: withoutSearch,
+            apply: clearSearch,
+          ),
+        if (withAllManagers == 0 && withoutSearch == 0)
+          (
+            drops: loc.consoleResetFilters,
+            label: loc.consoleResetFilters,
+            count: mine.length,
+            apply: () {
+              showAllManagers();
+              clearSearch();
+            },
+          ),
+      ],
+    );
+  }
+
   @override
   void dispose() {
+    PageHooks.closeDetail.remove('/state');
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _entryCount.dispose();
@@ -164,9 +312,12 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     final isReversed = scrollDir == ScrollDirection.top;
 
     return DefaultTabController(
-      length: 3,
+      length: 2,
       animationDuration: ref.watch(tabAnimationProvider),
-      child: Column(
+      child: Builder(
+        builder: (context) {
+          _tabs = DefaultTabController.of(context);
+          return Column(
         children: [
           Toolbar(
             totalCount: _entryCount,
@@ -192,13 +343,14 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
           Expanded(
             child: TabBarView(
               children: [
-                _buildReduxTab(selected, theme, isReversed),
-                const StateRoundPanel(),
-                const StateToolsPanel(),
+                KeepAlivePage(child: _buildReduxTab(selected, theme, isReversed)),
+                const KeepAlivePage(child: StateToolsPanel()),
               ],
             ),
           ),
         ],
+          );
+        },
       ),
     );
   }
@@ -208,19 +360,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
       children: [
         Expanded(
           child: _entries.isEmpty
-              ? ref.watch(stateManagerCountsProvider).isEmpty &&
-                      ref.watch(stateSearchProvider).isEmpty
-                  ? EmptyStateWithPulse(
-                      icon: LucideIcons.layers,
-                      title: S.of(context).noStateChanges,
-                      subtitle: S.of(context).stateChangesAppearHere,
-                    )
-                  : const EmptyStateWithPulse(
-                      icon: LucideIcons.listFilter,
-                      title: 'No changes match',
-                      subtitle:
-                          'Turn a state library back on, or clear the filter.',
-                    )
+              ? _empty()
               : Stack(
                   children: [
                     Row(
@@ -228,12 +368,13 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                         // Timeline — full width when no selection
                         Expanded(
                           flex: 2,
-                          child: ListView.custom(
+                          child: NotificationListener<UserScrollNotification>(
+                            onNotification: _onUserScroll,
+                            child: ListView.custom(
                             controller: _scrollController,
                             reverse: isReversed,
-                            physics: isReversed ? const PositionRetainedScrollPhysics() : null,
                             padding: const EdgeInsets.symmetric(vertical: 8),
-                            itemExtent: 90,
+                            itemExtent: stateRowExtent(ref.watch(stateRowStyleProvider)),
                             childrenDelegate: StableBuilderDelegate(
                               generation: _generation,
                               childCount: _visibleCount,
@@ -249,7 +390,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                                 return RepaintBoundary(
                                   key: ValueKey(entry.id),
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
                                     child: StateChangeTile(
                                     entry: entry,
                                     fresh: _fresh.contains(entry.id),
@@ -274,6 +415,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                                 );
                               },
                             ),
+                          ),
                           ),
                         ),
                         if (selected != null) ...[

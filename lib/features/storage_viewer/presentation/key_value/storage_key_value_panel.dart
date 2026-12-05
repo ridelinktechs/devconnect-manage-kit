@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/inputs/search_field.dart';
 import '../../../../components/layout/segmented_tab_bar.dart';
@@ -22,12 +23,11 @@ import 'key_value_row.dart';
 /// A store as people read it — `async_storage` is AsyncStorage,
 /// `mmkv:settings` is MMKV · settings — or as the SDK sent it when the app
 /// doesn't know the storage.
-String _storeName(String raw) {
+String _storeName(S loc, String raw) {
   final (:storageType, :storeId) = parseStorageTypeAndStoreId(raw);
   final base = raw.split(':').first.toLowerCase().replaceAll('_', '');
-  return storageType != StorageType.sharedPreferences ||
-          base == 'sharedpreferences'
-      ? storageLabel(storageType, storeId)
+  return storageType != StorageType.custom || base == 'custom'
+      ? storageLabel(loc, storageType, storeId)
       : raw;
 }
 
@@ -57,12 +57,20 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
   void _request(String deviceId) =>
       ref.read(wsMessageHandlerProvider).requestStorage(deviceId);
 
+  /// Toasts how the app answered an edit, which comes back as the store's
+  /// new contents.
+  Future<void> _report(Future<CommandResult> sent, String done) async {
+    final result = await sent;
+    if (mounted) showCommandResult(context, result, done: done);
+  }
+
   Future<void> _edit(
     DeviceInfo device,
     String storageType, {
     String? key,
     Object? original,
   }) async {
+    final loc = S.of(context);
     final result = await showDialog<(String, String)>(
       context: context,
       builder: (context) => EditKeyDialog(
@@ -71,14 +79,17 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
       ),
     );
     if (result == null || result.$1.isEmpty) return;
-    ref
-        .read(wsMessageHandlerProvider)
-        .writeStorage(
-          device.deviceId,
-          storageType,
-          result.$1,
-          parseStorageEdit(result.$2, original),
-        );
+    await _report(
+      ref
+          .read(wsMessageHandlerProvider)
+          .writeStorage(
+            device.deviceId,
+            storageType,
+            result.$1,
+            parseStorageEdit(result.$2, original),
+          ),
+      loc.storageKvSaved(result.$1),
+    );
   }
 
   Future<void> _clear(DeviceInfo device, String storageType) async {
@@ -102,9 +113,12 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
       ),
     );
     if (ok == true) {
-      ref
-          .read(wsMessageHandlerProvider)
-          .clearStorage(device.deviceId, storageType);
+      await _report(
+        ref
+            .read(wsMessageHandlerProvider)
+            .clearStorage(device.deviceId, storageType),
+        loc.storageKvCleared(_storeName(loc, storageType)),
+      );
     }
   }
 
@@ -139,9 +153,8 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
             .toList()
           ..sort((a, b) => a.key.compareTo(b.key));
     final head = TextStyle(
-      fontSize: 10.5,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.6,
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
       color: p.textMuted,
     );
 
@@ -169,7 +182,7 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                               for (final name in names)
                                 SegmentedTab(
                                   icon: LucideIcons.database,
-                                  label: _storeName(name),
+                                  label: _storeName(loc, name),
                                   count: stores[name]!.entries.length,
                                 ),
                             ],
@@ -281,13 +294,10 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                         children: [
                           SizedBox(
                             width: 240,
-                            child: Text(
-                              loc.storageKvKey.toUpperCase(),
-                              style: head,
-                            ),
+                            child: Text(loc.storageKvKey, style: head),
                           ),
                           const SizedBox(width: 12),
-                          Text(loc.storageKvValue.toUpperCase(), style: head),
+                          Text(loc.storageKvValue, style: head),
                         ],
                       ),
                     ),
@@ -306,30 +316,40 @@ class _StorageKeyValuePanelState extends ConsumerState<StorageKeyValuePanel>
                                 ),
                               ),
                             )
-                          : ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
-                              itemCount: entries.length,
-                              itemBuilder: (context, i) {
-                                final MapEntry(:key, :value) = entries[i];
-                                return KeyValueRow(
-                                  key: ValueKey(key),
-                                  entryKey: key,
-                                  value: value,
-                                  onEdit: () => _edit(
-                                    target,
-                                    storageType,
-                                    key: key,
-                                    original: value,
-                                  ),
-                                  onDelete: () => ref
-                                      .read(wsMessageHandlerProvider)
-                                      .deleteStorage(
-                                        target.deviceId,
-                                        storageType,
-                                        key,
-                                      ),
-                                );
-                              },
+                          : SelectionArea(
+                              child: ListView.builder(
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  2,
+                                  10,
+                                  10,
+                                ),
+                                itemCount: entries.length,
+                                itemBuilder: (context, i) {
+                                  final MapEntry(:key, :value) = entries[i];
+                                  return KeyValueRow(
+                                    key: ValueKey(key),
+                                    entryKey: key,
+                                    value: value,
+                                    onEdit: () => _edit(
+                                      target,
+                                      storageType,
+                                      key: key,
+                                      original: value,
+                                    ),
+                                    onDelete: () => _report(
+                                      ref
+                                          .read(wsMessageHandlerProvider)
+                                          .deleteStorage(
+                                            target.deviceId,
+                                            storageType,
+                                            key,
+                                          ),
+                                      loc.storageKvDeleted(key),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                     ),
                   ],

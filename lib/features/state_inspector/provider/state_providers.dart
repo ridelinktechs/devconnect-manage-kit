@@ -117,10 +117,11 @@ final stateSearchedChangesProvider = Provider<List<StateChange>>((ref) {
   final entries = ref.watch(stateChangesDisplayProvider).items;
   final search = ref.watch(stateSearchProvider).toLowerCase();
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (search.isNotEmpty) {
       return e.actionName.toLowerCase().contains(search) ||
           e.stateManagerType.toLowerCase().contains(search);
@@ -147,4 +148,7 @@ class StateChangesNotifier extends Notifier<List<StateChange>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

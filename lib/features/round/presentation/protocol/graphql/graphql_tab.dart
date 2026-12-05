@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../../components/feedback/empty_state.dart';
+import '../../../../../l10n/generated/app_localizations.dart';
 import '../../../provider/round_providers.dart';
+import '../shared/search_empty_state.dart';
 import 'graphql_detail.dart';
 import 'graphql_row.dart';
 
@@ -12,18 +14,21 @@ class GraphqlTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entries = ref.watch(graphqlDisplayProvider).items;
+    final page = ref.watch(graphqlPageProvider);
+    final entries = page.shown;
     final selectedId = ref.watch(selectedGraphqlIdProvider);
     final selected = selectedId == null
         ? null
         : entries.where((e) => e.id == selectedId).firstOrNull;
 
     if (entries.isEmpty) {
-      return EmptyState(
-        icon: LucideIcons.braces,
-        title: 'No GraphQL operations',
-        subtitle:
-            'client:graphql_operation / client:graphql_response events appear here.',
+      return SearchEmptyState(
+        total: page.device.length,
+        empty: EmptyState(
+          icon: LucideIcons.braces,
+          title: S.of(context).protocolGraphqlEmptyTitle,
+          subtitle: S.of(context).protocolGraphqlEmptySubtitle,
+        ),
       );
     }
 
@@ -52,9 +57,8 @@ class GraphqlTab extends ConsumerWidget {
           child: selected == null
               ? EmptyState(
                   icon: LucideIcons.mousePointerClick,
-                  title: 'Select an operation',
-                  subtitle:
-                      'Pick a row to inspect variables + response + errors.',
+                  title: S.of(context).protocolGraphqlSelect,
+                  subtitle: S.of(context).protocolGraphqlSelectHint,
                 )
               : GraphqlDetail(entry: selected),
         ),

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/status_badge.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/disconnected_session.dart';
 import '../events/all_events_list.dart';
 import '../events/log_list.dart';
@@ -22,6 +23,7 @@ class SessionDetailPanel extends StatelessWidget {
   final ScrollController networkScrollController;
   final ScrollController stateScrollController;
   final ScrollController storageScrollController;
+  final ScrollController performanceScrollController;
 
   const SessionDetailPanel({
     super.key,
@@ -34,6 +36,7 @@ class SessionDetailPanel extends StatelessWidget {
     required this.networkScrollController,
     required this.stateScrollController,
     required this.storageScrollController,
+    required this.performanceScrollController,
   });
 
   @override
@@ -67,15 +70,16 @@ class SessionDetailPanel extends StatelessWidget {
                 PlatformBadge(platform: session.deviceInfo.platform),
                 const Spacer(),
                 Text(
-                  '${session.totalEvents} events',
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: Colors.grey[500],
-                    fontFamily: AppConstants.monoFontFamily,
+                  S.of(context).historyEventCount(session.totalEvents),
+                  style: chromeMono(
+                    context,
+                    size: 10,
+                    color: ColorTokens.mutedText(context),
+                    weight: FontWeight.w400,
                   ),
                 ),
                 const SizedBox(width: 10),
-                GestureDetector(
+                Tooltip(message: S.of(context).close, child: GestureDetector(
                   onTap: onClose,
                   child: MouseRegion(
                     cursor: SystemMouseCursors.click,
@@ -89,11 +93,11 @@ class SessionDetailPanel extends StatelessWidget {
                       child: Icon(
                         LucideIcons.x,
                         size: 14,
-                        color: Colors.grey[500],
+                        color: ColorTokens.mutedText(context),
                       ),
                     ),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -104,40 +108,48 @@ class SessionDetailPanel extends StatelessWidget {
             child: Row(
               children: [
                 TabButton(
-                  'All',
+                  S.of(context).shellNavAll,
                   0,
                   selectedTab,
                   onTabChanged,
-                  session.totalEvents,
+                  session.totalEvents - session.performance.length,
                 ),
                 TabButton(
-                  'Logs',
+                  S.of(context).historyTabLogs,
                   1,
                   selectedTab,
                   onTabChanged,
                   session.logs.length,
                 ),
                 TabButton(
-                  'Network',
+                  S.of(context).network,
                   2,
                   selectedTab,
                   onTabChanged,
                   session.networkEntries.length,
                 ),
                 TabButton(
-                  'State',
+                  S.of(context).state,
                   3,
                   selectedTab,
                   onTabChanged,
                   session.stateChanges.length,
                 ),
                 TabButton(
-                  'Storage',
+                  S.of(context).storage,
                   4,
                   selectedTab,
                   onTabChanged,
                   session.storageEntries.length,
                 ),
+                if (session.performance.isNotEmpty)
+                  TabButton(
+                    S.of(context).shellNavPerf,
+                    5,
+                    selectedTab,
+                    onTabChanged,
+                    session.performance.length,
+                  ),
               ],
             ),
           ),
@@ -167,6 +179,12 @@ class SessionDetailPanel extends StatelessWidget {
         return StorageList(
           entries: session.storageEntries,
           controller: storageScrollController,
+        );
+      case 5:
+        return AllEventsList(
+          session: session,
+          performance: true,
+          controller: performanceScrollController,
         );
       default:
         return AllEventsList(

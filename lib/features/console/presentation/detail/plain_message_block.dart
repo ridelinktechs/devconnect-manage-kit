@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// Plain-text rendering of a log message body — used by
 /// [LogMessageBlock] when the message is not JSON-parseable. Skips
@@ -20,14 +20,14 @@ class PlainMessageBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextComponent(
       text,
-      style: TextStyle(
-        fontFamily: AppConstants.monoFontFamily,
-        fontSize: 12,
-        height: 1.5,
+      style: chromeMono(
+        context,
+        size: 12,
         color: isDark
             ? const Color(0xFFCCCCCC)
             : const Color(0xFF333333),
-      ),
+        weight: FontWeight.w400,
+      ).copyWith(height: 1.5),
     );
   }
 }

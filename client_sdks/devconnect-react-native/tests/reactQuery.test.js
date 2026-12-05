@@ -10,9 +10,9 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const rqModule = require('../dist-test/integrations/reactQuery.js');
+const rqModule = require('../dist/integrations/reactQuery.js');
 const { setupReactQueryDevConnect } = rqModule;
 
 test.after(() => { Module._load = originalLoad; });
@@ -84,5 +84,23 @@ test('subscribe handles queryKey as primitive (string) and array', () => {
   for (const e of events) seen.add(e.stateManager);
   // Two distinct stateManagers — primitive and array shouldn't collide.
   assert.ok(seen.size >= 2);
+  stop();
+});
+
+test('a burst inside the throttle window still sends its last state when the window ends', async () => {
+  const events = [];
+  DevConnect.reportStateChange = (e) => events.push(e);
+  let listener;
+  const cache = { subscribe: (cb) => { listener = cb; return () => {}; }, getAll: () => [] };
+  const stop = setupReactQueryDevConnect({ getQueryCache: () => cache }, { throttleMs: 50 });
+  const query = { queryKey: ['todos'], state: { status: 'pending' } };
+  listener({ type: 'updated', query });
+  query.state = { status: 'success', data: [1, 2] };
+  listener({ type: 'updated', query });
+  listener({ type: 'updated', query });
+  assert.equal(events.length, 1);
+  await new Promise((resolve) => setTimeout(resolve, 80));
+  assert.equal(events.length, 2);
+  assert.deepEqual(events[1].nextState.data, [1, 2]);
   stop();
 });

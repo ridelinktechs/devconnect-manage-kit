@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 
 /// Neutral grey "count" pill used in the console toolbar (vs the
 /// colored count pill in error_inspector). Local copy — color/alpha
@@ -24,11 +24,11 @@ class CountPill extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          fontFamily: AppConstants.monoFontFamily,
-          color: isDark ? Colors.grey[400] : Colors.grey[600],
+        style: chromeMono(
+          context,
+          size: 11,
+          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+          weight: FontWeight.w600,
         ),
       ),
     );

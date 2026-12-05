@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/performance/performance_entry.dart';
 
 /// CustomPainter that draws the profiler line chart:
@@ -25,6 +26,7 @@ class ProfilerLinePainter extends CustomPainter {
   final bool showArea;
   final Offset? hoverPos;
   final String unit;
+  final S loc;
 
   ProfilerLinePainter({
     required this.entries,
@@ -36,6 +38,7 @@ class ProfilerLinePainter extends CustomPainter {
     required this.showArea,
     this.hoverPos,
     this.unit = '',
+    required this.loc,
   });
 
   @override
@@ -265,10 +268,10 @@ class ProfilerLinePainter extends CustomPainter {
   String _formatTimeAgo(int timestampMs) {
     final now = DateTime.now().millisecondsSinceEpoch;
     final diff = now - timestampMs;
-    if (diff < 1000) return 'now';
-    if (diff < 60000) return '${(diff / 1000).round()}s ago';
-    if (diff < 3600000) return '${(diff / 60000).round()}m ago';
-    return '${(diff / 3600000).round()}h ago';
+    if (diff < 1000) return loc.perfAgoNow;
+    if (diff < 60000) return loc.perfAgoSeconds((diff / 1000).round());
+    if (diff < 3600000) return loc.perfAgoMinutes((diff / 60000).round());
+    return loc.perfAgoHours((diff / 3600000).round());
   }
 
   void _drawEdgeLabel(Canvas canvas, double x, double y, String text, bool isDark) {

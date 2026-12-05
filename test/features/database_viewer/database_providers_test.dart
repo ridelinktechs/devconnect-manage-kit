@@ -90,6 +90,55 @@ void main() {
     expect((result.truncated, result.executionTimeMs), (true, 4));
   });
 
+  test(
+    'a slow query\'s rows never show under the query run after it',
+    () async {
+      final queries = container.read(databaseQueryProvider.notifier);
+      queries.run('dev', 'app.db', 'SELECT * FROM slow');
+      queries.run('dev', 'app.db', 'SELECT 1');
+      final [slow, fast] = server.sent;
+      DatabaseQuery query() => container.read(databaseQueryProvider)['dev']!;
+
+      server.emit(
+        deviceMessage(WsMessageTypes.clientDatabaseQueryResult, {
+          'columns': ['n'],
+          'rows': [
+            {'n': 'slow'},
+          ],
+        }, correlationId: slow.id),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(query().sql, 'SELECT 1');
+      expect(query().result, isNull, reason: 'the stale rows are dropped');
+
+      server.emit(
+        deviceMessage(WsMessageTypes.clientDatabaseQueryResult, {
+          'columns': ['1'],
+          'rows': [
+            {'1': 1},
+          ],
+        }, correlationId: fast.id),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(query().result!.rows.single, {'1': 1});
+    },
+  );
+
+  test('a query the app refuses ends with its reason', () async {
+    container.read(databaseQueryProvider.notifier).run('dev', 'app.db', 'X');
+    server.emit(
+      deviceMessage(WsMessageTypes.clientCommandRejected, {
+        'command': WsMessageTypes.serverDatabaseQuery,
+        'reason': 'not_paired',
+      }, correlationId: server.sent.single.id),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(
+      container.read(databaseQueryProvider)['dev']!.result!.refusal,
+      'not_paired',
+    );
+  });
+
   // testWidgets for its fake clock.
   testWidgets('an app that never answers ends in an error', (tester) async {
     container

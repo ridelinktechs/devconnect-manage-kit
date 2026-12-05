@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -147,31 +148,56 @@ bool _isSystemUrl(String url) {
   return _systemUrlPatterns.any((p) => lower.contains(p));
 }
 
-final filteredNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
-  final entries = ref.watch(networkDisplayProvider).items;
-  final search = ref.watch(networkSearchProvider).toLowerCase();
-  final methodFilter = ref.watch(networkMethodFilterProvider);
-  final selectedDevice = ref.watch(selectedDeviceProvider);
-  final sourceFilter = ref.watch(networkSourceFilterProvider);
-  final statusFilter = ref.watch(networkStatusFilterProvider);
-  final searchBodies = ref.watch(networkSearchBodiesProvider);
+/// The HTTP tab's filters; the no-match view drops them one at a time to
+/// count what each hides.
+typedef NetworkFilters = ({
+  String? method,
+  Set<String> sources,
+  NetworkStatusFilter? status,
+  String search,
+  bool searchBodies,
+});
 
-  return entries.where((e) {
-    if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
-    if (methodFilter != null && e.method.toUpperCase() != methodFilter) {
-      return false;
-    }
-    if (!sourceFilter.contains(e.source)) return false;
-    if (statusFilter != null && !matchesStatus(e, statusFilter)) return false;
-    // Hide system/connectivity check URLs unless searching for them
-    if (search.isEmpty && _isSystemUrl(e.url)) return false;
-    if (search.isNotEmpty) {
-      return e.url.toLowerCase().contains(search) ||
-          (searchBodies && networkBodyText(e).contains(search));
-    }
-    return true;
-  }).toList();
+final networkFiltersProvider = Provider<NetworkFilters>(
+  (ref) => (
+    method: ref.watch(networkMethodFilterProvider),
+    sources: ref.watch(networkSourceFilterProvider),
+    status: ref.watch(networkStatusFilterProvider),
+    search: ref.watch(networkSearchProvider).toLowerCase(),
+    searchBodies: ref.watch(networkSearchBodiesProvider),
+  ),
+);
+
+/// Whether [e] passes [f]. Connectivity checks show only when searched for.
+bool networkPasses(NetworkEntry e, NetworkFilters f) {
+  if (f.method != null && e.method.toUpperCase() != f.method) return false;
+  if (!f.sources.contains(e.source)) return false;
+  if (f.status != null && !matchesStatus(e, f.status!)) return false;
+  if (f.search.isEmpty) return !_isSystemUrl(e.url);
+  return e.url.toLowerCase().contains(f.search) ||
+      (f.searchBodies && networkBodyText(e).contains(f.search));
+}
+
+/// The picked device's requests, before the HTTP tab's filters.
+final deviceNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
+  final entries = ref.watch(networkDisplayProvider).items;
+  if (ref.watch(selectedDeviceProvider) == allDevicesValue &&
+      ref.watch(hiddenDevicesProvider).isEmpty) {
+    return entries;
+  }
+  final shows = ref.watch(shownDeviceProvider);
+  return [
+    for (final e in entries)
+      if (shows(e.deviceId)) e,
+  ];
+});
+
+final filteredNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
+  final filters = ref.watch(networkFiltersProvider);
+  return [
+    for (final e in ref.watch(deviceNetworkEntriesProvider))
+      if (networkPasses(e, filters)) e,
+  ];
 });
 
 /// Stores the selected entry ID (not the object — object goes stale on update).
@@ -235,6 +261,9 @@ NetworkEntry _mergeNetworkEntries(NetworkEntry existing, NetworkEntry incoming) 
     duration: bestDuration,
     error: bestError,
     isComplete: bestIsComplete,
+    bodyReplayable: existing.bodyReplayable && incoming.bodyReplayable,
+    bodyTruncated: existing.bodyTruncated || incoming.bodyTruncated,
+    replayOf: existing.replayOf ?? incoming.replayOf,
   );
 }
 
@@ -278,6 +307,9 @@ class NetworkNotifier extends Notifier<List<NetworkEntry>> {
 
   void clear() => state = [];
 
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
+
   /// Count entries still waiting for a response after the stale threshold.
   /// These usually mean the client crashed before sending a complete, or
   /// the network died mid-flight.
@@ -304,10 +336,25 @@ class NetworkNotifier extends Notifier<List<NetworkEntry>> {
 
 /// Live count of stale (unanswered > 10min) network entries. Drives the
 /// "Clear stale (N)" button visibility on the network toolbar.
-final staleNetworkCountProvider = Provider<int>((ref) {
+final staleNetworkCountProvider = Provider.autoDispose<int>((ref) {
   final entries = ref.watch(networkEntriesProvider);
-  final cutoff = DateTime.now()
-      .subtract(kStaleRequestThreshold)
-      .millisecondsSinceEpoch;
-  return entries.where((e) => !e.isComplete && e.startTime < cutoff).length;
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final threshold = kStaleRequestThreshold.inMilliseconds;
+  var stale = 0;
+  int? next;
+  for (final e in entries) {
+    if (e.isComplete) continue;
+    final at = e.startTime + threshold;
+    if (at < now) {
+      stale++;
+    } else if (next == null || at < next) {
+      next = at;
+    }
+  }
+  // Requests turn stale without new traffic: count again when the next does.
+  if (next != null) {
+    final timer = Timer(Duration(milliseconds: next - now + 1), ref.invalidateSelf);
+    ref.onDispose(timer.cancel);
+  }
+  return stale;
 });

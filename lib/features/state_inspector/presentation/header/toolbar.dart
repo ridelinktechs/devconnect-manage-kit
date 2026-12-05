@@ -10,6 +10,7 @@ import '../../../../core/theme/theme_provider.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../settings/presentation/tips/page_guide_button.dart';
 import '../../provider/state_providers.dart';
+import '../event_row/state_change_tile.dart';
 import 'icon_btn.dart';
 import 'manager_filter_row.dart';
 
@@ -51,7 +52,7 @@ class Toolbar extends ConsumerWidget {
         children: [
           const Icon(LucideIcons.layers, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
-          Text('State Inspector', style: theme.textTheme.titleMedium),
+          Text(S.of(context).stateInspectorTitle, style: theme.textTheme.titleMedium),
           const PageGuideButton(route: '/state'),
           Expanded(
             child: ListenableBuilder(
@@ -118,6 +119,8 @@ class Toolbar extends ConsumerWidget {
                                 ),
                           ),
                           const SizedBox(width: 2),
+                          const _RowStylePicker(),
+                          const SizedBox(width: 2),
                           Container(
                             width: 1,
                             height: 18,
@@ -142,6 +145,40 @@ class Toolbar extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Picks the timeline's layout from a menu, as the Console's picker does.
+class _RowStylePicker extends ConsumerWidget {
+  const _RowStylePicker();
+
+  static const _styles = [
+    (LucideIcons.tags, 'A'),
+    (LucideIcons.panelLeft, 'B'),
+    (LucideIcons.rows3, 'C'),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final style = ref.watch(stateRowStyleProvider);
+    return MenuAnchor(
+      menuChildren: [
+        for (final (i, (icon, label)) in _styles.indexed)
+          MenuItemButton(
+            leadingIcon: Icon(icon, size: 14),
+            trailingIcon: i == style
+                ? const Icon(LucideIcons.check, size: 14)
+                : null,
+            onPressed: () => ref.read(stateRowStyleProvider.notifier).set(i),
+            child: Text(label),
+          ),
+      ],
+      builder: (context, controller, _) => IconBtn(
+        icon: _styles[style].$1,
+        tooltip: S.of(context).layoutTitle,
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
       ),
     );
   }

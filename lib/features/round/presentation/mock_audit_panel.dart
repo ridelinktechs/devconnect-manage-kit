@@ -6,8 +6,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../components/feedback/empty_state.dart';
 import '../../../core/utils/ui/toast_utils.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../models/round/mock_entry.dart';
 import '../provider/round_providers.dart';
+import 'mock_audit_detail.dart';
+import 'protocol/shared/search_empty_state.dart';
 
 /// Round 4 — read-only audit log of which requests the SDK actually
 /// matched against mock rules on the device. Wired into the Network
@@ -25,25 +28,62 @@ class _MockAuditPanelState extends ConsumerState<MockAuditPanel> {
   Widget build(BuildContext context) {
     // Every audit event is a request a rule answered: the SDKs send
     // nothing for requests that went to the network.
-    final entries = ref.watch(mockAuditDisplayProvider).items;
+    final page = ref.watch(mockAuditPageProvider);
+    final entries = page.shown;
+    final selectedId = ref.watch(selectedMockAuditIdProvider);
+    final selected = entries.where((e) => e.id == selectedId).firstOrNull;
+    void select(String? id) =>
+        ref.read(selectedMockAuditIdProvider.notifier).set(id);
     return entries.isEmpty
-        ? EmptyState(
-            icon: LucideIcons.scrollText,
-            title: 'No audit entries',
-            subtitle:
-                'Requests the app answered with a Mock Server rule instead of the network appear here.',
+        ? SearchEmptyState(
+            total: page.device.length,
+            empty: EmptyState(
+              icon: LucideIcons.scrollText,
+              title: S.of(context).protocolAuditEmptyTitle,
+              subtitle: S.of(context).protocolAuditEmptySubtitle,
+            ),
           )
-        : ListView.separated(
-            itemCount: entries.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) => _AuditRow(entry: entries[i]),
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ListView.separated(
+                  itemCount: entries.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, i) => _AuditRow(
+                    entry: entries[i],
+                    selected: entries[i].id == selected?.id,
+                    onTap: () => select(
+                      entries[i].id == selected?.id ? null : entries[i].id,
+                    ),
+                  ),
+                ),
+              ),
+              if (selected != null) ...[
+                const VerticalDivider(width: 1),
+                SizedBox(
+                  width: 380,
+                  child: MockAuditDetail(
+                    key: ValueKey(selected.id),
+                    entry: selected,
+                    onClose: () => select(null),
+                  ),
+                ),
+              ],
+            ],
           );
   }
 }
 
 class _AuditRow extends ConsumerWidget {
   final MockedRequestEntry entry;
-  const _AuditRow({required this.entry});
+  final bool selected;
+  final VoidCallback onTap;
+  const _AuditRow({
+    required this.entry,
+    required this.selected,
+    required this.onTap,
+  });
 
   static final _time = DateFormat('HH:mm:ss.SSS');
 
@@ -60,7 +100,11 @@ class _AuditRow extends ConsumerWidget {
         : null;
 
     return InkWell(
+      onTap: onTap,
       child: Container(
+        color: selected
+            ? theme.colorScheme.primary.withValues(alpha: 0.10)
+            : null,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,8 +147,10 @@ class _AuditRow extends ConsumerWidget {
                       const SizedBox(width: 4),
                       Text(
                         matched
-                            ? 'matched: ${rule?.name ?? entry.matchedRuleId}'
-                            : 'no rule → real network',
+                            ? S.of(context).protocolAuditMatched(
+                                rule?.name ?? entry.matchedRuleId,
+                              )
+                            : S.of(context).protocolAuditNoRule,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: matched
                               ? tcolor
@@ -135,11 +181,11 @@ class _AuditRow extends ConsumerWidget {
             ),
             const SizedBox(width: 4),
             IconButton(
-              tooltip: 'Copy URL',
+              tooltip: S.of(context).copyUrl,
               icon: const Icon(LucideIcons.copy, size: 14),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: entry.url));
-                showCopiedToast(context, label: 'URL copied');
+                showCopiedToast(context, label: S.of(context).urlCopied);
               },
             ),
           ],

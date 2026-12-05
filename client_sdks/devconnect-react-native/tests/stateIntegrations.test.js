@@ -9,12 +9,12 @@ Module._load = function (request, parent, isMain) {
 };
 test.after(() => { Module._load = originalLoad; });
 
-const { DevConnect } = require('../dist-test/client.js');
-const { devConnectReduxMiddleware } = require('../dist-test/interceptors/state/reduxMiddleware.js');
-const { devConnectMiddleware } = require('../dist-test/interceptors/state/zustandMiddleware.js');
-const { watchValtio } = require('../dist-test/interceptors/state/valtioPlugin.js');
-const { devConnectAtomEffect, watchAtom } = require('../dist-test/interceptors/state/jotaiPlugin.js');
-const { devConnectXStateInspector } = require('../dist-test/interceptors/state/xstatePlugin.js');
+const { DevConnect } = require('../dist/client.js');
+const { devConnectReduxMiddleware } = require('../dist/interceptors/state/reduxMiddleware.js');
+const { devConnectMiddleware } = require('../dist/interceptors/state/zustandMiddleware.js');
+const { watchValtio } = require('../dist/interceptors/state/valtioPlugin.js');
+const { devConnectAtomEffect, watchAtom } = require('../dist/interceptors/state/jotaiPlugin.js');
+const { devConnectXStateInspector } = require('../dist/interceptors/state/xstatePlugin.js');
 
 let connected = true;
 DevConnect.isListening = () => connected;

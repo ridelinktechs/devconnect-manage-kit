@@ -12,6 +12,10 @@ abstract class PerformanceEntry with _$PerformanceEntry {
     required PerformanceMetricType metricType,
     required double value,
     required int timestamp,
+
+    /// What a [PerformanceMetricType.custom] metric measures, as the app
+    /// named it; null for the known types.
+    String? label,
     Map<String, dynamic>? metadata,
   }) = _PerformanceEntry;
 
@@ -36,6 +40,9 @@ enum PerformanceMetricType {
   diskRead,
   diskWrite,
   anr,
+
+  /// A metric the desktop doesn't chart, named by [PerformanceEntry.label].
+  custom,
 }
 
 /// A memory leak warning detected by the SDK

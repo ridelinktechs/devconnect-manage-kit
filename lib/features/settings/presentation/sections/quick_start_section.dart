@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/providers/pairing_code_provider.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../header/section_title.dart';
 import '../quickstart/install_box.dart';
 
 /// Quick Start card — an install box per platform (Flutter / React Native
-/// / Android) with the code that starts the SDK, then how each kind of
-/// device reaches this machine at [ip] on [port].
-class QuickStartSection extends StatelessWidget {
+/// / Android / iOS) with the code that starts the SDK, then how each kind
+/// of device reaches this machine at [ip] on [port], with the pairing code
+/// a phone on Wi-Fi needs.
+class QuickStartSection extends ConsumerWidget {
   final String ip;
   final int port;
 
   const QuickStartSection({super.key, required this.ip, required this.port});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = S.of(context);
     final p = ChromePalette.of(context);
 
@@ -75,6 +78,19 @@ class QuickStartSection extends StatelessWidget {
                 ')',
               ],
             ),
+            (
+              name: 'iOS',
+              prompt: false,
+              before: ['.package(url: "'],
+              package: 'https://github.com/ridelinktechs/devconnect-manage-kit',
+              after: '", branch: "main")',
+              next: [
+                '// AppDelegate.swift › didFinishLaunching',
+                'import DevConnect',
+                'DevConnect.start(appName: "MyApp")',
+                'DevConnect.enableNetworkCapture()',
+              ],
+            ),
           ],
         ),
         const SizedBox(height: 14),
@@ -87,6 +103,11 @@ class QuickStartSection extends StatelessWidget {
               text: s.quickStartEmulator,
             ),
             _Hint(icon: LucideIcons.wifi, text: s.quickStartWifi, value: ip),
+            _Hint(
+              icon: LucideIcons.keyRound,
+              text: s.quickStartPairing,
+              value: "pairingCode: '${ref.watch(pairingCodeProvider)}'",
+            ),
             _Hint(
               icon: LucideIcons.usb,
               text: s.quickStartUsb,

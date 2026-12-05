@@ -47,13 +47,37 @@ internal object Startup {
         }
     }
 
-    fun connectAfterDiscovery(
-        host: String,
+    /**
+     * This process's name when it isn't the app's main one, else null. A
+     * secondary process runs Application.onCreate too: connecting from it
+     * as the same device kicked the main process off the desktop.
+     */
+    fun secondaryProcessName(context: android.content.Context): String? {
+        val name = try {
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.app.Application.getProcessName()
+            } else {
+                java.io.File("/proc/self/cmdline").readText().substringBefore('\u0000').trim()
+            }
+        } catch (_: Exception) {
+            null
+        }
+        return name?.takeIf { it.isNotEmpty() && it != context.packageName }
+    }
+
+    /**
+     * Starts the monitors, then the connection: the client exists from here
+     * on (finding the desktop is its job), so nothing captured from now on
+     * waits in the pre-init queue.
+     */
+    fun start(
         context: Any,
         appName: String,
         appVersion: String,
         versionCode: String?,
+        host: String?,
         port: Int,
+        pairingCode: String?,
         autoInterceptLogs: Boolean,
         autoInterceptHttp: Boolean,
         autoPerformance: Boolean,
@@ -65,56 +89,51 @@ internal object Startup {
         // Disconnect old client to prevent orphaned connections
         DevConnect.client?.disconnect()
 
-        DevConnect.client = WebSocketClient(
+        // Crash handlers first: a crash from here on is kept and reported.
+        if (context is android.content.Context) CrashStore.init(context)
+        if (autoAnrWatchdog && context is android.content.Context) {
+            com.devconnect.plugins.ErrorMonitor.start(context)
+        }
+
+        val client = WebSocketClient(
             host = host,
             port = port,
             deviceId = DevConnect.deviceId,
             appName = appName,
             appVersion = appVersion,
-            versionCode = versionCode
-        ).also { ws ->
-            // Capture the server's stable machineId so the next launch can
-            // verify the cached host really points at *this* desktop and not
-            // some other device that happened to claim the same IP.
-            ws.onServerHello = { machineId ->
-                if (!machineId.isNullOrEmpty()) {
-                    HostDiscovery.saveHostCache(host, port, machineId)
-                }
-                // The handshake just went out: tell the desktop what it can run.
-                DesktopCommands.announceCommands()
-            }
-            ws.onDisconnected = {
-                DevConnect.networkLatencyMs = 0
-                DevConnect.networkOffline = false
-                com.devconnect.interceptors.MockRuleStore.clearDesktopRules()
-            }
-            ws.onServerMessage = { type, json -> DesktopCommands.handle(type, json) }
+            versionCode = versionCode,
+            pairingCode = pairingCode,
+            discover = if (host == null) { rejected, full -> HostDiscovery.find(port, rejected, full) } else null,
+        )
+        client.onConnected = { connectedHost, machineId ->
+            // The next launch tries this desktop first, if it still answers with this machineId.
+            if (host == null && machineId != null) HostDiscovery.saveHostCache(connectedHost, port, machineId)
+            DesktopCommands.announceCommands()
+            CrashStore.sendPending()
         }
-        DevConnect.client?.connect()
+        client.onDisconnected = {
+            DevConnect.networkLatencyMs = 0
+            DevConnect.networkOffline = false
+            com.devconnect.interceptors.MockRuleStore.clearDesktopRules()
+            com.devconnect.interceptors.Breakpoints.reset()
+        }
+        client.onServerMessage = { type, json -> DesktopCommands.handle(type, json) }
+        DevConnect.client = client
 
-        // Auto-intercept System.out (println) if enabled
+        // Hold the lock [send] uses so a late interceptor can't enqueue between our drain and clear.
+        synchronized(DevConnect.preInitQueue) {
+            for ((_, message) in DevConnect.preInitQueue) {
+                runCatching { client.send(message.put("deviceId", DevConnect.deviceId).toString()) }
+            }
+            DevConnect.preInitQueue.clear()
+        }
+
         if (autoInterceptLogs) {
             com.devconnect.interceptors.DevConnectLogInterceptor.interceptSystemOut()
         }
-
         if (autoInterceptHttp) {
             DevConnectURLStreamHandlerFactory.install()
         }
-
-        // Flush pre-init queue (messages from interceptors before init).
-        // Hold the same lock [send] uses so a late interceptor can't enqueue
-        // between our drain and clear — that race was the source of an
-        // earlier CME.
-        synchronized(DevConnect.preInitQueue) {
-            if (DevConnect.preInitQueue.isNotEmpty()) {
-                for ((type, payload) in DevConnect.preInitQueue) {
-                    DevConnect.send(type, payload)
-                }
-                DevConnect.preInitQueue.clear()
-            }
-        }
-
-        // Auto-start monitoring plugins (run in both dev and production)
         if (autoPerformance) {
             com.devconnect.plugins.startPerformanceMonitor(context)
         }
@@ -124,18 +143,11 @@ internal object Startup {
         if (autoBenchmark) {
             com.devconnect.plugins.setupAppBenchmark(context)
         }
-        // ErrorMonitor covers ANR detection. Native crash capture is
-        // intentionally out of scope (would require JNI + NDK).
-        if (autoAnrWatchdog && context is android.content.Context) {
-            com.devconnect.plugins.ErrorMonitor.start(context)
-        }
         if (autoViewModelDiscovery) {
             com.devconnect.plugins.ViewModelAutoDiscoverer.start(context)
         }
-        // Round 2: Compose state observer (no-op when Compose isn't on the classpath)
-        try {
-            com.devconnect.plugins.ComposeStateObserver.start(context)
-        } catch (_: Exception) {}
+
+        client.connect()
     }
 
     fun installForApp(
@@ -146,6 +158,7 @@ internal object Startup {
         port: Int,
         enabled: Boolean,
         versionCode: String?,
+        pairingCode: String?,
     ) {
         DevConnect.init(
             context = context,
@@ -155,6 +168,7 @@ internal object Startup {
             port = port,
             enabled = enabled,
             versionCode = versionCode,
+            pairingCode = pairingCode,
             autoInterceptLogs = true,
             autoInterceptHttp = true,
             autoPerformance = true,

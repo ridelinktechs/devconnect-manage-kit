@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/code/code_generator.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../server/providers/server_providers.dart';
 import 'section_label.dart';
 
@@ -52,7 +54,7 @@ class _BodyViewState extends ConsumerState<BodyView> {
     // but checking here avoids spinning the parser for the obvious case.
     if (widget.body == null ||
         (widget.body is String && (widget.body as String).trim().isEmpty)) {
-      return EmptyState(icon: LucideIcons.fileText, title: 'No ${widget.label}');
+      return EmptyState(icon: LucideIcons.fileText, title: S.of(context).noLabel(widget.label));
     }
 
     // Look up the connected device's platform to pick the Code language.
@@ -75,7 +77,7 @@ class _BodyViewState extends ConsumerState<BodyView> {
         return Column(
           children: [
             Container(
-              height: 36,
+              height: 40,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
                 border: Border(
@@ -88,43 +90,18 @@ class _BodyViewState extends ConsumerState<BodyView> {
               ),
               child: Row(
                 children: [
-                  SectionLabel(widget.label),
-                  const Spacer(),
-                  if (canToggle) ...[
-                    ViewModeSegment(
-                      label: 'Tree',
-                      active: effectiveMode == BodyViewMode.tree,
-                      position: ViewSegmentPosition.start,
-                      onTap: () {
-                        ref
-                            .read(bodyViewModeProvider.notifier)
-                            .set(BodyViewMode.tree);
-                        widget.onJsonModeChanged?.call(false);
+                  if (canToggle)
+                    _ModeTabs(
+                      mode: effectiveMode,
+                      codeLang: codeLang,
+                      onSelect: (mode) {
+                        ref.read(bodyViewModeProvider.notifier).set(mode);
+                        widget.onJsonModeChanged
+                            ?.call(mode == BodyViewMode.json);
                       },
-                    ),
-                    ViewModeSegment(
-                      label: 'JSON',
-                      active: effectiveMode == BodyViewMode.json,
-                      position: ViewSegmentPosition.middle,
-                      onTap: () {
-                        ref
-                            .read(bodyViewModeProvider.notifier)
-                            .set(BodyViewMode.json);
-                        widget.onJsonModeChanged?.call(true);
-                      },
-                    ),
-                    ViewModeSegment(
-                      label: CodeGenerator.labelFor(codeLang),
-                      active: effectiveMode == BodyViewMode.code,
-                      position: ViewSegmentPosition.end,
-                      onTap: () {
-                        ref
-                            .read(bodyViewModeProvider.notifier)
-                            .set(BodyViewMode.code);
-                        widget.onJsonModeChanged?.call(false);
-                      },
-                    ),
-                  ],
+                    )
+                  else
+                    SectionLabel(widget.label),
                 ],
               ),
             ),
@@ -210,32 +187,13 @@ class _InlineJsonViewState extends ConsumerState<InlineJsonView> {
               children: [
                 SectionLabel(widget.label),
                 const Spacer(),
-                if (canToggle) ...[
-                  ViewModeSegment(
-                    label: 'Tree',
-                    active: effectiveMode == BodyViewMode.tree,
-                    position: ViewSegmentPosition.start,
-                    onTap: () => ref
-                        .read(bodyViewModeProvider.notifier)
-                        .set(BodyViewMode.tree),
+                if (canToggle)
+                  _ModeTabs(
+                    mode: effectiveMode,
+                    codeLang: codeLang,
+                    onSelect: (mode) =>
+                        ref.read(bodyViewModeProvider.notifier).set(mode),
                   ),
-                  ViewModeSegment(
-                    label: 'JSON',
-                    active: effectiveMode == BodyViewMode.json,
-                    position: ViewSegmentPosition.middle,
-                    onTap: () => ref
-                        .read(bodyViewModeProvider.notifier)
-                        .set(BodyViewMode.json),
-                  ),
-                  ViewModeSegment(
-                    label: CodeGenerator.labelFor(codeLang),
-                    active: effectiveMode == BodyViewMode.code,
-                    position: ViewSegmentPosition.end,
-                    onTap: () => ref
-                        .read(bodyViewModeProvider.notifier)
-                        .set(BodyViewMode.code),
-                  ),
-                ],
               ],
             ),
             const SizedBox(height: 8),
@@ -275,6 +233,38 @@ class _InlineJsonViewState extends ConsumerState<InlineJsonView> {
             );
         }
       },
+    );
+  }
+}
+
+/// Tree, JSON and the generated code as the flat segmented tabs the other
+/// detail panels use, each with its glyph.
+class _ModeTabs extends ConsumerWidget {
+  final BodyViewMode mode;
+  final CodeLang codeLang;
+  final ValueChanged<BodyViewMode> onSelect;
+
+  const _ModeTabs({
+    required this.mode,
+    required this.codeLang,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SegmentedTabs(
+      secondary: true,
+      index: mode.index,
+      animate: ref.watch(tabAnimationProvider) > Duration.zero,
+      onSelect: (i) => onSelect(BodyViewMode.values[i]),
+      tabs: [
+        SegmentedTab(icon: LucideIcons.listTree, label: S.of(context).tree),
+        const SegmentedTab(icon: LucideIcons.braces, label: 'JSON'),
+        SegmentedTab(
+          icon: LucideIcons.fileCode,
+          label: CodeGenerator.labelFor(codeLang),
+        ),
+      ],
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../state_inspector/presentation/shared/state_setup_code.dart';
 
@@ -19,7 +20,8 @@ class Guide {
   final String? steps;
   final String? tip;
 
-  /// (label, code) snippets; `{host}` and `{port}` are filled in when shown.
+  /// (label, code) snippets; `{host}`, `{port}` and `{pairingCode}` are
+  /// filled in when shown.
   final List<(String, String)> code;
 
   /// Page the modal's "Open page" button goes to.
@@ -62,7 +64,7 @@ const _orange = Color(0xFFF0883E);
 const _hostCode = [
   (
     'React Native',
-    'DevConnect.init({ appName: "MyApp", host: "{host}", port: {port}, auto: false });',
+    'DevConnect.init({ appName: "MyApp", host: "{host}", port: {port}, auto: false, pairingCode: "{pairingCode}" });',
   ),
   (
     'Flutter',
@@ -70,6 +72,7 @@ const _hostCode = [
         "  appName: 'MyApp',\n"
         "  host: '{host}',\n"
         '  port: {port},\n'
+        "  pairingCode: '{pairingCode}',\n"
         '  auto_: false,\n'
         '  runApp: () async => runApp(const MyApp()),\n'
         ');',
@@ -81,7 +84,17 @@ const _hostCode = [
         '    appName = "MyApp",\n'
         '    host = "{host}",\n'
         '    port = {port},\n'
+        '    pairingCode = "{pairingCode}",\n'
         '    enabled = BuildConfig.DEBUG,\n'
+        ')',
+  ),
+  (
+    'iOS',
+    'DevConnect.start(\n'
+        '    appName: "MyApp",\n'
+        '    host: "{host}",\n'
+        '    port: {port},\n'
+        '    pairingCode: "{pairingCode}"\n'
         ')',
   ),
 ];
@@ -137,7 +150,7 @@ List<Guide> buildGuides(S s) => [
     steps: s.guideStateControlsSteps,
     tip: s.guideStateControlsTip,
     code: [
-      for (final platform in ['react_native', 'flutter', 'android'])
+      for (final platform in ['react_native', 'flutter', 'android', 'ios'])
         (
           '${platformName(platform)} · ${stateRestoreSetup[platform]!.$1}',
           stateControlsSetup(platform),
@@ -372,7 +385,7 @@ List<Guide> buildGuides(S s) => [
   ),
   Guide(
     tab: TipTab.sdk,
-    icon: LucideIcons.feather,
+    icon: flutterMark,
     color: const Color(0xFF54C5F8),
     title: 'Flutter',
     summary: s.guideSdkFlutterSummary,
@@ -394,7 +407,7 @@ List<Guide> buildGuides(S s) => [
   ),
   Guide(
     tab: TipTab.sdk,
-    icon: LucideIcons.bot,
+    icon: androidMark,
     color: const Color(0xFF3DDC84),
     title: 'Android',
     summary: s.guideSdkAndroidSummary,
@@ -423,6 +436,24 @@ List<Guide> buildGuides(S s) => [
         'OkHttpClient.Builder()\n'
             '    .addInterceptor(DevConnect.okHttpInterceptor())\n'
             '    .build()',
+      ),
+    ],
+  ),
+  Guide(
+    tab: TipTab.sdk,
+    icon: LucideIcons.apple,
+    color: const Color(0xFFF05138),
+    title: 'iOS',
+    summary: s.guideSdkIosSummary,
+    steps: s.guideSdkIosSteps,
+    tip: s.guideSdkIosTip,
+    code: const [
+      ('Swift Package Manager', 'https://github.com/ridelinktechs/devconnect-manage-kit'),
+      (
+        'AppDelegate.swift',
+        'import DevConnect\n\n'
+            'DevConnect.start(appName: "MyApp")\n'
+            'DevConnect.enableNetworkCapture()',
       ),
     ],
   ),

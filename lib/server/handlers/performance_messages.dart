@@ -3,13 +3,22 @@ part of '../ws_message_handler.dart';
 extension _PerformanceMessages on WsMessageHandler {
   void _handlePerformance(DCMessage message) {
     final p = message.payload;
+    final name = _string(p['metricType']);
+    final type = _parseMetricType(name ?? 'custom');
     final entry = PerformanceEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      metricType: _parseMetricType(p['metricType'] as String? ?? 'fps'),
-      value: (p['value'] as num?)?.toDouble() ?? 0.0,
+      metricType: type,
+      value: switch (p['value']) {
+        final num v => v.toDouble(),
+        _ => 0.0,
+      },
       timestamp: message.timestamp,
-      metadata: p['metadata'] as Map<String, dynamic>?,
+      // The Flutter SDK labels every metric; only a custom one needs it.
+      label: type == PerformanceMetricType.custom
+          ? _text(p['label']) ?? name ?? 'custom'
+          : null,
+      metadata: _object(p['metadata']),
     );
     _performanceController.add(entry);
   }
@@ -19,14 +28,14 @@ extension _PerformanceMessages on WsMessageHandler {
     final entry = MemoryLeakEntry(
       id: _uniqueOneShotId(message.id),
       deviceId: message.deviceId,
-      leakType: _parseLeakType(p['leakType'] as String? ?? 'custom'),
-      objectName: p['objectName'] as String? ?? '',
-      detail: p['detail'] as String? ?? '',
-      severity: _parseLeakSeverity(p['severity'] as String? ?? 'warning'),
+      leakType: _parseLeakType(_string(p['leakType']) ?? 'custom'),
+      objectName: _text(p['objectName']) ?? '',
+      detail: _text(p['detail']) ?? '',
+      severity: _parseLeakSeverity(_string(p['severity']) ?? 'warning'),
       timestamp: message.timestamp,
-      stackTrace: p['stackTrace'] as String?,
-      retainedSizeBytes: p['retainedSizeBytes'] as int?,
-      metadata: p['metadata'] as Map<String, dynamic>?,
+      stackTrace: _text(p['stackTrace']),
+      retainedSizeBytes: _int(p['retainedSizeBytes']),
+      metadata: _object(p['metadata']),
     );
     _memoryLeakController.add(entry);
   }
@@ -80,44 +89,61 @@ extension _PerformanceMessages on WsMessageHandler {
       case 'anr':
         return PerformanceMetricType.anr;
       default:
-        return PerformanceMetricType.fps;
+        return PerformanceMetricType.custom;
     }
   }
 
+  /// [type] in snake_case (what the SDKs send) or camelCase.
   MemoryLeakType _parseLeakType(String type) {
-    switch (type) {
-      case 'undisposedController':
-        return MemoryLeakType.undisposedController;
-      case 'undisposedStream':
-        return MemoryLeakType.undisposedStream;
-      case 'undisposedTimer':
-        return MemoryLeakType.undisposedTimer;
-      case 'undisposedAnimationController':
-        return MemoryLeakType.undisposedAnimationController;
-      case 'widgetLeak':
-        return MemoryLeakType.widgetLeak;
-      case 'growingCollection':
-        return MemoryLeakType.growingCollection;
-      default:
-        return MemoryLeakType.custom;
-    }
+    final name = type.replaceAll('_', '').toLowerCase();
+    return MemoryLeakType.values.firstWhere(
+      (t) => t.name.toLowerCase() == name,
+      orElse: () => MemoryLeakType.custom,
+    );
   }
 
-  /// Per-step benchmark events. The Flutter SDK emits these between
-  /// the `client:benchmark` summary start and end to mark individual
-  /// checkpoints (frame samples, screen transitions). Forward each as
-  /// a standalone event on the benchmark stream so the panel can
-  /// render a chip timeline even before the parent summary arrives.
+  /// A step of a running benchmark, `{benchmarkId, title, timestamp}`
+  /// (plus `delta` from some SDKs), where benchmarkId is the benchmark's
+  /// id (iOS) or title (Flutter). Older Flutter SDKs sent the benchmark's
+  /// title as `title` and the step's as `step`. Kept for the
+  /// `client:benchmark` that ends the run — here, where messages are
+  /// still in the order they came.
   void _handleBenchmarkStep(DCMessage message) {
     final p = message.payload;
-    final payload = {
+    final legacy = p.containsKey('step');
+    final benchmark = _text(legacy ? p['title'] : p['benchmarkId']);
+    if (benchmark == null) return;
+    final steps = _pendingBenchmarkSteps['${message.deviceId}/$benchmark'] ??=
+        [];
+    steps.add({
+      'title': _text(legacy ? p['step'] : p['title']) ?? '',
+      'timestamp': _int(p['timestamp']) ?? message.timestamp,
+      'delta': ?_int(p['delta']),
+    });
+    // Steps of runs that never end must not pile up.
+    if (steps.length > 500) steps.removeAt(0);
+    if (_pendingBenchmarkSteps.length > 64) {
+      _pendingBenchmarkSteps.remove(_pendingBenchmarkSteps.keys.first);
+    }
+  }
+
+  /// A finished benchmark, given the steps sent ahead of it (filed under
+  /// its id or its title) when it lists none itself.
+  void _handleBenchmark(DCMessage message) {
+    final p = message.payload;
+    final early = [
+      for (final benchmark in [p['id'], p['title']])
+        if (benchmark != null)
+          _pendingBenchmarkSteps.remove(
+            '${message.deviceId}/${_text(benchmark)}',
+          ),
+    ].nonNulls.firstOrNull;
+    final listed = p['steps'] is List && (p['steps'] as List).isNotEmpty;
+    _benchmarkController.add({
+      ...p,
       'deviceId': message.deviceId,
-      'benchmarkId': p['benchmarkId'] as String? ?? '',
-      'title': p['title'] as String? ?? '',
-      'timestamp': p['timestamp'] as int? ?? message.timestamp,
-      'delta': p['delta'] as int?,
-    };
-    _benchmarkStepController.add(payload);
+      if (!listed && early != null) 'steps': early,
+    });
   }
 
   MemoryLeakSeverity _parseLeakSeverity(String severity) {

@@ -39,9 +39,6 @@ class SJa extends S {
   String get on => 'オン';
 
   @override
-  String get off => 'オフ';
-
-  @override
   String get autoScroll => '自動スクロール';
 
   @override
@@ -54,28 +51,6 @@ class SJa extends S {
   String get clearAll => 'すべてクリア';
 
   @override
-  String get maintenance => 'メンテナンス';
-
-  @override
-  String get clearAllCache => 'すべてキャッシュをクリア';
-
-  @override
-  String get clearAllCacheDesc =>
-      'すべてのデバイスを切断し、すべてのメモリ内データ（ログ、ネットワークキャプチャ、状態、パフォーマンスなど）を消去します。設定（テーマ、言語、ポート）は保持されます。';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'すべてキャッシュをクリアしますか？\n\n接続されているすべてのデバイスを切断し、メモリ内のすべてのログ、ネットワークキャプチャ、状態変更、パフォーマンス指標、ベンチマークを消去します。\n\n設定（テーマ、言語、ポート）は保持されます。';
-
-  @override
-  String get cacheCleared => 'すべてキャッシュをクリアしました。設定は保持されます。';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'キャッシュのクリアに失敗しました：$error';
-  }
-
-  @override
   String get deviceHistory => 'キャッシュされたデバイス';
 
   @override
@@ -84,10 +59,6 @@ class SJa extends S {
 
   @override
   String get noDeviceHistory => 'まだデバイスが接続されていません';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'SDK 経由でデバイスを接続すると、ここに表示されます。エントリは再起動後も保持されます。';
 
   @override
   String get restarting => '再起動中…';
@@ -105,68 +76,11 @@ class SJa extends S {
   String get markOffline => 'オフラインとしてマーク';
 
   @override
-  String get deviceOnline => 'オンライン';
-
-  @override
-  String get deviceOffline => 'オフライン';
-
-  @override
-  String lastSeen(Object time) {
-    return '最終確認 $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return '初回確認 $time';
-  }
-
-  @override
   String get forgetDevice => '削除';
-
-  @override
-  String get forgetAllOffline => 'オフラインをすべて削除';
-
-  @override
-  String get forgetAllDevices => 'すべて削除';
 
   @override
   String get forgetDeviceConfirm =>
       'このデバイスを削除しますか？\n\n履歴から削除されます。次回接続時に新しいエントリとして表示されます。';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'オフラインのデバイスをすべて削除しますか？\n\n未接続のエントリがすべて削除されます。オンラインのデバイスは保持されます。';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'キャッシュされたすべてのデバイスを削除しますか？\n\nオンラインのデバイスを含む履歴全体が削除されます。再接続時に再表示されます。';
-
-  @override
-  String get deviceForgotten => 'デバイスを削除しました';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 台のデバイスを削除',
-      one: '1 台のデバイスを削除',
-      zero: '0 件削除',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 回接続',
-      one: '1 回接続',
-      zero: '未接続',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'サーバーを再起動';
@@ -275,13 +189,7 @@ class SJa extends S {
   String get noData => 'データなし';
 
   @override
-  String get noItems => '項目なし';
-
-  @override
   String get searchHint => '検索...';
-
-  @override
-  String get filterHint => 'フィルター...';
 
   @override
   String get value => '値';
@@ -330,14 +238,6 @@ class SJa extends S {
 
   @override
   String get inProgressDots => '処理中...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => '非表示';
 
   @override
   String get show => '表示';
@@ -477,9 +377,6 @@ class SJa extends S {
   String get tabAnimation => 'タブアニメーション';
 
   @override
-  String get tabAnimationDuration => '期間';
-
-  @override
   String get codeModeDesc =>
       'コードモードは接続されたSDKに基づいてTypeScript / Dart / Kotlinとしてエクスポートします。';
 
@@ -544,12 +441,6 @@ class SJa extends S {
 
   @override
   String get quickStart => 'クイックスタート';
-
-  @override
-  String get installSdk => 'SDKをインストール';
-
-  @override
-  String get initialize => '初期化';
 
   @override
   String get connect => '接続';
@@ -617,16 +508,6 @@ class SJa extends S {
   @override
   String clearStaleTooltip(Object count) {
     return '10分以上応答のない保留中のリクエスト$count件を削除';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '古いリクエスト$count件を削除しました (保留中 > 10分)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'メモリ保護: open-trips キャッシュから古いネットワーク エントリ $count 件を削除しました';
   }
 
   @override
@@ -718,6 +599,12 @@ class SJa extends S {
   }
 
   @override
+  String get deviceHide => 'すべてから隠す';
+
+  @override
+  String get deviceShow => 'すべてに表示';
+
+  @override
   String get commandsTitle => 'カスタムコマンド';
 
   @override
@@ -749,9 +636,6 @@ class SJa extends S {
 
   @override
   String get commandsNoResponse => '応答がありません。アプリにこのコマンドは登録されていますか？';
-
-  @override
-  String get dbTables => 'テーブル';
 
   @override
   String get dbRefresh => 'テーブルを再読み込み';
@@ -879,9 +763,6 @@ class SJa extends S {
   String get stateSnapshotSaved => 'スナップショットを保存しました';
 
   @override
-  String get stateRestoreSent => '状態の復元を送信しました';
-
-  @override
   String get stateDispatch => 'アクションをディスパッチ';
 
   @override
@@ -981,6 +862,18 @@ class SJa extends S {
     final String totalString = totalNumberFormat.format(total);
 
     return '$totalString 行のうち先頭 $shownString 行を表示中。全文はコピーまたは保存で取得できます。';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 行のうち先頭 $shownString 行を表示中。全文はコピーで取得できます。';
   }
 
   @override
@@ -1154,6 +1047,24 @@ class SJa extends S {
 
   @override
   String get networkPresetOffline => 'オフライン';
+
+  @override
+  String get networkPresetVerySlow => '超低速 (+5 秒)';
+
+  @override
+  String get networkPresetStalled => '停滞 (+30 秒)';
+
+  @override
+  String get networkPresetCustom => 'カスタム';
+
+  @override
+  String get networkCustomLatencyTitle => 'カスタム遅延';
+
+  @override
+  String get networkCustomLatencyHint => 'アプリが送る各リクエストの前に追加されます（0〜120000 ms）。';
+
+  @override
+  String get networkCustomLatencyApply => '適用';
 
   @override
   String get networkTabHttpHint =>
@@ -1426,11 +1337,6 @@ class SJa extends S {
   String get closePanel => 'パネルを閉じる';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$labelログを$action';
-  }
-
-  @override
   String get errors => 'エラー';
 
   @override
@@ -1438,18 +1344,6 @@ class SJa extends S {
 
   @override
   String get clearErrors => 'エラーをクリア';
-
-  @override
-  String get totalErrors => 'エラー合計';
-
-  @override
-  String get fatalCrash => '致命的/クラッシュ';
-
-  @override
-  String get noErrorsCaptured => 'エラー未キャプチャ';
-
-  @override
-  String get errorsAppearHere => 'React NativeとFlutterのエラーがここに表示されます';
 
   @override
   String get stackTraceCopied => 'スタックトレースをコピーしました';
@@ -1474,11 +1368,6 @@ class SJa extends S {
 
   @override
   String get details => '詳細';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$labelエラーを$action';
-  }
 
   @override
   String get noStateChanges => '状態変更なし';
@@ -1738,7 +1627,7 @@ class SJa extends S {
 
   @override
   String get tipAllEventsSteps =>
-      '\"イベントを検索...\"に入力して、メッセージ、URL パス、アクション、ストレージのキー、タグで絞り込み\n\"LOG\"、\"API\"、\"STATE\"、\"STORE\"のチップで種類を切り替え。\"ERRORS\"はエラーと失敗したリクエストのみ表示\n行をクリックして詳細を表示。\"全体\"または\"Tab\"で詳細を画像として保存\n下部のバーでデバイス、または\"すべて\"を選び、表示するイベントの対象を決める\n\"古い順\"/\"新しい順\"で並び順を切り替え、\"自動スクロール\"で新しいイベントに追従';
+      '\"イベントを検索...\"に入力して、メッセージ、URL パス、アクション、ストレージのキー、タグで絞り込み\n\"LOG\"、\"API\"、\"STATE\"、\"STORE\"のチップで種類を切り替え。\"ERRORS\"はエラーと失敗したリクエストのみ表示\n行をクリックして詳細を表示。\"全体\"または\"タブ\"で詳細を画像として保存\n下部のバーでデバイス、または\"すべて\"を選び、表示するイベントの対象を決める\n\"古い順\"/\"新しい順\"で並び順を切り替え、\"自動スクロール\"で新しいイベントに追従';
 
   @override
   String get tipAllEventsTip =>
@@ -1753,7 +1642,7 @@ class SJa extends S {
 
   @override
   String get tipNetworkSteps =>
-      'リクエストをクリックして、\"Headers\"、\"Request\"、\"Response\"、\"Timing\"のタブを表示\nメソッドや\"2xx\"/\"3xx\"/\"エラー\"で絞り込むか、\"URLをフィルター...\"に URL の一部を入力\n\"リクエスト/レスポンスのボディも検索\"をオンにすると、ペイロードの中も検索\nパネルの\"cURLをコピー\"で curl コマンドを取得。行を右クリックして\"リクエストを再送\"も選べる\n\"Protocols\"で GraphQL、WebSocket、gRPC を、\"Mock Audit\"でモックされたリクエストを表示';
+      'リクエストをクリックして、\"ヘッダー\"、\"リクエスト\"、\"レスポンス\"、\"タイミング\"のタブを表示\nメソッドや\"2xx\"/\"3xx\"/\"エラー\"で絞り込むか、\"URLをフィルター...\"に URL の一部を入力\n\"リクエスト/レスポンスのボディも検索\"をオンにすると、ペイロードの中も検索\nパネルの\"cURLをコピー\"で curl コマンドを取得。行を右クリックして\"リクエストを再送\"も選べる\n\"プロトコル\"で GraphQL、WebSocket、gRPC を、\"モック履歴\"でモックされたリクエストを表示';
 
   @override
   String get tipNetworkTip =>
@@ -1798,11 +1687,11 @@ class SJa extends S {
 
   @override
   String get tipStorageSteps =>
-      '\"履歴\"で\"読み取り\"、\"書き込み\"、\"削除\"を選び、\"AS\"や\"SP\"などのストアのチップを切り替え\n\"キーをフィルター...\"にキーを入力すると、そのキーに対するすべての操作を表示（値も検索対象）\n行をクリックして、その操作の値、サイズ、ストア、時刻を表示\n\"Key-Value\"を開いてストアの現在のキーを表示し、\"キーを追加\"、\"値を編集\"、\"キーを削除\"を使う\n\"再読み込み\"を押して、アプリから最新の内容を取得';
+      '\"履歴\"で\"読み取り\"、\"書き込み\"、\"削除\"を選び、\"AS\"や\"SP\"などのストアのチップを切り替え\n\"キーをフィルター...\"にキーを入力すると、そのキーに対するすべての操作を表示（値も検索対象）\n行をクリックして、その操作の値、サイズ、ストア、時刻を表示\n\"キー・値\"を開いてストアの現在のキーを表示し、\"キーを追加\"、\"値を編集\"、\"キーを削除\"を使う\n\"再読み込み\"を押して、アプリから最新の内容を取得';
 
   @override
   String get tipStorageTip =>
-      '\"履歴\"の\"すべてクリア\"はこのログを空にするだけですが、\"Key-Value\"の\"すべてクリア\"はアプリのストアからすべてのキーを削除します。';
+      '\"履歴\"の\"すべてクリア\"はこのログを空にするだけですが、\"キー・値\"の\"すべてクリア\"はアプリのストアからすべてのキーを削除します。';
 
   @override
   String get tipDatabaseTitle => 'SQLite データベース';
@@ -1828,7 +1717,7 @@ class SJa extends S {
 
   @override
   String get tipPerformanceSteps =>
-      '下部のバーでデバイスを 1 つ選ぶ。\"すべて\"を選ぶと、チャートにはすべてのアプリのサンプルが混ざる\nツールバーにある\"FPS\"、\"MEM\"、\"CPU\"、\"SLOW\"のライブ値を確認\nチャートにカーソルを合わせると、正確な値と、受信からの経過時間を確認できる\n\"システム状態\"で、起動時間、バッテリー消費、熱状態、ディスク I/O、ANR を確認\n\"画像としてキャプチャ\"でチャートを PNG として保存し、\"クリア\"でやり直し';
+      '下部のバーでデバイスを 1 つ選ぶ。\"すべて\"を選ぶと、チャートにはすべてのアプリのサンプルが混ざる\nツールバーにある\"FPS\"、\"MEM\"、\"CPU\"、\"低速\"のライブ値を確認\nチャートにカーソルを合わせると、正確な値と、受信からの経過時間を確認できる\n\"システム状態\"で、起動時間、バッテリー消費、熱状態、ディスク I/O、ANR を確認\n\"画像としてキャプチャ\"でチャートを PNG として保存し、\"クリア\"でやり直し';
 
   @override
   String get tipPerformanceTip =>
@@ -1839,7 +1728,7 @@ class SJa extends S {
 
   @override
   String get tipLeaksBody =>
-      'アプリからのリーク警告を表示します。3 つの SDK すべてが自動検出するメモリの継続的な増加、React Native で 50 個を超えるアクティブなタイマー、DevConnect.reportMemoryLeak で送信した内容が対象です。';
+      'アプリからのリーク警告: Flutter、React Native、Android の SDK が自動検出するメモリの継続的な増加、React Native で 50 を超えるアクティブなタイマー、そして DevConnect.reportMemoryLeak で送ったもの。';
 
   @override
   String get tipLeaksSteps =>
@@ -1873,7 +1762,7 @@ class SJa extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter：DevConnect.initAndRunApp でアプリを起動（通常の init ではエラーフックは入らない）\n\"JS\"、\"Native\"、\"Android\"、\"iOS\"のチップをクリックして、プラットフォームの表示/非表示を切り替え\n\"エラーを検索...\"に入力して、メッセージ、ソース、スタックトレースで絞り込み\nエラーをクリックして、\"Message\"、\"Stack Trace\"、\"Details\"のタブを開く\nReact Native のスタックでは\"シンボル化\"を押すと、Metro 経由でフレームをソースに対応付け';
+      'Flutter：DevConnect.initAndRunApp でアプリを起動（通常の init ではエラーフックは入らない）\n\"JS\"、\"ネイティブ\"、\"Android\"、\"iOS\"のチップをクリックして、プラットフォームの表示/非表示を切り替え\n\"エラーを検索...\"に入力して、メッセージ、ソース、スタックトレースで絞り込み\nエラーをクリックして、\"メッセージ\"、\"スタックトレース\"、\"詳細\"のタブを開く\nReact Native のスタックでは\"シンボル化\"を押すと、Metro 経由でフレームをソースに対応付け';
 
   @override
   String get tipErrorsTip =>
@@ -1888,37 +1777,37 @@ class SJa extends S {
 
   @override
   String get tipMockSteps =>
-      'Android：まず OkHttpClient に DevConnect.mockServerInterceptor() を追加\nデバイスを 1 つ選び、\"Add rule\"を押して項目を入力し、\"Save changes\"を押す\n\"Push all\"を押す。以降の編集、スイッチの切り替え、削除は自動でデバイスに反映される\nルールのスイッチを切り替えて一時停止、またはルールを開いて\"Hold to delete\"を長押しして削除（Undo で元に戻せる）\n\"Clear device\"を押すと、デバイスからすべてのルールを削除して同期を停止';
+      'Android：まず OkHttpClient に DevConnect.mockServerInterceptor() を追加\nデバイスを 1 つ選び、\"ルールを追加\"を押して項目を入力し、\"変更を保存\"を押す\n\"すべて送信\"を押す。以降の編集、スイッチの切り替え、削除は自動でデバイスに反映される\nルールのスイッチを切り替えて一時停止、またはルールを開いて\"長押しで削除\"を長押しして削除（Undo で元に戻せる）\n\"デバイスから消去\"を押すと、デバイスからすべてのルールを削除して同期を停止';
 
   @override
   String get tipMockTip =>
-      'ルールは DevConnect のメモリ上にだけあり、終了すると失われます。ただし、同期済みのデバイスは再接続時にルールを取り戻します。';
+      'ルールはこのコンピューターに保存され、同期済みのデバイスが再接続すると再送されます。別のマシンへはインポート/エクスポートボタンでファイルとして移せます。';
 
   @override
   String get tipHistoryTitle => 'セッション履歴';
 
   @override
   String get tipHistoryBody =>
-      'デバイスが切断されて 15 秒戻らないと、そのログ、ネットワーク呼び出し、state 変更、ストレージ操作が、読み取り専用のセッションとしてここに残ります。再接続するか DevConnect を終了するまで保持されます。';
+      'アプリが切断したとき、または \"アプリの再読み込み時にデータを消去\" がオンの状態で再読み込みしたとき、そのデータはすべてのイベント種別を保ったまま読み取り専用のセッションとしてここに移ります。履歴はディスクに保存され (最新 50 セッション、最大 200 MB)、アプリの再接続や DevConnect の再起動後も残ります。';
 
   @override
   String get tipHistorySteps =>
-      'セッションをクリックして、\"All\"、\"Logs\"、\"Network\"、\"State\"、\"Storage\"のタブを開く\n各タイルの切断時刻とイベント数を確認\nタイルの × を押すと、そのセッションを削除\n\"Clear All\"を押して一覧を空にする';
+      'セッションをクリックして \"すべて\"、\"ログ\"、\"ネットワーク\"、\"状態\"、\"ストレージ\" のタブを開く\n各タイルの発生元、時刻、イベント数を確認\nタイルからセッションを .devconnect.json ファイルとして書き出す (接続中のデバイスは下部バーの \"セッションを書き出す\" から)\n\"インポート\" を押して .devconnect.json ファイルをセッションとして開く\nタイルの × でそのセッションを削除、\"すべてクリア\" で履歴を空にする';
 
   @override
   String get tipHistoryTip =>
-      '同じデバイス（または同じ IP のどのアプリ）が再接続すると、セッションはすぐに消えます。アプリを起動し直す前に確認してください。';
+      '既定では再読み込みしても何も消えません。アプリのデータは残り、コンソールとすべてのイベントのその位置に \"── App reloaded ──\" が入ります。代わりにここへ移すには、設定 › \"表示とデータ\" で \"アプリの再読み込み時にデータを消去\" をオンにします。';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      'アプリが DevConnect.display() で送信した内容（名前、任意のプレビューテキスト、JSON の値、メタデータ）を表示します。3 つの SDK すべてで使えます。';
+      'アプリが DevConnect.display() で送った内容 (名前、任意のプレビューテキスト、JSON 値、メタデータ) を表示します。すべての SDK で使えます。';
 
   @override
   String get tipDisplaySteps =>
-      '名前と、任意の value、preview、metadata を指定して DevConnect.display を呼ぶ\n新しい順に並ぶ行を確認：各行に名前、プレビュー、時刻が表示される\n行をクリックして、\"Preview\"、JSON 形式の\"Value\"、\"Metadata\"を表示\n\"Clear all\"を押して一覧を空にする';
+      '名前と、任意の value、preview、metadata を指定して DevConnect.display を呼ぶ\n新しい順に並ぶ行を確認：各行に名前、プレビュー、時刻が表示される\n行をクリックして、\"プレビュー\"、JSON 形式の\"値\"、\"メタデータ\"を表示\n\"すべてクリア\"を押して一覧を空にする';
 
   @override
   String get tipDisplayTip =>
@@ -1933,11 +1822,11 @@ class SJa extends S {
 
   @override
   String get tipAsyncSteps =>
-      '種類、説明、ステータス（start、resolve、reject）を指定して reportAsyncOperation を呼ぶ\nReact Native では、promise を trackAsync で包むと、開始から完了までを報告できる\nバッジの色を確認：オレンジは開始、緑は resolve、赤は reject\n行をクリックして、詳細、\"Result\"、\"Metadata\"を表示\n\"Clear all\"を押して一覧を空にする';
+      '種類、説明、ステータス（start、resolve、reject）を指定して reportAsyncOperation を呼ぶ\nReact Native では、promise を trackAsync で包むと、開始から完了までを報告できる\nバッジの色を確認：オレンジは開始、緑は resolve、赤は reject\n行をクリックして、詳細、\"結果\"、\"メタデータ\"を表示\n\"すべてクリア\"を押して一覧を空にする';
 
   @override
   String get tipAsyncTip =>
-      '関連する呼び出しには同じ sagaName を付けてください。そのうち 1 つを選ぶと、グループ全体が\"Saga timeline\"に表示されます。';
+      '関連する呼び出しには同じ sagaName を付けてください。そのうち 1 つを選ぶと、グループ全体が\"Saga タイムライン\"に表示されます。';
 
   @override
   String get tipLayoutTitle => 'Layout インスペクター';
@@ -2156,7 +2045,7 @@ class SJa extends S {
 
   @override
   String get guideIosSimulatorTip =>
-      '起動順は関係ありません。React Native と Flutter のアプリは再試行を続けるため、DevConnect の起動から数秒後に接続されます。';
+      '起動順は関係ありません。アプリは再試行を続けるので、DevConnect の起動から数秒で接続します。';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2167,7 +2056,7 @@ class SJa extends S {
 
   @override
   String get guideIphoneSteps =>
-      'iPhone と Mac を同じ Wi‑Fi に接続（ゲストネットワークでは遮断されることが多い）\nデバッグビルドを実行し、iOS から確認されたらローカルネットワークへのアクセスを許可\n数秒待つ：React Native は Metro 経由で、Flutter はブロードキャストで Mac を見つける\n一覧に表示されない場合は、設定 › \"接続\" › \"ネットワーク\"から Mac のアドレスをコピー\nSDK の init の host にそのアドレスを設定し（コードは下記）、アプリを再起動';
+      'iPhone と Mac を同じ Wi‑Fi に接続 (ゲストネットワークでは遮断されることが多い)\n設定 › \"接続\" › \"ペアリングコード\" のコードを SDK に渡す (コードは下記)。ないとコマンドは無効になり、認証情報はマスクされる\nデバッグビルドを実行し、iOS から確認されたらローカルネットワークへのアクセスを許可\n数秒待つ: React Native は Metro 経由で、その他の SDK はブロードキャストかネットワークのスキャンで Mac を見つける\nそれでも表示されない場合は、設定 › \"接続\" › \"ネットワーク\" にある Mac のアドレスを host に設定し (コードは下記)、アプリを再起動';
 
   @override
   String get guideIphoneTip =>
@@ -2182,7 +2071,7 @@ class SJa extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      '設定 › \"接続\" › \"サーバー\"に\"サーバー実行中\"と表示され、ポートのエラーがない\nアプリがデバッグビルドである（ネイティブ Android では enabled = BuildConfig.DEBUG も必要）\nSDK のポートがサーバーのポートと一致している（どちらも 9090 から始まる）\n端末が Mac と同じ Wi‑Fi にいるか、Android のポートが adb reverse で転送されている\nWi‑Fi 利用時は、macOS が DevConnect の受信接続を許可している（システム設定 › ネットワーク › ファイアウォール）';
+      '設定 › \"接続\" › \"サーバー\"に\"サーバー実行中\"と表示され、ポートのエラーがない\nアプリがデバッグビルドである（ネイティブ Android では enabled = BuildConfig.DEBUG も必要）\nSDK のポートがサーバーのポートと一致している（どちらも 9090 から始まる）\n端末が Mac と同じ Wi‑Fi にいるか、Android のポートが adb reverse で転送されている\nWi‑Fi の端末が現在のペアリングコードを渡している（再生成したらすべてのアプリを更新）\nWi‑Fi 利用時は、macOS が DevConnect の受信接続を許可している（システム設定 › ネットワーク › ファイアウォール）';
 
   @override
   String get guideTroubleshootTip =>
@@ -2233,7 +2122,7 @@ class SJa extends S {
 
   @override
   String get guideMockApiSteps =>
-      '下部のバーでデバイスを選び、\"Mock Server\"を開いて\"Add rule\"を押す\n\"Method\"、\"Status\"、\"URL pattern\"（URL のどこかに一致する正規表現）、ボディを設定\n\"Save changes\"を押してから\"Push all\"を押す（ルール一覧全体を送信し、以降の保存は自動でデバイスに反映される）\nNetwork › \"Mock Audit\"で、ルールが応答したリクエストを確認\nルールのスイッチで一時停止、または\"Clear device\"ですべてのルールを削除';
+      '下部のバーでデバイスを選び、\"Mock Server\"を開いて\"ルールを追加\"を押す\n\"メソッド\"、\"ステータス\"、\"URL パターン\"（URL のどこかに一致する正規表現）、ボディを設定\n\"変更を保存\"を押してから\"すべて送信\"を押す（ルール一覧全体を送信し、以降の保存は自動でデバイスに反映される）\nNetwork › \"モック履歴\"で、ルールが応答したリクエストを確認\nルールのスイッチで一時停止、または\"デバイスから消去\"ですべてのルールを削除';
 
   @override
   String get guideMockApiTip =>
@@ -2248,7 +2137,7 @@ class SJa extends S {
 
   @override
   String get guideStateControlsSteps =>
-      '下部のバーでデバイスを 1 つ選び、State Inspector を開いて\"Controls\"タブに切り替える\nSubscriptions：auth.user.name のようなパスをピン留め（アプリ側のコード不要、全プラットフォーム対応）\nSnapshots：\"Take snapshot\"で最新の state を保存し、アプリが onStateRestore を処理していれば\"Restore\"で送り返せる\nDispatch action：\"type\" に \"LOGOUT\" などを指定した JSON オブジェクトを入力して\"Dispatch\"を押す（React Native は connectReduxStore(store)、Flutter と Android は onReduxDispatch が必要）\nこれらによる変更は、アプリの state ライブラリが報告すれば\"Timeline\"に表示される';
+      '下部のバーでデバイスを 1 つ選び、State Inspector を開いて\"コントロール\"タブに切り替える\nSubscriptions：auth.user.name のようなパスをピン留め（アプリ側のコード不要、全プラットフォーム対応）\nSnapshots：\"スナップショットを撮る\"で最新の state を保存し、アプリが onStateRestore を処理していれば\"復元\"で送り返せる\nDispatch action：\"種類\" に \"LOGOUT\" などを指定した JSON オブジェクトを入力して\"ディスパッチ\"を押す（React Native は connectReduxStore(store)、Flutter と Android は onReduxDispatch が必要）\nこれらによる変更は、アプリの state ライブラリが報告すれば\"Timeline\"に表示される';
 
   @override
   String get guideStateControlsTip =>
@@ -2297,7 +2186,7 @@ class SJa extends S {
 
   @override
   String get guideHarExportTip =>
-      '保存されるのは HTTP の一覧に表示されているものだけなので、フィルターがファイルの内容を決めます。\"Protocols\"のエントリは含まれません。';
+      '保存されるのは HTTP の一覧に表示されているものだけなので、フィルターがファイルの内容を決めます。\"プロトコル\"のエントリは含まれません。';
 
   @override
   String get guideDatabaseQueryTitle => 'アプリのデータベースを照会';
@@ -2323,7 +2212,7 @@ class SJa extends S {
 
   @override
   String get guideBigJsonSteps =>
-      '長い Tree リストの下にある\"さらに … 件表示\"をクリックすると、次の 200 件を読み込む\nTree の長い文字列では\"値をコピー\"を使う（Tree には先頭 2,000 文字しか表示されない）\nJSON に切り替えると、文書全体をスクロール・検索できる\nそこで\"Copy JSON\"または\"Save as file\"を使う（どちらも本文全体が対象）\n20,000 文字を超える JSON の行は先頭だけ表示される。全体はコピーまたは保存で取得';
+      '長い Tree リストの下にある\"さらに … 件表示\"をクリックすると、次の 200 件を読み込む\nTree の長い文字列では\"値をコピー\"を使う（Tree には先頭 2,000 文字しか表示されない）\nJSON に切り替えると、文書全体をスクロール・検索できる\nそこで\"JSON をコピー\"または\"ファイルとして保存\"を使う（どちらも本文全体が対象）\n20,000 文字を超える JSON の行は先頭だけ表示される。全体はコピーまたは保存で取得';
 
   @override
   String get guideBigJsonTip =>
@@ -2388,4 +2277,1562 @@ class SJa extends S {
 
   @override
   String get quickStartUsb => 'USB の Android';
+
+  @override
+  String get expand => '展開';
+
+  @override
+  String get asyncNoMatchTitle => '一致する操作はありません';
+
+  @override
+  String get asyncNoMatchSubtitle => '検索条件により、このデバイスの操作がすべて非表示になっています。';
+
+  @override
+  String get asyncEmptyTitle => '非同期操作はありません';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'client:async:operation イベントがここに表示されます — SDK からの saga の各ステップ、非同期タスク、バックグラウンドジョブ。';
+
+  @override
+  String get asyncTitle => '非同期操作';
+
+  @override
+  String get asyncSearchHint => '操作を検索';
+
+  @override
+  String get asyncNoDescription => '(説明なし)';
+
+  @override
+  String get asyncMetaType => '種類';
+
+  @override
+  String get asyncMetaStatus => '状態';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => '結果';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    return 'Saga タイムライン ($count 件の操作)';
+  }
+
+  @override
+  String get benchFinish => '終了';
+
+  @override
+  String get benchNoMatchTitle => '一致するベンチマークはありません';
+
+  @override
+  String get benchNoMatchSubtitle => '検索条件により、このデバイスのベンチマークがすべて非表示になっています。';
+
+  @override
+  String benchStepCount(int count) {
+    return '$count ステップ';
+  }
+
+  @override
+  String get displayNoMatchTitle => '一致するスナップショットはありません';
+
+  @override
+  String get displayNoMatchSubtitle => '検索条件により、このデバイスのスナップショットがすべて非表示になっています。';
+
+  @override
+  String get displayEmptyTitle => '表示スナップショットはありません';
+
+  @override
+  String get displayEmptySubtitle =>
+      'client:display イベントがここに表示されます — ウィジェットインスペクターのスナップショット、レイアウトのダンプ、画像プレビュー。';
+
+  @override
+  String get displayTitle => '表示スナップショット';
+
+  @override
+  String get displaySearchHint => 'スナップショットを検索';
+
+  @override
+  String get displayImage => '画像';
+
+  @override
+  String get displayPreview => 'プレビュー';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<画像: $count 文字、base64 ではありません>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<画像: $count バイト、画像ではありません>';
+  }
+
+  @override
+  String get eventsMessageCopied => 'メッセージをコピーしました';
+
+  @override
+  String get eventsCopyStackTrace => 'スタックトレースをコピー';
+
+  @override
+  String get eventsSourceUnknown => '不明';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'スクリーンショットに失敗しました: $error';
+  }
+
+  @override
+  String get eventsPreviousState => '変更前の状態';
+
+  @override
+  String get eventsNextState => '変更後の状態';
+
+  @override
+  String get eventsShapeEmptyString => 'String · 空';
+
+  @override
+  String get eventsShapeJsonString => 'String · JSON 形式';
+
+  @override
+  String get eventsShape => '形式';
+
+  @override
+  String get eventsSize => 'サイズ';
+
+  @override
+  String get eventsDevice => 'デバイス';
+
+  @override
+  String get eventsCaptured => '記録時刻';
+
+  @override
+  String get eventsFieldTitle => 'タイトル';
+
+  @override
+  String get eventsRawData => '生データ';
+
+  @override
+  String get eventsParams => 'パラメーター';
+
+  @override
+  String get eventsCopyAsCurl => 'cURL としてコピー';
+
+  @override
+  String get eventsCopyAction => 'アクションをコピー';
+
+  @override
+  String get eventsActionCopied => 'アクションをコピーしました';
+
+  @override
+  String get eventsTabPrevious => '変更前';
+
+  @override
+  String get eventsTabNext => '変更後';
+
+  @override
+  String get eventsNoDiff => '差分なし';
+
+  @override
+  String get eventsNoPreviousState => '変更前の状態なし';
+
+  @override
+  String get eventsNoNextState => '変更後の状態なし';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '$total 件中 $count 件を表示';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'ポート $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => '台';
+
+  @override
+  String get eventsDevicesUnit => '台';
+
+  @override
+  String get eventsNoMatchTitle => '一致するイベントがありません';
+
+  @override
+  String get eventsNoMatchSubtitle => 'フィルターにより、このデバイスのイベントがすべて非表示になっています。';
+
+  @override
+  String get eventsShowEveryType => 'すべての種類を表示';
+
+  @override
+  String get eventsErrorsOnly => 'ERRORS のみ';
+
+  @override
+  String get eventsShowEveryLevel => 'すべてのレベルを表示';
+
+  @override
+  String get eventsNoValueStored => '保存された値はありません';
+
+  @override
+  String get eventsShowRaw => 'Raw で表示';
+
+  @override
+  String get eventsFormatJson => 'JSON を整形';
+
+  @override
+  String get eventsQueryParams => 'クエリパラメーター';
+
+  @override
+  String get eventsNoParams => 'パラメーターなし';
+
+  @override
+  String get eventsParamCopied => 'パラメーターをコピーしました';
+
+  @override
+  String get eventsSpeedFast => '高速';
+
+  @override
+  String get eventsSpeedSlow => '低速';
+
+  @override
+  String get eventsSpeedVerySlow => '非常に低速';
+
+  @override
+  String get eventsWaitingForResponse => 'レスポンス待ち...';
+
+  @override
+  String get eventsMethod => 'メソッド';
+
+  @override
+  String get eventsCustomDisplay => 'カスタム表示';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return '$level ログを非表示';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return '$level ログを表示';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    return 'Map · $count 個のキー';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    return 'List · $count 件';
+  }
+
+  @override
+  String get breakpointLetGo => 'リクエストを続行しました';
+
+  @override
+  String get breakpointPausedTitle => '一時停止中のリクエスト';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'ルールで止まったリクエストは、続行させるまでここで待機します。1 分経つとアプリが自動で続行します。';
+
+  @override
+  String get breakpointNothingPaused => '一時停止中のリクエストはありません';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'ブレークポイントのルールで止まったリクエストがここに開き、続行前に編集できます。';
+
+  @override
+  String get breakpointStatusInvalid => '100〜599 のステータスコードを入力してください';
+
+  @override
+  String get breakpointUrlInvalid => '完全な URL を入力してください';
+
+  @override
+  String get breakpointPausedAtResponse => 'レスポンス受信後に一時停止中';
+
+  @override
+  String get breakpointPausedAtRequest => '送信前に一時停止中';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'バイナリのボディ ($body): アプリにあるまま送られます。';
+  }
+
+  @override
+  String get breakpointAbort => '中止';
+
+  @override
+  String get breakpointContinue => '続行';
+
+  @override
+  String get breakpointContinueWithEdits => '編集して続行';
+
+  @override
+  String get breakpointRequestTag => 'リクエスト';
+
+  @override
+  String get breakpointResponseTag => 'レスポンス';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'あと $seconds 秒で自動続行';
+  }
+
+  @override
+  String get breakpointResuming => '自動続行中';
+
+  @override
+  String get breakpointAnyMethod => 'すべて';
+
+  @override
+  String get breakpointPatternHint => 'URL の正規表現 (例: /api/users/\\d+)';
+
+  @override
+  String get breakpointDeleteRule => 'ルールを削除';
+
+  @override
+  String get breakpointStageBoth => '両方';
+
+  @override
+  String get breakpointSyncNotPaired => '未ペアリング';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK がブレークポイント非対応';
+
+  @override
+  String get breakpointSyncNotSent => '未送信';
+
+  @override
+  String get breakpointSyncSending => '送信中…';
+
+  @override
+  String get breakpointSyncNoAnswer => '応答なし';
+
+  @override
+  String get breakpointSyncLive => '有効';
+
+  @override
+  String get breakpointRulesTitle => 'ブレークポイントのルール';
+
+  @override
+  String get breakpointAddRule => 'ルールを追加';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'ルールを追加すると、信頼済みデバイスで一致するリクエストを送信前またはレスポンス受信後に一時停止できます。';
+
+  @override
+  String get breakpointPatternEmpty => 'パターンを入力してください。.* はすべての URL に一致します';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return '正規表現が無効です: $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '$labelをコピーしました';
+  }
+
+  @override
+  String get networkTruncated => '切り詰め';
+
+  @override
+  String get networkTruncatedHint =>
+      'アプリがキャプチャしたボディをサイズ上限で切り詰めました (maxBodyBytes、既定は 256 KB)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return '$request の再送';
+  }
+
+  @override
+  String get networkHeaderHint => 'ヘッダー';
+
+  @override
+  String get networkRemoveHeader => 'ヘッダーを削除';
+
+  @override
+  String get networkAddHeader => 'ヘッダーを追加';
+
+  @override
+  String get networkTabProtocols => 'プロトコル';
+
+  @override
+  String get networkTabMockAudit => 'モック履歴';
+
+  @override
+  String get networkTabBreakpoints => 'ブレークポイント';
+
+  @override
+  String get networkTabBreakpointsHint => 'リクエストを一時停止するルールと、各デバイスで一時停止中のリクエスト';
+
+  @override
+  String get networkUrlInvalid =>
+      '完全な URL を入力してください (例: https://api.example.com/users)';
+
+  @override
+  String get networkEditResend => '編集して再送';
+
+  @override
+  String get networkResendBodyNote =>
+      'キャプチャしたボディはアプリが送信したものと異なります (切り詰めまたはバイナリ)。代わりに下のテキストが送信されます。';
+
+  @override
+  String get networkRequestBodyLabel => 'リクエストボディ';
+
+  @override
+  String get networkResponseBodyLabel => 'レスポンスボディ';
+
+  @override
+  String get networkSend => '送信';
+
+  @override
+  String get networkShowEveryMethod => 'すべてのメソッドを表示';
+
+  @override
+  String get networkShowEverySource => 'すべてのソースを表示';
+
+  @override
+  String get networkShowEveryStatus => 'すべてのステータスを表示';
+
+  @override
+  String get networkNoMatchTitle => '一致するリクエストはありません';
+
+  @override
+  String get networkNoMatchSubtitle => 'フィルターまたは検索により、すべてのリクエストが非表示になっています。';
+
+  @override
+  String get networkSourceApp => 'アプリ';
+
+  @override
+  String get networkSourceLibrary => 'ライブラリ';
+
+  @override
+  String get networkSourceSystem => 'システム';
+
+  @override
+  String get networkSourceAppTag => 'アプリ';
+
+  @override
+  String get networkSourceLibTag => 'ライブラリ';
+
+  @override
+  String get networkSourceSysTag => 'システム';
+
+  @override
+  String get networkReplayUnavailable =>
+      'このままでは再送できません。キャプチャしたボディはアプリが送信したものと異なります (切り詰めまたはバイナリ)。「編集して再送」を使ってください';
+
+  @override
+  String get networkCreateMock => 'このレスポンスからモックを作成';
+
+  @override
+  String get networkCreateMockUnavailable => 'モックの元になるレスポンスがありません';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'モックルール「$name」を追加しました (オフ)';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty => 'バイナリのボディは空のままです。';
+
+  @override
+  String get networkMockBodyCut => 'アプリがボディを切り詰めました。末尾を確認してください。';
+
+  @override
+  String get networkMockSaveEditingFirst => '編集中のルールを保存または破棄してから開いてください。';
+
+  @override
+  String get networkMockCheckThenEnable => '内容を確認してからオンにしてください。';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    return '$type ペイロード ($bytes バイト) — バイナリのため表示できません。';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => '操作・URL・呼び出しで絞り込み';
+
+  @override
+  String get networkMockAuditSearchHint => 'URL とルールで絞り込み';
+
+  @override
+  String networkClearedStale(int count) {
+    return '古いリクエスト $count 件を削除しました (保留中 > 10分)';
+  }
+
+  @override
+  String get networkClearProtocols => 'GraphQL・WebSocket・gRPC をクリア';
+
+  @override
+  String get networkClearMockAudit => 'モック履歴をクリア';
+
+  @override
+  String get networkHarExportFailed => 'HAR の書き出しに失敗しました';
+
+  @override
+  String get protocolAuditRule => 'ルール';
+
+  @override
+  String get protocolAuditMatchedPattern => '一致したパターン';
+
+  @override
+  String get protocolAuditNotKnown => '不明';
+
+  @override
+  String get protocolAuditDelay => '遅延';
+
+  @override
+  String get protocolAuditNone => 'なし';
+
+  @override
+  String get protocolAuditTime => '時刻';
+
+  @override
+  String get protocolAuditMockedRequest => 'モックされたリクエスト';
+
+  @override
+  String get protocolAuditEmptyTitle => 'モック履歴はありません';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'ネットワークの代わりにモックサーバーのルールで応答したリクエストがここに表示されます。';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return '一致：$rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'ルールなし → 実際のネットワーク';
+
+  @override
+  String get protocolVariables => '変数';
+
+  @override
+  String get protocolMetaType => '種類';
+
+  @override
+  String get protocolMetaLatency => 'レイテンシ';
+
+  @override
+  String get protocolMetaCache => 'キャッシュ';
+
+  @override
+  String get protocolCacheHit => 'ヒット';
+
+  @override
+  String get protocolCacheMiss => 'ミス';
+
+  @override
+  String get protocolMetaStatus => '状態';
+
+  @override
+  String get protocolStatusComplete => '完了';
+
+  @override
+  String get protocolStatusPending => '待機中';
+
+  @override
+  String get protocolNoVariables => '変数なし';
+
+  @override
+  String get protocolAwaitingResponse => 'レスポンス待ち...';
+
+  @override
+  String get protocolNoErrors => 'エラーなし';
+
+  @override
+  String get protocolNoMessage => '(メッセージなし)';
+
+  @override
+  String get protocolPendingDots => '待機中...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'GraphQL 操作はありません';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'client:graphql_operation / client:graphql_response イベントがここに表示されます。';
+
+  @override
+  String get protocolGraphqlSelect => '操作を選択';
+
+  @override
+  String get protocolGraphqlSelectHint => '行を選ぶと、変数・レスポンス・エラーを確認できます。';
+
+  @override
+  String get protocolMetaCode => 'コード';
+
+  @override
+  String get protocolMetaReq => 'リクエスト';
+
+  @override
+  String get protocolMetaRes => 'レスポンス';
+
+  @override
+  String get protocolNoResponseYet => '(レスポンスはまだありません)';
+
+  @override
+  String get protocolNoError => '(エラーなし)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes バイト — メッセージ本文は記録されません)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(記録されません)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'gRPC 呼び出しはありません';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'Android SDK からの gRPC 呼び出し (client:grpc_call_start / _end) がここに表示されます。';
+
+  @override
+  String get protocolGrpcSelect => '呼び出しを選択';
+
+  @override
+  String get protocolGrpcSelectHint => '行を選ぶと、リクエストとレスポンスを確認できます。';
+
+  @override
+  String get protocolEmpty => '(空)';
+
+  @override
+  String get protocolNoMatchTitle => '検索に一致する項目はありません';
+
+  @override
+  String get protocolNoMatchSubtitle => '検索条件により、このデバイスの項目がすべて非表示になっています。';
+
+  @override
+  String get protocolWsEmptyTitle => 'WebSocket フレームはありません';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'client:ws_open / ws_frame / ws_close イベントがここに表示されます。接続と、送受信したすべてのフレームです。';
+
+  @override
+  String get protocolWsSelect => 'フレームを選択';
+
+  @override
+  String get protocolWsSelectHint => '行を選ぶと、生のペイロードを確認できます。';
+
+  @override
+  String get protocolNoUrl => '(URL なし)';
+
+  @override
+  String get protocolFrameCopied => 'フレームをコピーしました';
+
+  @override
+  String get protocolMetaDirection => '方向';
+
+  @override
+  String get protocolMetaSize => 'サイズ';
+
+  @override
+  String get protocolMetaAt => '時刻';
+
+  @override
+  String get protocolWsSent => '送信';
+
+  @override
+  String get protocolWsReceived => '受信';
+
+  @override
+  String get protocolWsOpen => 'オープン';
+
+  @override
+  String get protocolWsClose => 'クローズ';
+
+  @override
+  String get protocolError => 'エラー';
+
+  @override
+  String get protocolGrpcOk => 'OK';
+
+  @override
+  String get protocolGrpcCancelled => 'キャンセル';
+
+  @override
+  String get protocolGrpcUnknown => '不明';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'アプリがキャプチャを拒否しました：$reason';
+  }
+
+  @override
+  String get storageOperation => '操作';
+
+  @override
+  String get storageNoKey => '(キーなし)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return '「$key」を保存しました';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '$storage をクリアしました';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return '「$key」を削除しました';
+  }
+
+  @override
+  String get mockBodyEmpty => '空';
+
+  @override
+  String get mockBodyNotJson => 'JSON ではないため、テキストとして送信';
+
+  @override
+  String get mockFormat => '整形';
+
+  @override
+  String get mockIndentJson => 'JSON をインデント';
+
+  @override
+  String get mockHoldToDelete => '長押しで削除';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return '長押しで $name を削除';
+  }
+
+  @override
+  String get mockErrorNoPattern => 'パターンを入力してください。.* はすべての URL に一致します';
+
+  @override
+  String get mockErrorStatus => '100〜599 のステータスコードを入力してください';
+
+  @override
+  String get mockErrorDelay => '0 以上の整数（ミリ秒）を入力してください';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return '$line 行目は key: value の形式にしてください';
+  }
+
+  @override
+  String get mockErrorExpires =>
+      'ISO-8601 形式で入力してください（例: 2026-12-31T23:59:59Z）';
+
+  @override
+  String mockFixFields(int count) {
+    return '先に $count 件の項目を修正してください';
+  }
+
+  @override
+  String get mockRuleName => 'ルール名';
+
+  @override
+  String get mockWhenAppSends => 'アプリが送信したとき';
+
+  @override
+  String get mockUrlPattern => 'URL パターン';
+
+  @override
+  String get mockUrlPatternHelper => 'URL のどこかに一致する正規表現（例: /api/users/\\d+）';
+
+  @override
+  String get mockAnswerWith => '返す応答';
+
+  @override
+  String get mockStatus => 'ステータス';
+
+  @override
+  String get mockDelayMs => '遅延 (ms)';
+
+  @override
+  String get mockAnswersAtOnce => 'すぐに応答します';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return '$delay 後に応答します';
+  }
+
+  @override
+  String get mockDelayNone => 'なし';
+
+  @override
+  String get mockResponseHeaders => 'レスポンスヘッダー';
+
+  @override
+  String get mockHeadersHelper => '1 行に 1 つ、key: value の形式';
+
+  @override
+  String get mockLimits => '制限';
+
+  @override
+  String get mockOptional => '任意';
+
+  @override
+  String get mockOnlyOnDeviceIds => '対象のデバイス ID';
+
+  @override
+  String get mockDeviceIdsHelper => 'カンマ区切り。空欄なら、ルールを送信したすべてのデバイスが対象です';
+
+  @override
+  String get mockExpiresAt => '有効期限';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601 形式（例: 2026-12-31T23:59:59Z）。空欄なら無期限';
+
+  @override
+  String get mockUnnamedRule => '(名前のないルール)';
+
+  @override
+  String get mockSummaryPaused => '一時停止中';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return '$status を返す';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return '$delay 後';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    return '$count 台のデバイスのみ';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return '$time まで';
+  }
+
+  @override
+  String get mockSaveOrDiscard => '先に保存または破棄してください';
+
+  @override
+  String get mockSaved => '保存しました';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return '未保存の変更: $count';
+  }
+
+  @override
+  String get mockDiscard => '破棄';
+
+  @override
+  String get mockSaveChanges => '変更を保存';
+
+  @override
+  String get mockEmptyTitle => 'モックルールはまだありません';
+
+  @override
+  String get mockEmptyBody => 'テンプレートを選ぶと、サーバーなしでアプリのリクエストに自分で応答できます。';
+
+  @override
+  String get mockTemplateSuccess => '成功';
+
+  @override
+  String get mockTemplateServerError => 'サーバーエラー';
+
+  @override
+  String get mockTemplateSlow => '低速';
+
+  @override
+  String get mockNewSuccessRule => '新しい成功ルール';
+
+  @override
+  String get mockNewServerErrorRule => '新しいサーバーエラールール';
+
+  @override
+  String get mockNewSlowRule => '新しい低速ルール';
+
+  @override
+  String get mockDeletedHint => '別のルールを選ぶか、\"ルールを追加\"を押してください';
+
+  @override
+  String get mockRuleDeleted => 'ルールを削除しました';
+
+  @override
+  String get mockUndo => '元に戻す';
+
+  @override
+  String mockImportTitle(int count) {
+    return '$count 件のルールをインポート';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    return 'すでに $count 件のルールがあります。\"マージ\"は既存のルールを残し、同じ id のルールだけを置き換えます。\"置き換え\"は既存のルールを先に削除します。';
+  }
+
+  @override
+  String get mockReplace => '置き換え';
+
+  @override
+  String get mockMerge => 'マージ';
+
+  @override
+  String get mockAllDevicesPickOne => 'すべてのデバイス: 1 台を選択';
+
+  @override
+  String get mockNoDeviceSelected => 'デバイス未選択';
+
+  @override
+  String get mockPickDeviceTip => '下部バーでデバイスを 1 台選ぶと、そのデバイスにルールを送信できます';
+
+  @override
+  String get mockSyncNotPushed => '未送信';
+
+  @override
+  String get mockNotPushedTip =>
+      '\"すべて送信\"ですべてのルールを送信します。以降の保存・切り替え・削除は自動でデバイスに反映されます';
+
+  @override
+  String get mockSendingTip => 'デバイスがルールを確認するのを待っています';
+
+  @override
+  String get mockNoAnswerTip =>
+      'デバイスは確認なしでルールを受け取りました。古い SDK のアプリは応答しません。保存・切り替え・削除は引き続き送信されます';
+
+  @override
+  String get mockLiveTip => '保存・切り替え・削除はこのデバイスに自動で反映されます。再接続時にはルールを取り戻します';
+
+  @override
+  String get mockClearDevice => 'デバイスから消去';
+
+  @override
+  String get mockPushAll => 'すべて送信';
+
+  @override
+  String get mockImportRules => 'ルールをインポート…';
+
+  @override
+  String get mockExportRules => 'ルールをエクスポート…';
+
+  @override
+  String get mockImportExportTip => 'ルールのインポート/エクスポート';
+
+  @override
+  String mockPauseRule(Object name) {
+    return '$name を一時停止';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return '$name をオンにする';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    return '$count 台のデバイスのみ';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return '$time に期限切れ: もう応答しません';
+  }
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return '$time まで応答します';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 回ヒット',
+      zero: 'ヒットなし',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockLastHitAt(Object time) {
+    return '最終応答: $time';
+  }
+
+  @override
+  String mockRuleCount(int count) {
+    return 'ルール $count 件';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '停止中 $count 件';
+  }
+
+  @override
+  String mockPushed(int count) {
+    return '$count 件のルールを送信しました';
+  }
+
+  @override
+  String get mockCleared => 'デバイスのルールを消去しました';
+
+  @override
+  String get mockRulesFileType => 'モックルール';
+
+  @override
+  String mockImportFailed(Object file) {
+    return '$file をインポートできません';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return '$file にルールがありません';
+  }
+
+  @override
+  String mockImported(int count) {
+    return '$count 件のルールをインポートしました';
+  }
+
+  @override
+  String get mockPickRule => '編集するルールを選んでください';
+
+  @override
+  String get mockPickRuleHint => 'または\"ルールを追加\"を押して新しく作成します。';
+
+  @override
+  String get mockImportNoList => 'ファイルにルールの一覧がありません';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return '2 つのルールが同じ id \"$id\" を使っています';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return 'ルール $index に id がありません';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return 'ルール $index に型の正しくないフィールドがあります';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return 'ルール $index（$name）: $error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return '拒否されました: $reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => '新しいルール';
+
+  @override
+  String get mockDefaultUsersList => 'ユーザー一覧';
+
+  @override
+  String get mockDefaultSlowNetwork => '低速ネットワーク';
+
+  @override
+  String get errorsContextNetwork => 'この時刻前後のネットワーク';
+
+  @override
+  String get errorsContextNoRequests => 'このデバイスからのリクエストはありません';
+
+  @override
+  String get errorsContextState => 'この時刻前後の状態';
+
+  @override
+  String get errorsContextNoState => 'このデバイスからの状態の変更はありません';
+
+  @override
+  String get errorsContextLogs => 'この時刻前後のログ';
+
+  @override
+  String get errorsContextNoLogs => 'このデバイスからのログはありません';
+
+  @override
+  String get errorsMessageCopied => 'メッセージをコピーしました';
+
+  @override
+  String get errorsSeverityFatal => '致命的';
+
+  @override
+  String get errorsSeverityCrash => 'クラッシュ';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return '$label エラーを非表示';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return '$label エラーを表示';
+  }
+
+  @override
+  String get errorsSeverityAll => '深刻度: すべて';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return '深刻度: $total 件中 $shown 件';
+  }
+
+  @override
+  String get errorsEmptyTitle => '記録されたエラーはありません';
+
+  @override
+  String get errorsEmptySubtitle => '接続中のアプリがエラーを報告すると、ここに表示されます。';
+
+  @override
+  String get errorsNoMatchTitle => '一致するエラーはありません';
+
+  @override
+  String get errorsNoMatchSubtitle => 'フィルターにより、このデバイスのエラーがすべて非表示になっています。';
+
+  @override
+  String get errorsShowEveryPlatform => 'すべてのプラットフォームを表示';
+
+  @override
+  String get errorsShowEverySeverity => 'すべての深刻度を表示';
+
+  @override
+  String get errorsPlatformNative => 'ネイティブ';
+
+  @override
+  String get perfAgoNow => 'たった今';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return '$count 秒前';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return '$count 分前';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return '$count 時間前';
+  }
+
+  @override
+  String get perfMetricSlow => '低速';
+
+  @override
+  String get perfChartBuild => 'ビルド';
+
+  @override
+  String get perfChartMemory => 'メモリ';
+
+  @override
+  String get perfChartThreads => 'スレッド';
+
+  @override
+  String get perfPausedBanner =>
+      '一時停止中: グラフは固定されています。サンプルはバックグラウンドで受信され、再開すると表示されます。';
+
+  @override
+  String get perfUnnamedMetric => '(名前なし)';
+
+  @override
+  String get perfNetAvg => '平均';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '残り約 $time';
+  }
+
+  @override
+  String get leaksNoMatchTitle => '一致するリークはありません';
+
+  @override
+  String get leaksNoMatchSubtitle => 'フィルターにより、このデバイスのリークがすべて非表示になっています。';
+
+  @override
+  String get leaksShowEverySeverity => 'すべての深刻度を表示';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return '$label のみ表示';
+  }
+
+  @override
+  String get leaksSearchHint => 'リークを検索';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip => 'すべての state ライブラリの変更と、そのアクション';
+
+  @override
+  String get stateNoMatchTitle => '一致する変更はありません';
+
+  @override
+  String get stateNoMatchSubtitle => 'フィルターにより、このデバイスの変更がすべて非表示になっています。';
+
+  @override
+  String get stateShowEveryLibrary => 'すべてのライブラリを表示';
+
+  @override
+  String get stateNoneReported => '状態は報告されていません';
+
+  @override
+  String stateKeysList(Object keys) {
+    return '状態: $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(アクション名なし)';
+
+  @override
+  String stateDiffAdded(int count) {
+    return '$count 件追加';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    return '$count 件変更';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    return '$count 件削除';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return '$label の変更を非表示';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return '$label の変更を表示';
+  }
+
+  @override
+  String get stateRestored => '状態を復元しました';
+
+  @override
+  String get stateManagerUnknown => '不明';
+
+  @override
+  String get shellNavAll => 'すべて';
+
+  @override
+  String get shellNavConsole => 'コンソール';
+
+  @override
+  String get shellNavDatabase => 'データベース';
+
+  @override
+  String get shellNavPerf => '性能';
+
+  @override
+  String get shellNavLeaks => 'リーク';
+
+  @override
+  String get shellNavBench => 'ベンチ';
+
+  @override
+  String get shellNavAsync => '非同期';
+
+  @override
+  String get shellNavCommands => 'コマンド';
+
+  @override
+  String get shellNavMock => 'モック';
+
+  @override
+  String get shellCollapseSidebar => 'サイドバーを折りたたむ';
+
+  @override
+  String get shellExpandSidebar => 'サイドバーを展開';
+
+  @override
+  String get shellTabDisabled => 'タブは無効です';
+
+  @override
+  String get shellTabDisabledHint => '設定 > タブの表示 でこのタブを有効にできます';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device が $command を拒否しました';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device がコマンドを拒否しました';
+  }
+
+  @override
+  String shellUnpairedBanner(String code, String call) {
+    return 'ペアリングなしで Wi-Fi 接続されています。コマンドは無効で、認証情報はマスクされます。$call に pairingCode: \'$code\' を追加してください。';
+  }
+
+  @override
+  String get shellCopyCode => 'コードをコピー';
+
+  @override
+  String get shellPairingCodeCopied => 'ペアリングコードをコピーしました';
+
+  @override
+  String get commonDismiss => '閉じる';
+
+  @override
+  String get shellTrustLocal => 'ローカル';
+
+  @override
+  String get shellTrustPaired => 'ペアリング済み';
+
+  @override
+  String get shellTrustNotPaired => '未ペアリング';
+
+  @override
+  String get shellDeviceLive => 'ライブ';
+
+  @override
+  String get shellAppVersion => 'アプリのバージョン';
+
+  @override
+  String get historyExportSession => 'セッションを書き出す';
+
+  @override
+  String get paletteSearchHint => 'ページ、操作、最近のイベントを検索';
+
+  @override
+  String get paletteNoMatch => '一致するものがありません';
+
+  @override
+  String get paletteKindPage => 'ページ';
+
+  @override
+  String get paletteKindAction => '操作';
+
+  @override
+  String get paletteKindLog => 'ログ';
+
+  @override
+  String get paletteClearPage => 'このページをクリア';
+
+  @override
+  String get paletteThemeLight => 'ライトテーマに切り替え';
+
+  @override
+  String get paletteThemeDark => 'ダークテーマに切り替え';
+
+  @override
+  String get paletteOpenSettings => '設定を開く';
+
+  @override
+  String get paletteToggleSidebar => 'サイドバーを折りたたむ / 展開する';
+
+  @override
+  String get paletteCaptureLayout => 'レイアウトをキャプチャ';
+
+  @override
+  String get paletteNetworkFailed => '失敗';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] コマンドパレットを開く: ページ、操作、最近のイベント\n[⌘ 1–9] サイドバーの 1〜9 番目のページへ移動\n[⌘ F] ページの検索ボックスにフォーカス\n[↑ ↓] フォーカス中のリスト内を移動 (先に行をクリック)\n[↵] フォーカス中の行の詳細を開く\n[Esc] 詳細パネルを閉じる\n[⌘ R] 選択中のアプリを再読み込み\n[⇧ ⌘ R] 選択中のアプリをホットリスタート';
+
+  @override
+  String get jsonCodeTypes => '型';
+
+  @override
+  String get jsonTypeDefinitionCopied => '型定義をコピーしました';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return '$language コードをコピーしました';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get jsonSavedToast => 'JSON を保存しました';
+
+  @override
+  String get jsonSaveFailed => '保存に失敗しました';
+
+  @override
+  String get jsonCopyJson => 'JSON をコピー';
+
+  @override
+  String get jsonCopiedJson => 'JSON をコピーしました';
+
+  @override
+  String get jsonSaveAsFile => 'ファイルとして保存';
+
+  @override
+  String get jsonTreeCopiedAsJson => 'ツリーを JSON としてコピーしました';
+
+  @override
+  String get jsonCopyTreeAsJson => 'ツリー全体を JSON としてコピー';
+
+  @override
+  String get commonJumpToLatest => '最新へ移動';
+
+  @override
+  String get commonNoDeviceSubtitle =>
+      'エントリは下部バーで選択したデバイスのものが表示されます。アプリを接続して選択してください。';
+
+  @override
+  String get commonUnlimited => '無制限';
+
+  @override
+  String get commonRejectNotPaired =>
+      '未ペアリング: このデバイスの DevConnect.init / DevConnect.start にペアリングコードを追加してください';
+
+  @override
+  String get commonRejectUnsupported => 'この SDK は対応していません';
+
+  @override
+  String get commonRejectNoHandler => 'アプリ側に処理する設定がありません';
+
+  @override
+  String get commonRejectBodyUnavailable =>
+      'アプリにこのリクエストの本文がそのままの形で残っていません。「編集して再送」を使ってください';
+
+  @override
+  String get commonRejectNoReason => '理由は示されていません';
+
+  @override
+  String commonRefused(Object reason) {
+    return '拒否: $reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => 'アプリが拒否しました';
+
+  @override
+  String get commonSentNoAnswer => '送信しました。アプリから応答がありません';
+
+  @override
+  String get commonOlderSdkNeverConfirm => '古い SDK のアプリは確認を返しません';
+
+  @override
+  String get historyTitle => '最近の接続';
+
+  @override
+  String get historyImport => 'インポート';
+
+  @override
+  String get historyClearAll => 'すべてクリア';
+
+  @override
+  String get historyEmptyTitle => '履歴なし';
+
+  @override
+  String get historyEmptySubtitle =>
+      '切断または再読み込みされたデバイスのセッションと、インポートしたセッションがここに表示されます';
+
+  @override
+  String historyEventCount(int count) {
+    return '$count 件のイベント';
+  }
+
+  @override
+  String get historyStatusDone => '完了';
+
+  @override
+  String get historyNoStorageOps => 'ストレージ操作なし';
+
+  @override
+  String get historyRemoveSession => '履歴から削除';
+
+  @override
+  String get historyOriginDisconnected => '切断';
+
+  @override
+  String get historyOriginReload => '再読み込み前';
+
+  @override
+  String get historyOriginImported => 'インポート済み';
+
+  @override
+  String get historyExportFailed => 'セッションを書き出せませんでした';
+
+  @override
+  String historyImportFailed(Object name) {
+    return '$name をインポートできませんでした';
+  }
+
+  @override
+  String get historySessionImported => 'セッションをインポートしました';
+
+  @override
+  String get historySessionFileType => 'DevConnect セッション';
+
+  @override
+  String get historyTabLogs => 'ログ';
+
+  @override
+  String get commonNoAnswerOlderSdk => '応答なし (古い SDK?)';
+
+  @override
+  String get settingsClearOnReload => 'アプリの再読み込み時にデータを消去';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      '再読み込みしたアプリのデータは履歴に移り、各ページは空の状態から始まります。';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      '再読み込みしたアプリのデータはそのまま残り、コンソールとすべてのイベントの該当位置に「App reloaded」の行が入ります。';
+
+  @override
+  String get settingsKeyboardShortcuts => 'キーボードショートカット';
+
+  @override
+  String get settingsReadAddressesAgain => 'アドレスを再取得';
+
+  @override
+  String get settingsPairingCode => 'ペアリングコード';
+
+  @override
+  String get settingsPairingRegenerate => '再生成 (古いコードを使っているアプリは更新が必要です)';
+
+  @override
+  String get settingsPairingHint =>
+      'Wi-Fi 接続の実機でのみ必要です。SDK の起動時に pairingCode として渡してください。シミュレーター、エミュレーター、USB 接続では不要です。';
+
+  @override
+  String get guideSdkIosSummary =>
+      'Swift パッケージを追加し、起動時に DevConnect.start を一度呼びます。以降、ログ、クラッシュ、パフォーマンス、UserDefaults、レイアウトインスペクターが動作し、enableNetworkCapture() を呼ぶと URLSession の通信も取得されます。';
+
+  @override
+  String get guideSdkIosSteps =>
+      'Xcode で File › Add Package Dependencies… を選び、下記の URL を入力\nDevConnect ライブラリをアプリのターゲットに追加\napplication(_:didFinishLaunchingWithOptions:) で、SwiftUI なら App の init() で DevConnect.start を呼ぶ\nURLSession のリクエストを取得するには DevConnect.enableNetworkCapture() を呼ぶ\nデバッグビルドを実行: シミュレーターではこの Mac に自動で接続';
+
+  @override
+  String get guideSdkIosTip =>
+      'DEBUG なしのビルドでは start は何もしないので、呼び出しはリリースコードに残したままで大丈夫です。Wi‑Fi 接続の iPhone では pairingCode も渡してください (iPhone のガイドを参照)。';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked => 'main ブランチに追従 (リリース確認なし)';
+
+  @override
+  String get quickStartPairing => 'Wi‑Fi の実機では SDK にこれを渡す';
+
+  @override
+  String get timeStart => '開始';
 }

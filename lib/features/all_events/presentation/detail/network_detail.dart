@@ -5,18 +5,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/network/network_url_formatter.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../shared/body_view.dart';
-import '../shared/detail_tab_bar.dart';
 import '../shared/params_tab.dart';
 import '../network/headers_view.dart';
 import '../network/timing_view.dart';
@@ -129,9 +130,19 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
     // tab taking up real estate.
     final hasParams =
         (Uri.tryParse(entry.url)?.queryParametersAll.isNotEmpty) ?? false;
-    final tabLabels = hasParams
-        ? const ['Headers', 'Params', 'Request', 'Response', 'Timing']
-        : const ['Headers', 'Request', 'Response', 'Timing'];
+    final loc = S.of(context);
+    final tabs = [
+      SegmentedTab(
+        icon: LucideIcons.tableProperties,
+        label: loc.headers,
+        count: entry.requestHeaders.length + entry.responseHeaders.length,
+      ),
+      if (hasParams)
+        SegmentedTab(icon: LucideIcons.slidersHorizontal, label: loc.eventsParams),
+      SegmentedTab(icon: LucideIcons.upload, label: loc.request),
+      SegmentedTab(icon: LucideIcons.download, label: loc.response),
+      SegmentedTab(icon: LucideIcons.timer, label: loc.timing),
+    ];
 
     return Column(
       children: [
@@ -181,7 +192,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                           ),
                           const SizedBox(width: 5),
                           TextComponent(
-                            'In Progress...',
+                            S.of(context).inProgressDots,
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
@@ -205,14 +216,14 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                       waitDuration: const Duration(milliseconds: 300),
                       child: TextComponent(
                         formatUrlPretty(entry.url),
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 11,
-                          height: 1.35,
+                        style: chromeMono(
+                          context,
+                          size: 11,
                           color: isDark
                               ? ColorTokens.lightBackground
                               : Colors.black87,
-                        ),
+                          weight: FontWeight.w400,
+                        ).copyWith(height: 1.35),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -225,47 +236,54 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
               Row(
                 children: [
                   if (entry.duration != null) ...[
-                    TimingBar(duration: entry.duration!),
-                    if (NetworkVia.isKnown(entry.via)) ...[
-                      const SizedBox(width: 10),
-                      _ViaTag(via: entry.via),
-                    ],
-                    const Spacer(),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Flexible(
+                            child: TimingBar(duration: entry.duration!),
+                          ),
+                          if (NetworkVia.isKnown(entry.via)) ...[
+                            const SizedBox(width: 10),
+                            _ViaTag(via: entry.via),
+                          ],
+                        ],
+                      ),
+                    ),
                   ] else ...[
                     if (NetworkVia.isKnown(entry.via))
                       _ViaTag(via: entry.via),
                     const Spacer(),
                   ],
                   CopyButton(
-                    tooltip: 'Copy URL',
+                    tooltip: S.of(context).copyUrl,
                     icon: LucideIcons.link,
                     onTap: () => _copyText(
-                        context, formatUrlOneLine(entry.url), 'URL'),
+                        context, formatUrlOneLine(entry.url), S.of(context).urlCopied),
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy Path',
+                    tooltip: S.of(context).copyPath,
                     icon: LucideIcons.route,
                     onTap: () {
                       try {
                         final uri = Uri.parse(entry.url);
                         final path = uri.path.isNotEmpty ? uri.path : entry.url;
-                        _copyText(context, path, 'Path');
+                        _copyText(context, path, S.of(context).pathCopied);
                       } catch (_) {
-                        _copyText(context, entry.url, 'Path');
+                        _copyText(context, entry.url, S.of(context).pathCopied);
                       }
                     },
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy as cURL',
+                    tooltip: S.of(context).eventsCopyAsCurl,
                     icon: LucideIcons.terminal,
                     onTap: () => _copyText(
-                        context, _buildCurl(entry), 'cURL'),
+                        context, _buildCurl(entry), S.of(context).curlCopied),
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy request',
+                    tooltip: S.of(context).copyRequest,
                     icon: LucideIcons.upload,
                     onTap: () {
                       final body = entry.requestBody;
@@ -275,12 +293,12 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                               ? const JsonEncoder.withIndent('  ')
                                   .convert(body)
                               : '');
-                      _copyText(context, text, 'Request');
+                      _copyText(context, text, S.of(context).requestCopied);
                     },
                   ),
                   const SizedBox(width: 4),
                   CopyButton(
-                    tooltip: 'Copy response',
+                    tooltip: S.of(context).copyResponse,
                     icon: LucideIcons.download,
                     onTap: () {
                       final body = entry.responseBody;
@@ -290,7 +308,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                               ? const JsonEncoder.withIndent('  ')
                                   .convert(body)
                               : '');
-                      _copyText(context, text, 'Response');
+                      _copyText(context, text, S.of(context).responseCopied);
                     },
                   ),
                 ],
@@ -299,12 +317,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
           ),
         ),
         // Tabs
-        DetailTabBar(
-          controller: _tabController,
-          isDark: isDark,
-          accentColor: ColorTokens.primary,
-          tabs: tabLabels,
-        ),
+        SegmentedTabBar(controller: _tabController, tabs: tabs),
         Expanded(
           child: TabBarView(
             controller: _tabController,
@@ -325,7 +338,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                 index: hasParams ? 2 : 1,
                 builder: (_) => BodyView(
                   body: entry.requestBody,
-                  label: 'Request Body',
+                  label: S.of(context).requestBody,
                   deviceId: entry.deviceId,
                   onJsonModeChanged: widget.onJsonModeChanged,
                 ),
@@ -335,7 +348,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
                 index: hasParams ? 3 : 2,
                 builder: (_) => BodyView(
                   body: entry.responseBody,
-                  label: 'Response Body',
+                  label: S.of(context).responseBody,
                   deviceId: entry.deviceId,
                   onJsonModeChanged: widget.onJsonModeChanged,
                 ),
@@ -389,8 +402,10 @@ class TimingBar extends StatelessWidget {
     }
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        Flexible(
+          child: SizedBox(
           width: maxWidth,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(3),
@@ -401,15 +416,16 @@ class TimingBar extends StatelessWidget {
               minHeight: 4,
             ),
           ),
+          ),
         ),
         const SizedBox(width: 8),
         TextComponent(
           formatDuration(duration),
-          style: TextStyle(
-            fontFamily: AppConstants.monoFontFamily,
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
+          style: chromeMono(
+            context,
+            size: 11,
             color: barColor,
+            weight: FontWeight.w700,
           ),
         ),
       ],
@@ -419,7 +435,7 @@ class TimingBar extends StatelessWidget {
 
 void _copyText(BuildContext context, String text, String label) {
   Clipboard.setData(ClipboardData(text: text));
-  showCopiedToast(context, label: '$label copied');
+  showCopiedToast(context, label: label);
 }
 
 /// Compact tag rendered in the action row, right after the [TimingBar].
@@ -459,13 +475,12 @@ class _ViaTag extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: TextStyle(
-          fontFamily: AppConstants.monoFontFamily,
-          fontSize: 9,
-          fontWeight: FontWeight.w700,
+        style: chromeMono(
+          context,
+          size: 9,
           color: color.withValues(alpha: 0.9),
-          letterSpacing: 0.3,
-        ),
+          weight: FontWeight.w700,
+        ).copyWith(letterSpacing: 0.3),
       ),
     );
   }

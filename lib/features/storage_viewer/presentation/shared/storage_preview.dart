@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../../l10n/generated/app_localizations.dart';
+
 /// Truncated, single-line preview of a storage entry's value. Maps
 /// and Lists render as their JSON encoding (also truncated); scalars
 /// render via `toString()`. Matches the live tile row exactly so
@@ -31,20 +33,20 @@ String storageValueStats(dynamic value) {
 }
 
 /// Human-readable shape label (mirrors the in-app bento grid).
-String storageShapeOf(dynamic value) {
+String storageShapeOf(S loc, dynamic value) {
   if (value == null) return 'null';
   if (value is Map) {
-    return 'Map · ${value.length} ${value.length == 1 ? "key" : "keys"}';
+    return loc.eventsShapeMapKeys(value.length);
   }
   if (value is List) {
-    return 'List · ${value.length} ${value.length == 1 ? "item" : "items"}';
+    return loc.eventsShapeListItems(value.length);
   }
   if (value is String) {
-    if (value.isEmpty) return 'String · empty';
+    if (value.isEmpty) return loc.eventsShapeEmptyString;
     final t = value.trim();
     if ((t.startsWith('{') && t.endsWith('}')) ||
         (t.startsWith('[') && t.endsWith(']'))) {
-      return 'String · JSON-shaped';
+      return loc.eventsShapeJsonString;
     }
     return 'String';
   }

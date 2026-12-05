@@ -22,6 +22,8 @@ export function devConnectApolloLink() {
   // `unsubscribe()` on what a link returns.
   const { ApolloLink, Observable } = getApollo();
   return new ApolloLink((operation: any, forward: any) => {
+    // Release builds (or enabled: false): a plain pass-through, nothing cloned.
+    if (forward && !DevConnect._enabled()) return forward(operation);
     const startTime = Date.now();
     const operationId = generateId();
     const operationName: string =

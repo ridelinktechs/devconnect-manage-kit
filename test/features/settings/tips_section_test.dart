@@ -1,24 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/core/providers/pairing_code_provider.dart';
 import 'package:devconnect_manage_tool/features/settings/presentation/sections/tips_section.dart';
 import 'package:devconnect_manage_tool/features/settings/presentation/tips/guide_steps.dart';
 import 'package:devconnect_manage_tool/features/settings/presentation/tips/tip_detail_dialog.dart';
 import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
+
+class _FixedCode extends PairingCodeNotifier {
+  @override
+  String build() => 'K7QM-2PXA';
+}
 
 Future<void> _pumpTips(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1000, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: S.localizationsDelegates,
-      supportedLocales: S.supportedLocales,
-      locale: const Locale('en'),
-      home: const Scaffold(
-        body: SingleChildScrollView(
-          child: TipsSection(port: 9123, host: '10.0.0.5'),
+    ProviderScope(
+      overrides: [pairingCodeProvider.overrideWith(_FixedCode.new)],
+      child: MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        locale: const Locale('en'),
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: TipsSection(port: 9123, host: '10.0.0.5'),
+          ),
         ),
       ),
     ),
@@ -106,6 +116,12 @@ void main() {
       find.textContaining("host: '10.0.0.5',\n  port: 9123,"),
       findsOneWidget,
     );
+    expect(
+      find.textContaining("pairingCode: 'K7QM-2PXA'"),
+      findsOneWidget,
+      reason: 'a phone on Wi-Fi gets the current pairing code',
+    );
+    expect(find.textContaining('pairingCode: "K7QM-2PXA"'), findsNWidgets(2));
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();

@@ -4,9 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:devconnect_manage_tool/core/preferences/app_preferences.dart';
+
 import 'package:devconnect_manage_tool/core/constants/ws_constants.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/body_field.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/hold_to_delete.dart';
+import 'package:devconnect_manage_tool/features/mock_server/presentation/editor/rule_editor.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/list/rule_card.dart';
 import 'package:devconnect_manage_tool/features/mock_server/presentation/mock_server_page.dart';
 import 'package:devconnect_manage_tool/features/round/provider/round_providers.dart';
@@ -68,6 +71,15 @@ class _Page {
     server.connect(device);
     container.read(selectedDeviceProvider.notifier).select(device.deviceId);
   }
+
+  /// The device answers the last command with [type]; pump to see it.
+  void answer(String type, [Map<String, dynamic> payload = const {}]) =>
+      server.emit(
+        deviceMessage(type, {
+          'command': server.sent.last.type,
+          ...payload,
+        }, correlationId: server.sent.last.id),
+      );
 }
 
 /// The Mock Server page in a [size] window, with [rules], [selected] open,
@@ -151,9 +163,12 @@ Future<void> _deliver(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// Lets toasts and the unsaved bar's timers run out.
-Future<void> _settleTimers(WidgetTester tester) =>
-    tester.pump(const Duration(seconds: 3));
+/// Lets toasts and the unsaved bar's timers run out, toasts about a
+/// command that went unanswered included.
+Future<void> _settleTimers(WidgetTester tester) async {
+  await letCommandsTimeOut(tester);
+  await letCommandsTimeOut(tester);
+}
 
 Future<void> _hold(WidgetTester tester, Duration howLong) async {
   final gesture = await tester.startGesture(
@@ -168,6 +183,9 @@ Future<void> _hold(WidgetTester tester, Duration howLong) async {
 }
 
 void main() {
+  // Mock rules are saved in the shared preferences.
+  tearDown(() => AppPreferences().set('mockRules', null));
+
   testWidgets('a template on the empty page flies into the folder, then the '
       'rule is made and opened', (tester) async {
     final page = await _open(tester, animations: true);
@@ -231,6 +249,28 @@ void main() {
     expect(page.rule('a').name, 'Renamed');
     expect(find.text('Saved'), findsOneWidget);
     await _settleTimers(tester);
+  });
+
+  testWidgets('the unsaved bar sits under the form: it covers nothing and '
+      'moves nothing', (tester) async {
+    await _open(tester, rules: [_rule('a', 'Users')], selected: 'a');
+    final name = tester.getRect(_box('Rule name'));
+
+    await _type(tester, 'Rule name', 'Renamed');
+
+    final form = tester.getRect(
+      find.descendant(
+        of: find.byType(RuleEditor),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    final editor = tester.getRect(find.byType(RuleEditor));
+    for (final part in ['Unsaved changes: 1', 'Discard', 'Save changes']) {
+      final rect = tester.getRect(find.text(part));
+      expect(rect.top, greaterThanOrEqualTo(form.bottom), reason: part);
+      expect(rect.bottom, lessThanOrEqualTo(editor.bottom), reason: part);
+    }
+    expect(tester.getRect(_box('Rule name')), name);
   });
 
   testWidgets('⌘S saves from inside the editor', (tester) async {
@@ -361,6 +401,9 @@ void main() {
     expect(page.server.sent.last.type, WsMessageTypes.serverMockRulesInstall);
     expect(page.server.sentTo.last, 'dev');
     expect(page.pushed.map((r) => r['id']), ['a', 'b']);
+    expect(find.text('Pixel 8 · sending…'), findsOneWidget);
+    page.answer(WsMessageTypes.clientCommandAck);
+    await _deliver(tester);
     expect(find.text('Pixel 8 · live'), findsOneWidget);
     expect(find.text('Pushed 2 rules'), findsOneWidget);
 
@@ -378,6 +421,33 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pump();
     expect(page.pushed.first['name'], 'Users v2');
+    await _settleTimers(tester);
+  });
+
+  testWidgets('a device that refuses the rules says why, and one that never '
+      'answers is flagged', (tester) async {
+    final page = await _open(
+      tester,
+      rules: [_rule('a', 'Users')],
+      selected: 'a',
+    );
+    await tester.tap(find.text('Push all'));
+    await tester.pump();
+    page.answer(WsMessageTypes.clientCommandRejected, {
+      'reason': 'not_paired',
+    });
+    await _deliver(tester);
+    expect(find.text('Pixel 8 · refused: not paired'), findsOneWidget);
+    expect(find.text('The app refused it'), findsOneWidget);
+    expect(find.textContaining('pairing code'), findsOneWidget);
+    await _settleTimers(tester);
+
+    await tester.tap(find.text('Push all'));
+    await tester.pump();
+    await letCommandsTimeOut(tester);
+    await _deliver(tester);
+    expect(find.text('Pixel 8 · no answer'), findsOneWidget);
+    expect(find.text('Sent, no answer from the app'), findsOneWidget);
     await _settleTimers(tester);
   });
 
@@ -450,9 +520,8 @@ void main() {
     expect(page.selected, 'a');
   });
 
-  testWidgets('a card counts the requests the device answered with its rule', (
-    tester,
-  ) async {
+  testWidgets('a row counts the requests the device answered with its rule, '
+      'and shows nothing before the first', (tester) async {
     final page = await _open(
       tester,
       rules: [_rule('a', 'Users'), _rule('b', 'Orders')],
@@ -478,9 +547,9 @@ void main() {
     expect(
       find.descendant(
         of: find.widgetWithText(RuleCard, 'Orders'),
-        matching: find.text('no hits'),
+        matching: find.textContaining('hit'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 

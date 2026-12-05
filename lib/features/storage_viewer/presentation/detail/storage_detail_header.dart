@@ -1,4 +1,3 @@
-// Lucian UX/UI Prompt #072 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#072
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -11,10 +10,9 @@ import '../shared/storage_tokens.dart';
 
 const _spring = Cubic(0.34, 1.45, 0.64, 1);
 
-/// The top of the storage detail panel, styled as an inline alert of Lucian
-/// #072 like the Console's: a wash and a 3px bar in the operation's color,
-/// its glyph on a solid tile, the operation and the storage, the key, then
-/// when and where it happened.
+/// The top of the storage detail panel: the operation's glyph on a tile of
+/// its color, the operation and the storage, the key, then when and where
+/// it happened.
 class StorageDetailHeader extends StatelessWidget {
   final StorageEntry entry;
 
@@ -40,126 +38,91 @@ class StorageDetailHeader extends StatelessWidget {
     final p = ChromePalette.of(context);
     final loc = S.of(context);
     final c = storageOpColor(entry.operation);
-    final l = c.computeLuminance();
-    final onTile = 1.05 / (l + 0.05) >= (l + 0.05) / 0.067
-        ? Colors.white
-        : const Color(0xFF1F2328);
     final time = DateFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     ).format(DateTime.fromMillisecondsSinceEpoch(entry.timestamp));
+    final op = entry.operation;
+    final word = op.isEmpty ? op : '${op[0].toUpperCase()}${op.substring(1)}';
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(c.withValues(alpha: 0.10), p.surface),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: c.withValues(alpha: 0.22)),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: -14,
-              top: 0,
-              bottom: 0,
-              width: 3,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c,
-                  borderRadius: const BorderRadius.horizontal(
-                    right: Radius.circular(3),
-                  ),
-                ),
-              ),
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: c.withValues(alpha: p.isDark ? 0.16 : 0.12),
+              borderRadius: BorderRadius.circular(9),
             ),
-            Row(
+            child: Icon(
+              storageOpIcon(op),
+              size: 16,
+              color: storageInk(c, p.isDark),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: c,
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Icon(
-                    storageOpIcon(entry.operation),
-                    size: 16,
-                    color: onTile,
+                Text(
+                  '$word · ${storageLabel(loc, entry.storageType, entry.storeId)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: p.text,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${entry.operation.toUpperCase()} · '
-                        '${storageLabel(entry.storageType, entry.storeId)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.28,
-                          color: p.text,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      SelectableText(
-                        entry.key.isEmpty ? '(no key)' : entry.key,
-                        minLines: 1,
-                        maxLines: 2,
-                        style: chromeMono(
-                          context,
-                          size: 12.5,
-                          color: p.text,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        [time, ?source].join('  ·  '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: chromeMono(
-                          context,
-                          size: 11.5,
-                          color: p.textMuted,
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 4),
+                SelectableText(
+                  entry.key.isEmpty ? loc.storageNoKey : entry.key,
+                  minLines: 1,
+                  maxLines: 2,
+                  style: chromeMono(
+                    context,
+                    size: 12.5,
+                    color: p.text,
+                    weight: FontWeight.w600,
                   ),
                 ),
-                _RoundButton(
-                  icon: LucideIcons.copy,
-                  label: loc.storageCopyValue,
-                  tint: c,
-                  onTap: onCopy,
-                ),
-                _RoundButton(
-                  icon: LucideIcons.camera,
-                  label: loc.captureFullTooltip,
-                  tint: c,
-                  onTap: onCapture,
-                ),
-                _RoundButton(
-                  icon: LucideIcons.scanLine,
-                  label: loc.captureTabTooltip,
-                  tint: c,
-                  onTap: onCaptureValue,
-                ),
-                _RoundButton(
-                  icon: LucideIcons.x,
-                  label: loc.close,
-                  tint: c,
-                  onTap: onClose,
+                const SizedBox(height: 2),
+                Text(
+                  [time, ?source].join('  ·  '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: chromeMono(context, size: 11.5, color: p.textMuted),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          _RoundButton(
+            icon: LucideIcons.copy,
+            label: loc.storageCopyValue,
+            tint: c,
+            onTap: onCopy,
+          ),
+          _RoundButton(
+            icon: LucideIcons.camera,
+            label: loc.captureFullTooltip,
+            tint: c,
+            onTap: onCapture,
+          ),
+          _RoundButton(
+            icon: LucideIcons.scanLine,
+            label: loc.captureTabTooltip,
+            tint: c,
+            onTap: onCaptureValue,
+          ),
+          _RoundButton(
+            icon: LucideIcons.x,
+            label: loc.close,
+            tint: c,
+            onTap: onClose,
+          ),
+        ],
       ),
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/providers/retention_provider.dart';
 import '../../../core/utils/collections/list_retention.dart';
@@ -35,11 +36,12 @@ final filteredBenchmarkEntriesProvider =
     Provider<List<BenchmarkEntry>>((ref) {
   final entries = ref.watch(benchmarkDisplayProvider).items;
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final search = ref.watch(benchmarkSearchProvider).toLowerCase();
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (search.isNotEmpty && !e.title.toLowerCase().contains(search)) {
       return false;
     }
@@ -57,36 +59,6 @@ class _BenchmarkSearchNotifier extends Notifier<String> {
   String build() => '';
 
   void set(String v) => state = v;
-}
-
-// ---- Per-step benchmark events (Flutter SDK `client:benchmark:step`) ----
-//
-// Each step is a small chip-shaped event emitted between the parent
-// `client:benchmark` start and end. The list is independent of the
-// full summary entries — the benchmark page renders the latest few
-// as a horizontal timeline chip strip above the list, even if the
-// parent summary hasn't arrived yet.
-
-final benchmarkStepsProvider =
-    NotifierProvider<BenchmarkStepsNotifier, List<Map<String, dynamic>>>(
-        BenchmarkStepsNotifier.new);
-
-class BenchmarkStepsNotifier extends Notifier<List<Map<String, dynamic>>> {
-  /// Total benchmark step events ever received, including ones dropped by the cap.
-  @override
-  List<Map<String, dynamic>> build() {
-    final handler = ref.watch(wsMessageHandlerProvider);
-    final sub = handler.onBenchmarkStep.listen((step) {
-      final l = ref.read(retentionLimitProvider).limit ?? kRetentionSafetyCap;
-      // Cap to the last `l` steps so the chip strip never grows
-      // unbounded under a heavy benchmark run.
-      state = truncateList([...state, step], l);
-    });
-    ref.onDispose(() => sub.cancel());
-    return [];
-  }
-
-  void clear() => state = [];
 }
 
 /// Stats
@@ -134,37 +106,52 @@ class BenchmarkNotifier extends Notifier<List<BenchmarkEntry>> {
   int _totalSeen = 0;
   int get totalSeen => _totalSeen;
 
+  static const _uuid = Uuid();
+
   @override
   List<BenchmarkEntry> build() {
     final handler = ref.watch(wsMessageHandlerProvider);
-    final sub = handler.onBenchmark.listen((data) {
-      final steps = (data['steps'] as List<dynamic>?)
-              ?.map((s) => BenchmarkStep(
-                    title: s['title'] as String? ?? '',
-                    timestamp: s['timestamp'] as int? ?? 0,
-                    delta: s['delta'] as int?,
-                  ))
-              .toList() ??
-          [];
-
-      final entry = BenchmarkEntry(
-        id: data['id'] as String? ??
-            DateTime.now().millisecondsSinceEpoch.toString(),
-        deviceId: data['deviceId'] as String? ?? '',
-        title: data['title'] as String? ?? 'Benchmark',
-        startTime: data['startTime'] as int? ?? 0,
-        endTime: data['endTime'] as int?,
-        duration: data['duration'] as int?,
-        steps: steps,
-      );
-
-      final limit = ref.read(retentionLimitProvider).limit ?? kRetentionSafetyCap;
-      state = truncateList([...state, entry], limit);
-      _totalSeen++;
-    });
-    ref.onDispose(() => sub.cancel());
+    final sub = handler.onBenchmark.listen(_add);
+    ref.onDispose(sub.cancel);
     return [];
   }
 
+  void _add(Map<String, dynamic> data) {
+    final startTime = _int(data['startTime']) ?? 0;
+    // Canonical steps carry no delta: the time since the step before.
+    final steps = <BenchmarkStep>[];
+    var previous = startTime;
+    if (data['steps'] case final List sent) {
+      for (final s in sent.whereType<Map>()) {
+        final timestamp = _int(s['timestamp']) ?? previous;
+        steps.add(BenchmarkStep(
+          title: '${s['title'] ?? ''}',
+          timestamp: timestamp,
+          delta: _int(s['delta']) ?? timestamp - previous,
+        ));
+        previous = timestamp;
+      }
+    }
+
+    final entry = BenchmarkEntry(
+      id: data['id'] is String ? data['id'] as String : _uuid.v4(),
+      deviceId: '${data['deviceId'] ?? ''}',
+      title: data['title'] is String ? data['title'] as String : 'Benchmark',
+      startTime: startTime,
+      endTime: _int(data['endTime']),
+      duration: _int(data['duration']),
+      steps: steps,
+    );
+
+    final limit = ref.read(retentionLimitProvider).limit ?? kRetentionSafetyCap;
+    state = truncateList([...state, entry], limit);
+    _totalSeen++;
+  }
+
+  static int? _int(Object? v) => v is num ? v.toInt() : null;
+
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

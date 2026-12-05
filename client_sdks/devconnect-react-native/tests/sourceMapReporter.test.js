@@ -10,9 +10,9 @@ Module._load = function (request, parent, isMain) {
   return originalLoad.call(this, request, parent, isMain);
 };
 
-const clientModule = require('../dist-test/client.js');
+const clientModule = require('../dist/client.js');
 const { DevConnect } = clientModule;
-const sourceMapModule = require('../dist-test/reporters/errors/sourceMapReporter.js');
+const sourceMapModule = require('../dist/reporters/errors/sourceMapReporter.js');
 const { uploadSourceMap } = sourceMapModule;
 
 test.after(() => { Module._load = originalLoad; });
@@ -52,19 +52,18 @@ test('oversized map is rejected by UTF-8 byte count', async () => {
   assert.match(result.reason, /exceeds/);
 });
 
-test('sha256 fallback FNV is masked to 64 bits (constant-length hex)', async () => {
-  // Build a content large enough that an unmasked FNV would grow beyond
-  // 64 bits. With 16 hex chars (64 bits) padded, output is always 16 chars.
-  const result = await uploadSourceMap({
-    bundleName: 'b',
-    buildId: 'v',
-    mapContent: 'a'.repeat(2_000_000), // 2MB of 'a' forces FNV fallback if no subtle
-    maxBytes: 10_000_000,
-  });
-  // Even if SHA-256 is used, result.mapId should be a sane hex.
-  assert.equal(result.uploaded, true);
-  assert.match(result.mapId, /^[0-9a-f]{16,64}$/);
-  // FNV fallback would yield exactly 16 hex chars; ensure we never see
-  // a number string that grew beyond that range.
-  assert.ok(result.mapId.length >= 16);
+test('mapId is the SHA-256 of the map, computed without BigInt, TextEncoder or crypto.subtle', async () => {
+  const RealEncoder = global.TextEncoder;
+  delete global.TextEncoder;
+  const events = [];
+  DevConnect.safeSend = (type, payload) => events.push({ type, payload });
+  try {
+    const result = await uploadSourceMap({ bundleName: 'b', buildId: 'v', mapContent: 'abc' });
+    assert.equal(result.mapId, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    assert.equal(events[0].payload.map, 'YWJj');
+    const big = await uploadSourceMap({ bundleName: 'b', buildId: 'v', mapContent: 'a'.repeat(2_000_000), maxBytes: 10_000_000 });
+    assert.equal(big.mapId, require('node:crypto').createHash('sha256').update('a'.repeat(2_000_000)).digest('hex'));
+  } finally {
+    global.TextEncoder = RealEncoder;
+  }
 });

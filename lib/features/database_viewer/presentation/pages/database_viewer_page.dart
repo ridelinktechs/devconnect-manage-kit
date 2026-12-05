@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/feedback/command_feedback.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
@@ -35,8 +36,9 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
     with ListenWhileShown {
   final _sql = TextEditingController();
 
-  /// The picked (database, table).
+  /// The picked (database, table), on device [_pickedOn].
   (String, String)? _picked;
+  String? _pickedOn;
 
   /// Whether the picked table shows its structure rather than its data.
   bool _structure = false;
@@ -75,6 +77,7 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
   ) {
     setState(() {
       _picked = (database, table);
+      _pickedOn = device.deviceId;
       _sql.text = 'SELECT * FROM "${table.replaceAll('"', '""')}" LIMIT 50;';
     });
     _run(device, schemas);
@@ -101,6 +104,11 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
     final target =
         devices.where((d) => d.deviceId == selectedId).firstOrNull ??
         (devices.length == 1 ? devices.single : null);
+    // Another device's tables mean nothing here.
+    if (_picked != null && _pickedOn != target?.deviceId) {
+      _picked = null;
+      _structure = false;
+    }
     final schemas = target == null
         ? const <DatabaseSchema>[]
         : ref.watch(databaseSchemasProvider)[target.deviceId] ?? const [];
@@ -252,6 +260,9 @@ class _DatabaseViewerPageState extends ConsumerState<DatabaseViewerPage>
           color: dbSelection(p.isDark),
           backgroundColor: Colors.transparent,
         ),
+      ),
+      DatabaseQuery(result: QueryResult(:final refusal?)) => _ErrorNote(
+        error: rejectionText(loc, refusal),
       ),
       DatabaseQuery(result: QueryResult(:final error?)) => _ErrorNote(
         error: error,

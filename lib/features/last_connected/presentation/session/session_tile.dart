@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/disconnected_session.dart';
 import 'count_chip.dart';
 
@@ -11,6 +12,7 @@ class SessionTile extends StatelessWidget {
   final DisconnectedSession session;
   final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback onExport;
   final VoidCallback onRemove;
 
   const SessionTile({
@@ -18,6 +20,7 @@ class SessionTile extends StatelessWidget {
     required this.session,
     required this.isSelected,
     required this.onTap,
+    required this.onExport,
     required this.onRemove,
   });
 
@@ -26,7 +29,7 @@ class SessionTile extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final d = session.deviceInfo;
-    final time = DateFormat('HH:mm:ss').format(session.disconnectedAt);
+    final time = _when(session.savedAt);
     final platColor = _platformColor(d.platform);
 
     return GestureDetector(
@@ -89,38 +92,47 @@ class SessionTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  // Remove button
-                  GestureDetector(
+                  _TileAction(
+                    icon: LucideIcons.fileDown,
+                    tooltip: S.of(context).historyExportSession,
+                    onTap: onExport,
+                  ),
+                  const SizedBox(width: 8),
+                  _TileAction(
+                    icon: LucideIcons.x,
+                    tooltip: S.of(context).historyRemoveSession,
                     onTap: onRemove,
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Icon(
-                        LucideIcons.x,
-                        size: 12,
-                        color: Colors.grey[500],
-                      ),
-                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(LucideIcons.clock, size: 10, color: Colors.grey[500]),
+                  Icon(LucideIcons.clock, size: 10, color: ColorTokens.mutedText(context)),
                   const SizedBox(width: 4),
-                  Text(
-                    'Disconnected $time',
-                    style: TextStyle(fontSize: 10, color: Colors.grey[500]),
+                  Flexible(
+                    flex: 2,
+                    child: Text(
+                      '${_originLabel(S.of(context), session.origin)} $time',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 10, color: ColorTokens.mutedText(context)),
+                    ),
                   ),
-                  const Spacer(),
-                  Text(
-                    d.deviceName != d.osVersion
-                        ? '${d.deviceName} · ${d.osVersion}'
-                        : d.osVersion,
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: Colors.grey[500],
-                      fontFamily: AppConstants.monoFontFamily,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      d.deviceName != d.osVersion
+                          ? '${d.deviceName} · ${d.osVersion}'
+                          : d.osVersion,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: chromeMono(
+                        context,
+                        size: 9,
+                        color: ColorTokens.mutedText(context),
+                      ),
                     ),
                   ),
                 ],
@@ -152,9 +164,60 @@ class SessionTile extends StatelessWidget {
                     session.storageEntries.length,
                     ColorTokens.warning,
                   ),
+                  if (session.errors.isNotEmpty) ...[
+                    const SizedBox(width: 6),
+                    CountChip(
+                      LucideIcons.bug,
+                      session.errors.length,
+                      ColorTokens.error,
+                    ),
+                  ],
                 ],
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String _originLabel(S loc, SessionOrigin origin) => switch (origin) {
+  SessionOrigin.disconnect => loc.historyOriginDisconnected,
+  SessionOrigin.reload => loc.historyOriginReload,
+  SessionOrigin.imported => loc.historyOriginImported,
+};
+
+/// The time alone for today, with the day before that.
+String _when(DateTime t) {
+  final now = DateTime.now();
+  final today = t.year == now.year && t.month == now.month && t.day == now.day;
+  return DateFormat(today ? 'HH:mm:ss' : 'MMM d, HH:mm').format(t);
+}
+
+class _TileAction extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _TileAction({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        label: tooltip,
+        child: GestureDetector(
+          onTap: onTap,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: Icon(icon, size: 12, color: ColorTokens.mutedText(context)),
           ),
         ),
       ),
@@ -171,6 +234,8 @@ Color _platformColor(String platform) {
       return const Color(0xFF61DAFB);
     case 'android':
       return const Color(0xFF3DDC84);
+    case 'ios':
+      return const Color(0xFFF05138);
     default:
       return Colors.grey;
   }
@@ -185,6 +250,8 @@ String _platformLabel(String platform) {
       return 'RN';
     case 'android':
       return 'ANDROID';
+    case 'ios':
+      return 'iOS';
     default:
       return platform.toUpperCase();
   }

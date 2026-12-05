@@ -81,18 +81,17 @@ class _ErrorSeverityFilterNotifier extends Notifier<Set<ErrorSeverity>> {
   }
 }
 
-final filteredErrorEntriesProvider = Provider<List<ErrorEvent>>((ref) {
+/// The errors the device and search filters leave, before the platform and
+/// severity filters.
+final _errorsInViewProvider = Provider<List<ErrorEvent>>((ref) {
   final entries = ref.watch(errorEntriesProvider);
   final search = ref.watch(errorSearchProvider).toLowerCase();
-  final platformFilters = ref.watch(errorFilterProvider);
-  final severityFilters = ref.watch(errorSeverityFilterProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
-    if (!platformFilters.contains(e.platform)) return false;
-    if (!severityFilters.contains(e.severity)) return false;
+    if (!shows(e.deviceId)) return false;
     if (search.isNotEmpty) {
       return e.message.toLowerCase().contains(search) ||
           (e.source?.toLowerCase().contains(search) ?? false) ||
@@ -102,44 +101,66 @@ final filteredErrorEntriesProvider = Provider<List<ErrorEvent>>((ref) {
   }).toList();
 });
 
+final filteredErrorEntriesProvider = Provider<List<ErrorEvent>>((ref) {
+  final platformFilters = ref.watch(errorFilterProvider);
+  final severityFilters = ref.watch(errorSeverityFilterProvider);
+  return ref
+      .watch(_errorsInViewProvider)
+      .where(
+        (e) =>
+            platformFilters.contains(e.platform) &&
+            severityFilters.contains(e.severity),
+      )
+      .toList();
+});
+
 // ---- Error Counts ----
 
 final errorCountProvider = Provider<int>((ref) {
   return ref.watch(filteredErrorEntriesProvider).length;
 });
 
+/// Fatal errors and crashes among the errors [errorCountProvider] counts.
 final fatalErrorCountProvider = Provider<int>((ref) {
-  return ref.watch(errorEntriesProvider)
+  return ref.watch(filteredErrorEntriesProvider)
       .where((e) => e.severity == ErrorSeverity.fatal || e.severity == ErrorSeverity.crash)
       .length;
 });
 
+/// Crashes among the errors [errorCountProvider] counts.
 final crashCountProvider = Provider<int>((ref) {
-  return ref.watch(errorEntriesProvider)
+  return ref.watch(filteredErrorEntriesProvider)
       .where((e) => e.severity == ErrorSeverity.crash)
       .length;
 });
 
 // ---- Platform-specific counts ----
 
-final errorCountByPlatformProvider = Provider<Map<ErrorPlatform, int>>((ref) {
-  final entries = ref.watch(filteredErrorEntriesProvider);
+/// Errors per platform among those the other filters show, counted whether
+/// or not the platform is hidden, so its chip never hides errors silently.
+final errorPlatformCountsProvider = Provider<Map<ErrorPlatform, int>>((ref) {
+  final severities = ref.watch(errorSeverityFilterProvider);
+  final entries = [
+    for (final e in ref.watch(_errorsInViewProvider))
+      if (severities.contains(e.severity)) e,
+  ];
   return {
-    ErrorPlatform.js: entries.where((e) => e.platform == ErrorPlatform.js).length,
-    ErrorPlatform.native: entries.where((e) => e.platform == ErrorPlatform.native).length,
-    ErrorPlatform.android: entries.where((e) => e.platform == ErrorPlatform.android).length,
-    ErrorPlatform.ios: entries.where((e) => e.platform == ErrorPlatform.ios).length,
+    for (final p in ErrorPlatform.values)
+      p: entries.where((e) => e.platform == p).length,
   };
 });
 
-final errorCountBySeverityProvider = Provider<Map<ErrorSeverity, int>>((ref) {
-  final entries = ref.watch(filteredErrorEntriesProvider);
+/// Errors per severity among those the other filters show, counted whether
+/// or not the severity is hidden.
+final errorSeverityCountsProvider = Provider<Map<ErrorSeverity, int>>((ref) {
+  final platforms = ref.watch(errorFilterProvider);
+  final entries = [
+    for (final e in ref.watch(_errorsInViewProvider))
+      if (platforms.contains(e.platform)) e,
+  ];
   return {
-    ErrorSeverity.fatal: entries.where((e) => e.severity == ErrorSeverity.fatal).length,
-    ErrorSeverity.crash: entries.where((e) => e.severity == ErrorSeverity.crash).length,
-    ErrorSeverity.error: entries.where((e) => e.severity == ErrorSeverity.error).length,
-    ErrorSeverity.warning: entries.where((e) => e.severity == ErrorSeverity.warning).length,
-    ErrorSeverity.info: entries.where((e) => e.severity == ErrorSeverity.info).length,
+    for (final s in ErrorSeverity.values)
+      s: entries.where((e) => e.severity == s).length,
   };
 });
 
@@ -161,4 +182,7 @@ class ErrorNotifier extends Notifier<List<ErrorEvent>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

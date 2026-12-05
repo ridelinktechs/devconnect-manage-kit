@@ -19,6 +19,7 @@ import '../../features/benchmark/presentation/pages/benchmark_page.dart';
 import '../../features/error_inspector/presentation/pages/error_inspector_page.dart';
 import '../../features/storage_viewer/presentation/pages/storage_viewer_page.dart';
 import 'app_shell.dart';
+import 'page_hooks.dart';
 
 /// The pages by path. Each is a branch of its own, kept alive with its
 /// selection, scroll and fields while another page is shown.
@@ -54,7 +55,9 @@ final appRouter = GoRouter(
             routes: [
               GoRoute(
                 path: path,
-                pageBuilder: (context, state) => NoTransitionPage(child: page),
+                pageBuilder: (context, state) => NoTransitionPage(
+                  child: PagePath(path: path, child: page),
+                ),
               ),
             ],
           ),

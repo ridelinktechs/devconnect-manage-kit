@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/color_tokens.dart';
+
 /// Icon button used by the profiler toolbar. Hover fills the icon's
 /// theme-aware tint (150ms AnimatedContainer). When [filled] is true
 /// the icon is replaced with a 14px filled circle in [color] — used
@@ -34,7 +36,7 @@ class _ToolbarButtonState extends State<ToolbarButton> {
     final iconColor = widget.color ??
         (_hovered
             ? (widget.isDark ? Colors.white70 : Colors.black54)
-            : Colors.grey[500]);
+            : ColorTokens.mutedText(context));
 
     return GestureDetector(
       onTap: widget.onTap,

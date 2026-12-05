@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'core/native_bridge.dart';
+
 /// Past this many widgets the tree is cut short.
 const _maxNodes = 3000;
 
@@ -11,7 +13,8 @@ const _maxNodes = 3000;
 /// widget tree, each widget with its on-screen bounds (logical pixels) and
 /// non-default properties. Private widgets (`_Foo`) and hidden `Offstage`
 /// subtrees (routes below the current one) are left out; their children
-/// hang off the nearest widget kept.
+/// hang off the nearest widget kept. No screenshot is taken while a
+/// password field is on screen or the window is secure (FLAG_SECURE).
 Future<Map<String, dynamic>> captureLayout({bool screenshot = true}) async {
   final binding = WidgetsBinding.instance;
   final view = binding.platformDispatcher.implicitView;
@@ -79,7 +82,11 @@ Future<Map<String, dynamic>> captureLayout({bool screenshot = true}) async {
   String? png;
   // ignore: invalid_use_of_protected_member
   final layer = renderView?.layer;
-  if (screenshot && view != null && layer is OffsetLayer) {
+  if (screenshot &&
+      view != null &&
+      layer is OffsetLayer &&
+      !_showsSecret(binding.rootElement) &&
+      !await isSecureWindow()) {
     try {
       // The layer draws in physical pixels; this brings it to logical ones.
       final image = await layer.toImage(
@@ -114,18 +121,39 @@ Future<Map<String, dynamic>> captureLayout({bool screenshot = true}) async {
   };
 }
 
+/// Whether a password field shows under [element].
+bool _showsSecret(Element? element) {
+  if (element == null) return false;
+  final widget = element.widget;
+  if (widget is Offstage && widget.offstage) return false;
+  if (widget is EditableText && widget.obscureText) return true;
+  var found = false;
+  element.visitChildElements((child) => found = found || _showsSecret(child));
+  return found;
+}
+
 /// [widget]'s key and its properties that differ from their defaults, as
-/// short strings.
+/// short strings. What a text field holds is left out (`••••` when it is
+/// obscured).
 @visibleForTesting
 Map<String, String> widgetProps(Widget widget) {
   final props = <String, String>{};
   try {
     if (widget.key case final key?) props['key'] = '$key';
-    for (final p in widget.toDiagnosticsNode().getProperties()) {
+    final properties = widget.toDiagnosticsNode().getProperties();
+    final obscured = properties
+        .any((p) => p.name == 'obscureText' && p.value == true);
+    for (final p in properties) {
       if (props.length >= 16) break;
       final name = p.name;
       if (name == null || p.isFiltered(DiagnosticLevel.info)) continue;
       final value = p.toDescription();
+      // A controller's text also shows through listenables that merge it.
+      if (value.contains('TextEditingValue') ||
+          value.contains('TextEditingController')) {
+        if (obscured) props[name] = '••••';
+        continue;
+      }
       if (value.isEmpty || value == 'null') continue;
       props[name] = value.length > 200 ? '${value.substring(0, 200)}…' : value;
     }

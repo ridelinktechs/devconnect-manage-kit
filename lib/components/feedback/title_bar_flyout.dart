@@ -416,6 +416,9 @@ class FlyoutVersionLine extends StatelessWidget {
             ),
             Text(loc.sdkTipsChecking, style: muted),
           ],
+          SdkVersionFetch.untracked => [
+            Text(loc.sdkTipsUntracked, style: muted),
+          ],
           SdkVersionFetch.error => [
             Icon(LucideIcons.cloudOff, size: 12, color: palette.textMuted),
             Text(loc.sdkTipsOffline, style: muted),

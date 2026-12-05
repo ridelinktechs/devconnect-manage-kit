@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
@@ -52,23 +52,23 @@ class _TimingTabState extends State<TimingTab> {
     IconData durationIcon;
     if (duration == null) {
       durationColor = Colors.grey;
-      durationLabel = 'In Progress';
+      durationLabel = S.of(context).inProgressDots;
       durationIcon = LucideIcons.loader;
     } else if (duration < 200) {
       durationColor = ColorTokens.success;
-      durationLabel = 'Fast';
+      durationLabel = S.of(context).eventsSpeedFast;
       durationIcon = LucideIcons.zap;
     } else if (duration < 500) {
       durationColor = ColorTokens.warning;
-      durationLabel = 'Normal';
+      durationLabel = S.of(context).normal;
       durationIcon = LucideIcons.clock;
     } else if (duration < 2000) {
       durationColor = const Color(0xFFE5853D);
-      durationLabel = 'Slow';
+      durationLabel = S.of(context).eventsSpeedSlow;
       durationIcon = LucideIcons.triangleAlert;
     } else {
       durationColor = ColorTokens.error;
-      durationLabel = 'Very Slow';
+      durationLabel = S.of(context).eventsSpeedVerySlow;
       durationIcon = LucideIcons.circleAlert;
     }
 
@@ -114,13 +114,12 @@ class _TimingTabState extends State<TimingTab> {
                     children: [
                       TextComponent(
                         formatDuration(duration),
-                        style: TextStyle(
-                          fontFamily: AppConstants.monoFontFamily,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
+                        style: chromeMono(
+                          context,
+                          size: 24,
                           color: durationColor,
-                          height: 1.1,
-                        ),
+                          weight: FontWeight.w700,
+                        ).copyWith(height: 1.1),
                       ),
                       const SizedBox(height: 2),
                       TextComponent(
@@ -182,7 +181,7 @@ class _TimingTabState extends State<TimingTab> {
                 TimingInfoRow(
                   icon: LucideIcons.arrowUpRight,
                   iconColor: ColorTokens.primary,
-                  label: 'Method',
+                  label: S.of(context).eventsMethod,
                   value: entry.method,
                   isDark: isDark,
                 ),
@@ -192,7 +191,7 @@ class _TimingTabState extends State<TimingTab> {
                   iconColor: entry.statusCode >= 400
                       ? ColorTokens.error
                       : ColorTokens.success,
-                  label: 'Status',
+                  label: S.of(context).asyncMetaStatus,
                   value: '${entry.statusCode}',
                   isDark: isDark,
                 ),
@@ -212,12 +211,12 @@ class _TimingTabState extends State<TimingTab> {
               ),
               child: TextComponent(
                 entry.error!,
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
+                style: chromeMono(
+                  context,
+                  size: 11,
                   color: ColorTokens.error.withValues(alpha: 0.9),
-                  height: 1.5,
-                ),
+                  weight: FontWeight.w400,
+                ).copyWith(height: 1.5),
               ),
             ),
           ],
@@ -297,7 +296,7 @@ class TimingInfoRow extends StatelessWidget {
               label,
               style: TextStyle(
                 fontSize: 11,
-                color: Colors.grey[500],
+                color: ColorTokens.mutedText(context),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -308,20 +307,21 @@ class TimingInfoRow extends StatelessWidget {
               children: [
                 TextComponent(
                   value,
-                  style: TextStyle(
-                    fontFamily: AppConstants.monoFontFamily,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  style: chromeMono(
+                    context,
+                    size: 12,
                     color: isDark ? Colors.white : Colors.black87,
+                    weight: FontWeight.w600,
                   ),
                 ),
                 if (subtitle != null)
                   TextComponent(
                     subtitle!,
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 10,
-                      color: Colors.grey[500],
+                    style: chromeMono(
+                      context,
+                      size: 10,
+                      color: ColorTokens.mutedText(context),
+                      weight: FontWeight.w400,
                     ),
                   ),
               ],
@@ -434,8 +434,10 @@ class TimingBar extends StatelessWidget {
     }
 
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
+        Flexible(
+          child: SizedBox(
           width: maxWidth,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(2),
@@ -446,15 +448,16 @@ class TimingBar extends StatelessWidget {
               minHeight: 4,
             ),
           ),
+          ),
         ),
         const SizedBox(width: 8),
         TextComponent(
           formatDuration(duration),
-          style: TextStyle(
-            fontFamily: AppConstants.monoFontFamily,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
+          style: chromeMono(
+            context,
+            size: 11,
             color: barColor,
+            weight: FontWeight.w600,
           ),
         ),
       ],

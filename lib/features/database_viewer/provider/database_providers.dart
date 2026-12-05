@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../models/storage/storage_entry.dart';
 import '../../../server/providers/server_providers.dart';
+import '../../../server/ws_message_handler.dart';
 
 /// Each device's registered databases and their tables, as last reported
 /// (`client:database:schema`). A device missing from the map hasn't
@@ -49,6 +48,9 @@ class QueryResult {
   final List<String> columns;
   final List<Map<String, dynamic>> rows;
   final String? error;
+
+  /// Why the app refused the query, as the SDK sent it; null when it ran.
+  final String? refusal;
   final int executionTimeMs;
 
   /// The app left rows out (it sends at most 1000).
@@ -58,6 +60,7 @@ class QueryResult {
     required this.columns,
     required this.rows,
     this.error,
+    this.refusal,
     this.executionTimeMs = 0,
     this.truncated = false,
   });
@@ -96,10 +99,13 @@ class DatabaseQueryNotifier extends Notifier<Map<String, DatabaseQuery>> {
   @override
   Map<String, DatabaseQuery> build() {
     final handler = ref.watch(wsMessageHandlerProvider);
+    // An answer with the query's id settles that query in [run]; older
+    // SDKs send none, so theirs goes to the device's pending query.
     final sub = handler.onDatabaseQueryResult.listen((m) {
+      if (m['correlationId'] != null) return;
       final deviceId = m['deviceId'] as String;
       final pending = state[deviceId];
-      if (pending == null) return;
+      if (pending == null || pending.result != null) return;
       _settle(deviceId, pending, QueryResult.fromPayload(m));
     });
     ref.onDispose(sub.cancel);
@@ -107,20 +113,34 @@ class DatabaseQueryNotifier extends Notifier<Map<String, DatabaseQuery>> {
   }
 
   void run(String deviceId, String database, String sql, {String? noResponse}) {
-    ref.read(wsMessageHandlerProvider).queryDatabase(deviceId, database, sql);
     final query = DatabaseQuery(database, sql);
     state = {...state, deviceId: query};
-    Timer(timeout, () {
-      if (!ref.mounted || !identical(state[deviceId], query)) return;
-      _settle(
-        deviceId,
-        query,
-        QueryResult(columns: const [], rows: const [], error: noResponse),
-      );
-    });
+    ref
+        .read(wsMessageHandlerProvider)
+        .queryDatabase(deviceId, database, sql, timeout: timeout)
+        .then(
+          (answer) => _settle(deviceId, query, switch (answer) {
+            CommandResult(status: CommandStatus.result, :final payload?) =>
+              QueryResult.fromPayload(payload),
+            CommandResult(status: CommandStatus.rejected, :final reason) =>
+              QueryResult(
+                columns: const [],
+                rows: const [],
+                refusal: reason ?? '',
+              ),
+            _ => QueryResult(
+              columns: const [],
+              rows: const [],
+              error: noResponse,
+            ),
+          }),
+        );
   }
 
+  /// Shows [result] for [query], unless a newer query took its place: a
+  /// slow query's rows never land under the next one's SQL.
   void _settle(String deviceId, DatabaseQuery query, QueryResult result) {
+    if (!ref.mounted || !identical(state[deviceId], query)) return;
     state = {
       ...state,
       deviceId: DatabaseQuery(query.database, query.sql, result),

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 
@@ -54,10 +55,11 @@ class BlobInfo extends StatelessWidget {
                 AppConstants.formatBytes(sizeBytes),
                 sizeBytes,
               ),
-              style: TextStyle(
-                fontSize: 12,
+              style: chromeMono(
+                context,
+                size: 12,
                 color: isDark ? Colors.white54 : Colors.black54,
-                fontFamily: AppConstants.monoFontFamily,
+                weight: FontWeight.w400,
               ),
             ),
             const SizedBox(height: 8),
@@ -73,7 +75,7 @@ class BlobInfo extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 11,
-                  color: isDark ? Colors.white38 : Colors.black45,
+                  color: ColorTokens.mutedText(context),
                 ),
               ),
           ],

@@ -1,53 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
+import '../../../settings/presentation/shared/focus_ring.dart';
 
-/// 28px-tall rounded pill container that hosts a row of [SegmentChip]s.
-/// Used in the toolbar's source / filter groups.
-///
-/// Visual treatment: low-alpha neutral fill, 2px inner padding so chips
-/// sit slightly inset from the rounded outline.
+/// A tray of [SegmentChip]s, as the toolbar's method, source and status
+/// filters sit in, drawn like the page's segmented tabs.
 class SegmentGroup extends StatelessWidget {
-  final bool isDark;
   final List<Widget> children;
 
-  const SegmentGroup({
-    super.key,
-    required this.isDark,
-    required this.children,
-  });
+  const SegmentGroup({super.key, required this.children});
 
   @override
   Widget build(BuildContext context) {
+    final p = ChromePalette.of(context);
     return Container(
-      height: 28,
-      padding: const EdgeInsets.all(2),
+      height: 30,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.04)
-            : Colors.black.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(6),
+        color: p.isDark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(9),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: children,
-      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
   }
 }
 
-/// Individual segment chip inside a [SegmentGroup].
-///
-/// Active state carries two layered cues:
-///   1. Filled tint (caller's [color] @ 15% alpha)
-///   2. Soft colored glow shadow (caller's [color] @ 20%)
-///
-/// Inactive state is transparent with a subtle hover-tint background.
+/// One filter in a [SegmentGroup]. A pick, such as a method, rises on a
+/// card with its label in [color] while it filters the list. A [toggle],
+/// such as a source, rises with its [icon] in [color] while its requests
+/// show, and drops to a muted eye-off while they're hidden.
 class SegmentChip extends StatefulWidget {
   final String label;
   final bool isActive;
+
+  /// Text-safe color: a raised pick's label, or a toggle's glyph.
   final Color color;
+  final IconData? icon;
   final bool isMono;
+  final bool toggle;
   final VoidCallback onTap;
 
   const SegmentChip({
@@ -55,7 +48,9 @@ class SegmentChip extends StatefulWidget {
     required this.label,
     required this.isActive,
     required this.color,
+    this.icon,
     this.isMono = false,
+    this.toggle = false,
     required this.onTap,
   });
 
@@ -64,55 +59,77 @@ class SegmentChip extends StatefulWidget {
 }
 
 class _SegmentChipState extends State<SegmentChip> {
-  bool _hovered = false;
+  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return GestureDetector(
+    final p = ChromePalette.of(context);
+    final on = widget.isActive;
+    final ink = on
+        ? (widget.toggle ? p.text : widget.color)
+        : (_hover ? p.text : p.textMuted);
+    final weight = on ? FontWeight.w600 : FontWeight.w500;
+    final icon = widget.toggle && !on ? LucideIcons.eyeOff : widget.icon;
+    return FocusRing(
       onTap: widget.onTap,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: widget.isActive
-                ? widget.color.withValues(alpha: 0.15)
-                : _hovered
-                    ? (isDark
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : Colors.black.withValues(alpha: 0.04))
-                    : Colors.transparent,
-            borderRadius: BorderRadius.circular(4),
-            boxShadow: widget.isActive
-                ? [
-                    BoxShadow(
-                      color: widget.color.withValues(alpha: 0.2),
-                      blurRadius: 6,
-                      spreadRadius: -1,
-                    ),
-                  ]
-                : null,
+      radius: 7,
+      selected: on,
+      label: widget.label,
+      onHover: (v) => setState(() => _hover = v),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 7),
+        decoration: BoxDecoration(
+          color: on
+              ? (p.isDark ? Colors.white.withValues(alpha: 0.09) : p.pillActive)
+              : (_hover ? p.hover : Colors.transparent),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(
+            color: on && p.isDark
+                ? (widget.toggle
+                      ? Colors.white.withValues(alpha: 0.06)
+                      : widget.color.withValues(alpha: 0.4))
+                : Colors.transparent,
           ),
-          child: Center(
-            child: Text(
+          boxShadow: on && !p.isDark
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.07),
+                    blurRadius: 3,
+                    offset: const Offset(0, 1),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 12, color: on ? widget.color : p.textMuted),
+              const SizedBox(width: 4),
+            ],
+            Text(
               widget.label,
-              style: TextStyle(
-                fontFamily: widget.isMono ? AppConstants.monoFontFamily : null,
-                fontSize: 10,
-                fontWeight: widget.isActive ? FontWeight.w700 : FontWeight.w500,
-                color: widget.isActive
-                    ? widget.color
-                    : isDark
-                        ? Colors.grey[500]
-                        : Colors.grey[600],
-                letterSpacing: widget.isMono ? 0.3 : 0,
-              ),
+              style:
+                  (widget.isMono
+                          ? chromeMono(
+                              context,
+                              size: 11,
+                              color: ink,
+                              weight: weight,
+                            )
+                          : DefaultTextStyle.of(context).style.copyWith(
+                              fontSize: 11.5,
+                              color: ink,
+                              fontWeight: weight,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ))
+                      .copyWith(height: 1.0),
             ),
-          ),
+          ],
         ),
       ),
     );

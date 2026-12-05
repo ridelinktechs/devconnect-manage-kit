@@ -39,11 +39,12 @@ final filteredPerformanceEntriesProvider =
     Provider<List<PerformanceEntry>>((ref) {
   final entries = ref.watch(performanceEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final metricFilter = ref.watch(performanceMetricFilterProvider);
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (metricFilter != null && e.metricType != metricFilter) return false;
     return true;
   }).toList();
@@ -254,6 +255,17 @@ final anrEntriesProvider = Provider<List<PerformanceEntry>>((ref) {
       .toList();
 });
 
+// ---- Custom metrics ----
+
+/// The latest sample of each custom metric, by label, in the order the
+/// labels first came.
+final customMetricsProvider = Provider<Map<String, PerformanceEntry>>((ref) {
+  return {
+    for (final e in ref.watch(filteredPerformanceEntriesProvider))
+      if (e.metricType == PerformanceMetricType.custom) e.label ?? '': e,
+  };
+});
+
 // ---- Network Activity for Profiler ----
 
 /// Estimate body size in bytes from content-length header or body string
@@ -267,20 +279,33 @@ int _estimateBodySize(dynamic body, Map<String, String> headers) {
   // Fallback: estimate from body
   if (body == null) return 0;
   if (body is String) return body.length;
+  if (body is Map || body is List) return _bodySizes[body] ??= '$body'.length;
   return body.toString().length;
 }
 
+/// [_estimateBodySize] of decoded bodies, worked out once: the speed stats
+/// re-count every second, and a body of a few MB takes long to print.
+final _bodySizes = Expando<int>();
+
+/// Ticks every second while the rolling 10 s stats below are shown, so
+/// they age out when traffic stops; a hidden page pauses it.
+final _rollingWindowTickProvider = StreamProvider<int>(
+  (ref) => Stream.periodic(const Duration(seconds: 1), (i) => i),
+);
+
 /// Network download speed (bytes/sec, rolling 10s window)
 final networkDownloadSpeedProvider = Provider<double>((ref) {
+  ref.watch(_rollingWindowTickProvider);
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final now = DateTime.now().millisecondsSinceEpoch;
   const windowMs = 10000;
 
   int totalBytes = 0;
   for (final e in entries) {
     if (selectedDevice == null) continue;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) continue;
+    if (!shows(e.deviceId)) continue;
     if (!e.isComplete) continue;
     if (e.endTime == null || (now - e.endTime!) > windowMs) continue;
     totalBytes += _estimateBodySize(e.responseBody, e.responseHeaders);
@@ -290,15 +315,17 @@ final networkDownloadSpeedProvider = Provider<double>((ref) {
 
 /// Network upload speed (bytes/sec, rolling 10s window)
 final networkUploadSpeedProvider = Provider<double>((ref) {
+  ref.watch(_rollingWindowTickProvider);
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final now = DateTime.now().millisecondsSinceEpoch;
   const windowMs = 10000;
 
   int totalBytes = 0;
   for (final e in entries) {
     if (selectedDevice == null) continue;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) continue;
+    if (!shows(e.deviceId)) continue;
     if (!e.isComplete) continue;
     if (e.endTime == null || (now - e.endTime!) > windowMs) continue;
     totalBytes += _estimateBodySize(e.requestBody, e.requestHeaders);
@@ -310,22 +337,25 @@ final networkUploadSpeedProvider = Provider<double>((ref) {
 final activeNetworkRequestsProvider = Provider<int>((ref) {
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     return !e.isComplete;
   }).length;
 });
 
 /// Network requests per second (rolling window)
 final networkRequestsPerSecondProvider = Provider<double>((ref) {
+  ref.watch(_rollingWindowTickProvider);
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final now = DateTime.now().millisecondsSinceEpoch;
   final windowMs = 10000; // 10 second window
   final recent = entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     return (now - e.startTime) < windowMs;
   }).length;
   return (recent / (windowMs / 1000) * 10).roundToDouble() / 10;
@@ -335,9 +365,10 @@ final networkRequestsPerSecondProvider = Provider<double>((ref) {
 final networkHistoryProvider = Provider<List<NetworkEntry>>((ref) {
   final entries = ref.watch(networkEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     return e.isComplete && e.duration != null;
   }).toList();
 });
@@ -378,6 +409,9 @@ class PerformanceNotifier extends Notifier<List<PerformanceEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }
 
 // ---- Memory Leak Detection ----
@@ -423,11 +457,12 @@ final filteredMemoryLeakEntriesProvider =
     Provider<List<MemoryLeakEntry>>((ref) {
   final entries = ref.watch(memoryLeakEntriesProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final severityFilter = ref.watch(memoryLeakFilterProvider);
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (severityFilter != null && e.severity != severityFilter) return false;
     return true;
   }).toList();
@@ -465,4 +500,7 @@ class MemoryLeakNotifier extends Notifier<List<MemoryLeakEntry>> {
   }
 
   void clear() => state = [];
+
+  void clearDevice(String deviceId) =>
+      state = state.where((e) => e.deviceId != deviceId).toList();
 }

@@ -39,9 +39,6 @@ class SFr extends S {
   String get on => 'Activé';
 
   @override
-  String get off => 'Désactivé';
-
-  @override
   String get autoScroll => 'Défilement auto';
 
   @override
@@ -54,28 +51,6 @@ class SFr extends S {
   String get clearAll => 'Tout effacer';
 
   @override
-  String get maintenance => 'Maintenance';
-
-  @override
-  String get clearAllCache => 'Vider tout le cache';
-
-  @override
-  String get clearAllCacheDesc =>
-      'Déconnecter tous les appareils et effacer toutes les données en mémoire (logs, captures réseau, état, performances, etc.). Vos paramètres (thème, langue, port) sont conservés.';
-
-  @override
-  String get clearAllCacheConfirm =>
-      'Vider tout le cache ?\n\nCela déconnectera tous les appareils connectés et effacera tous les logs, captures réseau, changements d\'état, métriques de performance et benchmarks en mémoire.\n\nVos paramètres (thème, langue, port) seront conservés.';
-
-  @override
-  String get cacheCleared => 'Cache vidé. Paramètres conservés.';
-
-  @override
-  String clearAllCacheFailed(Object error) {
-    return 'Échec du vidage du cache : $error';
-  }
-
-  @override
   String get deviceHistory => 'Appareils en cache';
 
   @override
@@ -84,10 +59,6 @@ class SFr extends S {
 
   @override
   String get noDeviceHistory => 'Aucun appareil ne s\'est encore connecté';
-
-  @override
-  String get deviceHistoryEmptyHint =>
-      'Connectez un appareil via le SDK et il apparaîtra ici. Les entrées persistent entre les redémarrages.';
 
   @override
   String get restarting => 'Redémarrage…';
@@ -105,68 +76,11 @@ class SFr extends S {
   String get markOffline => 'Marquer hors ligne';
 
   @override
-  String get deviceOnline => 'En ligne';
-
-  @override
-  String get deviceOffline => 'Hors ligne';
-
-  @override
-  String lastSeen(Object time) {
-    return 'Vu pour la dernière fois $time';
-  }
-
-  @override
-  String firstSeen(Object time) {
-    return 'Vu pour la première fois $time';
-  }
-
-  @override
   String get forgetDevice => 'Oublier';
-
-  @override
-  String get forgetAllOffline => 'Oublier tous les hors ligne';
-
-  @override
-  String get forgetAllDevices => 'Tout oublier';
 
   @override
   String get forgetDeviceConfirm =>
       'Oublier cet appareil ?\n\nIl sera supprimé de l\'historique. À la prochaine connexion, il apparaîtra comme une nouvelle entrée.';
-
-  @override
-  String get forgetAllOfflineConfirm =>
-      'Oublier tous les appareils hors ligne ?\n\nCela supprime toutes les entrées non connectées. Les appareils en ligne sont conservés.';
-
-  @override
-  String get forgetAllDevicesConfirm =>
-      'Oublier tous les appareils en cache ?\n\nCela efface tout l\'historique, y compris les appareils en ligne. Ils réapparaîtront à la reconnexion.';
-
-  @override
-  String get deviceForgotten => 'Appareil oublié';
-
-  @override
-  String devicesForgotten(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count appareils oubliés',
-      one: '1 appareil oublié',
-      zero: 'Aucun appareil oublié',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String connectionCount(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count connexions',
-      one: '1 connexion',
-      zero: 'jamais connecté',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get restartServer => 'Redémarrer le serveur';
@@ -275,13 +189,7 @@ class SFr extends S {
   String get noData => 'Aucune donnée';
 
   @override
-  String get noItems => 'Aucun élément';
-
-  @override
   String get searchHint => 'Rechercher...';
-
-  @override
-  String get filterHint => 'Filtrer...';
 
   @override
   String get value => 'Valeur';
@@ -330,14 +238,6 @@ class SFr extends S {
 
   @override
   String get inProgressDots => 'En cours...';
-
-  @override
-  String hideShowTooltip(Object action, Object label) {
-    return '$action $label';
-  }
-
-  @override
-  String get hide => 'Masquer';
 
   @override
   String get show => 'Afficher';
@@ -480,9 +380,6 @@ class SFr extends S {
   String get tabAnimation => 'Animation d\'onglet';
 
   @override
-  String get tabAnimationDuration => 'Durée';
-
-  @override
   String get codeModeDesc =>
       'Le mode code exporte en TypeScript / Dart / Kotlin selon le SDK connecté.';
 
@@ -551,12 +448,6 @@ class SFr extends S {
   String get quickStart => 'Démarrage rapide';
 
   @override
-  String get installSdk => 'Installer le SDK';
-
-  @override
-  String get initialize => 'Initialiser';
-
-  @override
   String get connect => 'Connecter';
 
   @override
@@ -623,16 +514,6 @@ class SFr extends S {
   @override
   String clearStaleTooltip(Object count) {
     return 'Supprimer $count requêtes en attente sans réponse depuis plus de 10 minutes';
-  }
-
-  @override
-  String clearStaleSnackbar(Object count) {
-    return '$count requête(s) obsolète(s) supprimée(s) (en attente > 10 min)';
-  }
-
-  @override
-  String memorySafetyOverflow(Object count) {
-    return 'Sécurité mémoire: $count entrée(s) réseau obsolète(s) supprimée(s) du cache open-trips';
   }
 
   @override
@@ -720,10 +601,16 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$count appareils',
-      one: '1 appareil',
+      one: '$count appareil',
     );
     return '$_temp0';
   }
+
+  @override
+  String get deviceHide => 'Masquer dans Tous';
+
+  @override
+  String get deviceShow => 'Afficher dans Tous';
 
   @override
   String get commandsTitle => 'Commandes personnalisées';
@@ -762,9 +649,6 @@ class SFr extends S {
       'Pas de réponse. La commande est-elle enregistrée dans l\'app ?';
 
   @override
-  String get dbTables => 'Tables';
-
-  @override
   String get dbRefresh => 'Recharger les tables';
 
   @override
@@ -799,7 +683,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$countString lignes',
-      one: '1 ligne',
+      one: '$countString ligne',
     );
     return '$_temp0';
   }
@@ -828,7 +712,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$countString colonnes',
-      one: '1 colonne',
+      one: '$countString colonne',
     );
     return '$_temp0';
   }
@@ -879,7 +763,7 @@ class SFr extends S {
       count,
       locale: localeName,
       other: '$count clés',
-      one: '1 clé',
+      one: '$count clé',
     );
     return '$_temp0';
   }
@@ -895,9 +779,6 @@ class SFr extends S {
 
   @override
   String get stateSnapshotSaved => 'Instantané enregistré';
-
-  @override
-  String get stateRestoreSent => 'Restauration de l\'état envoyée';
 
   @override
   String get stateDispatch => 'Dispatcher une action';
@@ -999,6 +880,18 @@ class SFr extends S {
     final String totalString = totalNumberFormat.format(total);
 
     return 'Affichage des $shownString premières lignes sur $totalString. Copiez ou enregistrez pour tout avoir.';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Affichage des $shownString premières lignes sur $totalString. Copiez pour tout avoir.';
   }
 
   @override
@@ -1178,6 +1071,25 @@ class SFr extends S {
   String get networkPresetOffline => 'Hors ligne';
 
   @override
+  String get networkPresetVerySlow => 'Très lent (+5 s)';
+
+  @override
+  String get networkPresetStalled => 'Bloqué (+30 s)';
+
+  @override
+  String get networkPresetCustom => 'Personnalisé';
+
+  @override
+  String get networkCustomLatencyTitle => 'Latence personnalisée';
+
+  @override
+  String get networkCustomLatencyHint =>
+      'Ajoutée avant chaque requête envoyée par les apps, de 0 à 120000 ms.';
+
+  @override
+  String get networkCustomLatencyApply => 'Appliquer';
+
+  @override
   String get networkTabHttpHint =>
       'Requêtes HTTP envoyées par l\'app via fetch, XHR, axios, Dio, OkHttp…';
 
@@ -1355,7 +1267,7 @@ class SFr extends S {
 
   @override
   String noLabel(Object label) {
-    return 'Aucun $label';
+    return 'Pas de $label';
   }
 
   @override
@@ -1456,11 +1368,6 @@ class SFr extends S {
   String get closePanel => 'Fermer le panneau';
 
   @override
-  String hideShowLogs(Object action, Object label) {
-    return '$action les journaux $label';
-  }
-
-  @override
   String get errors => 'Erreurs';
 
   @override
@@ -1468,19 +1375,6 @@ class SFr extends S {
 
   @override
   String get clearErrors => 'Effacer les erreurs';
-
-  @override
-  String get totalErrors => 'Total des erreurs';
-
-  @override
-  String get fatalCrash => 'Fatal/Plantage';
-
-  @override
-  String get noErrorsCaptured => 'Aucune erreur capturée';
-
-  @override
-  String get errorsAppearHere =>
-      'Les erreurs de React Native et Flutter apparaîtront ici';
 
   @override
   String get stackTraceCopied => 'Pile d\'exécution copiée';
@@ -1505,11 +1399,6 @@ class SFr extends S {
 
   @override
   String get details => 'Détails';
-
-  @override
-  String hideShowErrors(Object action, Object label) {
-    return '$action les erreurs $label';
-  }
 
   @override
   String get noStateChanges => 'Aucun changement d\'état';
@@ -1775,7 +1664,7 @@ class SFr extends S {
 
   @override
   String get tipAllEventsSteps =>
-      'Saisissez dans \"Rechercher des événements...\" pour trouver des messages, chemins d\'URL, actions, clés de stockage ou tags\nBasculez les puces \"LOG\", \"API\", \"STATE\" et \"STORE\" ; \"ERRORS\" ne garde que les erreurs et les requêtes en échec\nCliquez sur une ligne pour voir les détails ; \"Complet\" ou \"Tab\" les enregistre en image\nChoisissez un appareil, ou \"Tous\", dans la barre du bas pour définir quels événements s\'affichent\nUtilisez \"Plus ancien d\'abord\"/\"Plus récent d\'abord\" pour inverser l\'ordre et \"Défilement auto\" pour suivre les nouveaux événements';
+      'Saisissez dans \"Rechercher des événements...\" pour trouver des messages, chemins d\'URL, actions, clés de stockage ou tags\nBasculez les puces \"LOG\", \"API\", \"STATE\" et \"STORE\" ; \"ERRORS\" ne garde que les erreurs et les requêtes en échec\nCliquez sur une ligne pour voir les détails ; \"Complet\" ou \"Onglet\" les enregistre en image\nChoisissez un appareil, ou \"Tous\", dans la barre du bas pour définir quels événements s\'affichent\nUtilisez \"Plus ancien d\'abord\"/\"Plus récent d\'abord\" pour inverser l\'ordre et \"Défilement auto\" pour suivre les nouveaux événements';
 
   @override
   String get tipAllEventsTip =>
@@ -1790,7 +1679,7 @@ class SFr extends S {
 
   @override
   String get tipNetworkSteps =>
-      'Cliquez sur une requête pour ouvrir ses onglets \"Headers\", \"Request\", \"Response\" et \"Timing\"\nFiltrez par méthode, \"2xx\"/\"3xx\"/\"Erreurs\", ou saisissez une partie d\'URL dans \"Filtrer les URL...\"\nActivez \"Chercher aussi dans les corps de requête et de réponse\" pour fouiller le contenu des payloads\nAppuyez sur \"Copier cURL\" dans le panneau pour obtenir une commande curl ; clic droit sur une ligne pour \"Rejouer la requête\"\nOuvrez \"Protocols\" pour GraphQL, WebSocket et gRPC, ou \"Mock Audit\" pour les requêtes mockées';
+      'Cliquez sur une requête pour ouvrir ses onglets \"En-têtes\", \"Requête\", \"Réponse\" et \"Chronométrage\"\nFiltrez par méthode, \"2xx\"/\"3xx\"/\"Erreurs\", ou saisissez une partie d\'URL dans \"Filtrer les URL...\"\nActivez \"Chercher aussi dans les corps de requête et de réponse\" pour fouiller le contenu des payloads\nAppuyez sur \"Copier cURL\" dans le panneau pour obtenir une commande curl ; clic droit sur une ligne pour \"Rejouer la requête\"\nOuvrez \"Protocoles\" pour GraphQL, WebSocket et gRPC, ou \"Journal des mocks\" pour les requêtes mockées';
 
   @override
   String get tipNetworkTip =>
@@ -1835,11 +1724,11 @@ class SFr extends S {
 
   @override
   String get tipStorageSteps =>
-      'Dans \"Historique\", choisissez \"LECTURE\", \"ÉCRITURE\" ou \"SUPPRESSION\", et basculez les puces de store comme \"AS\" ou \"SP\"\nSaisissez une clé dans \"Filtrer les clés...\" pour voir toutes les opérations qui la concernent ; les valeurs sont aussi recherchées\nCliquez sur une ligne pour voir la valeur, la taille, le store et l\'heure de cette opération\nOuvrez \"Key-Value\" pour les clés actuelles d\'un store, puis \"Ajouter une clé\", \"Modifier la valeur\" ou \"Supprimer la clé\"\nAppuyez sur \"Recharger\" pour récupérer le contenu le plus récent de l\'appli';
+      'Dans \"Historique\", choisissez \"LECTURE\", \"ÉCRITURE\" ou \"SUPPRESSION\", et basculez les puces de store comme \"AS\" ou \"SP\"\nSaisissez une clé dans \"Filtrer les clés...\" pour voir toutes les opérations qui la concernent ; les valeurs sont aussi recherchées\nCliquez sur une ligne pour voir la valeur, la taille, le store et l\'heure de cette opération\nOuvrez \"Clé-valeur\" pour les clés actuelles d\'un store, puis \"Ajouter une clé\", \"Modifier la valeur\" ou \"Supprimer la clé\"\nAppuyez sur \"Recharger\" pour récupérer le contenu le plus récent de l\'appli';
 
   @override
   String get tipStorageTip =>
-      '\"Tout effacer\" dans \"Historique\" ne vide que ce journal ; \"Tout effacer\" dans \"Key-Value\" supprime toutes les clés du store de l\'appli.';
+      '\"Tout effacer\" dans \"Historique\" ne vide que ce journal ; \"Tout effacer\" dans \"Clé-valeur\" supprime toutes les clés du store de l\'appli.';
 
   @override
   String get tipDatabaseTitle => 'Bases de données SQLite';
@@ -1865,7 +1754,7 @@ class SFr extends S {
 
   @override
   String get tipPerformanceSteps =>
-      'Sélectionnez un appareil dans la barre du bas — avec \"Tous\" sélectionné, les graphiques mélangent les échantillons de toutes les applis\nLisez les pastilles \"FPS\", \"MEM\", \"CPU\" et \"SLOW\" en direct dans la barre d\'outils\nSurvolez un graphique pour lire la valeur exacte et le temps écoulé depuis sa réception\nConsultez \"État du système\" pour le temps de démarrage, la consommation de batterie, l\'état thermique, les E/S disque et les ANR\nUtilisez \"Capturer en image\" pour enregistrer les graphiques en PNG, et \"Effacer\" pour repartir de zéro';
+      'Sélectionnez un appareil dans la barre du bas — avec \"Tous\" sélectionné, les graphiques mélangent les échantillons de toutes les applis\nLisez les pastilles \"FPS\", \"MEM\", \"CPU\" et \"LENT\" en direct dans la barre d\'outils\nSurvolez un graphique pour lire la valeur exacte et le temps écoulé depuis sa réception\nConsultez \"État du système\" pour le temps de démarrage, la consommation de batterie, l\'état thermique, les E/S disque et les ANR\nUtilisez \"Capturer en image\" pour enregistrer les graphiques en PNG, et \"Effacer\" pour repartir de zéro';
 
   @override
   String get tipPerformanceTip =>
@@ -1876,7 +1765,7 @@ class SFr extends S {
 
   @override
   String get tipLeaksBody =>
-      'Avertissements de fuite de votre appli : croissance continue de la mémoire détectée automatiquement par les trois SDK, plus de 50 timers actifs sur React Native, et tout ce que vous envoyez avec DevConnect.reportMemoryLeak.';
+      'Les alertes de fuite de votre app : la croissance régulière de la mémoire, détectée automatiquement par les SDK Flutter, React Native et Android, plus de 50 timers actifs sur React Native, et tout ce que vous envoyez avec DevConnect.reportMemoryLeak.';
 
   @override
   String get tipLeaksSteps =>
@@ -1910,7 +1799,7 @@ class SFr extends S {
 
   @override
   String get tipErrorsSteps =>
-      'Flutter : démarrez l\'appli avec DevConnect.initAndRunApp — un simple init n\'installe aucun hook d\'erreur\nCliquez sur les puces \"JS\", \"Native\", \"Android\" et \"iOS\" pour afficher ou masquer une plateforme\nSaisissez dans \"Rechercher des erreurs...\" pour filtrer par message, source ou stack trace\nCliquez sur une erreur pour ouvrir ses onglets \"Message\", \"Stack Trace\" et \"Details\"\nSur une stack trace React Native, appuyez sur \"Symboliser\" pour faire correspondre les frames à votre source via Metro';
+      'Flutter : démarrez l\'appli avec DevConnect.initAndRunApp — un simple init n\'installe aucun hook d\'erreur\nCliquez sur les puces \"JS\", \"Natif\", \"Android\" et \"iOS\" pour afficher ou masquer une plateforme\nSaisissez dans \"Rechercher des erreurs...\" pour filtrer par message, source ou stack trace\nCliquez sur une erreur pour ouvrir ses onglets \"Message\", \"Pile d\'exécution\" et \"Détails\"\nSur une stack trace React Native, appuyez sur \"Symboliser\" pour faire correspondre les frames à votre source via Metro';
 
   @override
   String get tipErrorsTip =>
@@ -1925,37 +1814,37 @@ class SFr extends S {
 
   @override
   String get tipMockSteps =>
-      'Android : ajoutez d\'abord DevConnect.mockServerInterceptor() à votre OkHttpClient\nSélectionnez un appareil, appuyez sur \"Add rule\", remplissez les champs puis appuyez sur \"Save changes\"\nAppuyez sur \"Push all\" — les modifications, interrupteurs et suppressions qui suivent parviennent ensuite tout seuls à l\'appareil\nBasculez l\'interrupteur d\'une règle pour la mettre en pause, ou ouvrez-la et maintenez \"Hold to delete\" pour la supprimer (Undo la rétablit)\nAppuyez sur \"Clear device\" pour retirer toutes les règles de l\'appareil et arrêter la synchronisation';
+      'Android : ajoutez d\'abord DevConnect.mockServerInterceptor() à votre OkHttpClient\nSélectionnez un appareil, appuyez sur \"Ajouter une règle\", remplissez les champs puis appuyez sur \"Enregistrer\"\nAppuyez sur \"Tout envoyer\" — les modifications, interrupteurs et suppressions qui suivent parviennent ensuite tout seuls à l\'appareil\nBasculez l\'interrupteur d\'une règle pour la mettre en pause, ou ouvrez-la et maintenez \"Maintenir pour supprimer\" pour la supprimer (Undo la rétablit)\nAppuyez sur \"Vider l\'appareil\" pour retirer toutes les règles de l\'appareil et arrêter la synchronisation';
 
   @override
   String get tipMockTip =>
-      'Les règles ne vivent que dans la mémoire de DevConnect — quitter DevConnect les perd, mais un appareil synchronisé les récupère à sa reconnexion.';
+      'Les règles sont enregistrées sur cet ordinateur et renvoyées à un appareil synchronisé quand il se reconnecte ; le bouton d\'import/export les transfère vers une autre machine sous forme de fichier.';
 
   @override
   String get tipHistoryTitle => 'Historique des sessions';
 
   @override
   String get tipHistoryBody =>
-      'Quand un appareil se déconnecte et reste absent 15 secondes, ses logs, appels réseau, changements de state et opérations de stockage restent ici sous forme de session en lecture seule, jusqu\'à sa reconnexion ou la fermeture de DevConnect.';
+      'Quand une app se déconnecte — ou se recharge alors que \"Effacer les données au rechargement d\'une app\" est activé — ses données arrivent ici sous forme de session en lecture seule qui conserve tous les types d\'événements. L\'historique est enregistré sur le disque (les 50 sessions les plus récentes, 200 Mo au plus) : il reste quand l\'app se reconnecte ou que DevConnect redémarre.';
 
   @override
   String get tipHistorySteps =>
-      'Cliquez sur une session pour ouvrir ses onglets \"All\", \"Logs\", \"Network\", \"State\" et \"Storage\"\nLisez l\'heure de déconnexion de chaque carte et son nombre d\'événements\nAppuyez sur le × d\'une carte pour supprimer cette session\nAppuyez sur \"Clear All\" pour vider la liste';
+      'Cliquez sur une session pour ouvrir ses onglets \"Tout\", \"Logs\", \"Réseau\", \"État\" et \"Stockage\"\nLisez l\'origine, l\'heure et le nombre d\'événements de chaque tuile\nExportez une session en fichier .devconnect.json depuis sa tuile, ou l\'appareil connecté avec \"Exporter la session\" dans la barre du bas\nAppuyez sur \"Importer\" pour ouvrir un fichier .devconnect.json comme session\nAppuyez sur × sur une tuile pour retirer cette session, ou sur \"Tout effacer\" pour vider l\'historique';
 
   @override
   String get tipHistoryTip =>
-      'Une session disparaît dès que le même appareil — ou n\'importe quelle appli sur la même IP — se reconnecte ; consultez-la donc avant de relancer.';
+      'Par défaut, un rechargement n\'efface plus rien : les données de l\'app restent, et la Console et Tous les événements marquent l\'endroit avec \"── App reloaded ──\". Activez \"Effacer les données au rechargement d\'une app\" dans Paramètres › \"Affichage et données\" pour les déplacer ici à la place.';
 
   @override
   String get tipDisplayTitle => 'Display';
 
   @override
   String get tipDisplayBody =>
-      'Affiche ce que votre appli envoie avec DevConnect.display() — un nom, un texte d\'aperçu facultatif, une valeur JSON et des métadonnées. Les trois SDK l\'offrent.';
+      'Affiche ce que votre app envoie avec DevConnect.display() — un nom, un texte d\'aperçu facultatif, une valeur JSON et des métadonnées. Tous les SDK le proposent.';
 
   @override
   String get tipDisplaySteps =>
-      'Appelez DevConnect.display avec un nom et, en option, une valeur, un aperçu et des métadonnées\nParcourez les lignes, les plus récentes en premier : chacune affiche le nom, l\'aperçu et l\'heure\nCliquez sur une ligne pour voir \"Preview\", \"Value\" au format JSON et \"Metadata\"\nAppuyez sur \"Clear all\" pour vider la liste';
+      'Appelez DevConnect.display avec un nom et, en option, une valeur, un aperçu et des métadonnées\nParcourez les lignes, les plus récentes en premier : chacune affiche le nom, l\'aperçu et l\'heure\nCliquez sur une ligne pour voir \"Aperçu\", \"Valeur\" au format JSON et \"Métadonnées\"\nAppuyez sur \"Tout effacer\" pour vider la liste';
 
   @override
   String get tipDisplayTip =>
@@ -1970,11 +1859,11 @@ class SFr extends S {
 
   @override
   String get tipAsyncSteps =>
-      'Appelez reportAsyncOperation avec un type, une description et le statut start, resolve ou reject\nSur React Native, enveloppez une promise dans trackAsync pour la signaler du début à la fin\nLisez la couleur du badge : orange = démarrée, vert = résolue, rouge = rejetée\nCliquez sur une ligne pour voir ses détails, \"Result\" et \"Metadata\"\nAppuyez sur \"Clear all\" pour vider la liste';
+      'Appelez reportAsyncOperation avec un type, une description et le statut start, resolve ou reject\nSur React Native, enveloppez une promise dans trackAsync pour la signaler du début à la fin\nLisez la couleur du badge : orange = démarrée, vert = résolue, rouge = rejetée\nCliquez sur une ligne pour voir ses détails, \"Résultat\" et \"Métadonnées\"\nAppuyez sur \"Tout effacer\" pour vider la liste';
 
   @override
   String get tipAsyncTip =>
-      'Donnez le même sagaName aux appels liés — sélectionner l\'un d\'eux affiche tout le groupe sous \"Saga timeline\".';
+      'Donnez le même sagaName aux appels liés — sélectionner l\'un d\'eux affiche tout le groupe sous \"Chronologie de la saga\".';
 
   @override
   String get tipLayoutTitle => 'Inspecteur de Layout';
@@ -2196,7 +2085,7 @@ class SFr extends S {
 
   @override
   String get guideIosSimulatorTip =>
-      'L\'ordre de démarrage n\'a pas d\'importance : les applis React Native et Flutter réessaient en boucle, donc elles se connectent quelques secondes après le démarrage de DevConnect.';
+      'L\'ordre de démarrage n\'a pas d\'importance : les apps réessaient sans cesse et se connectent quelques secondes après le démarrage de DevConnect.';
 
   @override
   String get guideIphoneTitle => 'iPhone';
@@ -2207,7 +2096,7 @@ class SFr extends S {
 
   @override
   String get guideIphoneSteps =>
-      'Mettez l\'iPhone et le Mac sur le même Wi‑Fi — les réseaux invités bloquent souvent cela\nLancez la version debug et autorisez l\'accès au réseau local quand iOS le demande\nPatientez quelques secondes : React Native trouve le Mac via Metro, Flutter par diffusion réseau\nAbsente de la liste ? Copiez l\'adresse du Mac depuis Paramètres › \"Connexion\" › \"Réseau\"\nIndiquez-la comme host dans l\'init du SDK (code ci-dessous), puis redémarrez l\'appli';
+      'Mettez l\'iPhone et le Mac sur le même Wi‑Fi — les réseaux invités bloquent souvent cela\nPassez au SDK le code de Paramètres › \"Connexion\" › \"Code d\'appairage\" (code ci-dessous) — sans lui, les commandes sont désactivées et les identifiants masqués\nLancez la version debug et autorisez l\'accès au réseau local quand iOS le demande\nPatientez quelques secondes : React Native trouve le Mac via Metro, les autres SDK par diffusion ou en scannant le réseau\nToujours absente ? Indiquez comme host l\'adresse du Mac prise dans Paramètres › \"Connexion\" › \"Réseau\" (code ci-dessous), puis redémarrez l\'appli';
 
   @override
   String get guideIphoneTip =>
@@ -2222,7 +2111,7 @@ class SFr extends S {
 
   @override
   String get guideTroubleshootSteps =>
-      'Paramètres › \"Connexion\" › \"Serveur\" affiche \"Serveur en cours\" et aucune erreur de port\nL\'appli est une version debug ; Android natif exige aussi enabled = BuildConfig.DEBUG\nLe port du SDK correspond à celui du serveur — les deux commencent à 9090\nLes téléphones sont sur le même Wi‑Fi que le Mac, ou le port d\'Android est redirigé avec adb reverse\nSur Wi‑Fi, macOS autorise DevConnect à accepter les connexions entrantes (Réglages Système › Réseau › Pare-feu)';
+      'Paramètres › \"Connexion\" › \"Serveur\" affiche \"Serveur en cours\" et aucune erreur de port\nL\'appli est une version debug ; Android natif exige aussi enabled = BuildConfig.DEBUG\nLe port du SDK correspond à celui du serveur — les deux commencent à 9090\nLes téléphones sont sur le même Wi‑Fi que le Mac, ou le port d\'Android est redirigé avec adb reverse\nUn téléphone en Wi‑Fi passe le code d\'appairage actuel — après l\'avoir régénéré, mettez à jour chaque appli\nSur Wi‑Fi, macOS autorise DevConnect à accepter les connexions entrantes (Réglages Système › Réseau › Pare-feu)';
 
   @override
   String get guideTroubleshootTip =>
@@ -2273,7 +2162,7 @@ class SFr extends S {
 
   @override
   String get guideMockApiSteps =>
-      'Sélectionnez un appareil dans la barre du bas, ouvrez \"Mock Server\" et appuyez sur \"Add rule\"\nRenseignez \"Method\", \"Status\", \"URL pattern\" (une regex appliquée n\'importe où dans l\'URL) et le corps\nAppuyez sur \"Save changes\", puis sur \"Push all\" — toute la liste de règles est envoyée, et les enregistrements suivants parviennent seuls à l\'appareil\nConsultez Network › \"Mock Audit\" pour voir les requêtes auxquelles une règle a répondu\nUtilisez l\'interrupteur d\'une règle pour la mettre en pause, ou \"Clear device\" pour retirer toutes les règles';
+      'Sélectionnez un appareil dans la barre du bas, ouvrez \"Mock Server\" et appuyez sur \"Ajouter une règle\"\nRenseignez \"Méthode\", \"Statut\", \"Motif d\'URL\" (une regex appliquée n\'importe où dans l\'URL) et le corps\nAppuyez sur \"Enregistrer\", puis sur \"Tout envoyer\" — toute la liste de règles est envoyée, et les enregistrements suivants parviennent seuls à l\'appareil\nConsultez Network › \"Journal des mocks\" pour voir les requêtes auxquelles une règle a répondu\nUtilisez l\'interrupteur d\'une règle pour la mettre en pause, ou \"Vider l\'appareil\" pour retirer toutes les règles';
 
   @override
   String get guideMockApiTip =>
@@ -2288,7 +2177,7 @@ class SFr extends S {
 
   @override
   String get guideStateControlsSteps =>
-      'Choisissez un appareil dans la barre du bas, ouvrez State Inspector puis l\'onglet \"Controls\"\nSubscriptions : épinglez un chemin comme auth.user.name ; fonctionne sur toutes les plateformes sans code dans l\'app\nSnapshots : \"Take snapshot\" enregistre le dernier état ; \"Restore\" le renvoie dès que l\'app gère onStateRestore\nDispatch action : saisissez un objet JSON avec un \"type\" comme \"LOGOUT\" puis appuyez sur \"Dispatch\" ; React Native nécessite connectReduxStore(store), Flutter et Android onReduxDispatch\nLes changements qu\'ils provoquent apparaissent dans \"Timeline\" quand la bibliothèque de state de l\'app les signale';
+      'Choisissez un appareil dans la barre du bas, ouvrez State Inspector puis l\'onglet \"Contrôles\"\nSubscriptions : épinglez un chemin comme auth.user.name ; fonctionne sur toutes les plateformes sans code dans l\'app\nSnapshots : \"Prendre un instantané\" enregistre le dernier état ; \"Restaurer\" le renvoie dès que l\'app gère onStateRestore\nDispatch action : saisissez un objet JSON avec un \"type\" comme \"LOGOUT\" puis appuyez sur \"Dispatcher\" ; React Native nécessite connectReduxStore(store), Flutter et Android onReduxDispatch\nLes changements qu\'ils provoquent apparaissent dans \"Timeline\" quand la bibliothèque de state de l\'app les signale';
 
   @override
   String get guideStateControlsTip =>
@@ -2337,7 +2226,7 @@ class SFr extends S {
 
   @override
   String get guideHarExportTip =>
-      'Seul ce que la liste HTTP affiche est enregistré : vos filtres déterminent donc le contenu du fichier ; les entrées \"Protocols\" ne sont pas incluses.';
+      'Seul ce que la liste HTTP affiche est enregistré : vos filtres déterminent donc le contenu du fichier ; les entrées \"Protocoles\" ne sont pas incluses.';
 
   @override
   String get guideDatabaseQueryTitle => 'Interroger la base de l\'appli';
@@ -2363,7 +2252,7 @@ class SFr extends S {
 
   @override
   String get guideBigJsonSteps =>
-      'Cliquez sur \"Afficher … de plus\" sous une longue liste Tree pour charger les 200 éléments suivants\nUtilisez \"Copier la valeur\" sur les longues chaînes de Tree — Tree n\'en affiche que les 2 000 premiers caractères\nPassez à JSON pour faire défiler et rechercher dans tout le document\nUtilisez \"Copy JSON\" ou \"Save as file\" à cet endroit — les deux prennent le corps complet\nLes lignes JSON de plus de 20 000 caractères n\'affichent que leur début ; copiez ou enregistrez pour tout obtenir';
+      'Cliquez sur \"Afficher … de plus\" sous une longue liste Tree pour charger les 200 éléments suivants\nUtilisez \"Copier la valeur\" sur les longues chaînes de Tree — Tree n\'en affiche que les 2 000 premiers caractères\nPassez à JSON pour faire défiler et rechercher dans tout le document\nUtilisez \"Copier le JSON\" ou \"Enregistrer dans un fichier\" à cet endroit — les deux prennent le corps complet\nLes lignes JSON de plus de 20 000 caractères n\'affichent que leur début ; copiez ou enregistrez pour tout obtenir';
 
   @override
   String get guideBigJsonTip =>
@@ -2431,4 +2320,1717 @@ class SFr extends S {
 
   @override
   String get quickStartUsb => 'Android en USB';
+
+  @override
+  String get expand => 'Développer';
+
+  @override
+  String get asyncNoMatchTitle => 'Aucune opération ne correspond';
+
+  @override
+  String get asyncNoMatchSubtitle =>
+      'La recherche masque toutes les opérations de cet appareil.';
+
+  @override
+  String get asyncEmptyTitle => 'Aucune opération asynchrone';
+
+  @override
+  String get asyncEmptySubtitle =>
+      'Les événements client:async:operation s\'affichent ici : étapes de saga, tâches asynchrones et jobs en arrière-plan envoyés par le SDK.';
+
+  @override
+  String get asyncTitle => 'Opérations asynchrones';
+
+  @override
+  String get asyncSearchHint => 'Rechercher des opérations';
+
+  @override
+  String get asyncNoDescription => '(aucune description)';
+
+  @override
+  String get asyncMetaType => 'Type';
+
+  @override
+  String get asyncMetaStatus => 'Statut';
+
+  @override
+  String get asyncMetaSaga => 'Saga';
+
+  @override
+  String get asyncResult => 'Résultat';
+
+  @override
+  String asyncSagaTimeline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chronologie de la saga ($count opérations)',
+      one: 'Chronologie de la saga ($count opération)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get benchFinish => 'fin';
+
+  @override
+  String get benchNoMatchTitle => 'Aucun benchmark ne correspond';
+
+  @override
+  String get benchNoMatchSubtitle =>
+      'La recherche masque tous les benchmarks de cet appareil.';
+
+  @override
+  String benchStepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étapes',
+      one: '$count étape',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get displayNoMatchTitle => 'Aucun instantané ne correspond';
+
+  @override
+  String get displayNoMatchSubtitle =>
+      'La recherche masque tous les instantanés de cet appareil.';
+
+  @override
+  String get displayEmptyTitle => 'Aucun instantané d\'affichage';
+
+  @override
+  String get displayEmptySubtitle =>
+      'Les événements client:display s\'affichent ici : instantanés de l\'inspecteur de widgets, dumps de mise en page et aperçus d\'images.';
+
+  @override
+  String get displayTitle => 'Instantanés d\'affichage';
+
+  @override
+  String get displaySearchHint => 'Rechercher des instantanés';
+
+  @override
+  String get displayImage => 'Image';
+
+  @override
+  String get displayPreview => 'Aperçu';
+
+  @override
+  String displayImageNotBase64(Object count) {
+    return '<image : $count caractères, pas du base64>';
+  }
+
+  @override
+  String displayImageNotPicture(Object count) {
+    return '<image : $count octets, pas une image>';
+  }
+
+  @override
+  String get eventsMessageCopied => 'Message copié';
+
+  @override
+  String get eventsCopyStackTrace => 'Copier la pile d\'exécution';
+
+  @override
+  String get eventsSourceUnknown => 'inconnue';
+
+  @override
+  String eventsScreenshotFailed(Object error) {
+    return 'Échec de la capture : $error';
+  }
+
+  @override
+  String get eventsPreviousState => 'État précédent';
+
+  @override
+  String get eventsNextState => 'État suivant';
+
+  @override
+  String get eventsShapeEmptyString => 'String · vide';
+
+  @override
+  String get eventsShapeJsonString => 'String · au format JSON';
+
+  @override
+  String get eventsShape => 'Forme';
+
+  @override
+  String get eventsSize => 'Taille';
+
+  @override
+  String get eventsDevice => 'Appareil';
+
+  @override
+  String get eventsCaptured => 'Capturé';
+
+  @override
+  String get eventsFieldTitle => 'Titre';
+
+  @override
+  String get eventsRawData => 'Données brutes';
+
+  @override
+  String get eventsParams => 'Paramètres';
+
+  @override
+  String get eventsCopyAsCurl => 'Copier en cURL';
+
+  @override
+  String get eventsCopyAction => 'Copier l\'action';
+
+  @override
+  String get eventsActionCopied => 'Action copiée';
+
+  @override
+  String get eventsTabPrevious => 'Avant';
+
+  @override
+  String get eventsTabNext => 'Après';
+
+  @override
+  String get eventsNoDiff => 'Aucune différence';
+
+  @override
+  String get eventsNoPreviousState => 'Aucun état précédent';
+
+  @override
+  String get eventsNoNextState => 'Aucun état suivant';
+
+  @override
+  String eventsShowingCount(int count, int total) {
+    return '$count sur $total affichés';
+  }
+
+  @override
+  String eventsServerPort(int port) {
+    return 'Port $port';
+  }
+
+  @override
+  String get eventsDeviceUnit => 'appareil';
+
+  @override
+  String get eventsDevicesUnit => 'appareils';
+
+  @override
+  String get eventsNoMatchTitle => 'Aucun événement ne correspond';
+
+  @override
+  String get eventsNoMatchSubtitle =>
+      'Les filtres masquent tous les événements de cet appareil.';
+
+  @override
+  String get eventsShowEveryType => 'Afficher tous les types';
+
+  @override
+  String get eventsErrorsOnly => 'ERRORS SEULEMENT';
+
+  @override
+  String get eventsShowEveryLevel => 'Afficher tous les niveaux';
+
+  @override
+  String get eventsNoValueStored => 'Aucune valeur enregistrée';
+
+  @override
+  String get eventsShowRaw => 'Afficher en brut';
+
+  @override
+  String get eventsFormatJson => 'Formater le JSON';
+
+  @override
+  String get eventsQueryParams => 'Paramètres de requête';
+
+  @override
+  String get eventsNoParams => 'Aucun paramètre';
+
+  @override
+  String get eventsParamCopied => 'Paramètre copié';
+
+  @override
+  String get eventsSpeedFast => 'Rapide';
+
+  @override
+  String get eventsSpeedSlow => 'Lent';
+
+  @override
+  String get eventsSpeedVerySlow => 'Très lent';
+
+  @override
+  String get eventsWaitingForResponse => 'En attente de la réponse...';
+
+  @override
+  String get eventsMethod => 'Méthode';
+
+  @override
+  String get eventsCustomDisplay => 'affichage personnalisé';
+
+  @override
+  String consoleHideLevelLogs(Object level) {
+    return 'Masquer les logs $level';
+  }
+
+  @override
+  String consoleShowLevelLogs(Object level) {
+    return 'Afficher les logs $level';
+  }
+
+  @override
+  String eventsShapeMapKeys(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clés',
+      one: '$count clé',
+    );
+    return 'Map · $_temp0';
+  }
+
+  @override
+  String eventsShapeListItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '$count élément',
+    );
+    return 'List · $_temp0';
+  }
+
+  @override
+  String get breakpointLetGo => 'Requête relâchée';
+
+  @override
+  String get breakpointPausedTitle => 'Requêtes en pause';
+
+  @override
+  String get breakpointPausedEmpty =>
+      'Les requêtes arrêtées par une règle attendent ici jusqu\'à ce que vous les relâchiez, ou que l\'app le fasse au bout d\'une minute.';
+
+  @override
+  String get breakpointNothingPaused => 'Rien en pause';
+
+  @override
+  String get breakpointNothingPausedHint =>
+      'Une requête arrêtée par une règle de point d\'arrêt s\'ouvre ici, pour être modifiée avant de repartir.';
+
+  @override
+  String get breakpointStatusInvalid =>
+      'Utilisez un code de statut entre 100 et 599';
+
+  @override
+  String get breakpointUrlInvalid => 'Saisissez une URL complète';
+
+  @override
+  String get breakpointPausedAtResponse => 'En pause avec sa réponse';
+
+  @override
+  String get breakpointPausedAtRequest => 'En pause avant l\'envoi';
+
+  @override
+  String breakpointBinaryBody(Object body) {
+    return 'Corps binaire ($body) : il repart tel que l\'app l\'a.';
+  }
+
+  @override
+  String get breakpointAbort => 'Abandonner';
+
+  @override
+  String get breakpointContinue => 'Continuer';
+
+  @override
+  String get breakpointContinueWithEdits => 'Continuer avec les modifications';
+
+  @override
+  String get breakpointRequestTag => 'REQ';
+
+  @override
+  String get breakpointResponseTag => 'RÉP';
+
+  @override
+  String breakpointResumesIn(int seconds) {
+    return 'repart d\'elle-même dans $seconds s';
+  }
+
+  @override
+  String get breakpointResuming => 'repart d\'elle-même';
+
+  @override
+  String get breakpointAnyMethod => 'Toutes';
+
+  @override
+  String get breakpointPatternHint => 'Regex d\'URL, p. ex. /api/users/\\d+';
+
+  @override
+  String get breakpointDeleteRule => 'Supprimer la règle';
+
+  @override
+  String get breakpointStageBoth => 'Les deux';
+
+  @override
+  String get breakpointSyncNotPaired => 'non appairé';
+
+  @override
+  String get breakpointSyncUnsupported => 'SDK sans points d\'arrêt';
+
+  @override
+  String get breakpointSyncNotSent => 'non envoyé';
+
+  @override
+  String get breakpointSyncSending => 'envoi…';
+
+  @override
+  String get breakpointSyncNoAnswer => 'pas de réponse';
+
+  @override
+  String get breakpointSyncLive => 'actif';
+
+  @override
+  String get breakpointRulesTitle => 'Règles de point d\'arrêt';
+
+  @override
+  String get breakpointAddRule => 'Ajouter une règle';
+
+  @override
+  String get breakpointRulesEmpty =>
+      'Ajoutez une règle pour mettre en pause les requêtes correspondantes sur les appareils de confiance, avant leur envoi ou une fois leur réponse reçue.';
+
+  @override
+  String get breakpointPatternEmpty =>
+      'Saisissez un motif ; .* correspond à toutes les URL';
+
+  @override
+  String breakpointPatternInvalid(Object error) {
+    return 'Regex invalide : $error';
+  }
+
+  @override
+  String networkBodyCopied(Object label) {
+    return '$label copiée';
+  }
+
+  @override
+  String get networkTruncated => 'TRONQUÉ';
+
+  @override
+  String get networkTruncatedHint =>
+      'L\'app a tronqué un corps capturé à sa taille maximale (maxBodyBytes, 256 Ko par défaut)';
+
+  @override
+  String networkReplayOf(Object request) {
+    return 'Rejeu de $request';
+  }
+
+  @override
+  String get networkHeaderHint => 'En-tête';
+
+  @override
+  String get networkRemoveHeader => 'Supprimer l\'en-tête';
+
+  @override
+  String get networkAddHeader => 'Ajouter un en-tête';
+
+  @override
+  String get networkTabProtocols => 'Protocoles';
+
+  @override
+  String get networkTabMockAudit => 'Journal des mocks';
+
+  @override
+  String get networkTabBreakpoints => 'Points d\'arrêt';
+
+  @override
+  String get networkTabBreakpointsHint =>
+      'Règles qui mettent les requêtes en pause, et les requêtes en pause sur tous les appareils';
+
+  @override
+  String get networkUrlInvalid =>
+      'Saisissez une URL complète, p. ex. https://api.example.com/users';
+
+  @override
+  String get networkEditResend => 'Modifier et renvoyer';
+
+  @override
+  String get networkResendBodyNote =>
+      'Le corps capturé n\'est pas celui envoyé par l\'app (tronqué ou binaire) : l\'app envoie plutôt le texte ci-dessous.';
+
+  @override
+  String get networkRequestBodyLabel => 'Corps de la requête';
+
+  @override
+  String get networkResponseBodyLabel => 'Corps de la réponse';
+
+  @override
+  String get networkSend => 'Envoyer';
+
+  @override
+  String get networkShowEveryMethod => 'Afficher toutes les méthodes';
+
+  @override
+  String get networkShowEverySource => 'Afficher toutes les sources';
+
+  @override
+  String get networkShowEveryStatus => 'Afficher tous les statuts';
+
+  @override
+  String get networkNoMatchTitle => 'Aucune requête ne correspond';
+
+  @override
+  String get networkNoMatchSubtitle =>
+      'Les filtres ou la recherche masquent toutes les requêtes.';
+
+  @override
+  String get networkSourceApp => 'App';
+
+  @override
+  String get networkSourceLibrary => 'Bibliothèque';
+
+  @override
+  String get networkSourceSystem => 'Système';
+
+  @override
+  String get networkSourceAppTag => 'APP';
+
+  @override
+  String get networkSourceLibTag => 'LIB';
+
+  @override
+  String get networkSourceSysTag => 'SYS';
+
+  @override
+  String get networkReplayUnavailable =>
+      'Impossible de rejouer tel quel : le corps capturé n\'est pas celui envoyé par l\'app (tronqué ou binaire). Utilisez Modifier et renvoyer';
+
+  @override
+  String get networkCreateMock => 'Créer un mock à partir de cette réponse';
+
+  @override
+  String get networkCreateMockUnavailable =>
+      'Aucune réponse à partir de laquelle créer un mock';
+
+  @override
+  String networkMockAdded(Object name) {
+    return 'Règle de mock « $name » ajoutée, désactivée';
+  }
+
+  @override
+  String get networkMockBinaryBodyEmpty =>
+      'Son corps binaire a été laissé vide.';
+
+  @override
+  String get networkMockBodyCut =>
+      'L\'app a tronqué le corps : vérifiez sa fin.';
+
+  @override
+  String get networkMockSaveEditingFirst =>
+      'Enregistrez ou abandonnez la règle en cours de modification, puis ouvrez celle-ci.';
+
+  @override
+  String get networkMockCheckThenEnable => 'Vérifiez-la, puis activez-la.';
+
+  @override
+  String networkBlobPayload(Object type, int bytes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      bytes,
+      locale: localeName,
+      other: 'Payload $type ($bytes octets) — binaire, impossible à inspecter.',
+      one: 'Payload $type ($bytes octet) — binaire, impossible à inspecter.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkProtocolsSearchHint => 'Filtrer opérations, URL, appels';
+
+  @override
+  String get networkMockAuditSearchHint => 'Filtrer URL et règles';
+
+  @override
+  String networkClearedStale(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requêtes obsolètes supprimées (en attente > 10 min)',
+      one: '$count requête obsolète supprimée (en attente > 10 min)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get networkClearProtocols => 'Effacer GraphQL, WebSocket et gRPC';
+
+  @override
+  String get networkClearMockAudit => 'Vider le journal des mocks';
+
+  @override
+  String get networkHarExportFailed => 'Échec de l\'export HAR';
+
+  @override
+  String get protocolAuditRule => 'Règle';
+
+  @override
+  String get protocolAuditMatchedPattern => 'Motif correspondant';
+
+  @override
+  String get protocolAuditNotKnown => 'inconnu';
+
+  @override
+  String get protocolAuditDelay => 'Délai';
+
+  @override
+  String get protocolAuditNone => 'aucun';
+
+  @override
+  String get protocolAuditTime => 'Heure';
+
+  @override
+  String get protocolAuditMockedRequest => 'Requête mockée';
+
+  @override
+  String get protocolAuditEmptyTitle => 'Journal des mocks vide';
+
+  @override
+  String get protocolAuditEmptySubtitle =>
+      'Les requêtes auxquelles l\'app a répondu avec une règle du Mock Server au lieu du réseau apparaissent ici.';
+
+  @override
+  String protocolAuditMatched(Object rule) {
+    return 'correspondance : $rule';
+  }
+
+  @override
+  String get protocolAuditNoRule => 'aucune règle → vrai réseau';
+
+  @override
+  String get protocolVariables => 'Variables';
+
+  @override
+  String get protocolMetaType => 'type';
+
+  @override
+  String get protocolMetaLatency => 'latence';
+
+  @override
+  String get protocolMetaCache => 'cache';
+
+  @override
+  String get protocolCacheHit => 'succès';
+
+  @override
+  String get protocolCacheMiss => 'défaut';
+
+  @override
+  String get protocolMetaStatus => 'statut';
+
+  @override
+  String get protocolStatusComplete => 'terminé';
+
+  @override
+  String get protocolStatusPending => 'en attente';
+
+  @override
+  String get protocolNoVariables => 'Aucune variable';
+
+  @override
+  String get protocolAwaitingResponse => 'En attente de la réponse...';
+
+  @override
+  String get protocolNoErrors => 'Aucune erreur';
+
+  @override
+  String get protocolNoMessage => '(aucun message)';
+
+  @override
+  String get protocolPendingDots => 'en attente...';
+
+  @override
+  String get protocolGraphqlEmptyTitle => 'Aucune opération GraphQL';
+
+  @override
+  String get protocolGraphqlEmptySubtitle =>
+      'Les événements client:graphql_operation / client:graphql_response apparaissent ici.';
+
+  @override
+  String get protocolGraphqlSelect => 'Sélectionnez une opération';
+
+  @override
+  String get protocolGraphqlSelectHint =>
+      'Choisissez une ligne pour voir les variables, la réponse et les erreurs.';
+
+  @override
+  String get protocolMetaCode => 'code';
+
+  @override
+  String get protocolMetaReq => 'req';
+
+  @override
+  String get protocolMetaRes => 'rép';
+
+  @override
+  String get protocolNoResponseYet => '(pas encore de réponse)';
+
+  @override
+  String get protocolNoError => '(aucune erreur)';
+
+  @override
+  String protocolGrpcBodyNotCaptured(Object bytes) {
+    return '($bytes octets — le corps des messages n\'est pas capturé)';
+  }
+
+  @override
+  String get protocolNotCaptured => '(non capturé)';
+
+  @override
+  String get protocolGrpcEmptyTitle => 'Aucun appel gRPC';
+
+  @override
+  String get protocolGrpcEmptySubtitle =>
+      'Les appels gRPC du SDK Android (client:grpc_call_start / _end) apparaissent ici.';
+
+  @override
+  String get protocolGrpcSelect => 'Sélectionnez un appel';
+
+  @override
+  String get protocolGrpcSelectHint =>
+      'Choisissez une ligne pour voir la requête et la réponse.';
+
+  @override
+  String get protocolEmpty => '(vide)';
+
+  @override
+  String get protocolNoMatchTitle => 'Rien ne correspond à la recherche';
+
+  @override
+  String get protocolNoMatchSubtitle =>
+      'La recherche masque toutes les entrées de cet appareil.';
+
+  @override
+  String get protocolWsEmptyTitle => 'Aucune trame WebSocket';
+
+  @override
+  String get protocolWsEmptySubtitle =>
+      'Les événements client:ws_open / ws_frame / ws_close apparaissent ici : les connexions et chaque trame envoyée ou reçue.';
+
+  @override
+  String get protocolWsSelect => 'Sélectionnez une trame';
+
+  @override
+  String get protocolWsSelectHint =>
+      'Choisissez une ligne pour voir le payload brut.';
+
+  @override
+  String get protocolNoUrl => '(aucune URL)';
+
+  @override
+  String get protocolFrameCopied => 'Trame copiée';
+
+  @override
+  String get protocolMetaDirection => 'sens';
+
+  @override
+  String get protocolMetaSize => 'taille';
+
+  @override
+  String get protocolMetaAt => 'à';
+
+  @override
+  String get protocolWsSent => 'envoi';
+
+  @override
+  String get protocolWsReceived => 'réception';
+
+  @override
+  String get protocolWsOpen => 'ouverture';
+
+  @override
+  String get protocolWsClose => 'fermeture';
+
+  @override
+  String get protocolError => 'erreur';
+
+  @override
+  String get protocolGrpcOk => 'ok';
+
+  @override
+  String get protocolGrpcCancelled => 'annulé';
+
+  @override
+  String get protocolGrpcUnknown => 'inconnu';
+
+  @override
+  String layoutRefused(Object reason) {
+    return 'L\'app a refusé la capture : $reason';
+  }
+
+  @override
+  String get storageOperation => 'Opération';
+
+  @override
+  String get storageNoKey => '(aucune clé)';
+
+  @override
+  String storageKvSaved(Object key) {
+    return 'Clé « $key » enregistrée';
+  }
+
+  @override
+  String storageKvCleared(Object storage) {
+    return '$storage vidé';
+  }
+
+  @override
+  String storageKvDeleted(Object key) {
+    return 'Clé « $key » supprimée';
+  }
+
+  @override
+  String get mockBodyEmpty => 'Vide';
+
+  @override
+  String get mockBodyNotJson => 'Pas du JSON, envoyé en texte';
+
+  @override
+  String get mockFormat => 'Formater';
+
+  @override
+  String get mockIndentJson => 'Indenter le JSON';
+
+  @override
+  String get mockHoldToDelete => 'Maintenir pour supprimer';
+
+  @override
+  String mockHoldToDeleteRule(Object name) {
+    return 'Maintenir pour supprimer $name';
+  }
+
+  @override
+  String get mockErrorNoPattern =>
+      'Saisissez un motif ; .* correspond à toutes les URL';
+
+  @override
+  String get mockErrorStatus => 'Utilisez un code de statut entre 100 et 599';
+
+  @override
+  String get mockErrorDelay =>
+      'Indiquez un nombre entier de millisecondes, 0 ou plus';
+
+  @override
+  String mockErrorHeaderLine(int line) {
+    return 'La ligne $line doit être au format key: value';
+  }
+
+  @override
+  String get mockErrorExpires =>
+      'Utilisez l\'ISO-8601, p. ex. 2026-12-31T23:59:59Z';
+
+  @override
+  String mockFixFields(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Corrigez d\'abord $count champs',
+      one: 'Corrigez d\'abord $count champ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockRuleName => 'Nom de la règle';
+
+  @override
+  String get mockWhenAppSends => 'Quand l\'app envoie';
+
+  @override
+  String get mockUrlPattern => 'Motif d\'URL';
+
+  @override
+  String get mockUrlPatternHelper =>
+      'Une regex cherchée n\'importe où dans l\'URL, p. ex. /api/users/\\d+';
+
+  @override
+  String get mockAnswerWith => 'Répondre avec';
+
+  @override
+  String get mockStatus => 'Statut';
+
+  @override
+  String get mockDelayMs => 'Délai (ms)';
+
+  @override
+  String get mockAnswersAtOnce => 'Répond immédiatement';
+
+  @override
+  String mockAnswersAfter(Object delay) {
+    return 'Répond après $delay';
+  }
+
+  @override
+  String get mockDelayNone => 'Aucun';
+
+  @override
+  String get mockResponseHeaders => 'En-têtes de réponse';
+
+  @override
+  String get mockHeadersHelper => 'Un par ligne, au format key: value';
+
+  @override
+  String get mockLimits => 'Limites';
+
+  @override
+  String get mockOptional => 'facultatif';
+
+  @override
+  String get mockOnlyOnDeviceIds => 'Uniquement sur les ID d\'appareil';
+
+  @override
+  String get mockDeviceIdsHelper =>
+      'Séparés par des virgules ; vide = tous les appareils qui reçoivent les règles';
+
+  @override
+  String get mockExpiresAt => 'Expire le';
+
+  @override
+  String get mockExpiresHelper =>
+      'ISO-8601, p. ex. 2026-12-31T23:59:59Z ; vide = jamais';
+
+  @override
+  String get mockUnnamedRule => '(règle sans nom)';
+
+  @override
+  String get mockSummaryPaused => 'En pause';
+
+  @override
+  String mockSummaryAnswers(Object status) {
+    return 'Répond $status';
+  }
+
+  @override
+  String mockSummaryAfter(Object delay) {
+    return 'après $delay';
+  }
+
+  @override
+  String mockSummaryOnlyOn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'uniquement sur $count appareils',
+      one: 'uniquement sur $count appareil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockSummaryUntil(Object time) {
+    return 'jusqu\'à $time';
+  }
+
+  @override
+  String get mockSaveOrDiscard => 'Enregistrez ou abandonnez d\'abord';
+
+  @override
+  String get mockSaved => 'Enregistré';
+
+  @override
+  String mockUnsavedChanges(int count) {
+    return 'Modifications non enregistrées : $count';
+  }
+
+  @override
+  String get mockDiscard => 'Abandonner';
+
+  @override
+  String get mockSaveChanges => 'Enregistrer';
+
+  @override
+  String get mockEmptyTitle => 'Aucune règle de mock pour l\'instant';
+
+  @override
+  String get mockEmptyBody =>
+      'Choisissez un modèle pour répondre vous-même aux requêtes de l\'app, sans serveur.';
+
+  @override
+  String get mockTemplateSuccess => 'Succès';
+
+  @override
+  String get mockTemplateServerError => 'Erreur serveur';
+
+  @override
+  String get mockTemplateSlow => 'Lent';
+
+  @override
+  String get mockNewSuccessRule => 'Nouvelle règle de succès';
+
+  @override
+  String get mockNewServerErrorRule => 'Nouvelle règle d\'erreur serveur';
+
+  @override
+  String get mockNewSlowRule => 'Nouvelle règle lente';
+
+  @override
+  String get mockDeletedHint =>
+      'Choisissez une autre règle, ou appuyez sur \"Ajouter une règle\"';
+
+  @override
+  String get mockRuleDeleted => 'Règle supprimée';
+
+  @override
+  String get mockUndo => 'Annuler';
+
+  @override
+  String mockImportTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Importer $count règles',
+      one: 'Importer $count règle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockImportBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Vous avez déjà $count règles. \"Fusionner\" les conserve et ne remplace que les règles de même id ; \"Remplacer\" les supprime d\'abord.',
+      one:
+          'Vous avez déjà $count règle. \"Fusionner\" la conserve et ne remplace que les règles de même id ; \"Remplacer\" la supprime d\'abord.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockReplace => 'Remplacer';
+
+  @override
+  String get mockMerge => 'Fusionner';
+
+  @override
+  String get mockAllDevicesPickOne => 'Tous les appareils : choisissez-en un';
+
+  @override
+  String get mockNoDeviceSelected => 'Aucun appareil sélectionné';
+
+  @override
+  String get mockPickDeviceTip =>
+      'Choisissez un appareil dans la barre du bas pour lui envoyer les règles';
+
+  @override
+  String get mockSyncNotPushed => 'non envoyé';
+
+  @override
+  String get mockNotPushedTip =>
+      '\"Tout envoyer\" envoie toutes les règles ; ensuite, les enregistrements, activations et suppressions parviennent seuls à l\'appareil';
+
+  @override
+  String get mockSendingTip =>
+      'En attente de la confirmation des règles par l\'appareil';
+
+  @override
+  String get mockNoAnswerTip =>
+      'L\'appareil a pris les règles sans confirmer : les apps sur un ancien SDK ne répondent jamais. Les enregistrements, activations et suppressions lui parviennent quand même';
+
+  @override
+  String get mockLiveTip =>
+      'Les enregistrements, activations et suppressions parviennent seuls à cet appareil ; il récupère les règles à sa reconnexion';
+
+  @override
+  String get mockClearDevice => 'Vider l\'appareil';
+
+  @override
+  String get mockPushAll => 'Tout envoyer';
+
+  @override
+  String get mockImportRules => 'Importer des règles…';
+
+  @override
+  String get mockExportRules => 'Exporter les règles…';
+
+  @override
+  String get mockImportExportTip => 'Importer ou exporter des règles';
+
+  @override
+  String mockPauseRule(Object name) {
+    return 'Mettre en pause $name';
+  }
+
+  @override
+  String mockTurnOnRule(Object name) {
+    return 'Activer $name';
+  }
+
+  @override
+  String mockOnlyOnDevices(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Uniquement sur $count appareils',
+      one: 'Uniquement sur $count appareil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockExpiredTip(Object time) {
+    return 'Expirée à $time : elle ne répond plus';
+  }
+
+  @override
+  String mockAnswersUntil(Object time) {
+    return 'Répond jusqu\'à $time';
+  }
+
+  @override
+  String mockHits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requêtes',
+      one: '$count requête',
+      zero: 'aucune requête',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockLastHitAt(Object time) {
+    return 'Dernière réponse à $time';
+  }
+
+  @override
+  String mockRuleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count règles',
+      one: '$count règle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mockRulesPaused(int count) {
+    return '$count en pause';
+  }
+
+  @override
+  String mockPushed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count règles envoyées',
+      one: '$count règle envoyée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockCleared => 'Règles retirées de l\'appareil';
+
+  @override
+  String get mockRulesFileType => 'Règles de mock';
+
+  @override
+  String mockImportFailed(Object file) {
+    return 'Impossible d\'importer $file';
+  }
+
+  @override
+  String mockImportEmpty(Object file) {
+    return 'Aucune règle dans $file';
+  }
+
+  @override
+  String mockImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count règles importées',
+      one: '$count règle importée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mockPickRule => 'Choisissez une règle à modifier';
+
+  @override
+  String get mockPickRuleHint =>
+      'Ou appuyez sur \"Ajouter une règle\" pour en créer une.';
+
+  @override
+  String get mockImportNoList => 'Aucune liste de règles dans le fichier';
+
+  @override
+  String mockImportDuplicateId(Object id) {
+    return 'Deux règles ont l\'id \"$id\"';
+  }
+
+  @override
+  String mockImportNoId(int index) {
+    return 'La règle $index n\'a pas d\'id';
+  }
+
+  @override
+  String mockImportWrongType(int index) {
+    return 'La règle $index a un champ du mauvais type';
+  }
+
+  @override
+  String mockImportBadRule(int index, String name, String error) {
+    return 'Règle $index ($name) : $error';
+  }
+
+  @override
+  String commandsRefused(Object reason) {
+    return 'Refusée : $reason';
+  }
+
+  @override
+  String get mockDefaultRuleName => 'Nouvelle règle';
+
+  @override
+  String get mockDefaultUsersList => 'Liste des utilisateurs';
+
+  @override
+  String get mockDefaultSlowNetwork => 'Réseau lent';
+
+  @override
+  String get errorsContextNetwork => 'Réseau autour de cet instant';
+
+  @override
+  String get errorsContextNoRequests => 'Aucune requête de cet appareil';
+
+  @override
+  String get errorsContextState => 'État autour de cet instant';
+
+  @override
+  String get errorsContextNoState => 'Aucun changement d\'état de cet appareil';
+
+  @override
+  String get errorsContextLogs => 'Logs autour de cet instant';
+
+  @override
+  String get errorsContextNoLogs => 'Aucun log de cet appareil';
+
+  @override
+  String get errorsMessageCopied => 'Message copié';
+
+  @override
+  String get errorsSeverityFatal => 'Fatal';
+
+  @override
+  String get errorsSeverityCrash => 'Plantage';
+
+  @override
+  String errorsHidePlatform(Object label) {
+    return 'Masquer les erreurs $label';
+  }
+
+  @override
+  String errorsShowPlatform(Object label) {
+    return 'Afficher les erreurs $label';
+  }
+
+  @override
+  String get errorsSeverityAll => 'Sévérité : toutes';
+
+  @override
+  String errorsSeverityCount(int shown, int total) {
+    return 'Sévérité : $shown sur $total';
+  }
+
+  @override
+  String get errorsEmptyTitle => 'Aucune erreur enregistrée';
+
+  @override
+  String get errorsEmptySubtitle =>
+      'Quand l\'app connectée signale une erreur, elle apparaît ici.';
+
+  @override
+  String get errorsNoMatchTitle => 'Aucune erreur ne correspond';
+
+  @override
+  String get errorsNoMatchSubtitle =>
+      'Les filtres masquent toutes les erreurs de cet appareil.';
+
+  @override
+  String get errorsShowEveryPlatform => 'Afficher toutes les plateformes';
+
+  @override
+  String get errorsShowEverySeverity => 'Afficher toutes les sévérités';
+
+  @override
+  String get errorsPlatformNative => 'Natif';
+
+  @override
+  String get perfAgoNow => 'à l\'instant';
+
+  @override
+  String perfAgoSeconds(int count) {
+    return 'il y a $count s';
+  }
+
+  @override
+  String perfAgoMinutes(int count) {
+    return 'il y a $count min';
+  }
+
+  @override
+  String perfAgoHours(int count) {
+    return 'il y a $count h';
+  }
+
+  @override
+  String get perfMetricSlow => 'LENT';
+
+  @override
+  String get perfChartBuild => 'Construction';
+
+  @override
+  String get perfChartMemory => 'Mémoire';
+
+  @override
+  String get perfChartThreads => 'Threads';
+
+  @override
+  String get perfPausedBanner =>
+      'En pause : les graphiques sont figés. Les échantillons continuent d\'arriver en arrière-plan et s\'affichent à la reprise.';
+
+  @override
+  String get perfUnnamedMetric => '(sans nom)';
+
+  @override
+  String get perfNetAvg => 'moy';
+
+  @override
+  String perfBatteryLeft(Object time) {
+    return '~$time restant';
+  }
+
+  @override
+  String get leaksNoMatchTitle => 'Aucune fuite ne correspond';
+
+  @override
+  String get leaksNoMatchSubtitle =>
+      'Les filtres masquent toutes les fuites de cet appareil.';
+
+  @override
+  String get leaksShowEverySeverity => 'Afficher toutes les sévérités';
+
+  @override
+  String leaksShowOnly(Object label) {
+    return 'Afficher uniquement $label';
+  }
+
+  @override
+  String get leaksSearchHint => 'Rechercher des fuites';
+
+  @override
+  String get stateTimelineTab => 'Timeline';
+
+  @override
+  String get stateTimelineTooltip =>
+      'Les changements de toutes les bibliothèques de state, avec leurs actions';
+
+  @override
+  String get stateNoMatchTitle => 'Aucun changement ne correspond';
+
+  @override
+  String get stateNoMatchSubtitle =>
+      'Les filtres masquent tous les changements de cet appareil.';
+
+  @override
+  String get stateShowEveryLibrary => 'Afficher toutes les bibliothèques';
+
+  @override
+  String get stateNoneReported => 'Aucun état signalé';
+
+  @override
+  String stateKeysList(Object keys) {
+    return 'état : $keys';
+  }
+
+  @override
+  String get stateNoActionName => '(action sans nom)';
+
+  @override
+  String stateDiffAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ajoutés',
+      one: '$count ajouté',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateDiffChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiés',
+      one: '$count modifié',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateDiffRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count supprimés',
+      one: '$count supprimé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateHideChanges(Object label) {
+    return 'Masquer les changements $label';
+  }
+
+  @override
+  String stateShowChanges(Object label) {
+    return 'Afficher les changements $label';
+  }
+
+  @override
+  String get stateRestored => 'État restauré';
+
+  @override
+  String get stateManagerUnknown => 'Inconnu';
+
+  @override
+  String get shellNavAll => 'Tout';
+
+  @override
+  String get shellNavConsole => 'Console';
+
+  @override
+  String get shellNavDatabase => 'BDD';
+
+  @override
+  String get shellNavPerf => 'Perf';
+
+  @override
+  String get shellNavLeaks => 'Fuites';
+
+  @override
+  String get shellNavBench => 'Bench';
+
+  @override
+  String get shellNavAsync => 'Async';
+
+  @override
+  String get shellNavCommands => 'Commandes';
+
+  @override
+  String get shellNavMock => 'Mock';
+
+  @override
+  String get shellCollapseSidebar => 'Réduire la barre latérale';
+
+  @override
+  String get shellExpandSidebar => 'Développer la barre latérale';
+
+  @override
+  String get shellTabDisabled => 'Onglet désactivé';
+
+  @override
+  String get shellTabDisabledHint =>
+      'Activez cet onglet dans Paramètres > Visibilité des onglets';
+
+  @override
+  String shellDeviceRefusedCommand(Object command, Object device) {
+    return '$device a refusé $command';
+  }
+
+  @override
+  String shellDeviceRefusedGeneric(Object device) {
+    return '$device a refusé une commande';
+  }
+
+  @override
+  String shellUnpairedBanner(String code, String call) {
+    return 'Connecté en Wi-Fi sans appairage : les commandes sont désactivées et les identifiants sont masqués. Ajoutez pairingCode: \'$code\' à $call.';
+  }
+
+  @override
+  String get shellCopyCode => 'Copier le code';
+
+  @override
+  String get shellPairingCodeCopied => 'Code d\'appairage copié';
+
+  @override
+  String get commonDismiss => 'Fermer';
+
+  @override
+  String get shellTrustLocal => 'Local';
+
+  @override
+  String get shellTrustPaired => 'Appairé';
+
+  @override
+  String get shellTrustNotPaired => 'Non appairé';
+
+  @override
+  String get shellDeviceLive => 'En direct';
+
+  @override
+  String get shellAppVersion => 'Version de l\'appli';
+
+  @override
+  String get historyExportSession => 'Exporter la session';
+
+  @override
+  String get paletteSearchHint =>
+      'Rechercher des pages, actions et événements récents';
+
+  @override
+  String get paletteNoMatch => 'Aucun résultat';
+
+  @override
+  String get paletteKindPage => 'Page';
+
+  @override
+  String get paletteKindAction => 'Action';
+
+  @override
+  String get paletteKindLog => 'Log';
+
+  @override
+  String get paletteClearPage => 'Effacer cette page';
+
+  @override
+  String get paletteThemeLight => 'Passer au thème clair';
+
+  @override
+  String get paletteThemeDark => 'Passer au thème sombre';
+
+  @override
+  String get paletteOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get paletteToggleSidebar => 'Réduire ou développer la barre latérale';
+
+  @override
+  String get paletteCaptureLayout => 'Capturer la mise en page';
+
+  @override
+  String get paletteNetworkFailed => 'échec';
+
+  @override
+  String get shortcutsSteps =>
+      '[⌘ K] Ouvrir la palette de commandes : pages, actions et événements récents\n[⌘ 1–9] Aller à la 1re–9e page de la barre latérale\n[⌘ F] Placer le curseur dans la recherche de la page\n[↑ ↓] Parcourir la liste active (cliquez d\'abord sur une ligne)\n[↵] Ouvrir le détail de la ligne active\n[Esc] Fermer le panneau de détail\n[⌘ R] Recharger l\'appli sélectionnée\n[⇧ ⌘ R] Redémarrage à chaud de l\'appli sélectionnée';
+
+  @override
+  String get jsonCodeTypes => 'Types';
+
+  @override
+  String get jsonTypeDefinitionCopied => 'Définition de type copiée';
+
+  @override
+  String jsonCodeCopied(Object language) {
+    return 'Code $language copié';
+  }
+
+  @override
+  String jsonLineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lignes',
+      one: '$count ligne',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get jsonSavedToast => 'JSON enregistré';
+
+  @override
+  String get jsonSaveFailed => 'Échec de l\'enregistrement';
+
+  @override
+  String get jsonCopyJson => 'Copier le JSON';
+
+  @override
+  String get jsonCopiedJson => 'JSON copié';
+
+  @override
+  String get jsonSaveAsFile => 'Enregistrer dans un fichier';
+
+  @override
+  String get jsonTreeCopiedAsJson => 'Arbre copié en JSON';
+
+  @override
+  String get jsonCopyTreeAsJson => 'Copier tout l\'arbre en JSON';
+
+  @override
+  String get commonJumpToLatest => 'Aller au plus récent';
+
+  @override
+  String get commonNoDeviceSubtitle =>
+      'Les entrées s\'affichent pour l\'appareil choisi dans la barre du bas. Connectez une appli pour en choisir un.';
+
+  @override
+  String get commonUnlimited => 'Illimité';
+
+  @override
+  String get commonRejectNotPaired =>
+      'Non appairé : ajoutez le code d\'appairage à DevConnect.init / DevConnect.start sur cet appareil';
+
+  @override
+  String get commonRejectUnsupported => 'Ce SDK ne le prend pas en charge';
+
+  @override
+  String get commonRejectNoHandler =>
+      'L\'appli n\'a rien de prévu pour le gérer';
+
+  @override
+  String get commonRejectBodyUnavailable =>
+      'L\'appli n\'a plus le corps exact de cette requête : utilisez Modifier et renvoyer';
+
+  @override
+  String get commonRejectNoReason => 'Aucune raison donnée';
+
+  @override
+  String commonRefused(Object reason) {
+    return 'refusé : $reason';
+  }
+
+  @override
+  String get commonRefusedToastTitle => 'L\'appli l\'a refusé';
+
+  @override
+  String get commonSentNoAnswer => 'Envoyé, pas de réponse de l\'appli';
+
+  @override
+  String get commonOlderSdkNeverConfirm =>
+      'Les applis sur un ancien SDK ne confirment jamais';
+
+  @override
+  String get historyTitle => 'Dernières connexions';
+
+  @override
+  String get historyImport => 'Importer';
+
+  @override
+  String get historyClearAll => 'Tout effacer';
+
+  @override
+  String get historyEmptyTitle => 'Aucun historique';
+
+  @override
+  String get historyEmptySubtitle =>
+      'Les sessions des appareils déconnectés ou rechargés, ainsi que les sessions importées, apparaissent ici';
+
+  @override
+  String historyEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count événements',
+      one: '$count événement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyStatusDone => 'terminé';
+
+  @override
+  String get historyNoStorageOps => 'Aucune opération de stockage';
+
+  @override
+  String get historyRemoveSession => 'Retirer de l\'historique';
+
+  @override
+  String get historyOriginDisconnected => 'Déconnecté';
+
+  @override
+  String get historyOriginReload => 'Avant rechargement';
+
+  @override
+  String get historyOriginImported => 'Importé';
+
+  @override
+  String get historyExportFailed => 'Impossible d\'exporter la session';
+
+  @override
+  String historyImportFailed(Object name) {
+    return 'Impossible d\'importer $name';
+  }
+
+  @override
+  String get historySessionImported => 'Session importée';
+
+  @override
+  String get historySessionFileType => 'Session DevConnect';
+
+  @override
+  String get historyTabLogs => 'Logs';
+
+  @override
+  String get commonNoAnswerOlderSdk => 'pas de réponse (ancien SDK ?)';
+
+  @override
+  String get settingsClearOnReload =>
+      'Effacer les données au rechargement d\'une app';
+
+  @override
+  String get settingsClearOnReloadOnDesc =>
+      'Les données de l\'app qui se recharge passent dans l\'Historique, et ses pages repartent vides.';
+
+  @override
+  String get settingsClearOnReloadOffDesc =>
+      'Les données de l\'app qui se recharge restent, avec une ligne « App reloaded » dans la Console et Tous les événements à l\'endroit du rechargement.';
+
+  @override
+  String get settingsKeyboardShortcuts => 'Raccourcis clavier';
+
+  @override
+  String get settingsReadAddressesAgain => 'Relire les adresses';
+
+  @override
+  String get settingsPairingCode => 'Code d\'appairage';
+
+  @override
+  String get settingsPairingRegenerate =>
+      'Régénérer (les apps qui utilisent l\'ancien code devront être mises à jour)';
+
+  @override
+  String get settingsPairingHint =>
+      'Nécessaire uniquement pour les appareils physiques en Wi-Fi : passez-le comme pairingCode au démarrage du SDK. Les simulateurs, émulateurs et l\'USB n\'en ont pas besoin.';
+
+  @override
+  String get guideSdkIosSummary =>
+      'Ajoutez le package Swift et appelez DevConnect.start une fois au lancement : logs, plantages, performances, UserDefaults et l\'inspecteur de mise en page fonctionnent dès lors, et le trafic URLSession une fois enableNetworkCapture() appelé.';
+
+  @override
+  String get guideSdkIosSteps =>
+      'Dans Xcode, choisissez File › Add Package Dependencies… et saisissez l\'URL ci-dessous\nAjoutez la bibliothèque DevConnect à la cible de votre app\nAppelez DevConnect.start dans application(_:didFinishLaunchingWithOptions:), ou dans le init() de votre App avec SwiftUI\nAppelez DevConnect.enableNetworkCapture() pour capturer les requêtes URLSession\nLancez une version debug : dans le Simulateur, elle se connecte seule à ce Mac';
+
+  @override
+  String get guideSdkIosTip =>
+      'start ne fait rien dans une version compilée sans DEBUG : les appels peuvent rester dans le code de release ; sur un iPhone en Wi‑Fi, passez aussi pairingCode (voir le guide iPhone).';
+
+  @override
+  String get sdkTipsIos => 'iOS';
+
+  @override
+  String get sdkTipsUntracked =>
+      'Suit la branche main, sans vérification de version';
+
+  @override
+  String get quickStartPairing => 'Téléphone en Wi‑Fi : démarrez le SDK avec';
+
+  @override
+  String get timeStart => 'Début';
 }

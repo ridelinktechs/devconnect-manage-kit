@@ -6,15 +6,10 @@ import java.util.UUID
 /**
  * Manual Ktor HTTP reporting helper for DevConnect.
  *
- * Ktor is not on the SDK's compile classpath, so we do NOT attempt to
- * install an automatic interceptor via reflection — the previous
- * implementation called `config.install(...)` through `getMethod("install")`
- * on `HttpClientConfig`, which found nothing matching the signature and
- * silently logged "DevConnect Ktor plugin installed" without actually
- * wiring anything up.
- *
- * Instead, callers report requests manually using [reportRequest] /
- * [onRequestStart] / [onRequestComplete]:
+ * With Ktor 3.x, install the real plugin instead: `install(DevConnectKtor)`.
+ * This helper is for code that can't install a client plugin: callers
+ * report requests manually using [reportRequest] / [onRequestStart] /
+ * [onRequestComplete]:
  *
  * ```kotlin
  * val requestId = DevConnectKtorPlugin.onRequestStart(

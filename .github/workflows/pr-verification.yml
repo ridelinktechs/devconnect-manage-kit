@@ -80,7 +80,7 @@ jobs:
       - run: flutter build windows --release
 
   sdk-check:
-    name: RN SDK Build
+    name: RN SDK Build & Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,3 +94,42 @@ jobs:
         run: |
           git diff --exit-code -- client_sdks/devconnect-react-native/src/version.ts ||
             { echo "::error::Run 'npm run build' in client_sdks/devconnect-react-native and commit src/version.ts"; exit 1; }
+      - run: cd client_sdks/devconnect-react-native && npm test
+
+  android-sdk:
+    name: Android SDK Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Kotlin 2.2 rejects newer JDKs; the SDK builds with 17.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install the pinned NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.1.12297006" > /dev/null
+      - run: cd client_sdks/devconnect-android && ./gradlew :testDebugUnitTest
+
+  build-linux:
+    name: Build Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.7"
+          channel: stable
+      - run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter build linux --release
+
+  ios-sdk:
+    name: iOS SDK Build & Test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The package manifest is at the repo root (SwiftPM resolves remote
+      # packages only from there); the sources are in client_sdks/devconnect-ios.
+      - run: swift test
+      - run: xcodebuild -scheme DevConnect -destination 'generic/platform=iOS Simulator' build

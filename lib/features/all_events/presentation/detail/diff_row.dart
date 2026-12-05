@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/text/text_component.dart';
-import '../../../../core/constants/app_constants.dart';
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../models/state/state_change.dart';
 
@@ -49,11 +49,11 @@ class DiffRow extends StatelessWidget {
               const SizedBox(width: 6),
               TextComponent(
                 diff.path,
-                style: TextStyle(
-                  fontFamily: AppConstants.monoFontFamily,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                style: chromeMono(
+                  context,
+                  size: 11,
                   color: opColor,
+                  weight: FontWeight.w600,
                 ),
               ),
               const Spacer(),
@@ -81,17 +81,20 @@ class DiffRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent('- ',
-                    style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
-                        color: ColorTokens.error)),
+                    style: chromeMono(
+                        context,
+                        size: 11,
+                        color: ColorTokens.error,
+                        weight: FontWeight.w400,
+                        )),
                 Expanded(
                   child: TextComponent(
                     '${diff.oldValue}',
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 11,
+                    style: chromeMono(
+                      context,
+                      size: 11,
                       color: ColorTokens.error.withValues(alpha: 0.8),
+                      weight: FontWeight.w400,
                     ),
                   ),
                 ),
@@ -104,17 +107,20 @@ class DiffRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextComponent('+ ',
-                    style: TextStyle(
-                        fontFamily: AppConstants.monoFontFamily,
-                        fontSize: 11,
-                        color: ColorTokens.success)),
+                    style: chromeMono(
+                        context,
+                        size: 11,
+                        color: ColorTokens.success,
+                        weight: FontWeight.w400,
+                        )),
                 Expanded(
                   child: TextComponent(
                     '${diff.newValue}',
-                    style: TextStyle(
-                      fontFamily: AppConstants.monoFontFamily,
-                      fontSize: 11,
+                    style: chromeMono(
+                      context,
+                      size: 11,
                       color: ColorTokens.success.withValues(alpha: 0.8),
+                      weight: FontWeight.w400,
                     ),
                   ),
                 ),

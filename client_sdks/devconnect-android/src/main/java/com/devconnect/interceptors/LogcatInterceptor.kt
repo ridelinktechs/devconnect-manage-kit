@@ -17,8 +17,8 @@ import com.devconnect.DevConnect
  * logcat(LogPriority.WARN) { "Token expiring soon" }
  * ```
  *
- * This works by installing a custom LogcatLogger that forwards logs to
- * DevConnect while also printing to the standard Android logcat.
+ * This works by adding a LogcatLogger that sends logs to DevConnect, next
+ * to the app's own loggers (logcat 0.2+), or around the one installed (0.1).
  *
  * Since Square Logcat is not a hard dependency, this uses reflection to
  * avoid compile-time coupling. Make sure you have `com.squareup.logcat:logcat`
@@ -39,10 +39,11 @@ object DevConnectLogcatInterceptor {
      * DevConnectLogcatInterceptor.install()
      * ```
      *
-     * Safe to call multiple times - subsequent calls are no-ops.
+     * Safe to call multiple times - subsequent calls are no-ops. Call it
+     * after `DevConnect.init`: while DevConnect is disabled it does nothing.
      */
     fun install() {
-        if (installed) return
+        if (installed || !DevConnect.isActive) return
         installed = true
 
         try {
@@ -58,74 +59,87 @@ object DevConnectLogcatInterceptor {
         }
     }
 
-    private fun installViaReflection() {
-        // Square Logcat uses LogcatLogger.install() to set up logging.
-        // We wrap the existing logger so DevConnect receives every log
-        // call AND the original logger still receives it — the previous
-        // implementation replaced the logger with a proxy that only
-        // forwarded to DevConnect + Android Log, which silently dropped
-        // any custom logger the app had previously installed.
+    private fun installViaReflection() = installInto(Class.forName("logcat.LogcatLogger"))
 
-        val logcatLoggerClass = Class.forName("logcat.LogcatLogger")
-        val companionField = logcatLoggerClass.getDeclaredField("Companion")
-        companionField.isAccessible = true
-        val companion = companionField.get(null)
+    /**
+     * Hooks DevConnect into square/logcat's [loggerInterface]: logcat 0.2+
+     * keeps a list of loggers, so DevConnect joins it and the app's own print
+     * as before; 0.1 has one logger, which DevConnect wraps and forwards to.
+     */
+    internal fun installInto(loggerInterface: Class<*>) {
+        val companion = loggerInterface.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
+        val methods = companion.javaClass.methods
+        @Suppress("UNCHECKED_CAST")
+        val loggers = methods.firstOrNull { it.name == "getLoggers" && it.parameterCount == 0 }
+            ?.invoke(companion) as? MutableList<Any>
+        val previous = if (loggers != null) null else methods
+            .firstOrNull { it.name == "getLogger" && it.parameterCount == 0 }
+            ?.let { runCatching { it.invoke(companion) }.getOrNull() }
+        val isLoggable = loggerInterface.methods.firstOrNull { it.name == "isLoggable" }
 
-        // Capture the existing logger (if any) before replacing it.
-        // Square Logcat exposes a `LogcatLogger` companion property.
-        var previous: Any? = null
-        try {
-            val loggerGetter = companion.javaClass.methods
-                .firstOrNull { it.name == "getLogger" && it.parameterCount == 0 }
-            previous = loggerGetter?.invoke(companion)
-        } catch (_: Exception) {
-            // No previous logger — that's fine.
-        }
-
-        // Build a proxy that forwards to the previous logger (preserving
-        // the app's custom formatting / side-effects) and to DevConnect.
-        val logcatLoggerInterfaces = arrayOf< Class<*>>(logcatLoggerClass)
-
-        val previousLogger = previous
         val proxy = java.lang.reflect.Proxy.newProxyInstance(
-            logcatLoggerClass.classLoader,
-            logcatLoggerInterfaces
-        ) { _, method, args ->
-            if (method.name == "log" && args != null && args.size >= 3) {
-                val priority = args[0] // LogPriority enum
-                val tag = args[1] as? String ?: "Logcat"
-                val message = args[2] as? String ?: ""
-
-                // Forward to DevConnect.
-                val level = mapPriorityToLevel(priority)
-                DevConnect.sendLog(level, message, tag)
-
-                // Also call Android's Log (the proxy doesn't depend on
-                // the previous logger for system output).
-                logToAndroid(level, tag, message)
-
-                // Chain to the previous logger if it existed.
-                if (previousLogger != null) {
-                    try {
-                        val prevMethod = previousLogger.javaClass
-                            .getMethod("log",
-                                priority.javaClass,
-                                String::class.java,
-                                String::class.java)
-                        prevMethod.invoke(previousLogger, priority, tag, message)
-                    } catch (_: Exception) {
-                        // Don't let a misbehaving custom logger crash us.
+            loggerInterface.classLoader,
+            arrayOf(loggerInterface)
+        ) { self, method, args ->
+            when (method.name) {
+                // logcat {} asks first; a null here was an NPE in every call.
+                "isLoggable" -> true
+                "log" -> {
+                    if (args != null && args.size >= 3) {
+                        if (loggers == null) forward(previous, isLoggable, method, args)
+                        else DevConnect.sendLog(mapPriorityToLevel(args[0]), args[2] as? String ?: "", args[1] as? String ?: "Logcat")
                     }
+                    null
                 }
+                "equals" -> self === args?.firstOrNull()
+                "hashCode" -> System.identityHashCode(self)
+                "toString" -> "DevConnectLogcatLogger(previous=$previous)"
+                else -> defaultValue(method.returnType)
             }
-            null
         }
 
-        // Install our proxy as the logger
-        val installMethod = companion.javaClass.methods.firstOrNull { it.name == "install" }
-        installMethod?.invoke(companion, proxy)
+        if (loggers == null) {
+            methods.first { it.name == "install" && it.parameterCount == 1 }.invoke(companion, proxy)
+        } else {
+            if (methods.firstOrNull { it.name == "isInstalled" && it.parameterCount == 0 }?.invoke(companion) != true) {
+                methods.first { it.name == "install" && it.parameterCount == 0 }.invoke(companion)
+            }
+            loggers.add(proxy)
+        }
 
         DevConnect.sendLog("info", "DevConnect Logcat interceptor installed", TAG)
+    }
+
+    /** Sends one logcat {} call to DevConnect, then to [previous] if it takes it, else to Android's Log. */
+    private fun forward(
+        previous: Any?,
+        isLoggable: java.lang.reflect.Method?,
+        log: java.lang.reflect.Method,
+        args: Array<out Any?>,
+    ) {
+        val priority = args[0]
+        val tag = args[1] as? String ?: "Logcat"
+        val message = args[2] as? String ?: ""
+        val level = mapPriorityToLevel(priority)
+        DevConnect.sendLog(level, message, tag)
+
+        val handled = previous != null && try {
+            val wanted = isLoggable == null ||
+                isLoggable.invoke(previous, *args.take(isLoggable.parameterCount).toTypedArray()) == true
+            if (wanted) log.invoke(previous, *args)
+            wanted
+        } catch (_: Exception) {
+            false // a misbehaving custom logger must not crash the app
+        }
+        if (!handled) logToAndroid(level, tag, message)
+    }
+
+    /** What a proxied method we don't know returns: a primitive can't be null. */
+    private fun defaultValue(type: Class<*>): Any? = when (type) {
+        java.lang.Boolean.TYPE -> false
+        Integer.TYPE -> 0
+        java.lang.Long.TYPE -> 0L
+        else -> null
     }
 
     /**

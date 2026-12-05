@@ -7,7 +7,10 @@ import '../devconnect_client.dart';
 
 bool _running = false;
 Timer? _checkTimer;
-final List<double> _heapSnapshots = [];
+MemoryGrowth? _growth;
+
+/// Startup grows memory on its own: samples start after this.
+const _settle = Duration(seconds: 30);
 
 class MemoryLeakDetectorOptions {
   final int checkInterval;
@@ -21,17 +24,50 @@ class MemoryLeakDetectorOptions {
   });
 }
 
+/// Watches process memory (RSS) samples for leak-like growth: every one
+/// of the last [window] samples higher than the one before, by more than
+/// [thresholdMB] in all. Reported once per episode: the next report needs
+/// another [thresholdMB] above the level last reported.
+@visibleForTesting
+class MemoryGrowth {
+  MemoryGrowth(this.thresholdMB, this.window);
+
+  final double thresholdMB;
+  final int window;
+  final samples = <double>[];
+  double? _reportedAt;
+
+  /// Adds a sample (MB); the growth to report, or null.
+  ({double from, double to})? add(double mb) {
+    samples.add(mb);
+    if (samples.length > window) samples.removeAt(0);
+    if (samples.length < window) return null;
+    for (var i = 1; i < samples.length; i++) {
+      if (samples[i] <= samples[i - 1]) return null;
+    }
+    final from = samples.first;
+    if (mb - from <= thresholdMB) return null;
+    final reportedAt = _reportedAt;
+    if (reportedAt != null && mb - reportedAt <= thresholdMB) return null;
+    _reportedAt = mb;
+    samples.clear();
+    return (from: from, to: mb);
+  }
+}
+
 void startMemoryLeakDetector([MemoryLeakDetectorOptions opts = const MemoryLeakDetectorOptions()]) {
   if (_running) return;
   _running = true;
+  _growth = MemoryGrowth(opts.heapGrowthThresholdMB, opts.maxSnapshots);
+  final settled = DateTime.now().add(_settle);
 
   // ---- Track app lifecycle for background detection ----
-  WidgetsBinding.instance.addObserver(_MemoryLeakLifecycleObserver(opts));
+  WidgetsBinding.instance.addObserver(_MemoryLeakLifecycleObserver(settled));
 
-  // ---- Periodic heap growth check ----
+  // ---- Periodic memory growth check ----
   _checkTimer = Timer.periodic(Duration(milliseconds: opts.checkInterval), (_) {
-    if (!_running) return;
-    _checkHeapGrowth(opts.heapGrowthThresholdMB, opts.maxSnapshots);
+    if (!_running || DateTime.now().isBefore(settled)) return;
+    _checkGrowth();
   });
 }
 
@@ -39,65 +75,47 @@ void stopMemoryLeakDetector() {
   _running = false;
   _checkTimer?.cancel();
   _checkTimer = null;
-  _heapSnapshots.clear();
+  _growth = null;
 }
 
-void _checkHeapGrowth(double thresholdMB, int maxSnapshots) {
-  double? heapMB;
-
+void _checkGrowth() {
+  final growth = _growth;
+  final double rssMB;
   try {
     final rss = ProcessInfo.currentRss;
-    if (rss > 0) {
-      heapMB = rss / 1024 / 1024;
-    }
-  } catch (_) {}
-
-  if (heapMB == null) return;
-
-  _heapSnapshots.add(heapMB);
-  if (_heapSnapshots.length > maxSnapshots) {
-    _heapSnapshots.removeAt(0);
+    if (growth == null || rss <= 0) return;
+    rssMB = rss / 1024 / 1024;
+  } catch (_) {
+    return;
   }
 
-  // Detect consistent growth
-  if (_heapSnapshots.length >= 3) {
-    final first = _heapSnapshots.first;
-    final last = _heapSnapshots.last;
-    final growth = last - first;
-
-    bool isGrowing = true;
-    for (int i = 1; i < _heapSnapshots.length; i++) {
-      if (_heapSnapshots[i] <= _heapSnapshots[i - 1]) {
-        isGrowing = false;
-        break;
-      }
-    }
-
-    if (isGrowing && growth > thresholdMB) {
-      DevConnectClient.safeSend('client:memory:leak', {
-        'leakType': 'growing_collection',
-        'severity': growth > thresholdMB * 2 ? 'critical' : 'warning',
-        'objectName': 'Dart Heap',
-        'detail':
-            'Memory grew ${growth.round()}MB over ${_heapSnapshots.length} samples (${first.round()}MB → ${last.round()}MB)',
-        'retainedSizeBytes': (growth * 1024 * 1024).round(),
-        'metadata': {
-          'snapshots': _heapSnapshots.map((s) => (s * 10).roundToDouble() / 10).toList(),
-          'growthMB': (growth * 10).roundToDouble() / 10,
-        },
-      });
-    }
-  }
+  final samples = [for (final s in growth.samples) (s * 10).roundToDouble() / 10];
+  final grew = growth.add(rssMB);
+  if (grew == null) return;
+  final mb = grew.to - grew.from;
+  DevConnectClient.safeSend('client:memory:leak', {
+    'leakType': 'custom',
+    'severity': mb > growth.thresholdMB * 2 ? 'critical' : 'warning',
+    'objectName': 'Process memory (RSS)',
+    'detail':
+        'Memory grew ${mb.round()}MB over ${growth.window} samples in a row (${grew.from.round()}MB → ${grew.to.round()}MB)',
+    'retainedSizeBytes': (mb * 1024 * 1024).round(),
+    'metadata': {
+      'snapshots': [...samples, (rssMB * 10).roundToDouble() / 10],
+      'growthMB': (mb * 10).roundToDouble() / 10,
+    },
+  });
 }
 
 class _MemoryLeakLifecycleObserver extends WidgetsBindingObserver {
-  final MemoryLeakDetectorOptions opts;
-  _MemoryLeakLifecycleObserver(this.opts);
+  _MemoryLeakLifecycleObserver(this.settled);
+
+  final DateTime settled;
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      _checkHeapGrowth(opts.heapGrowthThresholdMB, opts.maxSnapshots);
+    if (state == AppLifecycleState.paused && DateTime.now().isAfter(settled)) {
+      _checkGrowth();
     }
   }
 }
