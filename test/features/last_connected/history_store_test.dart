@@ -85,8 +85,11 @@ void main() {
 
     final kept = sessions.skip(2).map((s) => s.id).toList();
     expect(c.read(lastConnectedProvider).map((s) => s.id), kept);
-    await until(() => files().length == historyMaxSessions);
-    expect(files(), [for (final id in kept) '$id.json']..sort());
+    // Disk work runs in order, so the oldest two are written before they're
+    // deleted: wait for the end, not for the first time 50 files are there.
+    final onDisk = [for (final id in kept) '$id.json']..sort();
+    await until(() => files().join('\n') == onDisk.join('\n'));
+    expect(files(), onDisk);
 
     history.removeSession(kept.first);
     await until(() => !files().contains('${kept.first}.json'));

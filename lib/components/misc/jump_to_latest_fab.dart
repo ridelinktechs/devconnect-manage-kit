@@ -1,4 +1,5 @@
 // Lucian UX/UI Prompt #384 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#384
+import 'dart:developer' as developer;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -206,7 +207,11 @@ Future<void> _loadLens() =>
     _lensLoading ??= ui.ImageFilter.isShaderFilterSupported
     ? ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag').then<void>(
         (program) => _lens = program,
-        onError: (Object error) => debugPrint('Liquid glass: $error'),
+        onError: (Object error) => developer.log(
+          'Liquid glass shader could not load',
+          name: 'DevConnect',
+          error: error,
+        ),
       )
     : Future<void>.value();
 
