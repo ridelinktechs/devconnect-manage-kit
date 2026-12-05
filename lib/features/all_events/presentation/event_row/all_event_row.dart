@@ -7,8 +7,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../core/theme/chrome_palette.dart';
+import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../models/log/error_event.dart';
 import '../../../mock_server/presentation/shared/mock_look.dart';
 import '../../provider/all_events_provider.dart';
 import '../buttons/icon_btn.dart';
@@ -23,25 +25,9 @@ const _tabular = [FontFeature.tabularFigures()];
 /// timeline's rail between them is dashed.
 const _pauseMs = 1000;
 
-/// The lanes of the lane layout, left to right.
-const _laneOrder = [
-  EventType.log,
-  EventType.network,
-  EventType.state,
-  EventType.storage,
-  EventType.display,
-  EventType.asyncOp,
-  EventType.error,
-];
-
-/// The kinds of event the list holds as filtered, which the lane layout
-/// gives a lane each.
-final _laneKindsProvider = Provider<Set<EventType>>(
-  (ref) => {for (final e in ref.watch(filteredAllEventsProvider).items) e.type},
-);
-
-/// Which layout the All Events rows use: 0 a timeline down one rail, 1 a
-/// lane per kind of event, 2 the one-line rows with a kind pill.
+/// Which layout the All Events rows use: 0 a timeline down one rail, 1 an
+/// agenda by the minute, 2 the one-line rows with a kind pill, 3 a
+/// conversation, each device speaking in bubbles.
 final allEventRowStyleProvider = NotifierProvider<AllEventRowStyle, int>(
   AllEventRowStyle.new,
 );
@@ -56,15 +42,16 @@ class AllEventRowStyle extends Notifier<int> {
 
 /// How tall an All Events row is in [style].
 double allEventRowExtent(int style) => switch (style) {
-  1 => 32,
+  1 || 3 => 40,
   2 => 44,
   _ => 58,
 };
 
 /// One event in the All Events list, laid out as [allEventRowStyleProvider]
-/// says. The timeline and lane layouts read the events around it: the
-/// timeline marks how long the app went quiet before and after, the lanes
-/// line up with the rows above and below.
+/// says. The timeline, the agenda and the conversation read the events
+/// around it: the timeline marks how long the app went quiet before and
+/// after, the agenda prints each minute once, on the first event in it, and
+/// the conversation gathers a device's run of events under one avatar.
 class AllEventRow extends ConsumerWidget {
   final UnifiedEvent event;
 
@@ -111,16 +98,8 @@ class AllEventRow extends ConsumerWidget {
         onCopyTitle: onCopyTitle,
       );
     }
-    if (style == 1) {
-      final held = ref.watch(_laneKindsProvider);
-      return _LaneRow(
-        row: this,
-        lanes: [
-          for (final type in _laneOrder)
-            if (held.contains(type)) type,
-        ],
-      );
-    }
+    if (style == 1) return _AgendaRow(row: this);
+    if (style == 3) return _ChatRow(row: this);
     return _TimelineRow(row: this);
   }
 }
@@ -149,10 +128,53 @@ class _HoverCopy extends StatelessWidget {
   }
 }
 
+/// The hairline under a row that sets it off from the next, from [from] to
+/// [right] short of the row's end, left open across [gap] where the
+/// timeline's rail runs through.
+class _RowRule extends CustomPainter {
+  final Color color;
+  final double from;
+  final double right;
+  final (double, double)? gap;
+
+  const _RowRule({
+    required this.color,
+    this.from = 0,
+    this.right = 0,
+    this.gap,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height - 0.5;
+    final to = size.width - right;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    final gap = this.gap;
+    if (gap == null) {
+      canvas.drawLine(Offset(from, y), Offset(to, y), paint);
+      return;
+    }
+    canvas
+      ..drawLine(Offset(from, y), Offset(gap.$1, y), paint)
+      ..drawLine(Offset(gap.$2, y), Offset(to, y), paint);
+  }
+
+  @override
+  bool shouldRepaint(_RowRule old) =>
+      old.color != color ||
+      old.from != from ||
+      old.right != right ||
+      old.gap != gap;
+}
+
 /// Style A: the events strung down one rail. Each sits on the rail as a
 /// node with its kind's glyph; on the left, when it happened and how long
 /// after the event before; the rail turns dashed across a pause of a second
-/// or more, so bursts and quiet spells show at a glance.
+/// or more, so bursts and quiet spells show at a glance. A hairline under
+/// each event, faint and open where the rail passes, keeps its time with
+/// its lines.
 class _TimelineRow extends StatefulWidget {
   final AllEventRow row;
 
@@ -339,6 +361,7 @@ class _TimelineRowState extends State<_TimelineRow> {
         wash,
       );
     }
+    const railX = 6 + 92 + 34 / 2;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -349,29 +372,37 @@ class _TimelineRowState extends State<_TimelineRow> {
         child: FocusableTap(
           onTap: row.onTap,
           radius: 8,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(width: 6),
-              gutter,
-              rail,
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  margin: const EdgeInsets.only(top: 3, bottom: 3, right: 10),
-                  decoration: BoxDecoration(
-                    color: wash,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: selected
-                          ? accent.withValues(alpha: 0.55)
-                          : Colors.transparent,
+          child: CustomPaint(
+            foregroundPainter: _RowRule(
+              color: ColorTokens.hairline(context).withValues(alpha: 0.03),
+              from: 12,
+              right: 10,
+              gap: (railX - 7, railX + 7),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(width: 6),
+                gutter,
+                rail,
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    margin: const EdgeInsets.only(top: 3, bottom: 3, right: 10),
+                    decoration: BoxDecoration(
+                      color: wash,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected
+                            ? accent.withValues(alpha: 0.55)
+                            : Colors.transparent,
+                      ),
                     ),
+                    child: content,
                   ),
-                  child: content,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -432,22 +463,26 @@ class _RailPainter extends CustomPainter {
       old.dashDown != dashDown;
 }
 
-/// Style B: a lane per kind of event, running down the list, each event
-/// marked in its kind's lane, so the order in which the app logged,
-/// fetched, changed state and wrote storage reads straight down the
-/// screen.
-class _LaneRow extends StatefulWidget {
+/// Style B: an agenda. The minute is printed once, large and light, on
+/// the first event in it; each event gives its second, its kind's glyph,
+/// its title and, quietly after it, where in the app it came from, with
+/// how it ended and the device at the end. A faint rule closes each minute.
+/// Color stays on the glyph and the ending, so a run of errors doesn't turn
+/// the list red.
+class _AgendaRow extends StatefulWidget {
   final AllEventRow row;
-  final List<EventType> lanes;
 
-  const _LaneRow({required this.row, required this.lanes});
+  const _AgendaRow({required this.row});
 
   @override
-  State<_LaneRow> createState() => _LaneRowState();
+  State<_AgendaRow> createState() => _AgendaRowState();
 }
 
-class _LaneRowState extends State<_LaneRow> {
+class _AgendaRowState extends State<_AgendaRow> {
   bool _hover = false;
+
+  static final _minute = DateFormat('HH:mm');
+  static final _second = DateFormat('ss.SSS');
 
   @override
   Widget build(BuildContext context) {
@@ -458,14 +493,26 @@ class _LaneRowState extends State<_LaneRow> {
     final look = EventKindLook.of(e, loc, isDark: p.isDark);
     final accent = mockAccent(p.isDark);
     final selected = row.isSelected;
+    final above = row.olderAbove ? row.previous : row.next;
+    final below = row.olderAbove ? row.next : row.previous;
+    int minuteOf(UnifiedEvent x) => x.timestamp ~/ 60000;
+    final opensMinute = above == null || minuteOf(above) != minuteOf(e);
+    final closesMinute = below != null && minuteOf(below) != minuteOf(e);
+    final at = DateTime.fromMillisecondsSinceEpoch(e.timestamp);
     final (platformIcon, brand) = row.platform == null
         ? (null, null)
         : platformLook(row.platform!, isDark: p.isDark);
+    final where = eventContext(e, loc);
+    final base = DefaultTextStyle.of(context).style;
+    final title = switch (e.rawData) {
+      ErrorEvent err => [TextSpan(text: err.message.split('\n').first)],
+      _ => eventTitleSpans(e, loc, p),
+    };
 
     var fill = _hover ? p.hover : Colors.transparent;
     if (selected) {
       fill = Color.alphaBlend(
-        accent.withValues(alpha: p.isDark ? 0.14 : 0.09),
+        accent.withValues(alpha: p.isDark ? 0.12 : 0.08),
         fill,
       );
     }
@@ -479,120 +526,126 @@ class _LaneRowState extends State<_LaneRow> {
         label: '${look.name} ${e.title}',
         child: FocusableTap(
           onTap: row.onTap,
-          radius: 6,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            margin: const EdgeInsets.symmetric(horizontal: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: selected
-                    ? accent.withValues(alpha: 0.7)
-                    : Colors.transparent,
-              ),
-            ),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final narrow = box.maxWidth < 700;
-                final lane = narrow ? 17.0 : 22.0;
-                final marker = narrow ? 14.0 : 16.0;
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: 96,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          _time.format(
-                            DateTime.fromMillisecondsSinceEpoch(e.timestamp),
-                          ),
-                          maxLines: 1,
-                          softWrap: false,
-                          overflow: TextOverflow.fade,
-                          style: chromeMono(
-                            context,
-                            size: 11.5,
-                            color: p.textMuted,
-                          ).copyWith(fontFeatures: _tabular),
-                        ),
+          radius: 8,
+          child: CustomPaint(
+            foregroundPainter: closesMinute
+                ? _RowRule(
+                    color: ColorTokens.hairline(context),
+                    from: 16,
+                    right: 16,
+                  )
+                : null,
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 92,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 22),
+                    child: opensMinute
+                        ? Text(
+                            _minute.format(at),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: base.copyWith(
+                              fontSize: 21,
+                              height: 1,
+                              fontWeight: FontWeight.w300,
+                              letterSpacing: -0.3,
+                              color: p.text,
+                              fontFeatures: _tabular,
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    margin: const EdgeInsets.only(right: 10, top: 3, bottom: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: fill,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected
+                            ? accent.withValues(alpha: 0.6)
+                            : Colors.transparent,
                       ),
                     ),
-                    for (final type in widget.lanes)
-                      SizedBox(
-                        width: lane,
-                        child: CustomPaint(
-                          painter: _LanePainter(
-                            color: p.border.withValues(alpha: 0.75),
-                            clear: type == e.type ? marker / 2 + 2 : 0,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 50,
+                          child: Text(
+                            _second.format(at),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: base.copyWith(
+                              fontSize: 12,
+                              color: p.textMuted,
+                              fontFeatures: _tabular,
+                            ),
                           ),
-                          child: type != e.type
-                              ? null
-                              : Center(
-                                  child: Tooltip(
-                                    message: look.name,
-                                    child: Container(
-                                      width: marker,
-                                      height: marker,
-                                      decoration: BoxDecoration(
-                                        color: look.tint.withValues(
-                                          alpha: p.isDark ? 0.2 : 0.14,
-                                        ),
-                                        borderRadius: BorderRadius.circular(4),
-                                        border: Border.all(
-                                          color: look.tint.withValues(
-                                            alpha: p.isDark ? 0.55 : 0.5,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Icon(
-                                        look.icon,
-                                        size: marker - 6,
-                                        color: look.ink,
-                                      ),
+                        ),
+                        const SizedBox(width: 12),
+                        Tooltip(
+                          message: look.name,
+                          child: Icon(look.icon, size: 14, color: look.ink),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                ...title,
+                                if (where.isNotEmpty) ...[
+                                  const WidgetSpan(child: SizedBox(width: 10)),
+                                  TextSpan(
+                                    text: where,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                      color: p.textMuted,
                                     ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: base.copyWith(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w500,
+                              color: p.text,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        EventOutcome(event: e, look: look),
+                        const SizedBox(width: 12),
+                        SizedBox(
+                          width: 14,
+                          child: platformIcon == null
+                              ? null
+                              : Tooltip(
+                                  message: row.source ?? '',
+                                  child: Icon(
+                                    platformIcon,
+                                    size: 13,
+                                    color: brand,
                                   ),
                                 ),
                         ),
-                      ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 18,
-                      child: platformIcon == null
-                          ? null
-                          : Tooltip(
-                              message: row.source ?? '',
-                              child: Icon(platformIcon, size: 12, color: brand),
-                            ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text.rich(
-                          TextSpan(children: eventTitleSpans(e, loc, p)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: chromeMono(context, size: 12.5, color: p.text),
+                        const SizedBox(width: 4),
+                        _HoverCopy(
+                          shown: _hover || selected,
+                          onTap: row.onCopyTitle,
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Center(
-                      child: EventOutcome(event: e, look: look),
-                    ),
-                    const SizedBox(width: 4),
-                    Center(
-                      child: _HoverCopy(
-                        shown: _hover || selected,
-                        onTap: row.onCopyTitle,
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -601,32 +654,184 @@ class _LaneRowState extends State<_LaneRow> {
   }
 }
 
-/// A lane's guide down one row, kept clear of the row's marker.
-class _LanePainter extends CustomPainter {
-  final Color color;
-  final double clear;
+/// Style D: a conversation. Each device speaks in bubbles: a run of its
+/// events sits under one avatar, the device's glyph in its brand color,
+/// with the bubbles' inner corners pinched where they meet. A bubble holds
+/// the kind's glyph, the title, where in the app it came from and how it
+/// ended, with the time just after it. Errors and warnings sit on a faint
+/// wash of their color.
+class _ChatRow extends StatefulWidget {
+  final AllEventRow row;
 
-  const _LanePainter({required this.color, required this.clear});
+  const _ChatRow({required this.row});
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final x = size.width / 2;
-    final mid = size.height / 2;
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 1;
-    if (clear == 0) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-      return;
+  State<_ChatRow> createState() => _ChatRowState();
+}
+
+class _ChatRowState extends State<_ChatRow> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = widget.row;
+    final e = row.event;
+    final p = ChromePalette.of(context);
+    final loc = S.of(context);
+    final look = EventKindLook.of(e, loc, isDark: p.isDark);
+    final accent = mockAccent(p.isDark);
+    final selected = row.isSelected;
+    final above = row.olderAbove ? row.previous : row.next;
+    final below = row.olderAbove ? row.next : row.previous;
+    final joinedUp = above != null && above.deviceId == e.deviceId;
+    final joinedDown = below != null && below.deviceId == e.deviceId;
+    final (platformIcon, brand) = row.platform == null
+        ? (null, null)
+        : platformLook(row.platform!, isDark: p.isDark);
+    final hue = brand ?? p.textMuted;
+    final where = eventContext(e, loc);
+    final base = DefaultTextStyle.of(context).style;
+    final title = switch (e.rawData) {
+      ErrorEvent err => [TextSpan(text: err.message.split('\n').first)],
+      _ => eventTitleSpans(e, loc, p),
+    };
+    final wash = switch (e.rawData) {
+      ErrorEvent(severity: ErrorSeverity.info) => null,
+      ErrorEvent() => look.tint,
+      _ => null,
+    };
+
+    var fill = wash == null
+        ? (p.isDark ? const Color(0x0DFFFFFF) : const Color(0x0C1F2328))
+        : wash.withValues(alpha: p.isDark ? 0.11 : 0.08);
+    if (_hover) fill = Color.alphaBlend(p.hover, fill);
+    if (selected) {
+      fill = Color.alphaBlend(
+        accent.withValues(alpha: p.isDark ? 0.14 : 0.10),
+        fill,
+      );
     }
-    canvas
-      ..drawLine(Offset(x, 0), Offset(x, mid - clear), paint)
-      ..drawLine(Offset(x, mid + clear), Offset(x, size.height), paint);
-  }
+    const round = Radius.circular(14);
+    const pinched = Radius.circular(5);
 
-  @override
-  bool shouldRepaint(_LanePainter old) =>
-      old.color != color || old.clear != clear;
+    final bubble = AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      height: 34,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.only(
+          topLeft: joinedUp ? pinched : round,
+          bottomLeft: joinedDown ? pinched : round,
+          topRight: round,
+          bottomRight: round,
+        ),
+        border: Border.all(
+          color: selected ? accent.withValues(alpha: 0.6) : Colors.transparent,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Tooltip(
+            message: look.name,
+            child: Icon(look.icon, size: 13, color: look.ink),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  ...title,
+                  if (where.isNotEmpty) ...[
+                    const WidgetSpan(child: SizedBox(width: 10)),
+                    TextSpan(
+                      text: where,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: p.textMuted,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: base.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: p.text,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          EventOutcome(event: e, look: look),
+        ],
+      ),
+    );
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: '${look.name} ${e.title}',
+        child: FocusableTap(
+          onTap: row.onTap,
+          radius: 14,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 26,
+                  child: joinedUp
+                      ? null
+                      : Tooltip(
+                          message: row.source ?? '',
+                          child: Container(
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: hue.withValues(
+                                alpha: p.isDark ? 0.18 : 0.13,
+                              ),
+                            ),
+                            child: Icon(
+                              platformIcon ?? LucideIcons.smartphone,
+                              size: 13,
+                              color: hue,
+                            ),
+                          ),
+                        ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(child: bubble),
+                const SizedBox(width: 10),
+                Text(
+                  _time.format(
+                    DateTime.fromMillisecondsSinceEpoch(e.timestamp),
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: base.copyWith(
+                    fontSize: 11,
+                    color: p.textMuted,
+                    fontFeatures: _tabular,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                _HoverCopy(shown: _hover || selected, onTap: row.onCopyTitle),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Picks the rows' layout from a menu, as the other pages' pickers do.
@@ -635,8 +840,9 @@ class AllEventRowStylePicker extends ConsumerWidget {
 
   static const _styles = [
     (LucideIcons.gitCommitVertical, 'A'),
-    (LucideIcons.columns3, 'B'),
+    (LucideIcons.calendarClock, 'B'),
     (LucideIcons.rows3, 'C'),
+    (LucideIcons.messagesSquare, 'D'),
   ];
 
   @override

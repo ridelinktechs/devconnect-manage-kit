@@ -25,6 +25,10 @@ class _FocusableTapState extends State<FocusableTap> {
   final _focus = FocusNode(debugLabel: 'FocusableTap');
   bool _ring = false;
 
+  /// Whether the focus came from a click, which draws no ring; it goes
+  /// with the focus, so the keyboard's next stop draws one again.
+  bool _clicked = false;
+
   @override
   void dispose() {
     _focus.dispose();
@@ -39,6 +43,9 @@ class _FocusableTapState extends State<FocusableTap> {
       enabled: onTap != null,
       mouseCursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
       onShowFocusHighlight: (on) => setState(() => _ring = on),
+      onFocusChange: (on) {
+        if (!on && _clicked) setState(() => _clicked = false);
+      },
       actions: {
         ActivateIntent: CallbackAction<ActivateIntent>(
           onInvoke: (_) => onTap?.call(),
@@ -49,6 +56,7 @@ class _FocusableTapState extends State<FocusableTap> {
         onTap: onTap == null
             ? null
             : () {
+                setState(() => _clicked = true);
                 _focus.requestFocus();
                 onTap();
               },
@@ -56,7 +64,7 @@ class _FocusableTapState extends State<FocusableTap> {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
-            border: _ring
+            border: _ring && !_clicked
                 ? Border.all(color: ColorTokens.primary, width: 2)
                 : null,
           ),

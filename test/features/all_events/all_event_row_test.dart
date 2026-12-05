@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import 'package:devconnect_manage_tool/features/all_events/presentation/detail/state_detail.dart';
 import 'package:devconnect_manage_tool/features/all_events/presentation/event_row/all_event_row.dart';
@@ -114,23 +115,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the lanes give each kind the list holds its own track, the '
-      'event marked in its kind\'s', (tester) async {
-    final container = await _pump(tester, _row(1), style: 1);
-    expect(find.byTooltip('Network'), findsOneWidget);
-    final title = find.text('GET /v1/products');
-    final withAll = tester.getTopLeft(title).dx;
-
-    container.read(allEventsFilterProvider.notifier).set({
-      EventType.network,
-      EventType.log,
-    });
-    await tester.pump();
-    expect(
-      tester.getTopLeft(title).dx,
-      withAll - 22,
-      reason: 'the hidden state change takes its lane with it',
+  testWidgets('the agenda prints a minute once, on its first event, and '
+      'every event\'s second', (tester) async {
+    Widget line(UnifiedEvent e, [UnifiedEvent? previous]) => SizedBox(
+      height: allEventRowExtent(1),
+      child: AllEventRow(
+        event: e,
+        previous: previous,
+        isSelected: false,
+        platform: 'react_native',
+        source: 'Shop · Pixel 9',
+        onTap: () {},
+        onCopyTitle: () {},
+      ),
     );
+    await _pump(
+      tester,
+      Column(
+        children: [
+          line(_request('a', 1000000)),
+          line(_request('b', 1002300), _request('a', 1000000)),
+        ],
+      ),
+      style: 1,
+    );
+    String at(String pattern, int ms) =>
+        DateFormat(pattern).format(DateTime.fromMillisecondsSinceEpoch(ms));
+    expect(find.text(at('HH:mm', 1000000)), findsOneWidget);
+    expect(find.text(at('ss.SSS', 1000000)), findsOneWidget);
+    expect(find.text(at('ss.SSS', 1002300)), findsOneWidget);
+    expect(find.textContaining('api.shop.dev'), findsNWidgets(2));
+    expect(find.byTooltip('Network'), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the conversation puts a device\'s avatar on the first event '
+      'of its run only', (tester) async {
+    Widget line(UnifiedEvent e, [UnifiedEvent? previous]) => SizedBox(
+      height: allEventRowExtent(3),
+      child: AllEventRow(
+        event: e,
+        previous: previous,
+        isSelected: false,
+        platform: 'react_native',
+        source: 'Shop · Pixel 9',
+        onTap: () {},
+        onCopyTitle: () {},
+      ),
+    );
+    await _pump(
+      tester,
+      Column(
+        children: [
+          line(_request('a', 1000000)),
+          line(_request('b', 1002300), _request('a', 1000000)),
+        ],
+      ),
+      style: 3,
+    );
+    expect(find.byTooltip('Shop · Pixel 9'), findsOneWidget);
+    expect(find.textContaining('GET /v1/products'), findsNWidgets(2));
+    expect(find.byTooltip('Network'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
@@ -140,7 +185,13 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  for (final (style, width) in [(0, 560.0), (1, 560.0), (1, 900.0)]) {
+  for (final (style, width) in [
+    (0, 560.0),
+    (1, 560.0),
+    (1, 900.0),
+    (3, 560.0),
+    (3, 900.0),
+  ]) {
     testWidgets('style $style fits a $width px list', (tester) async {
       await _pump(tester, _row(style), width: width, style: style);
       expect(tester.takeException(), isNull);
