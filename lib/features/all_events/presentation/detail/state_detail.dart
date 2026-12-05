@@ -4,19 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state.dart';
-import '../../../../components/text/text_component.dart';
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/viewers/json_viewer.dart';
 import '../../../../core/theme/chrome_palette.dart';
-import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
+import '../../../console/presentation/event_row/log_message_spans.dart';
+import '../../../mock_server/presentation/shared/mock_look.dart';
+import '../../../state_inspector/presentation/event_row/state_change_spans.dart';
+import '../../../state_inspector/presentation/shared/manager_look.dart';
+import '../event_row/event_kind_look.dart';
 import '../shared/body_view.dart';
-import '../shared/detail_tab_bar.dart';
 import '../shared/copy_button.dart';
-import '../shared/tag_chip.dart';
 import 'diff_row.dart';
 
 /// Right-pane detail for state-change events. Three tabs:
@@ -88,7 +90,10 @@ class _StateDetailState extends ConsumerState<StateDetail>
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final p = ChromePalette.of(context);
+    final loc = S.of(context);
+    final look = ManagerLook.of(entry.stateManagerType, loc);
+    final lookInk = look.ink(p.isDark);
     ref.listen(tabAnimationProvider, (prev, next) {
       if (prev != next) _rebuildController();
     });
@@ -98,18 +103,59 @@ class _StateDetailState extends ConsumerState<StateDetail>
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           child: Row(
             children: [
-              TagChip(entry.stateManagerType, color: ColorTokens.secondary),
-              const SizedBox(width: 8),
+              Tooltip(
+                message: entry.stateManagerType,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(look.icon, size: 14, color: lookInk),
+                    const SizedBox(width: 6),
+                    Text(
+                      look.label,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: lookInk,
+                      ),
+                    ),
+                    if (look.store case final store?) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        store,
+                        style: chromeMono(context, size: 12, color: p.textMuted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: TextComponent(
-                  entry.actionName,
+                child: SelectableText.rich(
+                  TextSpan(
+                    children: entry.actionName.isEmpty
+                        ? [
+                            TextSpan(
+                              text: loc.stateNoActionName,
+                              style: TextStyle(color: p.textMuted),
+                            ),
+                          ]
+                        : actionSpans(
+                            entry.actionName,
+                            LogInk.of(
+                              isDark: p.isDark,
+                              muted: p.textMuted,
+                              error: mockDanger(p.isDark),
+                            ),
+                            changeSignsOf(p),
+                          ),
+                  ),
+                  maxLines: 1,
                   style: chromeMono(
                     context,
-                    size: 12,
-                    color: ChromePalette.of(context).text,
+                    size: 12.5,
+                    color: p.text,
                     weight: FontWeight.w600,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               CopyButton(
@@ -123,14 +169,22 @@ class _StateDetailState extends ConsumerState<StateDetail>
             ],
           ),
         ),
-        DetailTabBar(
+        SegmentedTabBar(
           controller: _tabController,
-          isDark: isDark,
-          accentColor: ColorTokens.secondary,
           tabs: [
-            S.of(context).diff,
-            S.of(context).eventsTabPrevious,
-            S.of(context).eventsTabNext,
+            SegmentedTab(
+              icon: LucideIcons.fileDiff,
+              label: loc.diff,
+              count: entry.diff.length,
+            ),
+            SegmentedTab(
+              icon: LucideIcons.fileClock,
+              label: loc.eventsTabPrevious,
+            ),
+            SegmentedTab(
+              icon: LucideIcons.fileCheck,
+              label: loc.eventsTabNext,
+            ),
           ],
         ),
         Expanded(

@@ -6,6 +6,7 @@ import '../../../../core/providers/tab_visibility_provider.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../server/providers/server_providers.dart';
 import '../../provider/all_events_provider.dart';
+import '../event_row/all_event_row.dart';
 import 'filter_chip.dart';
 
 /// Horizontal row of type-filter chips for the All Events page. Each chip
@@ -115,7 +116,10 @@ class FilterBar extends ConsumerWidget {
           ),
         ),
       ),
-      child: SingleChildScrollView(
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
         children: [
@@ -143,6 +147,11 @@ class FilterBar extends ConsumerWidget {
           ],
         ],
         ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          const AllEventRowStylePicker(),
+        ],
       ),
     );
   }

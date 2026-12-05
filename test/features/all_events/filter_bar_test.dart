@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:devconnect_manage_tool/features/all_events/presentation/header/filter_bar.dart';
 import 'package:devconnect_manage_tool/features/all_events/presentation/header/filter_chip.dart';
 import 'package:devconnect_manage_tool/features/all_events/provider/all_events_provider.dart';
+import 'package:devconnect_manage_tool/l10n/generated/app_localizations.dart';
 import 'package:devconnect_manage_tool/server/providers/server_providers.dart';
 
 UnifiedEvent _event(EventType type, String id, {String device = 'a'}) =>
@@ -52,7 +53,11 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: Scaffold(body: FilterBar())),
+        child: MaterialApp(
+          localizationsDelegates: S.localizationsDelegates,
+          supportedLocales: S.supportedLocales,
+          home: const Scaffold(body: FilterBar()),
+        ),
       ),
     );
     int count(String label) =>

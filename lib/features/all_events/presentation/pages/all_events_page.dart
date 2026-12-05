@@ -27,6 +27,7 @@ import '../../../storage_viewer/provider/storage_providers.dart';
 import '../../provider/all_events_provider.dart';
 import '../detail/event_detail_panel.dart';
 import '../event_row/event_row.dart';
+import '../event_row/all_event_row.dart';
 import '../fab/draggable_reload_fab.dart';
 import '../header/filter_bar.dart';
 import '../header/header_bar.dart';
@@ -107,6 +108,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
         if (_autoScroll) _autoScrollIfNeeded();
       },
     );
+    listenWhileShown(allEventRowStyleProvider, _keepPlaceOnRestyle);
   }
 
   @override
@@ -199,6 +201,33 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
       _autoScrollIfNeeded();
     }
     setState(() {});
+  }
+
+  /// Keeps the list in place when the rows change height. While it follows
+  /// the newest event it stays on it; a picked event in view stays where it
+  /// was; otherwise the list stays at the newest end if it was there, or
+  /// keeps the event at its edge.
+  void _keepPlaceOnRestyle(int? previous, int next) {
+    if (previous == null || !_scrollController.hasClients) return;
+    final pos = _scrollController.position;
+    final was = allEventRowExtent(previous);
+    final picked = _events.indexWhere((e) => e.id == _selectedEventId.value);
+    final from = picked * was - pos.pixels;
+    final keepPicked =
+        picked >= 0 && from >= 0 && from + was <= pos.viewportDimension;
+    final toLatest = _autoScroll || (!keepPicked && pos.atLatest);
+    final anchor = keepPicked ? picked.toDouble() : pos.pixels / was;
+    final inset = keepPicked ? from : 0.0;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      pos.jumpTo(
+        toLatest
+            ? pos.maxScrollExtent
+            : (anchor * allEventRowExtent(next) - inset)
+                .clamp(0.0, pos.maxScrollExtent),
+      );
+    });
   }
 
   void _clearAll() {
@@ -399,7 +428,8 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                               child: ListView.custom(
                                 controller: _scrollController,
                                 reverse: sortOrder == SortOrder.newestFirst,
-                                itemExtent: 44,
+                                itemExtent: allEventRowExtent(
+                                    ref.watch(allEventRowStyleProvider)),
                                 childrenDelegate: SliverChildBuilderDelegate(
                                   (context, index) {
                                     if (index >= _events.length) {
@@ -414,11 +444,21 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                                         builder: (context, selectedId, _) {
                                           final isSelected =
                                               selectedId == event.id;
-                                          return EventRow(
+                                          return AllEventRow(
                                             event: event,
+                                            previous: index > 0
+                                                ? _events[index - 1]
+                                                : null,
+                                            next: index + 1 < _events.length
+                                                ? _events[index + 1]
+                                                : null,
+                                            olderAbove: sortOrder ==
+                                                SortOrder.oldestFirst,
                                             isSelected: isSelected,
-                                            showDetail: false,
                                             platform: device?.platform,
+                                            source: device == null
+                                                ? null
+                                                : '${device.appName} · ${device.deviceName}',
                                             onTap: () {
                                               final nextId =
                                                   isSelected ? null : event.id;

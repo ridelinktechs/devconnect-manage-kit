@@ -15,7 +15,7 @@ import 'package:devconnect_manage_tool/core/routes/palette/command_palette.dart'
 import 'package:devconnect_manage_tool/core/routes/app_router.dart';
 import 'package:devconnect_manage_tool/core/theme/theme_provider.dart';
 import 'package:devconnect_manage_tool/features/all_events/presentation/detail/event_detail_panel.dart';
-import 'package:devconnect_manage_tool/features/all_events/presentation/event_row/event_row.dart';
+import 'package:devconnect_manage_tool/features/all_events/presentation/event_row/all_event_row.dart';
 import 'package:devconnect_manage_tool/features/console/presentation/pages/console_page.dart';
 import 'package:devconnect_manage_tool/features/console/presentation/detail/detail_panel.dart';
 import 'package:devconnect_manage_tool/features/console/provider/console_providers.dart';
@@ -310,7 +310,7 @@ void main() {
     tester,
   ) async {
     await _launch(tester);
-    await tester.tap(find.widgetWithText(EventRow, 'line 1'));
+    await tester.tap(find.widgetWithText(AllEventRow, 'line 1'));
     await tester.pump();
     expect(
       tester.widget<EventDetailPanel>(find.byType(EventDetailPanel)).event.id,

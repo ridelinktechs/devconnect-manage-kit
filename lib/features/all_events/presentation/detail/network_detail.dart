@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
@@ -17,7 +18,6 @@ import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/network/network_entry.dart';
 import '../shared/body_view.dart';
-import '../shared/detail_tab_bar.dart';
 import '../shared/params_tab.dart';
 import '../network/headers_view.dart';
 import '../network/timing_view.dart';
@@ -131,12 +131,17 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
     final hasParams =
         (Uri.tryParse(entry.url)?.queryParametersAll.isNotEmpty) ?? false;
     final loc = S.of(context);
-    final tabLabels = [
-      loc.headers,
-      if (hasParams) loc.eventsParams,
-      loc.request,
-      loc.response,
-      loc.timing,
+    final tabs = [
+      SegmentedTab(
+        icon: LucideIcons.tableProperties,
+        label: loc.headers,
+        count: entry.requestHeaders.length + entry.responseHeaders.length,
+      ),
+      if (hasParams)
+        SegmentedTab(icon: LucideIcons.slidersHorizontal, label: loc.eventsParams),
+      SegmentedTab(icon: LucideIcons.upload, label: loc.request),
+      SegmentedTab(icon: LucideIcons.download, label: loc.response),
+      SegmentedTab(icon: LucideIcons.timer, label: loc.timing),
     ];
 
     return Column(
@@ -312,12 +317,7 @@ class _NetworkDetailState extends ConsumerState<NetworkDetail>
           ),
         ),
         // Tabs
-        DetailTabBar(
-          controller: _tabController,
-          isDark: isDark,
-          accentColor: ColorTokens.primary,
-          tabs: tabLabels,
-        ),
+        SegmentedTabBar(controller: _tabController, tabs: tabs),
         Expanded(
           child: TabBarView(
             controller: _tabController,

@@ -9,7 +9,7 @@ import 'package:devconnect_manage_tool/core/providers/tab_visibility_provider.da
 import 'package:devconnect_manage_tool/core/routes/app_router.dart';
 import 'package:devconnect_manage_tool/core/routes/listen_while_shown.dart';
 import 'package:devconnect_manage_tool/features/all_events/presentation/detail/event_detail_panel.dart';
-import 'package:devconnect_manage_tool/features/all_events/presentation/event_row/event_row.dart';
+import 'package:devconnect_manage_tool/features/all_events/presentation/event_row/all_event_row.dart';
 import 'package:devconnect_manage_tool/features/console/provider/console_providers.dart';
 import 'package:devconnect_manage_tool/features/network_inspector/presentation/pages/network_inspector_page.dart';
 import 'package:devconnect_manage_tool/models/device_info.dart';
@@ -94,7 +94,7 @@ Future<void> _go(WidgetTester tester, String label) async {
 
 /// Opens "line 2" on All.
 Future<void> _openLine2(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(EventRow, 'line 2'));
+  await tester.tap(find.widgetWithText(AllEventRow, 'line 2'));
   await tester.pump();
   expect(find.byType(EventDetailPanel), findsOneWidget);
 }
@@ -103,9 +103,40 @@ void _expectLine2StillOpen(WidgetTester tester) {
   final panel = tester.widget<EventDetailPanel>(find.byType(EventDetailPanel));
   expect(panel.event.id, 'e2');
   expect(
-    tester.widget<EventRow>(find.widgetWithText(EventRow, 'line 2')).isSelected,
+    tester
+        .widget<AllEventRow>(find.widgetWithText(AllEventRow, 'line 2'))
+        .isSelected,
     isTrue,
   );
+}
+
+/// The All list's scrolling.
+Finder _list() => find
+    .ancestor(
+      of: find.byType(AllEventRow).first,
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
+ScrollPosition _position(WidgetTester tester) =>
+    tester.state<ScrollableState>(_list()).position;
+
+/// Lets the list's scrolling and the rows' changes play out.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+/// The whole app on All, with "line 1" to "line 63" listed.
+Future<ProviderContainer> _launchLong(WidgetTester tester) async {
+  final (container, _) = await _launch(tester);
+  final logs = container.read(consoleEntriesProvider.notifier) as _Logs;
+  for (var i = 0; i < 60; i++) {
+    logs.add();
+  }
+  await _settle(tester);
+  return container;
 }
 
 final _count = NotifierProvider<_Count, int>(_Count.new);
@@ -157,7 +188,7 @@ void main() {
 
     await _go(tester, 'All');
     _expectLine2StillOpen(tester);
-    expect(find.widgetWithText(EventRow, 'line 4'), findsOneWidget);
+    expect(find.widgetWithText(AllEventRow, 'line 4'), findsOneWidget);
   });
 
   testWidgets('a visit to a disabled tab keeps the other pages as they '
@@ -230,5 +261,63 @@ void main() {
     await tester.pump();
     expect(heard.last, (null, 3));
     expect(shownAgain, 1);
+  });
+
+  testWidgets('a change of layout keeps the list on the newest event while '
+      'it follows them, else on the event it was at', (tester) async {
+    final container = await _launchLong(tester);
+    final style = container.read(allEventRowStyleProvider.notifier);
+    ScrollPosition list() => _position(tester);
+
+    style.set(2);
+    await _settle(tester);
+    style.set(0);
+    await _settle(tester);
+    expect(list().pixels, list().maxScrollExtent);
+    final newest = find.widgetWithText(AllEventRow, 'line 63');
+    expect(newest, findsOneWidget);
+
+    style.set(1);
+    await _settle(tester);
+    await tester.tap(newest);
+    await _settle(tester);
+    await tester.tap(newest);
+    await _settle(tester);
+    style.set(0);
+    await _settle(tester);
+    expect(
+      list().pixels,
+      list().maxScrollExtent,
+      reason: 'a pick and its undoing stop the following, not the view',
+    );
+
+    list().jumpTo(list().maxScrollExtent / 2);
+    await _settle(tester);
+    final edge = list().pixels / allEventRowExtent(0);
+    style.set(1);
+    await _settle(tester);
+    expect(list().pixels / allEventRowExtent(1), closeTo(edge, 0.01));
+  });
+
+  testWidgets('the event picked stays in view through changes of layout', (
+    tester,
+  ) async {
+    final container = await _launchLong(tester);
+    final picked = find.widgetWithText(AllEventRow, 'line 60');
+    await tester.tap(picked);
+    await _settle(tester);
+
+    final style = container.read(allEventRowStyleProvider.notifier);
+    for (final next in [1, 0, 2, 0]) {
+      style.set(next);
+      await _settle(tester);
+      final row = tester.getRect(picked);
+      final view = tester.getRect(_list());
+      expect(
+        row.top >= view.top && row.bottom <= view.bottom,
+        isTrue,
+        reason: 'layout $next',
+      );
+    }
   });
 }
