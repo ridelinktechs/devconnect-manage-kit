@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/labels/device_source.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/log_entry.dart';
@@ -373,11 +374,16 @@ class _LogEntryContentState extends ConsumerState<LogEntryContent> {
           ),
         ),
         SizedBox(
-          width: 20,
-          child: platformIcon == null
+          width: source == null ? 20 : 160,
+          child: platform == null
               ? null
+              : source != null
+              ? Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: DeviceSource(platform: platform, source: source),
+                )
               : Tooltip(
-                  message: source ?? platformName!,
+                  message: platformName!,
                   child: Icon(platformIcon, size: 12, color: brand),
                 ),
         ),

@@ -26,6 +26,9 @@ class EventRow extends StatelessWidget {
   final bool isSelected;
   final bool showDetail;
   final String? platform;
+
+  /// "App · device" the event came from, shown beside the platform.
+  final String? source;
   final VoidCallback onTap;
   final VoidCallback onCopyTitle;
 
@@ -35,6 +38,7 @@ class EventRow extends StatelessWidget {
     required this.isSelected,
     required this.showDetail,
     this.platform,
+    this.source,
     required this.onTap,
     required this.onCopyTitle,
   });
@@ -159,6 +163,21 @@ class EventRow extends StatelessWidget {
               if (platform != null) ...[
                 PlatformBadge(platform: platform!),
                 const SizedBox(width: 8),
+              ],
+              if (source != null) ...[
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 160),
+                  child: Text(
+                    source!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: ColorTokens.mutedText(context),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
               ],
               // Title
               Expanded(

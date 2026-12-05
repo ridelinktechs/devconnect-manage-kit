@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/labels/device_source.dart';
 import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
@@ -12,6 +13,7 @@ import '../../../../core/utils/files/screenshot_filename.dart';
 import '../../../../core/utils/files/screenshot_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/state/state_change.dart';
+import '../../../../server/providers/server_providers.dart';
 import 'detail_icon_btn.dart';
 import 'diff_view.dart';
 import 'state_json_tab_view.dart';
@@ -174,6 +176,14 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final device = ref.watch(namesSourceProvider)
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
 
     return DefaultTabController(
       length: 3,
@@ -205,6 +215,15 @@ class _StateDetailPanelState extends ConsumerState<StateDetailPanel> {
                           ),
                         ),
                       ),
+                      if (device != null) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: DeviceSource(
+                            platform: device.platform,
+                            source: '${device.appName} · ${device.deviceName}',
+                          ),
+                        ),
+                      ],
                       const SizedBox(width: 6),
                       DetailIconBtn(
                         icon: LucideIcons.rotateCcw,

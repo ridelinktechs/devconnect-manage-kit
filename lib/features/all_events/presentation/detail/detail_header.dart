@@ -74,8 +74,9 @@ class DetailHeader extends ConsumerWidget {
     );
 
     final devices = ref.watch(connectedDevicesProvider);
-    final device =
-        devices.where((d) => d.deviceId == event.deviceId).firstOrNull;
+    final device = ref.watch(namesSourceProvider)
+        ? devices.where((d) => d.deviceId == event.deviceId).firstOrNull
+        : null;
 
     final (typeColor, typeIcon, typeLabel) =
         staticTypeDetails(S.of(context), event.type);
@@ -102,6 +103,18 @@ class DetailHeader extends ConsumerWidget {
           if (device != null) ...[
             PlatformBadge(platform: device.platform),
             const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                '${device.appName} · ${device.deviceName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: ColorTokens.mutedText(context),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
           ],
           Expanded(
             child: TextComponent(

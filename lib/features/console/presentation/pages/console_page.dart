@@ -426,11 +426,13 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                                     key: ValueKey(selected.id),
                                     entry: selected,
                                     occurrences: _runs[selected.id] ?? const [],
-                                    source: ref
-                                        .read(connectedDevicesProvider)
-                                        .where((d) => d.deviceId == selected.deviceId)
-                                        .map((d) => '${d.appName} · ${d.deviceName}')
-                                        .firstOrNull,
+                                    source: namesSource
+                                        ? ref
+                                            .read(connectedDevicesProvider)
+                                            .where((d) => d.deviceId == selected.deviceId)
+                                            .map((d) => '${d.appName} · ${d.deviceName}')
+                                            .firstOrNull
+                                        : null,
                                     onClose: () => _selectedId.value = null,
                                   ),
                                 ),

@@ -4,9 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
+import '../../../../components/labels/device_source.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
+import '../../../../server/providers/server_providers.dart';
 import '../../../mock_server/presentation/shared/mock_look.dart';
 import '../shared/error_tokens.dart';
 
@@ -81,6 +83,20 @@ class _ErrorListItemState extends ConsumerState<ErrorListItem> {
     final platform = platformLabel(loc, entry.platform);
     final platformGlyph = platformIcon(entry.platform);
     final platformTint = platformInk(entry.platform, isDark: isDark);
+    final device = ref.watch(namesSourceProvider)
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
+    final from = device == null
+        ? null
+        : DeviceSource(
+            platform: device.platform,
+            source: '${device.appName} · ${device.deviceName}',
+          );
     final base = DefaultTextStyle.of(context).style.copyWith(height: 1.35);
     final muted = base.copyWith(fontSize: 12, color: p.textMuted);
 
@@ -187,6 +203,10 @@ class _ErrorListItemState extends ConsumerState<ErrorListItem> {
               textColor: p.textMuted,
               weight: FontWeight.w600,
             ),
+            if (from != null) ...[
+              const SizedBox(width: 10),
+              Flexible(child: from),
+            ],
             const SizedBox(width: 10),
             Expanded(child: stack ?? const SizedBox.shrink()),
             const SizedBox(width: 12),
@@ -241,6 +261,13 @@ class _ErrorListItemState extends ConsumerState<ErrorListItem> {
                           ),
                           const WidgetSpan(child: SizedBox(width: 5)),
                           TextSpan(text: platform),
+                          if (from != null) ...[
+                            const WidgetSpan(child: SizedBox(width: 12)),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: from,
+                            ),
+                          ],
                         ],
                       ),
                       maxLines: 1,
@@ -307,6 +334,14 @@ class _ErrorListItemState extends ConsumerState<ErrorListItem> {
                 child: Icon(platformGlyph, size: 12, color: platformTint),
               ),
             ),
+            if (roomy && from != null)
+              SizedBox(
+                width: 172,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: from,
+                ),
+              ),
             Expanded(flex: 3, child: message),
             if (roomy && stack != null) ...[
               const SizedBox(width: 12),

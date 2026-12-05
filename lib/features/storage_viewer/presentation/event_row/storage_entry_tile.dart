@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
+import '../../../../components/labels/device_source.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
@@ -361,9 +362,17 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
               ),
             ),
             SizedBox(
-              width: 22,
+              width: roomy && source != null ? 172 : 22,
               child: platformIcon == null
                   ? null
+                  : roomy && source != null
+                  ? Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: DeviceSource(
+                        platform: device!.platform,
+                        source: source,
+                      ),
+                    )
                   : Tooltip(
                       message: source ?? platformName!,
                       child: Icon(platformIcon, size: 12, color: platformTint),

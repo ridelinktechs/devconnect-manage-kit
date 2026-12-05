@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
+import '../../../../components/labels/device_source.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
@@ -94,6 +95,7 @@ class AllEventRow extends ConsumerWidget {
         isSelected: isSelected,
         showDetail: false,
         platform: platform,
+        source: source,
         onTap: onTap,
         onCopyTitle: onCopyTitle,
       );
@@ -499,9 +501,6 @@ class _AgendaRowState extends State<_AgendaRow> {
     final opensMinute = above == null || minuteOf(above) != minuteOf(e);
     final closesMinute = below != null && minuteOf(below) != minuteOf(e);
     final at = DateTime.fromMillisecondsSinceEpoch(e.timestamp);
-    final (platformIcon, brand) = row.platform == null
-        ? (null, null)
-        : platformLook(row.platform!, isDark: p.isDark);
     final where = eventContext(e, loc);
     final base = DefaultTextStyle.of(context).style;
     final title = switch (e.rawData) {
@@ -620,22 +619,18 @@ class _AgendaRowState extends State<_AgendaRow> {
                             ),
                           ),
                         ),
+                        if (row.platform != null && row.source != null) ...[
+                          const SizedBox(width: 16),
+                          SizedBox(
+                            width: 168,
+                            child: DeviceSource(
+                              platform: row.platform!,
+                              source: row.source!,
+                            ),
+                          ),
+                        ],
                         const SizedBox(width: 16),
                         EventOutcome(event: e, look: look),
-                        const SizedBox(width: 12),
-                        SizedBox(
-                          width: 14,
-                          child: platformIcon == null
-                              ? null
-                              : Tooltip(
-                                  message: row.source ?? '',
-                                  child: Icon(
-                                    platformIcon,
-                                    size: 13,
-                                    color: brand,
-                                  ),
-                                ),
-                        ),
                         const SizedBox(width: 4),
                         _HoverCopy(
                           shown: _hover || selected,
@@ -823,6 +818,19 @@ class _ChatRowState extends State<_ChatRow> {
                     fontFeatures: _tabular,
                   ),
                 ),
+                if (!joinedUp && row.source != null) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Text(
+                      row.source!,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: base.copyWith(fontSize: 11, color: p.textMuted),
+                    ),
+                  ),
+                ],
                 const SizedBox(width: 4),
                 _HoverCopy(shown: _hover || selected, onTap: row.onCopyTitle),
               ],

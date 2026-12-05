@@ -302,7 +302,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Write · MMKV · user'), findsOneWidget);
     expect(find.text('Storage'), findsWidgets);
-    expect(find.text('okicom · iPhone 15'), findsWidgets);
+    expect(
+      find.text('okicom · iPhone 15'),
+      findsNothing,
+      reason: 'one picked device needs no naming',
+    );
 
     await tester.tap(find.byTooltip('Copy value'));
     await tester.pump();

@@ -15,6 +15,7 @@ import '../../../../core/utils/files/reveal_file.dart';
 import '../../../mock_server/presentation/shared/rule_templates.dart';
 import '../../../round/provider/round_providers.dart';
 import '../../provider/network_control.dart';
+import '../../../../components/labels/device_source.dart';
 import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/misc/status_badge.dart';
 import '../../../../components/text/text_component.dart';
@@ -95,6 +96,12 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final entry = widget.entry;
+    final device = ref.watch(namesSourceProvider)
+        ? ref
+              .watch(connectedDevicesProvider)
+              .where((d) => d.deviceId == entry.deviceId)
+              .firstOrNull
+        : null;
 
     // Decide whether to surface the "Params" tab. The tab only exists
     // when the URL has at least one `?key=value` segment — Postman-style
@@ -182,7 +189,18 @@ class _RequestDetailPanelState extends ConsumerState<RequestDetailPanel>
                           ],
                         ),
                       ),
-                    const Spacer(),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: device == null
+                          ? const SizedBox.shrink()
+                          : Align(
+                              alignment: Alignment.centerLeft,
+                              child: DeviceSource(
+                                platform: device.platform,
+                                source: '${device.appName} · ${device.deviceName}',
+                              ),
+                            ),
+                    ),
                     HeaderIconButton(
                       icon: LucideIcons.repeat,
                       tooltip: entry.bodyReplayable

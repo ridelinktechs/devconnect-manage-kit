@@ -84,7 +84,7 @@ class _StorageDetailPanelState extends ConsumerState<StorageDetailPanel> {
             devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
       ),
     );
-    final source = device == null
+    final source = device == null || !ref.watch(namesSourceProvider)
         ? null
         : '${device.appName} · ${device.deviceName}';
     final codeLang = CodeGenerator.langForPlatform(

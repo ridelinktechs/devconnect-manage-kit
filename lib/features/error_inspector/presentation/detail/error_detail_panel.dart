@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../components/labels/device_source.dart';
 import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/text/text_component.dart';
 import '../../../../components/viewers/json_viewer.dart';
@@ -124,6 +125,14 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final entry = widget.entry;
     final severityClr = severityColor(entry.severity);
+    final device = ref.watch(namesSourceProvider)
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
 
     ref.listen(tabAnimationProvider, (prev, next) {
       if (prev != next) _rebuildController();
@@ -150,6 +159,15 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
               const SizedBox(width: 8),
               PlatformBadge(platform: entry.platform),
               const SizedBox(width: 8),
+              if (device != null) ...[
+                Flexible(
+                  child: DeviceSource(
+                    platform: device.platform,
+                    source: '${device.appName} · ${device.deviceName}',
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

@@ -400,6 +400,10 @@ class _RequestCardState extends ConsumerState<RequestCard> {
               ),
             ),
           ],
+          if (device != null) ...[
+            gap,
+            TextSpan(text: '${device.appName} · ${device.deviceName}'),
+          ],
         ],
       ),
       maxLines: 1,
