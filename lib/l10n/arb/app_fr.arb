@@ -235,6 +235,7 @@
   "jsonShowMore": "Afficher {count} de plus ({remaining} restants)",
   "jsonLongValue": "{count} caractères, copiez pour tout avoir",
   "jsonPrettyCut": "Affichage des {shown} premières lignes sur {total}. Copiez ou enregistrez pour tout avoir.",
+  "jsonCodeCut": "Affichage des {shown} premières lignes sur {total}. Copiez pour tout avoir.",
   "jsonTableTruncated": "Seules les {count} premières lignes sont affichées.",
   "networkErrors": "Erreurs",
   "networkSearchBodies": "Chercher aussi dans les corps de requête et de réponse",

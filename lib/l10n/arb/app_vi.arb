@@ -235,6 +235,7 @@
   "jsonShowMore": "Hiện thêm {count} (còn {remaining})",
   "jsonLongValue": "{count} ký tự, copy để lấy đủ",
   "jsonPrettyCut": "Đang hiện {shown}/{total} dòng đầu. Copy hoặc lưu file để lấy đầy đủ.",
+  "jsonCodeCut": "Đang hiện {shown}/{total} dòng đầu. Copy để lấy đầy đủ.",
   "jsonTableTruncated": "Chỉ hiện {count} dòng đầu.",
   "networkErrors": "Lỗi",
   "networkSearchBodies": "Tìm cả trong body request & response",

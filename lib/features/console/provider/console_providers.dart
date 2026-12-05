@@ -70,6 +70,10 @@ class _ConsoleFilterNotifier extends Notifier<Set<LogLevel>> {
 /// the level filter and the search.
 final consoleDeviceEntriesProvider = Provider<List<LogEntry>>((ref) {
   final entries = ref.watch(consoleDisplayProvider).items;
+  if (ref.watch(selectedDeviceProvider) == allDevicesValue &&
+      ref.watch(hiddenDevicesProvider).isEmpty) {
+    return entries;
+  }
   final shows = ref.watch(shownDeviceProvider);
   return entries.where((e) => shows(e.deviceId)).toList();
 });

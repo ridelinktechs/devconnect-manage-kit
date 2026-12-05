@@ -253,6 +253,27 @@ class _Rows {
   }
 }
 
+/// Where each row of [line] starts when rows hold [perRow] characters:
+/// after the last space that fits (one that would start a row ends the one
+/// before), or mid-word when there's none.
+Int32List _asciiRowStarts(String line, int perRow) {
+  final starts = <int>[0];
+  var start = 0;
+  while (line.length - start > perRow) {
+    final limit = start + perRow;
+    final space = line.lastIndexOf(' ', limit - 1);
+    final cut = line.codeUnitAt(limit) == 0x20
+        ? limit + 1
+        : space > start
+        ? space + 1
+        : limit;
+    if (cut >= line.length) break;
+    starts.add(cut);
+    start = cut;
+  }
+  return Int32List.fromList(starts);
+}
+
 /// The part of [spans] (plain text, no children) from character [from] up
 /// to [to], or to the end.
 List<TextSpan> _slice(List<TextSpan> spans, int from, int? to) {
@@ -472,7 +493,8 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
   )..layout(maxWidth: width);
 
   /// [_rows] for text [width] wide: a line that surely fits takes one row;
-  /// a longer one is laid out to find where it wraps.
+  /// a longer one is laid out to find where it wraps, unless it's all ASCII:
+  /// then no glyph is wider than a cell, so it's cut by counting.
   _Rows _rowsFor(double width, bool isDark) {
     final cached = _rows;
     if (cached != null && _rowsWidth == width) return cached;
@@ -482,7 +504,19 @@ class _JsonPrettyViewerState extends State<JsonPrettyViewer> {
     final breaks = <int, Int32List>{};
     for (var i = 0; i < formatted.lineCount; i++) {
       var rows = 1;
-      if (formatted.cells[i] > oneRow) {
+      final length = i + 1 < formatted.lineCount
+          ? formatted.lineStarts[i + 1] - 1 - formatted.lineStarts[i]
+          : formatted.text.length - formatted.lineStarts[i];
+      if (formatted.cells[i] > oneRow &&
+          formatted.cells[i] == length &&
+          length <= _maxLineChars) {
+        final starts = _asciiRowStarts(
+          formatted.line(i),
+          math.max(1, oneRow.floor()),
+        );
+        breaks[i] = starts;
+        rows = starts.length;
+      } else if (formatted.cells[i] > oneRow) {
         final painter = _layoutLine(i, width, isDark);
         final starts = <int>[];
         for (final metrics in painter.computeLineMetrics()) {

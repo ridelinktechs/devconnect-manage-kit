@@ -43,9 +43,20 @@ class _JsonViewerState extends State<JsonViewer> {
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
 
-  /// Bumped by expand / collapse all; every node then adopts [_expandAll].
-  int _generation = 0;
+  /// Containers opened or closed by hand, by path; the rest follow
+  /// [_expandAll], the last expand or collapse all (none: the root opens).
+  final _open = <String, bool>{};
   bool? _expandAll;
+
+  /// How many children a container lists, by path, once past a page.
+  final _shown = <String, int>{};
+
+  /// On the current search match's row, to scroll it into view.
+  final _currentKey = GlobalKey();
+
+  /// The lines last listed, and the search match last scrolled to.
+  List<JsonLine> _lines = const [];
+  String? _revealed;
   bool _table = false;
   ({List<String> matches, Set<String> ancestors}) _found = (
     matches: const [],
@@ -59,6 +70,9 @@ class _JsonViewerState extends State<JsonViewer> {
     if (!identical(old.data, widget.data) && _search.text.isNotEmpty) {
       _found = jsonSearch(widget.data, _search.text);
       _current = 0;
+      for (final path in _found.ancestors) {
+        _open[path] = true;
+      }
     }
   }
 
@@ -80,18 +94,105 @@ class _JsonViewerState extends State<JsonViewer> {
 
   void _setAll(bool expanded) => setState(() {
     _expandAll = expanded;
-    _generation++;
+    _open.clear();
   });
 
-  void _onQuery(String query) => setState(() {
-    _found = jsonSearch(widget.data, query);
-    _current = 0;
-  });
+  bool _isOpen(String path, int depth) =>
+      _open[path] ?? _expandAll ?? (depth == 0 && widget.initiallyExpanded);
+
+  void _onQuery(String query) {
+    setState(() {
+      _found = jsonSearch(widget.data, query);
+      _current = 0;
+      for (final path in _found.ancestors) {
+        _open[path] = true;
+      }
+    });
+    _reveal();
+  }
 
   void _step(int delta) {
     final n = _found.matches.length;
     if (n == 0) return;
     setState(() => _current = ((_current + delta) % n + n) % n);
+    _reveal();
+  }
+
+  /// Scrolls a new current search match into view once it's listed, near
+  /// it first when its row isn't built yet.
+  void _reveal() {
+    final path = _found.matches.isEmpty ? null : _found.matches[_current];
+    if (path == _revealed) return;
+    _revealed = path;
+    if (path == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final row = _currentKey.currentContext;
+      if (row != null) {
+        Scrollable.ensureVisible(
+          row,
+          alignment: 0.3,
+          duration: const Duration(milliseconds: 150),
+        );
+        return;
+      }
+      final index = _lines.indexWhere((l) => l.hidden == 0 && l.path == path);
+      if (index < 0 || !_scrollController.hasClients) return;
+      final pos = _scrollController.position;
+      final perLine =
+          (pos.maxScrollExtent + pos.viewportDimension) / _lines.length;
+      pos.jumpTo(
+        (index * perLine - pos.viewportDimension * 0.3).clamp(
+          0.0,
+          pos.maxScrollExtent,
+        ),
+      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final row = _currentKey.currentContext;
+        if (mounted && row != null) {
+          Scrollable.ensureVisible(row, alignment: 0.3);
+        }
+      });
+    });
+  }
+
+  /// The tree's lines; only those in view are built, and a short tree, or
+  /// one in a caller's scroll view, is as tall as its lines.
+  Widget _tree(Object? data, List<String> matches) {
+    final query = _search.text.trim().toLowerCase();
+    final current = query.isEmpty || matches.isEmpty
+        ? null
+        : matches[_current];
+    final lines = _lines = jsonLines(
+      data,
+      isOpen: _isOpen,
+      shown: _shown,
+      current: current,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => ListView.builder(
+        controller: _scrollController,
+        shrinkWrap: !constraints.hasBoundedHeight || lines.length <= 300,
+        padding: EdgeInsets.zero,
+        itemCount: lines.length,
+        itemBuilder: (context, i) {
+        final line = lines[i];
+        final isCurrent = line.hidden == 0 && line.path == current;
+        return JsonTreeRow(
+          key: isCurrent ? _currentKey : ValueKey((line.path, line.hidden > 0)),
+          line: line,
+          query: query,
+          current: isCurrent,
+          onToggle: () =>
+              setState(() => _open[line.path] = !(line.open ?? false)),
+          onMore: () => setState(
+            () => _shown[line.path] =
+                (_shown[line.path] ?? jsonPage) + jsonPage,
+          ),
+        );
+        },
+      ),
+    );
   }
 
   Future<void> _exportCsv(List rows, List<int> hits, List<String> columns) =>
@@ -166,32 +267,7 @@ class _JsonViewerState extends State<JsonViewer> {
                       columns: columns,
                       query: query.toLowerCase(),
                     )
-                  : SelectionArea(
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            JsonScope(
-                              query: _search.text.trim().toLowerCase(),
-                              currentPath: matches.isEmpty
-                                  ? null
-                                  : matches[_current],
-                              reveal: _found.ancestors,
-                              generation: _generation,
-                              expandAll: _expandAll,
-                              child: JsonNode(
-                                keyName: null,
-                                value: data,
-                                path: '',
-                                depth: 0,
-                                initiallyExpanded: widget.initiallyExpanded,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  : SelectionArea(child: _tree(data, matches)),
             ),
           ],
         ),

@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:devconnect_manage_tool/components/misc/color_sample.dart';
@@ -31,26 +33,115 @@ void main() {
     expect(find.byTooltip('#4F46E5   rgba(79, 70, 229, 1)'), findsOneWidget);
   });
 
-  testWidgets('a big list shows a page of rows at a time', (tester) async {
+  testWidgets('a big list shows a page of rows at a time, building only '
+      'those in view', (tester) async {
     await tester.pumpWidget(
       _app(JsonViewer(data: List.generate(450, (i) => i))),
     );
-    final rows = find.textContaining(RegExp(r'^\d+: \d+$'), findRichText: true);
-    expect(rows, findsNWidgets(200));
-
-    Future<void> showMore(String label) async {
-      await tester.ensureVisible(find.text(label));
-      await tester.pump();
-      await tester.tap(find.text(label));
+    Finder row(int i) =>
+        find.textContaining(RegExp('^$i: $i\$'), findRichText: true);
+    Future<void> reach(Finder target) async {
+      await tester.scrollUntilVisible(
+        target,
+        300,
+        scrollable: _downScrollable(),
+      );
       await tester.pump();
     }
 
-    await showMore('Show 200 more (250 left)');
-    expect(rows, findsNWidgets(400));
+    final built = find.textContaining(RegExp(r'^\d+: \d+$'), findRichText: true);
+    expect(built.evaluate().length, lessThan(100));
 
-    await showMore('Show 50 more (50 left)');
-    expect(rows, findsNWidgets(450));
+    await reach(find.text('Show 200 more (250 left)'));
+    expect(row(199), findsOneWidget);
+    expect(row(200), findsNothing);
+    await tester.tap(find.text('Show 200 more (250 left)'));
+    await tester.pump();
+
+    await reach(find.text('Show 50 more (50 left)'));
+    expect(row(399), findsOneWidget);
+    await tester.tap(find.text('Show 50 more (50 left)'));
+    await tester.pump();
+
+    await reach(row(449));
     expect(find.textContaining('more ('), findsNothing);
+  });
+
+  testWidgets('a tree search opens, pages and scrolls to a match deep in '
+      'a big document', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        JsonViewer(
+          data: {
+            'items': [
+              for (var i = 0; i < 1000; i++) {'id': i, 'name': 'n$i'},
+            ],
+          },
+        ),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'n777');
+    await tester.pumpAndSettle();
+
+    final match = find.textContaining('"n777"', findRichText: true);
+    expect(match, findsOneWidget);
+    final list = tester.getRect(_downScrollable());
+    final rect = tester.getRect(match);
+    expect(rect.top, greaterThanOrEqualTo(list.top));
+    expect(rect.bottom, lessThanOrEqualTo(list.bottom));
+  });
+
+  testWidgets('hovering a row for its copy buttons moves no other row', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1600, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        JsonViewer(
+          data: {for (var n = 110; n < 134; n++) 'k$n': 'w' * n, 'end': 1},
+        ),
+      ),
+    );
+    final pointer = TestPointer(1, PointerDeviceKind.mouse);
+    double end() =>
+        tester.getTopLeft(find.textContaining('end: 1', findRichText: true)).dy;
+    final before = end();
+
+    for (var n = 110; n < 134; n++) {
+      await tester.sendEventToBinding(
+        pointer.hover(
+          tester.getCenter(find.textContaining('k$n:', findRichText: true)),
+        ),
+      );
+      await tester.pump();
+      expect(end(), before, reason: 'k$n');
+    }
+  });
+
+  testWidgets('in a caller\'s scroll view, an expanded big tree lays out '
+      'whole', (tester) async {
+    await tester.pumpWidget(
+      _app(
+        SingleChildScrollView(
+          child: JsonViewer(
+            data: {
+              'items': [
+                for (var i = 0; i < 400; i++) {'a': i},
+              ],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Expand all'));
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Show 200 more (200 left)'), findsOneWidget);
   });
 
   testWidgets('a long string shows its start and its length', (tester) async {
@@ -265,6 +356,52 @@ void main() {
     }
   });
 
+  testWidgets('long generated code shows its start, says so, and copies '
+      'whole', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    final generated = CodeGenerator.generate(
+      jsonDecode(
+        jsonEncode([
+          for (var i = 0; i < 4000; i++) {'id': i, 'name': 'item $i'},
+        ]),
+      ),
+      CodeLang.typescript,
+    );
+    final lines = '\n'.allMatches(generated.code).length + 1;
+    await tester.pumpWidget(
+      _app(
+        CodeViewer(
+          generated: generated,
+          lang: CodeLang.typescript,
+          languageLabel: 'TypeScript',
+        ),
+      ),
+    );
+
+    final shown = tester
+        .widgetList<RichText>(find.byType(RichText))
+        .map((t) => t.text.toPlainText())
+        .reduce((a, b) => a.length > b.length ? a : b);
+    expect(shown.length, lessThan(generated.code.length));
+    expect(generated.code.startsWith(shown), isTrue);
+    expect(find.textContaining('of ${_grouped(lines)} lines'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Copy').last);
+    await tester.pump();
+    expect(copied.last, generated.code);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('the tree search still counts its matches', (tester) async {
     await tester.pumpWidget(
       _app(const JsonViewer(data: {'a': 'needle', 'b': 'Needle', 'c': 'x'})),
@@ -403,6 +540,37 @@ void main() {
     }
   });
 
+  testWidgets('a wrapped ASCII line breaks after spaces, a word too long '
+      'for a row mid-word, every character once', (tester) async {
+    tester.view.physicalSize = const Size(700, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final value =
+        '${[for (var i = 0; i < 60; i++) 'word$i'].join(' ')} '
+        '${'x' * 300}';
+    await tester.pumpWidget(_app(JsonPrettyViewer(data: {'long': value})));
+    await _waitForLines(tester);
+
+    final rows = tester
+        .widgetList<RichText>(_wrappedRows())
+        .map((r) => r.text.toPlainText())
+        .toList();
+    expect(rows.length, greaterThan(5));
+    expect(rows.join(), '  "long": ${jsonEncode(value)}');
+    for (final row in rows.where((r) => r.contains('word'))) {
+      expect(row, anyOf(endsWith(' '), endsWith('x')));
+    }
+    for (final row in tester.widgetList<RichText>(_wrappedRows())) {
+      final painter = TextPainter(
+        text: row.text,
+        textDirection: TextDirection.ltr,
+        textScaler: row.textScaler,
+      )..layout(maxWidth: tester.getSize(find.byWidget(row)).width);
+      expect(painter.computeLineMetrics(), hasLength(1));
+      painter.dispose();
+    }
+  });
+
   testWidgets('a value cut short in the JSON view stays one string', (
     tester,
   ) async {
@@ -448,6 +616,10 @@ Future<void> _waitForLines(WidgetTester tester) => tester.runAsync(() async {
 Finder _downScrollable() => find.byWidgetPredicate(
   (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
 );
+
+/// [n] as the en locale writes it, e.g. 12,345.
+String _grouped(int n) =>
+    n.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => ',');
 
 Widget _app(Widget child) => MaterialApp(
   localizationsDelegates: S.localizationsDelegates,

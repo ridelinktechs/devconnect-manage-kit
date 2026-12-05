@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -6,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/routes/page_hooks.dart';
@@ -52,6 +54,7 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
   final _searchController = TextEditingController();
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   int _generation = 0;
   final List<ErrorEvent> _entries = [];
@@ -68,7 +71,22 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
     listenWhileShown<List<ErrorEvent>>(
       filteredErrorEntriesProvider,
       (previous, next) {
+        final extent = errorRowExtent(ref.read(errorRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _entries.length,
+                idAt: (i) => _entries[i].id,
+              );
         _entries..clear()..addAll(next);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
         _entryCount.value = _entries.length;
         _visibleCount = _entries.length;
         _generation++;
@@ -144,7 +162,7 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
     final atBottom = pos.atLatest;
     final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _entries.length;
       setState(() {});
@@ -163,6 +181,22 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
         setState(() {});
       }
     }
+  }
+
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new error; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
   }
 
   void _autoScrollIfNeeded() {
@@ -248,7 +282,9 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
                     Row(
                       children: [
                         Expanded(
-                          child: ListView.custom(
+                          child: NotificationListener<UserScrollNotification>(
+                            onNotification: _onUserScroll,
+                            child: ListView.custom(
                             controller: _scrollController,
                             reverse: isReversed,
                             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -300,6 +336,7 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
                                 );
                               },
                             ),
+                          ),
                           ),
                         ),
                         // Detail panel

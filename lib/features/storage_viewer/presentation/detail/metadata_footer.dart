@@ -18,11 +18,15 @@ class MetadataFooter extends StatelessWidget {
   /// The value's size, e.g. "1.2 KB".
   final String size;
 
+  /// Whether to list the app and device: not while one device is picked.
+  final bool showsDevice;
+
   const MetadataFooter({
     super.key,
     required this.entry,
     this.source,
     required this.size,
+    this.showsDevice = true,
   });
 
   @override
@@ -34,7 +38,7 @@ class MetadataFooter extends StatelessWidget {
       (loc.storageOperation, entry.operation),
       (loc.eventsShape, storageShapeOf(loc, entry.value)),
       (loc.eventsSize, size),
-      (loc.eventsDevice, source ?? entry.deviceId),
+      if (showsDevice) (loc.eventsDevice, source ?? entry.deviceId),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

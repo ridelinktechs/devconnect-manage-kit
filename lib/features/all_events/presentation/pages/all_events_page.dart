@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/feedback/no_device_hint.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/routes/page_hooks.dart';
@@ -55,6 +57,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   final _search = TextEditingController();
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   final List<UnifiedEvent> _events = [];
 
@@ -79,7 +82,22 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     listenWhileShown(
       filteredAllEventsProvider,
       (previous, next) {
+        final extent = allEventRowExtent(ref.read(allEventRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _events.length,
+                idAt: (i) => _events[i].id,
+              );
         _events..clear()..addAll(next.items);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _events.indexWhere((e) => e.id == id),
+        );
         _eventCount.value = next.items.length;
         _visibleCount = next.items.length;
         _untrimmedCount.value = next.total;
@@ -126,7 +144,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     final atBottom = pos.atLatest;
     final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _events.length;
       setState(() {});
@@ -145,6 +163,22 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
         setState(() {});
       }
     }
+  }
+
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new event; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
   }
 
   void _autoScrollIfNeeded() {
@@ -400,7 +434,9 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                             // ── Event List ──
                             // List never rebuilds due to selection change.
                             Expanded(
-                              child: ListView.custom(
+                              child: NotificationListener<UserScrollNotification>(
+                                onNotification: _onUserScroll,
+                                child: ListView.custom(
                                 controller: _scrollController,
                                 reverse: sortOrder == SortOrder.newestFirst,
                                 itemExtent: allEventRowExtent(
@@ -462,6 +498,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                                   },
                                   childCount: _visibleCount,
                                 ),
+                              ),
                               ),
                             ),
                             // ── Detail Panel ──

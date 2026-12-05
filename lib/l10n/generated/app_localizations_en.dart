@@ -877,6 +877,18 @@ class SEn extends S {
   }
 
   @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Showing the first $shownString of $totalString lines. Copy to get all of them.';
+  }
+
+  @override
   String jsonTableTruncated(Object count) {
     return 'Showing the first $count rows.';
   }

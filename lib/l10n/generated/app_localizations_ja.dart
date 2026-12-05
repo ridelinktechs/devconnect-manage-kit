@@ -865,6 +865,18 @@ class SJa extends S {
   }
 
   @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString 行のうち先頭 $shownString 行を表示中。全文はコピーで取得できます。';
+  }
+
+  @override
   String jsonTableTruncated(Object count) {
     return '先頭 $count 行のみ表示しています。';
   }

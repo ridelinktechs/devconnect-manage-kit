@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../components/text/text_component.dart';
 import '../../../../core/theme/chrome_palette.dart';
@@ -8,6 +9,7 @@ import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
+import '../../../../server/providers/server_providers.dart';
 import '../shared/copy_button.dart';
 import '../shared/error_block.dart';
 import 'platform_badge.dart';
@@ -133,9 +135,18 @@ class _ErrorDetailState extends State<ErrorDetail> {
           _DetailRow(S.of(context).platform, entry.platform.name),
           _DetailRow(S.of(context).severity, entry.severity.name),
           _DetailRow(S.of(context).source, entry.source ?? S.of(context).eventsSourceUnknown),
-          _DetailRow(S.of(context).deviceId, entry.deviceId),
-          if (entry.deviceInfo != null)
-            _DetailRow(S.of(context).deviceInfo, entry.deviceInfo!),
+          Consumer(
+            builder: (context, ref, _) => !ref.watch(namesSourceProvider)
+                ? const SizedBox.shrink()
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _DetailRow(S.of(context).deviceId, entry.deviceId),
+                      if (entry.deviceInfo != null)
+                        _DetailRow(S.of(context).deviceInfo, entry.deviceInfo!),
+                    ],
+                  ),
+          ),
         ],
       ),
     );

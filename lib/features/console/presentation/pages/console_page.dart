@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/feedback/no_device_hint.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/routes/page_hooks.dart';
@@ -86,7 +87,22 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
             ? {for (final e in next.entries.skip(_entries.length)) e.id}
             : const {};
         _primed = true;
+        final extent = consoleRowExtent(ref.read(consoleRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _entries.length,
+                idAt: (i) => _entries[i].id,
+              );
         _entries..clear()..addAll(next.entries);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
         _runs = next.runs;
         _entryCount.value = _entries.length;
         _visibleCount = _entries.length;

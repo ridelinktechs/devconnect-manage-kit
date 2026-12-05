@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/feedback/empty_state_with_pulse.dart';
 import '../../../../components/layout/segmented_tab_bar.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/routes/page_hooks.dart';
@@ -50,6 +52,7 @@ class _NetworkInspectorPageState
   final _search = TextEditingController();
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   int _generation = 0;
   final List<NetworkEntry> _entries = [];
@@ -71,7 +74,22 @@ class _NetworkInspectorPageState
         // Always full sync to ensure tiles reflect latest data.
         final grew = next.length > _entries.length;
         final shrunk = next.length < _entries.length;
+        final extent = _rowExtent();
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _visibleCount,
+                idAt: (i) => _entries[i].id,
+              );
         _entries..clear()..addAll(next);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
         _entryCount.value = _entries.length;
         if (grew || shrunk || _autoScroll) _visibleCount = _entries.length;
         _generation++;
@@ -109,13 +127,20 @@ class _NetworkInspectorPageState
     super.dispose();
   }
 
+  /// About how tall a card is: the list's length over the cards shown.
+  double _rowExtent() {
+    if (!_scrollController.hasClients || _visibleCount == 0) return 0;
+    final pos = _scrollController.position;
+    return (pos.maxScrollExtent + pos.viewportDimension - 14) / _visibleCount;
+  }
+
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     final pos = _scrollController.position;
     final atBottom = pos.atLatest;
     final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _entries.length;
       setState(() {});
@@ -134,6 +159,22 @@ class _NetworkInspectorPageState
         setState(() {});
       }
     }
+  }
+
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new request; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
   }
 
   void _autoScrollIfNeeded() {
@@ -233,7 +274,9 @@ class _NetworkInspectorPageState
               Row(
                 children: [
                   Expanded(
-                    child: ListView.custom(
+                    child: NotificationListener<UserScrollNotification>(
+                      onNotification: _onUserScroll,
+                      child: ListView.custom(
                       controller: _scrollController,
                       reverse: isReversed,
                       padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
@@ -286,6 +329,7 @@ class _NetworkInspectorPageState
                           );
                         },
                       ),
+                    ),
                     ),
                   ),
                   // Detail panel reacts to selection via Consumer,

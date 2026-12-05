@@ -307,6 +307,11 @@ void main() {
       findsNothing,
       reason: 'one picked device needs no naming',
     );
+    expect(
+      find.text('dev'),
+      findsNothing,
+      reason: 'nor its id in place of the name',
+    );
 
     await tester.tap(find.byTooltip('Copy value'));
     await tester.pump();

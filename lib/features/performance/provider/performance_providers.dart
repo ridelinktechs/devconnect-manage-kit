@@ -279,8 +279,13 @@ int _estimateBodySize(dynamic body, Map<String, String> headers) {
   // Fallback: estimate from body
   if (body == null) return 0;
   if (body is String) return body.length;
+  if (body is Map || body is List) return _bodySizes[body] ??= '$body'.length;
   return body.toString().length;
 }
+
+/// [_estimateBodySize] of decoded bodies, worked out once: the speed stats
+/// re-count every second, and a body of a few MB takes long to print.
+final _bodySizes = Expando<int>();
 
 /// Ticks every second while the rolling 10 s stats below are shown, so
 /// they age out when traffic stops; a hidden page pauses it.

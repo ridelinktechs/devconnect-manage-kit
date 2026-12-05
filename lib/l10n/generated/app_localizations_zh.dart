@@ -856,6 +856,18 @@ class SZh extends S {
   }
 
   @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '显示前 $shownString 行，共 $totalString 行。复制可获取全部内容。';
+  }
+
+  @override
   String jsonTableTruncated(Object count) {
     return '仅显示前 $count 行。';
   }
@@ -4639,6 +4651,18 @@ class SZhCn extends SZh {
   }
 
   @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '显示前 $shownString 行，共 $totalString 行。复制可获取全部内容。';
+  }
+
+  @override
   String jsonTableTruncated(Object count) {
     return '仅显示前 $count 行。';
   }
@@ -8419,6 +8443,18 @@ class SZhTw extends SZh {
     final String totalString = totalNumberFormat.format(total);
 
     return '顯示前 $shownString 行，共 $totalString 行。複製或儲存可取得全部內容。';
+  }
+
+  @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '顯示前 $shownString 行，共 $totalString 行。複製可取得全部內容。';
   }
 
   @override

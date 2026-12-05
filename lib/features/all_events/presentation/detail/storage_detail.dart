@@ -286,16 +286,18 @@ class _StorageDetailState
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: MetaCell(
-                        label: S.of(context).eventsDevice.toUpperCase(),
-                        value: widget.entry.deviceId,
-                        valueStyle: monoSecondary,
-                        isDark: isDark,
-                        monospace: true,
+                    if (ref.watch(namesSourceProvider)) ...[
+                      Expanded(
+                        child: MetaCell(
+                          label: S.of(context).eventsDevice.toUpperCase(),
+                          value: widget.entry.deviceId,
+                          valueStyle: monoSecondary,
+                          isDark: isDark,
+                          monospace: true,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
+                      const SizedBox(width: 12),
+                    ],
                     Expanded(
                       child: MetaCell(
                         label: S.of(context).eventsCaptured.toUpperCase(),

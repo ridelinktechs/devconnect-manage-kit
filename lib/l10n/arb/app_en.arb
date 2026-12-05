@@ -259,6 +259,13 @@
       "total": { "type": "int", "format": "decimalPattern" }
     }
   },
+  "jsonCodeCut": "Showing the first {shown} of {total} lines. Copy to get all of them.",
+  "@jsonCodeCut": {
+    "placeholders": {
+      "shown": { "type": "int", "format": "decimalPattern" },
+      "total": { "type": "int", "format": "decimalPattern" }
+    }
+  },
   "jsonTableTruncated": "Showing the first {count} rows.",
   "networkErrors": "Errors",
   "networkSearchBodies": "Also search request & response bodies",

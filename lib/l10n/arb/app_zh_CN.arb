@@ -237,6 +237,7 @@
   "jsonShowMore": "再显示 {count} 项（剩余 {remaining} 项）",
   "jsonLongValue": "共 {count} 个字符，复制可获取全部",
   "jsonPrettyCut": "显示前 {shown} 行，共 {total} 行。复制或保存可获取全部内容。",
+  "jsonCodeCut": "显示前 {shown} 行，共 {total} 行。复制可获取全部内容。",
   "jsonTableTruncated": "仅显示前 {count} 行。",
   "networkErrors": "错误",
   "networkSearchBodies": "同时搜索请求和响应正文",

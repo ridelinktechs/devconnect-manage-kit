@@ -1515,6 +1515,12 @@ abstract class S {
   /// **'Showing the first {shown} of {total} lines. Copy or save to get all of them.'**
   String jsonPrettyCut(int shown, int total);
 
+  /// No description provided for @jsonCodeCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing the first {shown} of {total} lines. Copy to get all of them.'**
+  String jsonCodeCut(int shown, int total);
+
   /// No description provided for @jsonTableTruncated.
   ///
   /// In en, this message translates to:

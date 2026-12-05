@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' as rendering;
 import '../../../../l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +13,7 @@ import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../models/state/state_change.dart';
 import '../../../../components/lists/stable_list_view.dart';
+import '../../../../components/lists/read_row.dart';
 import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
@@ -41,6 +43,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
   Set<String> _fresh = const {};
   bool _autoScroll = true;
   bool _programmaticScroll = false;
+  bool _userScrolling = false;
   int _visibleCount = 0;
   int _generation = 0;
   final List<StateChange> _entries = [];
@@ -61,7 +64,22 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
         _fresh = previous == null || next.length <= _entries.length
             ? const {}
             : {for (final e in next) if (!known.contains(e.id)) e.id};
+        final extent = stateRowExtent(ref.read(stateRowStyleProvider));
+        final read = _autoScroll
+            ? null
+            : readRowOf(
+                _scrollController,
+                extent: extent,
+                count: _entries.length,
+                idAt: (i) => _entries[i].id,
+              );
         _entries..clear()..addAll(next);
+        keepReadRow(
+          _scrollController,
+          read,
+          extent: extent,
+          indexOf: (id) => _entries.indexWhere((e) => e.id == id),
+        );
         _entryCount.value = _entries.length;
         _visibleCount = _entries.length;
         _generation++;
@@ -129,7 +147,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
     final atBottom = pos.atLatest;
     final distFromBottom = pos.fromLatest;
 
-    if (!_autoScroll && atBottom) {
+    if (!_autoScroll && atBottom && !_userScrolling) {
       _autoScroll = true;
       _visibleCount = _entries.length;
       setState(() {});
@@ -148,6 +166,22 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
         setState(() {});
       }
     }
+  }
+
+  /// The user scrolling the list stops auto-scroll at once, even while it is
+  /// still easing to a new state change; it resumes once they come to rest at the
+  /// newest end.
+  bool _onUserScroll(UserScrollNotification n) {
+    if (n.depth != 0) return false;
+    _userScrolling = n.direction != rendering.ScrollDirection.idle;
+    if (_userScrolling && _autoScroll) {
+      _autoScroll = false;
+      _programmaticScroll = false;
+      setState(() {});
+    } else if (!_userScrolling) {
+      _onScroll();
+    }
+    return false;
   }
 
   void _autoScrollIfNeeded() {
@@ -334,7 +368,9 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                         // Timeline — full width when no selection
                         Expanded(
                           flex: 2,
-                          child: ListView.custom(
+                          child: NotificationListener<UserScrollNotification>(
+                            onNotification: _onUserScroll,
+                            child: ListView.custom(
                             controller: _scrollController,
                             reverse: isReversed,
                             padding: const EdgeInsets.symmetric(vertical: 8),
@@ -379,6 +415,7 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
                                 );
                               },
                             ),
+                          ),
                           ),
                         ),
                         if (selected != null) ...[

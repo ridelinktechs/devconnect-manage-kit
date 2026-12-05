@@ -874,6 +874,18 @@ class SVi extends S {
   }
 
   @override
+  String jsonCodeCut(int shown, int total) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Đang hiện $shownString/$totalString dòng đầu. Copy để lấy đầy đủ.';
+  }
+
+  @override
   String jsonTableTruncated(Object count) {
     return 'Chỉ hiện $count dòng đầu.';
   }

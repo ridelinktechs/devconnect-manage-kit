@@ -45,12 +45,29 @@ class _CodeViewerState extends State<CodeViewer> {
   List<(int, int)> _codeMatches = const [];
   int _current = 0;
 
+  /// The types and the code as shown, see [_cut].
+  late String _types = _cut(widget.generated.types ?? '');
+  late String _code = _cut(widget.generated.code);
+
   int get _matchCount => _typeMatches.length + _codeMatches.length;
+
+  /// Laying out text this long at once stalls the app for seconds (minutes
+  /// for a few MB), so longer [code] shows up to the line end before it.
+  static String _cut(String code) {
+    const max = 60000;
+    if (code.length <= max) return code;
+    final end = code.lastIndexOf('\n', max);
+    return code.substring(0, end > 0 ? end : max);
+  }
 
   @override
   void didUpdateWidget(CodeViewer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.generated, widget.generated)) _find();
+    if (!identical(oldWidget.generated, widget.generated)) {
+      _types = _cut(widget.generated.types ?? '');
+      _code = _cut(widget.generated.code);
+      _find();
+    }
   }
 
   @override
@@ -62,8 +79,8 @@ class _CodeViewerState extends State<CodeViewer> {
   }
 
   void _find() {
-    _typeMatches = findMatches(widget.generated.types ?? '', _search.text);
-    _codeMatches = findMatches(widget.generated.code, _search.text);
+    _typeMatches = findMatches(_types, _search.text);
+    _codeMatches = findMatches(_code, _search.text);
     if (_current >= _matchCount) _current = 0;
   }
 
@@ -109,6 +126,7 @@ class _CodeViewerState extends State<CodeViewer> {
             title: S.of(context).jsonCodeTypes,
             subtitle: widget.languageLabel,
             code: generated.types!,
+            shown: _types,
             lang: widget.lang,
             copyLabel: S.of(context).jsonTypeDefinitionCopied,
             textKey: _typesKey,
@@ -123,6 +141,7 @@ class _CodeViewerState extends State<CodeViewer> {
           title: S.of(context).code,
           subtitle: widget.languageLabel,
           code: generated.code,
+          shown: _code,
           lang: widget.lang,
           copyLabel: S.of(context).jsonCodeCopied(widget.languageLabel),
           textKey: _codeKey,
@@ -200,6 +219,9 @@ class _CodePanel extends StatelessWidget {
   final String title;
   final String subtitle;
   final String code;
+
+  /// The start of [code] that is shown, or all of it.
+  final String shown;
   final CodeLang lang;
   final String copyLabel;
   final GlobalKey textKey;
@@ -214,6 +236,7 @@ class _CodePanel extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.code,
+    required this.shown,
     required this.lang,
     required this.copyLabel,
     required this.textKey,
@@ -225,7 +248,7 @@ class _CodePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final lineCount = '\n'.allMatches(code).length + 1;
     final spans = markMatches(
-      CodeHighlighter.highlight(code, lang, isDark),
+      CodeHighlighter.highlight(shown, lang, isDark),
       matches,
       current,
     );
@@ -332,6 +355,20 @@ class _CodePanel extends StatelessWidget {
               ),
             ),
           ),
+          if (shown.length < code.length)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: Text(
+                S.of(context).jsonCodeCut(
+                  '\n'.allMatches(shown).length + 1,
+                  lineCount,
+                ),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: ColorTokens.mutedText(context),
+                ),
+              ),
+            ),
         ],
       ),
     );

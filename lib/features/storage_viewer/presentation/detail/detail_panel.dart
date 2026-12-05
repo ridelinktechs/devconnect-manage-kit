@@ -179,7 +179,12 @@ class _StorageDetailPanelState extends ConsumerState<StorageDetailPanel> {
                         ),
                       ],
                       const SizedBox(height: 20),
-                      MetadataFooter(entry: entry, source: source, size: size),
+                      MetadataFooter(
+                        entry: entry,
+                        source: source,
+                        size: size,
+                        showsDevice: ref.watch(namesSourceProvider),
+                      ),
                     ],
                   ),
                 );

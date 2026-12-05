@@ -125,7 +125,8 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final entry = widget.entry;
     final severityClr = severityColor(entry.severity);
-    final device = ref.watch(namesSourceProvider)
+    final namesSource = ref.watch(namesSourceProvider);
+    final device = namesSource
         ? ref.watch(
             connectedDevicesProvider.select(
               (devices) =>
@@ -442,8 +443,10 @@ class _ErrorDetailPanelState extends ConsumerState<ErrorDetailPanel>
                         // verbatim from the original to preserve behavior when
                         // upstream SDKs omit them.
                         DetailRow(label: S.of(context).source, value: entry.source ?? S.of(context).eventsSourceUnknown),
-                        DetailRow(label: S.of(context).deviceId, value: entry.deviceId),
-                        DetailRow(label: S.of(context).deviceInfo, value: entry.deviceInfo ?? S.of(context).eventsSourceUnknown),
+                        if (namesSource) ...[
+                          DetailRow(label: S.of(context).deviceId, value: entry.deviceId),
+                          DetailRow(label: S.of(context).deviceInfo, value: entry.deviceInfo ?? S.of(context).eventsSourceUnknown),
+                        ],
                         if (entry.metadata != null) ...[
                           const SizedBox(height: 12),
                           TextComponent(
