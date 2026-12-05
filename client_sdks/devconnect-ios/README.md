@@ -71,7 +71,7 @@ DevConnect.start(
 
 DevConnect.stop()       // disconnect and stop the monitors
 DevConnect.isStarted    // started and enabled (connected or still trying)
-DevConnect.sdkVersion   // "0.1.0"
+DevConnect.sdkVersion   // "1.0.0"
 ```
 
 ## Physical devices: pairing and discovery

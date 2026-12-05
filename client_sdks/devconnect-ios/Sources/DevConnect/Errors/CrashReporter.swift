@@ -1,4 +1,6 @@
+#if canImport(DevConnectSignals)
 import DevConnectSignals
+#endif
 import Foundation
 
 /// Writes a crash to a file while it happens (an uncaught Objective-C exception

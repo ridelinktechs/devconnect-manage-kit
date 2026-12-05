@@ -6,7 +6,7 @@ import UIKit
 
 /// This device as the handshake describes it.
 struct Identity {
-    static let sdkVersion = "0.1.0"
+    static let sdkVersion = "1.0.0"
 
     /// SDK-private defaults: the fallback device id and the host cache.
     static let defaults = UserDefaults(suiteName: "com.devconnect.sdk") ?? .standard
