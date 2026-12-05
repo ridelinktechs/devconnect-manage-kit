@@ -36,11 +36,12 @@ final filteredBenchmarkEntriesProvider =
     Provider<List<BenchmarkEntry>>((ref) {
   final entries = ref.watch(benchmarkDisplayProvider).items;
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final search = ref.watch(benchmarkSearchProvider).toLowerCase();
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (search.isNotEmpty && !e.title.toLowerCase().contains(search)) {
       return false;
     }

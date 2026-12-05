@@ -1113,6 +1113,18 @@ abstract class S {
   /// **'{count, plural, =1{1 device} other{{count} devices}}'**
   String devicesCount(num count);
 
+  /// No description provided for @deviceHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from All'**
+  String get deviceHide;
+
+  /// No description provided for @deviceShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in All'**
+  String get deviceShow;
+
   /// No description provided for @commandsTitle.
   ///
   /// In en, this message translates to:

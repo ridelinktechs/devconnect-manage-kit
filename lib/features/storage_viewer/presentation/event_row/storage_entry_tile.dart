@@ -78,12 +78,14 @@ class _StorageEntryTileState extends ConsumerState<StorageEntryTile> {
     final isDark = p.isDark;
     final entry = widget.entry;
     final selected = widget.isSelected;
-    final device = ref.watch(
-      connectedDevicesProvider.select(
-        (devices) =>
-            devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
-      ),
-    );
+    final device = ref.watch(namesSourceProvider)
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
     final op = entry.operation.toLowerCase();
     final word = op.isEmpty ? op : '${op[0].toUpperCase()}${op.substring(1)}';
     final opColor = storageOpColor(op);

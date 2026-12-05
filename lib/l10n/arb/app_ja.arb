@@ -168,6 +168,8 @@
   "devicesConnected": "{count} 台接続中",
   "devicesAll": "すべて",
   "devicesCount": "{count, plural, other{{count} 台}}",
+  "deviceHide": "すべてから隠す",
+  "deviceShow": "すべてに表示",
   "commandsTitle": "カスタムコマンド",
   "commandsNoDevice": "デバイスを接続するとコマンドを実行できます。",
   "commandsEmptyHint": "まだコマンドが登録されていません。アプリで DevConnect.registerCommand(name, handler) を使って追加するか、コマンド名を入力して実行してください。",

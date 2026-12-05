@@ -183,7 +183,7 @@ void main() {
 
   testWidgets('a card shows the library, its store, the device, the action, '
       'what the diff did and where', (tester) async {
-    await _open(
+    final page = await _open(
       tester,
       changes: [
         _change(
@@ -206,6 +206,15 @@ void main() {
         ),
       ],
     );
+    expect(
+      find.text('okicom · Pixel 8'),
+      findsNothing,
+      reason: 'one picked device needs no naming',
+    );
+    page.container
+        .read(selectedDeviceProvider.notifier)
+        .select(allDevicesValue);
+    await tester.pump();
     final cart = _card('cart  addItem');
     for (final text in [
       'Zustand',

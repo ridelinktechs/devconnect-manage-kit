@@ -168,6 +168,8 @@
   "devicesConnected": "{count} đã kết nối",
   "devicesAll": "Tất cả",
   "devicesCount": "{count, plural, other{{count} thiết bị}}",
+  "deviceHide": "Ẩn khỏi Tất cả",
+  "deviceShow": "Hiện lại trong Tất cả",
   "commandsTitle": "Lệnh tùy biến",
   "commandsNoDevice": "Kết nối một thiết bị để chạy lệnh của nó.",
   "commandsEmptyHint": "App chưa đăng ký lệnh nào. Thêm bằng DevConnect.registerCommand(name, handler), hoặc gõ tên lệnh để chạy.",

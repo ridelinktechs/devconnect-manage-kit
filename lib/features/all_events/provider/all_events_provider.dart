@@ -375,12 +375,13 @@ final filteredAllEventsProvider =
   final filters = ref.watch(allEventsFilterProvider);
   final errorsOnly = ref.watch(allEventsErrorsOnlyProvider);
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final displayLimit =
       ref.watch(allEventsDisplayLimitProvider.select((p) => p.limit));
 
   final filtered = events.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (!filters.contains(e.type)) return false;
     if (errorsOnly && e.level != 'error') return false;
     if (search.isNotEmpty) {

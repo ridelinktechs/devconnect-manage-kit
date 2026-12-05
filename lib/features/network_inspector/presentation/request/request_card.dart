@@ -86,10 +86,12 @@ class _RequestCardState extends ConsumerState<RequestCard> {
     final loc = S.of(context);
     final entry = widget.entry;
     final style = ref.watch(requestCardStyleProvider);
-    final device = ref
-        .watch(connectedDevicesProvider)
-        .where((d) => d.deviceId == entry.deviceId)
-        .firstOrNull;
+    final device = ref.watch(namesSourceProvider)
+        ? ref
+              .watch(connectedDevicesProvider)
+              .where((d) => d.deviceId == entry.deviceId)
+              .firstOrNull
+        : null;
     final base = DefaultTextStyle.of(context).style.copyWith(height: 1.35);
     final muted = base.copyWith(fontSize: 12, color: p.textMuted);
 

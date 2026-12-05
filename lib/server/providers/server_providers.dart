@@ -62,6 +62,41 @@ final selectedDeviceProvider =
     NotifierProvider<SelectedDeviceNotifier, String?>(
         SelectedDeviceNotifier.new);
 
+/// Devices the user hid from "All devices": still connected, counted and
+/// listed in the bottom bar, but while every device is picked their events
+/// stay out of the pages.
+final hiddenDevicesProvider =
+    NotifierProvider<HiddenDevicesNotifier, Set<String>>(
+      HiddenDevicesNotifier.new,
+    );
+
+class HiddenDevicesNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  /// Hides [deviceId] from "All devices", or shows it there again.
+  void toggle(String deviceId) => state = state.contains(deviceId)
+      ? ({...state}..remove(deviceId))
+      : {...state, deviceId};
+}
+
+/// Whether the pages show events from a device: only the picked one, or
+/// with "All devices" every one that isn't hidden; none while nothing is
+/// picked.
+final shownDeviceProvider = Provider<bool Function(String deviceId)>((ref) {
+  final selected = ref.watch(selectedDeviceProvider);
+  final hidden = ref.watch(hiddenDevicesProvider);
+  return (deviceId) => selected == allDevicesValue
+      ? !hidden.contains(deviceId)
+      : deviceId == selected;
+});
+
+/// Whether rows name the app and device an event came from: only while
+/// every device is picked, as one picked device needs no naming.
+final namesSourceProvider = Provider<bool>(
+  (ref) => ref.watch(selectedDeviceProvider) == allDevicesValue,
+);
+
 /// Keeps the selection on a connected device; see [followSelection].
 final autoSelectDeviceProvider = Provider<void>((ref) {
   ref.watch(connectedDevicesProvider);

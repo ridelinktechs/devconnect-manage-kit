@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../device_history/provider/device_history_providers.dart';
@@ -72,21 +73,6 @@ class DeviceHistoryRow extends ConsumerStatefulWidget {
 }
 
 class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
-  Color get _platformColor {
-    final p = widget.entry.platform.toLowerCase();
-    if (p == 'ios' || p == 'flutter') return const Color(0xFF58A6FF);
-    if (p == 'android') return const Color(0xFF3DDC84);
-    return Colors.grey;
-  }
-
-  IconData get _platformIcon {
-    final p = widget.entry.platform.toLowerCase();
-    if (p == 'ios') return LucideIcons.apple;
-    if (p == 'android') return LucideIcons.smartphone;
-    if (p == 'flutter' || p == 'react_native') return LucideIcons.boxes;
-    return LucideIcons.monitor;
-  }
-
   Future<void> _toggleOnline() async {
     // Locally flip the flag in the entry — no network call, this is just
     // a UI hint so the user can mark a stale "online" entry as gone.
@@ -136,7 +122,10 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final color = _platformColor;
+    final (platformIcon, color) = platformLook(
+      widget.entry.platform,
+      isDark: isDark,
+    );
     final entry = widget.entry;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -155,7 +144,7 @@ class _DeviceHistoryRowState extends ConsumerState<DeviceHistoryRow> {
       ),
       child: Row(
         children: [
-          Icon(_platformIcon, size: 14, color: color),
+          Icon(platformIcon, size: 14, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

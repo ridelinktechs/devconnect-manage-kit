@@ -599,6 +599,12 @@ class SJa extends S {
   }
 
   @override
+  String get deviceHide => 'すべてから隠す';
+
+  @override
+  String get deviceShow => 'すべてに表示';
+
+  @override
   String get commandsTitle => 'カスタムコマンド';
 
   @override

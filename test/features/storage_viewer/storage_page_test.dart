@@ -154,6 +154,15 @@ void main() {
       ..op('mmkv:settings', 'locale', 'vi', 'read')
       ..op('async_storage', 'auth.token', null, 'delete');
     await _deliver(tester);
+    expect(
+      find.text('okicom · iPhone 15'),
+      findsNothing,
+      reason: 'one picked device needs no naming',
+    );
+    page.container
+        .read(selectedDeviceProvider.notifier)
+        .select(allDevicesValue);
+    await tester.pump();
 
     expect(_cards, findsNWidgets(3));
     Finder inCard(String key, Finder f) => find.descendant(

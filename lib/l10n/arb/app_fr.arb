@@ -168,6 +168,8 @@
   "devicesConnected": "{count} connecté(s)",
   "devicesAll": "Tous",
   "devicesCount": "{count, plural, one{{count} appareil} other{{count} appareils}}",
+  "deviceHide": "Masquer dans Tous",
+  "deviceShow": "Afficher dans Tous",
   "commandsTitle": "Commandes personnalisées",
   "commandsNoDevice": "Connectez un appareil pour lancer ses commandes.",
   "commandsEmptyHint": "Aucune commande enregistrée. Ajoutez-en une dans l'app avec DevConnect.registerCommand(name, handler), ou saisissez un nom de commande pour la lancer.",

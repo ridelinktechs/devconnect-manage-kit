@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../state_inspector/presentation/shared/state_setup_code.dart';
 
@@ -384,7 +385,7 @@ List<Guide> buildGuides(S s) => [
   ),
   Guide(
     tab: TipTab.sdk,
-    icon: LucideIcons.feather,
+    icon: flutterMark,
     color: const Color(0xFF54C5F8),
     title: 'Flutter',
     summary: s.guideSdkFlutterSummary,
@@ -406,7 +407,7 @@ List<Guide> buildGuides(S s) => [
   ),
   Guide(
     tab: TipTab.sdk,
-    icon: LucideIcons.bot,
+    icon: androidMark,
     color: const Color(0xFF3DDC84),
     title: 'Android',
     summary: s.guideSdkAndroidSummary,

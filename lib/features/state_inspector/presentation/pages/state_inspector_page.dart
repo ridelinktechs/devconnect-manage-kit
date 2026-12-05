@@ -190,10 +190,11 @@ class _StateInspectorPageState extends ConsumerState<StateInspectorPage>
   Widget _empty() {
     final loc = S.of(context);
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final all = ref.watch(stateChangesDisplayProvider).items;
     final mine = [
       for (final e in all)
-        if (device == allDevicesValue || e.deviceId == device) e,
+        if (shows(e.deviceId)) e,
     ];
     if (mine.isEmpty) {
       if (device == null && all.isNotEmpty) return const NoDeviceHint();

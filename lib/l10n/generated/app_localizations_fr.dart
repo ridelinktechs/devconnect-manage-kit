@@ -607,6 +607,12 @@ class SFr extends S {
   }
 
   @override
+  String get deviceHide => 'Masquer dans Tous';
+
+  @override
+  String get deviceShow => 'Afficher dans Tous';
+
+  @override
   String get commandsTitle => 'Commandes personnalisées';
 
   @override

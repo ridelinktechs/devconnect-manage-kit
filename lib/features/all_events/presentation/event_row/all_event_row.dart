@@ -787,7 +787,7 @@ class _ChatRowState extends State<_ChatRow> {
               children: [
                 SizedBox(
                   width: 26,
-                  child: joinedUp
+                  child: joinedUp || row.source == null
                       ? null
                       : Tooltip(
                           message: row.source ?? '',

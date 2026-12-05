@@ -181,12 +181,10 @@ bool networkPasses(NetworkEntry e, NetworkFilters f) {
 /// The picked device's requests, before the HTTP tab's filters.
 final deviceNetworkEntriesProvider = Provider<List<NetworkEntry>>((ref) {
   final entries = ref.watch(networkDisplayProvider).items;
-  final selectedDevice = ref.watch(selectedDeviceProvider);
-  if (selectedDevice == null) return const [];
-  if (selectedDevice == allDevicesValue) return entries;
+  final shows = ref.watch(shownDeviceProvider);
   return [
     for (final e in entries)
-      if (e.deviceId == selectedDevice) e,
+      if (shows(e.deviceId)) e,
   ];
 });
 

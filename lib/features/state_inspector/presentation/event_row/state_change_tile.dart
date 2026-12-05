@@ -80,12 +80,14 @@ class _StateChangeTileState extends ConsumerState<StateChangeTile> {
     final selected = ref.watch(
       selectedStateChangeIdProvider.select((id) => id == entry.id),
     );
-    final device = ref.watch(
-      connectedDevicesProvider.select(
-        (devices) =>
-            devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
-      ),
-    );
+    final device = ref.watch(namesSourceProvider)
+        ? ref.watch(
+            connectedDevicesProvider.select(
+              (devices) =>
+                  devices.where((d) => d.deviceId == entry.deviceId).firstOrNull,
+            ),
+          )
+        : null;
     final look = ManagerLook.of(entry.stateManagerType, loc);
     final lookInk = look.ink(isDark);
     final accent = mockAccent(isDark);

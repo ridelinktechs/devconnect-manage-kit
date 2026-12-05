@@ -352,6 +352,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   @override
   Widget build(BuildContext context) {
     final devices = ref.watch(connectedDevicesProvider);
+    final namesSource = ref.watch(namesSourceProvider);
     final server = ref.watch(wsServerProvider);
     if (server.isRunning) _lastPort = server.port;
     final theme = Theme.of(context);
@@ -410,7 +411,9 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                                       return const SizedBox.shrink();
                                     }
                                     final event = _events[index];
-                                    final device = deviceById[event.deviceId];
+                                    final device = namesSource
+                                        ? deviceById[event.deviceId]
+                                        : null;
                                     return RepaintBoundary(
                                       key: ValueKey(event.id),
                                       child: ValueListenableBuilder<String?>(
@@ -522,10 +525,11 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   Widget _empty(bool noDevices) {
     final loc = S.of(context);
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final all = ref.watch(allEventsProvider);
     final mine = [
       for (final e in all)
-        if (device == allDevicesValue || e.deviceId == device) e,
+        if (shows(e.deviceId)) e,
     ];
     if (mine.isEmpty) {
       if (device == null && all.isNotEmpty) return const NoDeviceHint();

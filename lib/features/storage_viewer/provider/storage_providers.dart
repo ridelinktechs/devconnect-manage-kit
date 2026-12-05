@@ -81,23 +81,17 @@ class _StorageTypeFilterNotifier extends Notifier<Set<StorageType>> {
 final filteredStorageEntriesProvider = Provider<List<StorageEntry>>((ref) {
   final entries = ref.watch(storageDisplayProvider).items;
   final search = ref.watch(storageSearchProvider).toLowerCase();
-  final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final hiddenOps = ref.watch(storageHiddenOpsProvider);
   final typeFilter = ref.watch(storageTypeFilterProvider);
 
   return entries.where((e) {
-    if (!storageOnDevice(e, selectedDevice)) return false;
+    if (!shows(e.deviceId)) return false;
     if (hiddenOps.contains(e.operation.toLowerCase())) return false;
     if (!typeFilter.contains(e.storageType)) return false;
     return storageMatchesSearch(e, search);
   }).toList();
 });
-
-/// Whether [e] came from [selectedDevice], or any device when every device
-/// is picked.
-bool storageOnDevice(StorageEntry e, String? selectedDevice) =>
-    selectedDevice != null &&
-    (selectedDevice == allDevicesValue || e.deviceId == selectedDevice);
 
 /// Whether [e]'s key or value holds [search], already in lower case.
 bool storageMatchesSearch(StorageEntry e, String search) =>
@@ -112,11 +106,11 @@ final storageFacetsProvider =
     Provider<({Map<String, int> ops, Map<StorageType, int> types})>((ref) {
   final entries = ref.watch(storageDisplayProvider).items;
   final search = ref.watch(storageSearchProvider).toLowerCase();
-  final device = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final ops = <String, int>{};
   final types = <StorageType, int>{};
   for (final e in entries) {
-    if (!storageOnDevice(e, device) || !storageMatchesSearch(e, search)) {
+    if (!shows(e.deviceId) || !storageMatchesSearch(e, search)) {
       continue;
     }
     final op = e.operation.toLowerCase();

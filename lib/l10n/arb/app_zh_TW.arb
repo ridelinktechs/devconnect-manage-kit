@@ -170,6 +170,8 @@
   "devicesConnected": "已連線 {count} 台",
   "devicesAll": "全部",
   "devicesCount": "{count, plural, other{{count} 台裝置}}",
+  "deviceHide": "在全部中隱藏",
+  "deviceShow": "在全部中顯示",
   "commandsTitle": "自訂指令",
   "commandsNoDevice": "連線裝置後即可執行其指令。",
   "commandsEmptyHint": "應用尚未註冊指令。可在應用中用 DevConnect.registerCommand(name, handler) 新增，或輸入指令名稱直接執行。",

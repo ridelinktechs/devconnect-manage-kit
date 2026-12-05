@@ -23,10 +23,10 @@ class FilterBar extends ConsumerWidget {
     final activeFilters = ref.watch(allEventsFilterProvider);
     final enabledTabs = ref.watch(tabVisibilityProvider);
     final errorsOnly = ref.watch(allEventsErrorsOnlyProvider);
-    final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final events = [
       for (final e in ref.watch(allEventsProvider))
-        if (device == allDevicesValue || e.deviceId == device) e,
+        if (shows(e.deviceId)) e,
     ];
 
     final logCount = events.where((e) => e.type == EventType.log).length;

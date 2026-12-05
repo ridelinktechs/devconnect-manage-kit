@@ -604,6 +604,12 @@ class SEn extends S {
   }
 
   @override
+  String get deviceHide => 'Hide from All';
+
+  @override
+  String get deviceShow => 'Show in All';
+
+  @override
   String get commandsTitle => 'Custom commands';
 
   @override

@@ -590,6 +590,12 @@ class SZh extends S {
   }
 
   @override
+  String get deviceHide => '在全部中隐藏';
+
+  @override
+  String get deviceShow => '在全部中显示';
+
+  @override
   String get commandsTitle => '自定义命令';
 
   @override
@@ -4367,6 +4373,12 @@ class SZhCn extends SZh {
   }
 
   @override
+  String get deviceHide => '在全部中隐藏';
+
+  @override
+  String get deviceShow => '在全部中显示';
+
+  @override
   String get commandsTitle => '自定义命令';
 
   @override
@@ -8142,6 +8154,12 @@ class SZhTw extends SZh {
     );
     return '$_temp0';
   }
+
+  @override
+  String get deviceHide => '在全部中隱藏';
+
+  @override
+  String get deviceShow => '在全部中顯示';
 
   @override
   String get commandsTitle => '自訂指令';

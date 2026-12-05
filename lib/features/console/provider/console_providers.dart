@@ -70,10 +70,8 @@ class _ConsoleFilterNotifier extends Notifier<Set<LogLevel>> {
 /// the level filter and the search.
 final consoleDeviceEntriesProvider = Provider<List<LogEntry>>((ref) {
   final entries = ref.watch(consoleDisplayProvider).items;
-  final device = ref.watch(selectedDeviceProvider);
-  if (device == null) return const [];
-  if (device == allDevicesValue) return entries;
-  return entries.where((e) => e.deviceId == device).toList();
+  final shows = ref.watch(shownDeviceProvider);
+  return entries.where((e) => shows(e.deviceId)).toList();
 });
 
 /// Whether [e]'s message or tag contains [query], already lowercased.

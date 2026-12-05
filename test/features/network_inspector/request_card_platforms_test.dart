@@ -100,6 +100,9 @@ void main() {
             ],
           );
           container.read(requestCardStyleProvider.notifier).set(style);
+          container
+              .read(selectedDeviceProvider.notifier)
+              .select(allDevicesValue);
           await tester.pumpWidget(
             UncontrolledProviderScope(
               container: container,

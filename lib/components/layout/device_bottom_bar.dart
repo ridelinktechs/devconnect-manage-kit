@@ -38,6 +38,7 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
     final ref = this.ref;
     final devices = ref.watch(connectedDevicesProvider);
     final selectedId = ref.watch(selectedDeviceProvider);
+    final hidden = ref.watch(hiddenDevicesProvider);
     final palette = ChromePalette.of(context);
     final loc = S.of(context);
     final isDark = palette.isDark;
@@ -66,7 +67,9 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
           if (devices.length > 1) ...[
             _DeviceChip(
               label: loc.devicesAll,
-              subtitle: loc.devicesCount(devices.length),
+              subtitle: loc.devicesCount(
+                devices.where((d) => !hidden.contains(d.deviceId)).length,
+              ),
               icon: LucideIcons.layers,
               color: ColorTokens.primary,
               isSelected: selectedId == allDevicesValue,
@@ -88,6 +91,7 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
               itemBuilder: (context, index) {
                 final d = devices[index];
                 final isActive = selectedId == d.deviceId;
+                final isHidden = hidden.contains(d.deviceId);
                 final (icon, color) = platformLook(d.platform, isDark: isDark);
                 return _DeviceChip(
                   label: d.appName,
@@ -103,6 +107,19 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
                   palette: palette,
                   device: d,
                   sdkVersion: reportedSdkVersion(d.sdkVersion),
+                  hidden: isHidden,
+                  onToggleHidden: devices.length > 1 || isHidden
+                      ? () {
+                          if (!isHidden && isActive) {
+                            ref
+                                .read(selectedDeviceProvider.notifier)
+                                .select(allDevicesValue);
+                          }
+                          ref
+                              .read(hiddenDevicesProvider.notifier)
+                              .toggle(d.deviceId);
+                        }
+                      : null,
                   onTap: () => ref
                       .read(selectedDeviceProvider.notifier)
                       .select(d.deviceId),
@@ -255,6 +272,13 @@ class _DeviceChip extends StatefulWidget {
   final String? sdkVersion;
   final VoidCallback onTap;
 
+  /// Whether the device is hidden from "All devices": its chip stays, faded.
+  final bool hidden;
+
+  /// Hides the device from "All devices" or shows it there again; null
+  /// where hiding means nothing, as on the "All" chip.
+  final VoidCallback? onToggleHidden;
+
   const _DeviceChip({
     required this.label,
     required this.subtitle,
@@ -265,6 +289,8 @@ class _DeviceChip extends StatefulWidget {
     this.device,
     this.sdkVersion,
     required this.onTap,
+    this.hidden = false,
+    this.onToggleHidden,
   });
 
   @override
@@ -350,32 +376,97 @@ class _DeviceChipState extends State<_DeviceChip> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(widget.icon, size: 13, color: widget.color),
-                  const SizedBox(width: 7),
-                  Text(
-                    widget.label,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      color: selected || _hovered ? p.text : p.textMuted,
+                  AnimatedOpacity(
+                    opacity: widget.hidden ? 0.45 : 1,
+                    duration: const Duration(milliseconds: 140),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(widget.icon, size: 13, color: widget.color),
+                        const SizedBox(width: 7),
+                        Text(
+                          widget.label,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: selected || _hovered ? p.text : p.textMuted,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 260),
+                          child: Text(
+                            widget.subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              color: p.textMuted,
+                            ),
+                          ),
+                        ),
+                        if (widget.device?.trust case final trust?) ...[
+                          const SizedBox(width: 6),
+                          _TrustBadge(trust: trust, palette: p),
+                        ],
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 260),
-                    child: Text(
-                      widget.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 10.5, color: p.textMuted),
+                  if (widget.onToggleHidden case final toggle?) ...[
+                    const SizedBox(width: 4),
+                    Visibility(
+                      visible: _hovered || widget.hidden,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _HideButton(
+                        hidden: widget.hidden,
+                        palette: p,
+                        onTap: toggle,
+                      ),
                     ),
-                  ),
-                  if (widget.device?.trust case final trust?) ...[
-                    const SizedBox(width: 6),
-                    _TrustBadge(trust: trust, palette: p),
                   ],
                 ],
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The chip's eye: hides its device from "All devices", or, crossed out
+/// while it's hidden, shows it there again.
+class _HideButton extends StatelessWidget {
+  final bool hidden;
+  final ChromePalette palette;
+  final VoidCallback onTap;
+
+  const _HideButton({
+    required this.hidden,
+    required this.palette,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = S.of(context);
+    return Tooltip(
+      message: hidden ? loc.deviceShow : loc.deviceHide,
+      child: Semantics(
+        button: true,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox.square(
+            dimension: 18,
+            child: Icon(
+              hidden ? LucideIcons.eyeOff : LucideIcons.eye,
+              size: 12,
+              color: hidden ? palette.text : palette.textMuted,
             ),
           ),
         ),

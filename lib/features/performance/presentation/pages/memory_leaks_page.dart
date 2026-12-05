@@ -85,6 +85,7 @@ class _MemoryLeaksPageState extends ConsumerState<MemoryLeaksPage>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final severity = ref.watch(memoryLeakFilterProvider);
     final isTop = ref.watch(scrollDirectionProvider) == ScrollDirection.top;
     final query = _search.text.trim().toLowerCase();
@@ -94,7 +95,7 @@ class _MemoryLeaksPageState extends ConsumerState<MemoryLeaksPage>
     ];
     final mine = [
       for (final e in ref.watch(memoryLeakEntriesProvider))
-        if (device == allDevicesValue || e.deviceId == device) e,
+        if (shows(e.deviceId)) e,
     ];
     final counts = {
       for (final s in MemoryLeakSeverity.values)

@@ -605,6 +605,12 @@ class SVi extends S {
   }
 
   @override
+  String get deviceHide => 'Ẩn khỏi Tất cả';
+
+  @override
+  String get deviceShow => 'Hiện lại trong Tất cả';
+
+  @override
   String get commandsTitle => 'Lệnh tùy biến';
 
   @override

@@ -352,10 +352,11 @@ class _ErrorInspectorPageState extends ConsumerState<ErrorInspectorPage>
   /// No rows: the filters hide them, no device is picked, or none came.
   Widget _empty() {
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final all = ref.watch(errorEntriesProvider);
     final mine = [
       for (final e in all)
-        if (device == allDevicesValue || e.deviceId == device) e,
+        if (shows(e.deviceId)) e,
     ];
     if (mine.isEmpty) {
       if (device == null && all.isNotEmpty) return const NoDeviceHint();

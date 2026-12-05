@@ -121,10 +121,6 @@ class AsyncOpEntriesNotifier extends Notifier<List<AsyncOperationEntry>> {
 }
 // ---- What the Display and Async pages list ----
 
-/// Whether an entry from [deviceId] shows for the bottom bar's [selected].
-bool _onDevice(String deviceId, String? selected) =>
-    selected == allDevicesValue || deviceId == selected;
-
 class _SearchNotifier extends Notifier<String> {
   @override
   String build() => '';
@@ -142,10 +138,10 @@ final asyncOpSearchProvider = NotifierProvider<_SearchNotifier, String>(
 
 /// The selected device's display entries, before the search.
 final deviceDisplayEntriesProvider = Provider<List<DisplayEntry>>((ref) {
-  final selected = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   return [
     for (final e in ref.watch(displayDisplayProvider).items)
-      if (_onDevice(e.deviceId, selected)) e,
+      if (shows(e.deviceId)) e,
   ];
 });
 
@@ -167,10 +163,10 @@ final filteredDisplayEntriesProvider = Provider<List<DisplayEntry>>((ref) {
 final deviceAsyncOpEntriesProvider = Provider<List<AsyncOperationEntry>>((
   ref,
 ) {
-  final selected = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   return [
     for (final e in ref.watch(asyncOpDisplayProvider).items)
-      if (_onDevice(e.deviceId, selected)) e,
+      if (shows(e.deviceId)) e,
   ];
 });
 

@@ -87,10 +87,11 @@ final _errorsInViewProvider = Provider<List<ErrorEvent>>((ref) {
   final entries = ref.watch(errorEntriesProvider);
   final search = ref.watch(errorSearchProvider).toLowerCase();
   final selectedDevice = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
 
   return entries.where((e) {
     if (selectedDevice == null) return false;
-    if (selectedDevice != allDevicesValue && e.deviceId != selectedDevice) return false;
+    if (!shows(e.deviceId)) return false;
     if (search.isNotEmpty) {
       return e.message.toLowerCase().contains(search) ||
           (e.source?.toLowerCase().contains(search) ?? false) ||

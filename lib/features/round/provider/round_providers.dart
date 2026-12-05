@@ -389,11 +389,6 @@ final selectedMockRuleProvider = Provider<MockRule?>((ref) {
 // match the page's search box.
 // =============================================================
 
-/// Whether an entry from [deviceId] shows while [selected] is picked in
-/// the bottom bar (null: none, [allDevicesValue]: every device).
-bool shownForDevice(String deviceId, String? selected) =>
-    selected != null && (selected == allDevicesValue || deviceId == selected);
-
 /// [items] of the picked device, and those of them [matches] the search
 /// box's lowercase query.
 ({List<T> device, List<T> shown}) _forPage<T>(
@@ -402,11 +397,11 @@ bool shownForDevice(String deviceId, String? selected) =>
   String Function(T) deviceOf,
   bool Function(T, String) matches,
 ) {
-  final selected = ref.watch(selectedDeviceProvider);
+  final shows = ref.watch(shownDeviceProvider);
   final query = ref.watch(networkSearchProvider).toLowerCase();
   final device = [
     for (final e in items)
-      if (shownForDevice(deviceOf(e), selected)) e,
+      if (shows(deviceOf(e))) e,
   ];
   return (
     device: device,

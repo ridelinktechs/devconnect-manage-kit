@@ -15,8 +15,7 @@ void revealEntry(
   required String id,
   required String deviceId,
 }) {
-  final picked = ref.read(selectedDeviceProvider);
-  if (picked != allDevicesValue && picked != deviceId) {
+  if (!ref.read(shownDeviceProvider)(deviceId)) {
     final connected = ref
         .read(connectedDevicesProvider)
         .any((d) => d.deviceId == deviceId);

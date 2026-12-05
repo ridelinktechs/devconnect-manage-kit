@@ -61,10 +61,11 @@ class _BenchmarkPageState extends ConsumerState<BenchmarkPage>
   /// No rows: the search hides them, no device is picked, or none came.
   Widget _empty() {
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final all = ref.watch(benchmarkDisplayProvider).items;
     final mine = [
       for (final e in all)
-        if (device == allDevicesValue || e.deviceId == device) e,
+        if (shows(e.deviceId)) e,
     ];
     if (mine.isNotEmpty) {
       return NoMatchState(

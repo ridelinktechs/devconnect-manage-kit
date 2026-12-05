@@ -216,11 +216,11 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
   List<NoMatchFix> _fixes() {
     final loc = S.of(context);
     final all = ref.watch(storageDisplayProvider).items;
-    final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final hiddenOps = ref.watch(storageHiddenOpsProvider);
     final types = ref.watch(storageTypeFilterProvider);
     final search = ref.watch(storageSearchProvider).toLowerCase();
-    final mine = [for (final e in all) if (storageOnDevice(e, device)) e];
+    final mine = [for (final e in all) if (shows(e.deviceId)) e];
     bool opOk(StorageEntry e) => !hiddenOps.contains(e.operation.toLowerCase());
     bool typeOk(StorageEntry e) => types.contains(e.storageType);
     final withAllOps = mine
@@ -284,10 +284,11 @@ class _StorageViewerPageState extends ConsumerState<StorageViewerPage>
 
   Widget _history(ThemeData theme, bool isReversed) {
     final device = ref.watch(selectedDeviceProvider);
+    final shows = ref.watch(shownDeviceProvider);
     final hasAny = _entries.isNotEmpty ||
         ref.watch(
           storageDisplayProvider.select(
-            (c) => c.items.any((e) => storageOnDevice(e, device)),
+            (c) => c.items.any((e) => shows(e.deviceId)),
           ),
         );
     return Column(

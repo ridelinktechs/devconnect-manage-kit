@@ -300,6 +300,7 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
     final scrollDir = ref.watch(scrollDirectionProvider);
     final isReversed = scrollDir == ScrollDirection.top;
     final rowExtent = consoleRowExtent(ref.watch(consoleRowStyleProvider));
+    final namesSource = ref.watch(namesSourceProvider);
 
     return Column(
       children: [
@@ -387,7 +388,9 @@ class _ConsolePageState extends ConsumerState<ConsolePage>
                             },
                             contentBuilder: (context, entry) {
                               final devices = ref.read(connectedDevicesProvider);
-                              final device = devices.where((d) => d.deviceId == entry.deviceId).firstOrNull;
+                              final device = namesSource
+                                  ? devices.where((d) => d.deviceId == entry.deviceId).firstOrNull
+                                  : null;
                               return LogEntryContent(
                                 entry: entry,
                                 platform: device?.platform,
