@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../components/labels/device_source.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../core/utils/format/duration_format.dart';
@@ -34,11 +35,12 @@ final allEventRowStyleProvider = NotifierProvider<AllEventRowStyle, int>(
 );
 
 /// The layout picked for the All Events rows; see [allEventRowStyleProvider].
-class AllEventRowStyle extends Notifier<int> {
+class AllEventRowStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'allEventsRowStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 4;
 }
 
 /// How tall an All Events row is in [style].

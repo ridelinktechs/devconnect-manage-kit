@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../components/labels/device_source.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/error_event.dart';
@@ -26,11 +27,12 @@ final errorRowStyleProvider = NotifierProvider<ErrorRowStyle, int>(
 
 /// The layout picked for the Error Inspector's rows; see
 /// [errorRowStyleProvider].
-class ErrorRowStyle extends Notifier<int> {
+class ErrorRowStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'errorRowStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 3;
 }
 
 /// How tall an error row is in [style], the gap to the next one included.

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../components/labels/device_source.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -31,11 +32,12 @@ final stateRowStyleProvider = NotifierProvider<StateRowStyle, int>(
 );
 
 /// The layout picked for the timeline; see [stateRowStyleProvider].
-class StateRowStyle extends Notifier<int> {
+class StateRowStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'stateRowStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 3;
 }
 
 /// How tall a change is in [style], the gap to the next one included.

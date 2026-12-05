@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/misc/service_tag.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -30,11 +31,12 @@ final requestCardStyleProvider = NotifierProvider<RequestCardStyle, int>(
 );
 
 /// The layout picked for the HTTP cards; see [requestCardStyleProvider].
-class RequestCardStyle extends Notifier<int> {
+class RequestCardStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'networkRowStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 3;
 }
 
 /// One request in the Network list, as a bordered card: the method, the

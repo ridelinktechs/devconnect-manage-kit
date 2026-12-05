@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../components/inputs/focusable_tap.dart';
 import '../../../../components/labels/device_source.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/storage/storage_entry.dart';
@@ -28,11 +29,12 @@ final storageRowStyleProvider = NotifierProvider<StorageRowStyle, int>(
 );
 
 /// The layout picked for the history's rows; see [storageRowStyleProvider].
-class StorageRowStyle extends Notifier<int> {
+class StorageRowStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'storageRowStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 3;
 }
 
 /// How tall a history row is in [style], the gap to the next one included.

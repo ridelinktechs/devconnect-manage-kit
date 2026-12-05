@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/labels/device_source.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/log/log_entry.dart';
@@ -28,11 +29,12 @@ final consoleRowStyleProvider = NotifierProvider<ConsoleRowStyle, int>(
 );
 
 /// The layout picked for the Console rows; see [consoleRowStyleProvider].
-class ConsoleRowStyle extends Notifier<int> {
+class ConsoleRowStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'consoleRowStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 3;
 }
 
 /// How tall a Console row is in [style], the gap to the next one included.

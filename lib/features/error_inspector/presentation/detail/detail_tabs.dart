@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/layout/segmented_tab_bar.dart';
+import '../../../../core/preferences/stored_style.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -15,11 +16,12 @@ final errorDetailTabStyleProvider = NotifierProvider<ErrorDetailTabStyle, int>(
 
 /// The layout picked for the Error detail panel's tabs; see
 /// [errorDetailTabStyleProvider].
-class ErrorDetailTabStyle extends Notifier<int> {
+class ErrorDetailTabStyle extends StoredStyle {
   @override
-  int build() => 0;
+  String get key => 'errorDetailTabStyle';
 
-  void set(int style) => state = style;
+  @override
+  int get count => 3;
 }
 
 /// The Error detail panel's tabs above [content], or beside it as a rail,
