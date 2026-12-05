@@ -3,23 +3,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../components/inputs/search_field.dart';
+import '../../../../components/misc/retention_hint.dart';
 import '../../../../core/providers/retention_provider.dart';
-import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../models/device_info.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../settings/presentation/sections/server_section.dart';
+import '../../../settings/presentation/tips/page_guide_button.dart';
 import '../../provider/all_events_provider.dart';
 import '../buttons/icon_btn.dart';
-import '../status/reload_pill.dart';
-import '../status/server_status_pill.dart';
+import '../status/server_status.dart';
 
 /// Top toolbar of the All Events page.
 ///
 /// Three regions, left → right:
-///   1. **Identity** — title, live event count, server status pill,
-///      reload-connection pill.
+///   1. **Identity** — title, page guide, live event count, and the
+///      server's bar with its stop and restart buttons.
 ///   2. **Search** — search field that drives [allEventsSearchProvider].
 ///   3. **Actions** — auto-scroll, sort order, and clear-all grouped in a
 ///      single rounded container.
@@ -36,13 +36,12 @@ class Header extends ConsumerWidget {
   final List<DeviceInfo> devices;
   final bool autoScroll;
   final bool restarting;
-  final bool reloading;
-  final bool hotRestarting;
   final VoidCallback onToggleAutoScroll;
   final VoidCallback onClear;
   final VoidCallback onReload;
-  final VoidCallback onReloadApp;
-  final VoidCallback onHotRestart;
+
+  /// Stops the server.
+  final VoidCallback onStop;
 
   /// The search box's text, owned by the page so it can clear it.
   final TextEditingController? searchController;
@@ -61,10 +60,7 @@ class Header extends ConsumerWidget {
     required this.onClear,
     required this.restarting,
     required this.onReload,
-    required this.reloading,
-    required this.hotRestarting,
-    required this.onReloadApp,
-    required this.onHotRestart,
+    required this.onStop,
   });
 
   @override
@@ -96,97 +92,60 @@ class Header extends ConsumerWidget {
           Icon(LucideIcons.activity, size: 16, color: ColorTokens.primary),
           const SizedBox(width: 8),
           Text(S.of(context).allEventsTitle, style: theme.textTheme.titleMedium),
+          const PageGuideButton(route: '/all'),
           const SizedBox(width: 8),
           ValueListenableBuilder<int>(
             valueListenable: eventCount,
-            builder: (_, count, __) => ValueListenableBuilder<int>(
+            builder: (_, count, _) => ValueListenableBuilder<int>(
               valueListenable: untrimmedCount,
-              builder: (_, untrimmed, __) {
-                final isTrimmed = displayLimit != null && untrimmed > count;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        displayLimit == null
-                            ? '$count'
-                            : '$count / $displayLabel',
-                        style: chromeMono(
-                          context,
-                          size: 11,
-                          color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
-                          weight: FontWeight.w600,
+              builder: (_, untrimmed, _) => RetentionHint(
+                count: count,
+                total: untrimmed,
+                limit: displayLimit,
+                limitLabel: displayLabel,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          // The server's bar leaves out its details when the search would
+          // otherwise be squeezed out.
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, box) => Row(
+                children: [
+                  ServerStatus(
+                    running: serverRunning,
+                    portOccupied: portOccupied,
+                    restarting: restarting,
+                    port: port,
+                    deviceCount: deviceCount,
+                    startError: startError == null
+                        ? null
+                        : describeStartError(
+                            S.of(context),
+                            startError.error,
+                            startError.port,
+                          ),
+                    compact: box.maxWidth < 480,
+                    onRestart: onReload,
+                    onStop: onStop,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 200),
+                        child: SearchField(
+                          controller: searchController,
+                          hintText: S.of(context).searchEvents,
+                          onChanged: (v) =>
+                              ref.read(allEventsSearchProvider.notifier).set(v),
                         ),
                       ),
                     ),
-                    if (isTrimmed) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        // Sort order is oldestFirst (set in
-                        // all_events_provider.dart), so `untrimmed -
-                        // count` is exactly the number of oldest
-                        // entries being hidden by the cap.
-                        S.of(context).eventsShowingCount(count, untrimmed),
-                        style: chromeMono(
-                          context,
-                          size: 9,
-                          color: isDark ? Colors.grey.shade600 : ColorTokens.mutedTextLight,
-                          weight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(width: 14),
-          // Unified server-status pill — port + device count + state
-          ServerStatusPill(
-            serverRunning: serverRunning,
-            portOccupied: portOccupied,
-            port: port,
-            deviceCount: deviceCount,
-            startError: startError == null
-                ? null
-                : describeStartError(
-                    S.of(context),
-                    startError.error,
-                    startError.port,
                   ),
-          ),
-
-          // Reload connection — sits next to the status pill so it's
-          // obvious that this action restarts the server (and therefore
-          // forces every connected SDK into its reconnect path).
-          const SizedBox(width: 8),
-          ReloadPill(
-            restarting: restarting,
-            tooltip: S.of(context).restartServer,
-            onTap: restarting ? () {} : onReload,
-          ),
-
-          const SizedBox(width: 12),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
-                child: SearchField(
-                  controller: searchController,
-                  hintText: S.of(context).searchEvents,
-                  onChanged: (v) =>
-                      ref.read(allEventsSearchProvider.notifier).set(v),
-                ),
+                ],
               ),
             ),
           ),
@@ -204,10 +163,6 @@ class Header extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Reload-app buttons were here — moved to a draggable
-                // floating FAB (see `DraggableReloadFab` rendered in the
-                // page-level Stack) so the button stays out of the user's
-                // way during long debug sessions.
                 IconBtn(
                   icon: LucideIcons.arrowDownToLine,
                   tooltip: S.of(context).autoScroll,

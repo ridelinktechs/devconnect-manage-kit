@@ -61,6 +61,9 @@ flutter:
     - assets/images/
     - docs/donate/
 
+  shaders:
+    - shaders/liquid_glass.frag
+
 # The Windows MSIX the release workflow builds. Same identity as v1.0.0's
 # and, like it, signed with msix's test certificate, so it updates that
 # install; users trust that certificate once before installing.

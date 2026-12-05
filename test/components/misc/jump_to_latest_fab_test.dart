@@ -93,6 +93,7 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
 
       await tester.tap(find.text('Jump to latest'));
       await tester.pumpAndSettle();
@@ -149,4 +150,51 @@ void main() {
       expect(buttonCenter.dx, closeTo(stackCenter.dx, 0.1));
     },
   );
+
+  testWidgets('sits on the top edge when the newest entries are on top, '
+      'and slides away once the view is back on them', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: S.localizationsDelegates,
+        supportedLocales: S.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 300,
+            child: Stack(
+              key: const ValueKey('fab-stack'),
+              children: [
+                ListView.builder(
+                  controller: controller,
+                  reverse: true,
+                  itemExtent: 40,
+                  itemCount: 20,
+                  itemBuilder: (context, index) => Text('Row $index'),
+                ),
+                PositionedJumpToLatestFab(
+                  scrollController: controller,
+                  reversed: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final stack = tester.getRect(find.byKey(const ValueKey('fab-stack')));
+    final pill = tester.getRect(find.text('Jump to latest'));
+    expect(pill.top - stack.top, lessThan(40));
+
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pump();
+    expect(find.text('Jump to latest'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text('Jump to latest'), findsNothing);
+  });
 }

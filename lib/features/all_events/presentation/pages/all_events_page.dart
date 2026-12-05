@@ -9,7 +9,6 @@ import '../../../../components/misc/jump_to_latest_fab.dart';
 import '../../../../core/routes/listen_while_shown.dart';
 import '../../../../core/routes/page_hooks.dart';
 import '../../../../core/theme/theme_provider.dart';
-import '../../../../core/utils/app/reload_apps.dart';
 import '../../../../core/utils/scroll/smooth_scroll_controller.dart';
 import '../../../../core/utils/ui/toast_utils.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -28,7 +27,6 @@ import '../../provider/all_events_provider.dart';
 import '../detail/event_detail_panel.dart';
 import '../event_row/event_row.dart';
 import '../event_row/all_event_row.dart';
-import '../fab/draggable_reload_fab.dart';
 import '../header/filter_bar.dart';
 import '../header/header_bar.dart';
 
@@ -38,7 +36,6 @@ import '../header/header_bar.dart';
 /// - [FilterBar] — per-type filter chips
 /// - [EventRow] list — the streaming events
 /// - [EventDetailPanel] — slides in when a row is selected
-/// - [DraggableReloadFab] — draggable, glass FAB for reload / hot-restart
 ///
 /// Owns the page-level state: scroll controller, selection, auto-scroll,
 /// and the in-memory event cache populated from [filteredAllEventsProvider].
@@ -252,6 +249,19 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
 
   bool _restarting = false;
 
+  /// The port the server last listened on, to start it again there.
+  int? _lastPort;
+
+  /// Stops the WebSocket server; devices drop and wait to reconnect.
+  Future<void> _stopServer() async {
+    final ws = ref.read(wsServerProvider);
+    if (_restarting || !ws.isRunning) return;
+    _lastPort = ws.port;
+    await ws.stop();
+    ref.read(serverStartErrorProvider.notifier).set(null);
+    if (mounted) setState(() {});
+  }
+
   /// Restart the WebSocket server. Forces every connected SDK into its
   /// reconnect path — useful when the port changed, WiFi switched, or the
   /// machineId handshake needs to be verified from scratch.
@@ -259,7 +269,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     if (_restarting) return;
     setState(() => _restarting = true);
     final ws = ref.read(wsServerProvider);
-    final port = ws.isRunning ? ws.port : 9090;
+    final port = ws.isRunning ? ws.port : _lastPort ?? 9090;
     final hadDevices = ref.read(connectedDevicesProvider).length;
 
     try {
@@ -334,37 +344,6 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
     }
   }
 
-  /// Reloads the selected device's app, or every connected one when none is
-  /// selected — see [reloadApps]. Each SDK knows what reload means for it:
-  /// Flutter reassembles, React Native reloads from Metro, Android
-  /// recreates the activity.
-  bool _reloading = false;
-
-  void _reloadApp() {
-    if (_reloading) return;
-    setState(() => _reloading = true);
-    try {
-      reloadApps(context, ref);
-    } finally {
-      if (mounted) setState(() => _reloading = false);
-    }
-  }
-
-  bool _hotRestarting = false;
-
-  /// Hot restart — the heavier Flutter IDE action, sent as
-  /// `server:hot_restart` so Flutter SDKs can branch into their heavy-weight
-  /// handler (apps can register `onHotRestartRequest` to wipe state).
-  void _hotRestartApp() {
-    if (_hotRestarting) return;
-    setState(() => _hotRestarting = true);
-    try {
-      reloadApps(context, ref, hotRestart: true);
-    } finally {
-      if (mounted) setState(() => _hotRestarting = false);
-    }
-  }
-
   UnifiedEvent? _findEvent(String? id) {
     if (id == null) return null;
     return _events.where((e) => e.id == id).firstOrNull;
@@ -373,10 +352,8 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
   @override
   Widget build(BuildContext context) {
     final devices = ref.watch(connectedDevicesProvider);
-    final selectedId = ref.watch(selectedDeviceProvider);
-    final selectedDevice =
-        devices.where((d) => d.deviceId == selectedId).firstOrNull;
     final server = ref.watch(wsServerProvider);
+    if (server.isRunning) _lastPort = server.port;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -400,7 +377,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
               untrimmedCount: _untrimmedCount,
               searchController: _search,
               serverRunning: server.isRunning,
-              port: server.isRunning ? server.port : 9090,
+              port: server.isRunning ? server.port : _lastPort ?? 9090,
               deviceCount: devices.length,
               devices: devices,
               autoScroll: _autoScroll,
@@ -408,10 +385,7 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
               onClear: _clearAll,
               restarting: _restarting,
               onReload: _restartServer,
-              reloading: _reloading,
-              hotRestarting: _hotRestarting,
-              onReloadApp: _reloadApp,
-              onHotRestart: _hotRestartApp,
+              onStop: _stopServer,
             ),
             const FilterBar(),
             // ── Content ──
@@ -539,19 +513,6 @@ class _AllEventsPageState extends ConsumerState<AllEventsPage>
                     ),
             ),
           ],
-        ),
-        // Draggable floating action button — sits on top of every panel
-        // (header / filter bar / event list / detail panel / "jump to
-        // latest" pill) so it's always reachable but never blocks data
-        // because it lives at the screen edge by default and the user can
-        // drag it anywhere within the viewport.
-        DraggableReloadFab(
-          // The devices a reload would hit, so the actions match them.
-          devices: selectedDevice != null ? [selectedDevice] : devices,
-          reloading: _reloading,
-          hotRestarting: _hotRestarting,
-          onReload: _reloadApp,
-          onHotRestart: _hotRestartApp,
         ),
       ],
     );

@@ -140,6 +140,7 @@ class FilterBar extends ConsumerWidget {
               icon: LucideIcons.triangleAlert,
               color: ColorTokens.error,
               isActive: errorsOnly,
+              isMode: true,
               onTap: () => ref
                   .read(allEventsErrorsOnlyProvider.notifier)
                   .toggle(),
