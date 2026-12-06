@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="64" viewBox="0 0 216 64" role="img" aria-label="Download the portable Windows app">
+  <title>Download the portable Windows app</title>
+  <rect x="4" y="4" width="208" height="56" rx="12" fill="#1b57b0"/>
+  <rect x="4.5" y="4.5" width="207" height="55" rx="11.5" fill="none" stroke="#ffffff" stroke-opacity=".16"/>
+  <path transform="translate(23.5 22.5) scale(0.791667)" fill="#ffffff" d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="58" y="27" font-size="11.5" fill-opacity=".82">Download for Windows</text>
+    <text x="58" y="46" font-size="18" font-weight="600">Portable</text>
+  </g>
+</svg>

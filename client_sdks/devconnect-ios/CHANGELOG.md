@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.0 (2026-12-06)
 
-First release of the native iOS SDK (Swift Package Manager, iOS 14+).
+First release of the native iOS SDK (Swift Package Manager, iOS 14+; CocoaPods from this repository, iOS 15+), tagged `ios-1.0.0`.
 
 - **Connection** (protocol v2): `URLSessionWebSocketTask` client with
   handshake (`platform: "ios"`), pairing check (HMAC proof of the desktop's
