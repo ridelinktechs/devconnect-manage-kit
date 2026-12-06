@@ -4,6 +4,8 @@ Protocol v2, with the DevConnect desktop that speaks it. Older desktops keep
 working as long as no `pairingCode` is set: chunks and heartbeat turn on
 only when the desktop announces them.
 
+- **Requirements**: Dart 3.3 and Flutter 3.19 or newer, the minimum that
+  `device_info_plus` 11 already needed; the SDK constraint now says so.
 - **Pairing**: new `pairingCode` option. The app talks only to a desktop
   that proves it knows the code (HMAC of a fresh nonce); nothing but the
   handshake goes out before, and a desktop that fails is skipped for the

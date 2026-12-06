@@ -285,10 +285,16 @@ upper-cased.
 
 A desktop that isn't paired still sees logs and network traffic, but the
 `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`,
-`X-Api-Key` and `X-Auth-Token` headers, and token, password, secret and API
-key fields in URLs and bodies, arrive as `[REDACTED]`. Every command from it
-(storage edits, SQL, replay, mocks, breakpoints, layout, reload…) is
-refused.
+`X-Api-Key` and `X-Auth-Token` headers arrive as `[REDACTED]`, and so do
+query, form and JSON body fields whose name contains `token`, `password`,
+`passwd`, `secret`, `apikey`, `api_key`, `authorization`, `cookie` or
+`credential`. Every command from it (storage edits, SQL, replay, mocks,
+breakpoints, layout, reload…) is refused.
+
+> [!WARNING]
+> Other names go out as they are: a body field called `api-key` (with a
+> hyphen) or a header called `Api-Key` isn't masked. Pair the device if its
+> traffic carries credentials under such names.
 
 Whatever the connection, values of encrypted stores
 (`EncryptedSharedPreferences`, MMKV with a crypt key) are sent as `***`, a

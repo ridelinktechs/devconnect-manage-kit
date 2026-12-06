@@ -1,7 +1,7 @@
 # DevConnect Manage Kit — Flutter SDK
 
 [![pub.dev](https://img.shields.io/pub/v/devconnect_manage_kit)](https://pub.dev/packages/devconnect_manage_kit)
-[![Flutter](https://img.shields.io/badge/Flutter-3.0%2B-02569B?logo=flutter)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.19%2B-02569B?logo=flutter)](https://flutter.dev)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/ridelinktechs/devconnect-manage-kit/blob/main/LICENSE)
 [![Desktop app](https://img.shields.io/badge/desktop%20app-macOS%20%7C%20Windows-1b57b0)](https://github.com/ridelinktechs/devconnect-manage-kit#download)
 
@@ -23,8 +23,8 @@ Debug your Flutter app with [DevConnect Manage Kit](https://github.com/ridelinkt
 
 | Requirement | Minimum |
 | --- | --- |
-| Flutter | 3.0 |
-| Dart | 3.0 |
+| Flutter | 3.19 |
+| Dart | 3.3 (needed by `device_info_plus` 11) |
 | Platforms | Android, iOS, macOS, Windows, Linux (not web) |
 
 > [!IMPORTANT]
@@ -207,8 +207,9 @@ An untrusted desktop still sees the app's traffic, but the `Authorization`,
 `X-Auth-Token` headers arrive as `[REDACTED]`, and every command it sends
 (storage edits, replays, breakpoints, mocks, deep links…) is refused.
 Whatever the trust, password fields never leave the app (no text, no
-screenshot of a screen showing one or of a `FLAG_SECURE` window) and secure
-storage values are reported as `***` ([SecureStorage](#securestorage)).
+screenshot of a screen showing one or of a `FLAG_SECURE` window), and secure
+storage values are reported as `***` unless the app passes
+`maskValues: false` ([SecureStorage](#securestorage)).
 
 ## Features
 
@@ -452,7 +453,11 @@ class DevConnectGrpcInterceptor extends ClientInterceptor {
     final end = DevConnect.reportGrpcCall(method.path,
         requestStreaming: true, responseStreaming: true);
     final response = invoker(method, requests, options);
-    response.trailers.then((_) => end(), onError: (Object e) => end(error: e));
+    // The trailers complete even when the call fails, so read its status there.
+    response.trailers.then((trailers) {
+      final code = int.tryParse(trailers['grpc-status'] ?? '') ?? StatusCode.unknown;
+      end(error: code == StatusCode.ok ? null : GrpcError.custom(code, trailers['grpc-message']));
+    }, onError: (Object e) => end(error: e));
     return response;
   }
 }

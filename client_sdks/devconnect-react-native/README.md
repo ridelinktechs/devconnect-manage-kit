@@ -627,10 +627,14 @@ custom.reportClear();
 
 #### Edit from the desktop
 
-**Storage → Key-Value** lists, edits, deletes and clears AsyncStorage and
-MMKV once they're set up as above. For any other key-value store,
-register a `StorageAdapter`: `getAll` returns every key and value, and
-`set`, `remove` and `clear` change the store (each may return a promise):
+**Storage → Key-Value** lists, edits, deletes and clears AsyncStorage set
+up with `DevConnectAsyncStorage.patchInPlace` or `wrap`, and MMKV set up
+with `DevConnectMMKV.wrap` or `create` (option 1 above): those register
+the store for editing. The manual reporters (option 2, `DevConnectStorage`)
+only report, so an edit from the desktop gets `no_handler`. For those, and
+for any other key-value store, register a `StorageAdapter`: `getAll`
+returns every key and value, and `set`, `remove` and `clear` change the
+store (each may return a promise):
 
 ```typescript
 DevConnect.registerStorage("prefs", {
