@@ -131,7 +131,7 @@ dependencies {
 //
 // Publish commands:
 //   ./gradlew :publishToMavenLocal                       (test config)
-//   ./gradlew :publishMavenCentralPublicationToCentralPortal   (push to Central)
+//   ./gradlew publishToMavenCentral                          (push to Central)
 mavenPublishing {
     publishToMavenCentral(automaticRelease = true)
     signAllPublications()
