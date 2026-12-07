@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-07)
 
 Protocol v2, with the DevConnect desktop that speaks it. Older desktops keep
 working as long as no `pairingCode` is set: chunks and heartbeat turn on
