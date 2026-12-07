@@ -37,13 +37,15 @@ Logs, network, state, storage, databases, layout, performance and a mock server,
   <br>
   <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-Windows-v1.2.0.msix"><img src="docs/download/windows-installer.svg" width="216" alt="Download the Windows installer"></a>
   <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-Windows-v1.2.0.zip"><img src="docs/download/windows-portable.svg" width="216" alt="Download the portable Windows app"></a>
+  <br>
+  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-Linux-v1.2.0-x64.tar.gz"><img src="docs/download/linux-x64.svg" width="216" alt="Download for Linux x64"></a>
 </p>
 
-<p align="center"><sub>Version 1.2.0, for macOS 12 or later and 64-bit Windows 10 or later. <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases">Release notes and older versions</a></sub></p>
+<p align="center"><sub>Version 1.2.0, for macOS 12 or later, 64-bit Windows 10 or later and 64-bit Linux. <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases">Release notes and older versions</a></sub></p>
 
 - **Which Mac do you have?** Open the Apple menu and choose **About This Mac**. _Chip: Apple M1_ (or M2, M3 and later) means Apple chip; _Processor: … Intel_ means Intel chip. The [Universal .dmg](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-macOS-v1.2.0-universal.dmg) runs on both but is larger.
 - **Windows:** the installer (`.msix`) adds DevConnect to the Start menu; the portable `.zip` runs from any folder without installing.
-- **Linux** (x64, `.tar.gz`) comes with the next release. Until then, [build it from source](#build-from-source).
+- **Linux** (x64): unpack the `.tar.gz` and run `devconnect_manage_tool` next to its `lib` and `data` folders. It needs GTK 3 (`libgtk-3-0`).
 - **The Mac app without a disk image:** [Apple chip](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-macOS-v1.2.0-arm64-app.zip), [Intel chip](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-macOS-v1.2.0-x86_64-app.zip) or [Universal](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.2.0/DevConnectManageTool-macOS-v1.2.0-universal-app.zip) `.zip`.
 
 ### First launch
