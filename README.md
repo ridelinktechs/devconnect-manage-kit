@@ -21,10 +21,12 @@ Logs, network, state, storage, databases, layout, performance and a mock server,
 
 ---
 
-<!-- The film plays inline here: GitHub turns an image that points at an mp4 into a player. -->
+<!-- The preview loops here without sound; the link below plays the whole film. -->
 <p align="center">
-  <img src="https://cdn.jsdelivr.net/gh/ridelinktechs/devconnect-manage-kit@main/docs/demo/devconnect-tutorial.mp4" width="800" alt="DevConnect Manage Kit: the 2-minute tour">
+  <img src="docs/demo/devconnect-tutorial-preview.webp" width="800" alt="DevConnect Manage Kit: a preview of the 2-minute tour">
 </p>
+
+<p align="center"><sub>Preview without sound — <a href="https://cdn.jsdelivr.net/gh/ridelinktechs/devconnect-manage-kit@main/docs/demo/devconnect-tutorial.mp4">watch the full 2-minute tour</a>.</sub></p>
 
 ---
 
