@@ -6,7 +6,7 @@ The desktop app. The SDKs have their own changelogs:
 [Android](client_sdks/devconnect-android/CHANGELOG.md) ·
 [iOS](client_sdks/devconnect-ios/CHANGELOG.md).
 
-## Unreleased
+## 1.2.0 (2026-12-07)
 
 ### What's new
 
