@@ -23,7 +23,7 @@ Logs, network, state, storage, databases, layout, performance and a mock server,
 
 <!-- DEMO_VIDEO: to play the video inline, drag docs/demo/devconnect-tutorial.mp4 into a GitHub issue or PR and put the user-attachments URL it gives alone on a line here, in place of this poster. -->
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/ridelinktechs/devconnect-manage-kit@main/docs/demo/devconnect-tutorial.mp4"><img src="docs/demo/devconnect-tutorial-poster.png" width="800" alt="Watch the 1-minute tour of DevConnect Manage Kit"></a>
+  <a href="https://cdn.jsdelivr.net/gh/ridelinktechs/devconnect-manage-kit@main/docs/demo/devconnect-tutorial.mp4"><img src="docs/demo/devconnect-tutorial-poster.png" width="800" alt="Watch the 2-minute tour of DevConnect Manage Kit"></a>
 </p>
 
 ---
