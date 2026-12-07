@@ -45,7 +45,7 @@ Debug your Flutter app with [DevConnect Manage Kit](https://github.com/ridelinkt
 ```yaml
 # pubspec.yaml
 dependencies:
-  devconnect_manage_kit: ^1.1.1
+  devconnect_manage_kit: ^1.2.0
 ```
 
 Or from the command line:

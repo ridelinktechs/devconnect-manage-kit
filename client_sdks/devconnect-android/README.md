@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("io.github.buivietphi:devconnect-android:1.2.0")
+    implementation("io.github.buivietphi:devconnect-android:1.3.0")
 }
 ```
 
@@ -71,7 +71,7 @@ With the Groovy DSL:
 ```groovy
 // app/build.gradle
 dependencies {
-    implementation 'io.github.buivietphi:devconnect-android:1.2.0'
+    implementation 'io.github.buivietphi:devconnect-android:1.3.0'
 }
 ```
 
