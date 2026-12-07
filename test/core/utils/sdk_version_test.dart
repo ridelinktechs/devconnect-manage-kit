@@ -8,4 +8,9 @@ void main() {
     expect(reportedSdkVersion(null), isNull);
     expect(reportedSdkVersion('1.0.10'), '1.0.10');
   });
+
+  test('the iOS SDK reports its real version, 1.0.0 included', () {
+    expect(reportedSdkVersion('1.0.0', platform: 'ios'), '1.0.0');
+    expect(reportedSdkVersion('1.0.0', platform: 'android'), isNull);
+  });
 }

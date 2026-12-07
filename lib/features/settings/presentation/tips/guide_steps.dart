@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/chrome_palette.dart';
+import 'inline_code.dart';
 import 'keycap.dart';
 
 /// Splits [steps] into lines of (keys, text); `[⇧ ⌘ R] text` names keys.
@@ -32,6 +33,10 @@ class GuideSteps extends StatelessWidget {
     final lines = parseSteps(steps);
     final p = ChromePalette.of(context);
     final text = TextStyle(fontSize: 13, height: 1.5, color: p.text);
+    Widget prose(String line) => Text.rich(
+      TextSpan(children: inlineCodeSpans(context, line, text)),
+      style: text,
+    );
 
     if (lines.every((l) => l.$1.isNotEmpty)) {
       return Container(
@@ -63,7 +68,7 @@ class GuideSteps extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(lines[i].$2, style: text)),
+                    Expanded(child: prose(lines[i].$2)),
                   ],
                 ),
               ),
@@ -135,7 +140,7 @@ class GuideSteps extends StatelessWidget {
                             padding: EdgeInsets.only(
                               top: lines[i].$1.isEmpty ? 0 : 5,
                             ),
-                            child: Text(lines[i].$2, style: text),
+                            child: prose(lines[i].$2),
                           ),
                         ),
                       ],

@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/providers/sdk_versions_provider.dart';
 import '../../core/theme/chrome_palette.dart';
 import '../../core/utils/app/sdk_version.dart';
+import '../../core/utils/scroll/smooth_scroll_view.dart';
 import '../../l10n/generated/app_localizations.dart';
 
 /// A title-bar pill that previews a popover on hover and pins it on click
@@ -265,10 +266,16 @@ class FlyoutPanel extends StatelessWidget {
     this.width = 380,
   });
 
+  /// Room the title bar and the pill take above the panel, plus a margin
+  /// kept free below it.
+  static const _outside = 96.0;
+
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height - _outside;
     return Container(
       width: width,
+      constraints: BoxConstraints(maxHeight: height < 200 ? 200 : height),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
@@ -327,13 +334,22 @@ class FlyoutPanel extends StatelessWidget {
                 ],
               ),
             ),
-            for (final section in sections) ...[
-              Divider(height: 1, thickness: 1, color: palette.border),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                child: section,
+            Flexible(
+              child: SmoothScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final section in sections) ...[
+                      Divider(height: 1, thickness: 1, color: palette.border),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        child: section,
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ],
+            ),
           ],
         ),
       ),
@@ -415,9 +431,6 @@ class FlyoutVersionLine extends StatelessWidget {
               ),
             ),
             Text(loc.sdkTipsChecking, style: muted),
-          ],
-          SdkVersionFetch.untracked => [
-            Text(loc.sdkTipsUntracked, style: muted),
           ],
           SdkVersionFetch.error => [
             Icon(LucideIcons.cloudOff, size: 12, color: palette.textMuted),

@@ -3818,7 +3818,7 @@ class SJa extends S {
 
   @override
   String get guideSdkIosSteps =>
-      'Xcode で File › Add Package Dependencies… を選び、下記の URL を入力\nDevConnect ライブラリをアプリのターゲットに追加\napplication(_:didFinishLaunchingWithOptions:) で、SwiftUI なら App の init() で DevConnect.start を呼ぶ\nURLSession のリクエストを取得するには DevConnect.enableNetworkCapture() を呼ぶ\nデバッグビルドを実行: シミュレーターではこの Mac に自動で接続';
+      'Xcode で File › Add Package Dependencies… を選び、下記の Swift Package Manager の URL を入力して Dependency Rule を Branch › main にし (リポジトリの v1.x タグはデスクトップアプリのもの)、DevConnect ライブラリをアプリのターゲットに追加\nCocoaPods の場合は、下記の pod の行を Podfile のアプリのターゲットに追加して `pod install` を実行\napplication(_:didFinishLaunchingWithOptions:) で、SwiftUI なら App の init() で DevConnect.start を呼ぶ\nURLSession のリクエストを取得するには DevConnect.enableNetworkCapture() を呼ぶ\nデバッグビルドを実行: シミュレーターではこの Mac に自動で接続';
 
   @override
   String get guideSdkIosTip =>
@@ -3826,9 +3826,6 @@ class SJa extends S {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked => 'main ブランチに追従 (リリース確認なし)';
 
   @override
   String get quickStartPairing => 'Wi‑Fi の実機では SDK にこれを渡す';

@@ -1105,10 +1105,9 @@
   "settingsPairingRegenerate": "重新生成 (使用旧配对码的应用需要更新)",
   "settingsPairingHint": "仅通过 Wi-Fi 连接的真机需要：启动 SDK 时将其作为 pairingCode 传入。模拟器和 USB 连接不需要。",
   "guideSdkIosSummary": "添加 Swift 包并在启动时调用一次 DevConnect.start：此后日志、崩溃、性能、UserDefaults 和布局检查器即可使用，调用 enableNetworkCapture() 后还会捕获 URLSession 流量。",
-  "guideSdkIosSteps": "在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac",
+  "guideSdkIosSteps": "在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 Swift Package Manager URL，把 Dependency Rule 设为 Branch › main（仓库的 v1.x 标签属于桌面应用），并把 DevConnect 库添加到应用的 target\n或者使用 CocoaPods：把下方的 pod 行添加到 Podfile 中应用的 target，然后运行 `pod install`\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac",
   "guideSdkIosTip": "在没有 DEBUG 的构建中 start 不会做任何事，所以这些调用可以留在发布代码里；通过 Wi‑Fi 连接的 iPhone 还要传入 pairingCode(见 iPhone 指南)。",
   "sdkTipsIos": "iOS",
-  "sdkTipsUntracked": "跟随 main 分支，不检查发布版本",
   "quickStartPairing": "Wi‑Fi 真机启动 SDK 时传入",
   "timeStart": "开始"
 }

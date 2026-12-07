@@ -3780,7 +3780,7 @@ class SZh extends S {
 
   @override
   String get guideSdkIosSteps =>
-      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
+      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 Swift Package Manager URL，把 Dependency Rule 设为 Branch › main（仓库的 v1.x 标签属于桌面应用），并把 DevConnect 库添加到应用的 target\n或者使用 CocoaPods：把下方的 pod 行添加到 Podfile 中应用的 target，然后运行 `pod install`\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
 
   @override
   String get guideSdkIosTip =>
@@ -3788,9 +3788,6 @@ class SZh extends S {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked => '跟随 main 分支，不检查发布版本';
 
   @override
   String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
@@ -7575,7 +7572,7 @@ class SZhCn extends SZh {
 
   @override
   String get guideSdkIosSteps =>
-      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 URL\n把 DevConnect 库添加到应用的 target\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
+      '在 Xcode 中选择 File › Add Package Dependencies…，输入下方的 Swift Package Manager URL，把 Dependency Rule 设为 Branch › main（仓库的 v1.x 标签属于桌面应用），并把 DevConnect 库添加到应用的 target\n或者使用 CocoaPods：把下方的 pod 行添加到 Podfile 中应用的 target，然后运行 `pod install`\n在 application(_:didFinishLaunchingWithOptions:) 中调用 DevConnect.start，SwiftUI 则在 App 的 init() 中调用\n调用 DevConnect.enableNetworkCapture() 来捕获 URLSession 请求\n运行调试版本：在模拟器中会自动连接到这台 Mac';
 
   @override
   String get guideSdkIosTip =>
@@ -7583,9 +7580,6 @@ class SZhCn extends SZh {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked => '跟随 main 分支，不检查发布版本';
 
   @override
   String get quickStartPairing => 'Wi‑Fi 真机启动 SDK 时传入';
@@ -11377,7 +11371,7 @@ class SZhTw extends SZh {
 
   @override
   String get guideSdkIosSteps =>
-      '在 Xcode 中選擇 File › Add Package Dependencies…，輸入下方的 URL\n把 DevConnect 程式庫加入應用程式的 target\n在 application(_:didFinishLaunchingWithOptions:) 中呼叫 DevConnect.start，SwiftUI 則在 App 的 init() 中呼叫\n呼叫 DevConnect.enableNetworkCapture() 以擷取 URLSession 請求\n執行除錯版本：在模擬器中會自動連線到這台 Mac';
+      '在 Xcode 中選擇 File › Add Package Dependencies…，輸入下方的 Swift Package Manager URL，把 Dependency Rule 設為 Branch › main（儲存庫的 v1.x 標籤屬於桌面應用程式），並把 DevConnect 程式庫加入應用程式的 target\n或者使用 CocoaPods：把下方的 pod 行加入 Podfile 中應用程式的 target，然後執行 `pod install`\n在 application(_:didFinishLaunchingWithOptions:) 中呼叫 DevConnect.start，SwiftUI 則在 App 的 init() 中呼叫\n呼叫 DevConnect.enableNetworkCapture() 以擷取 URLSession 請求\n執行除錯版本：在模擬器中會自動連線到這台 Mac';
 
   @override
   String get guideSdkIosTip =>
@@ -11385,9 +11379,6 @@ class SZhTw extends SZh {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked => '跟隨 main 分支，不檢查發布版本';
 
   @override
   String get quickStartPairing => 'Wi‑Fi 實體裝置啟動 SDK 時傳入';

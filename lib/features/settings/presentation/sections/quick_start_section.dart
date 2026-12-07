@@ -40,9 +40,15 @@ class QuickStartSection extends ConsumerWidget {
             (
               name: 'Flutter',
               prompt: true,
-              before: ['flutter pub add '],
+              commands: [
+                (
+                  manager: 'flutter',
+                  before: 'flutter pub add ',
+                  after: '',
+                  steps: [],
+                ),
+              ],
               package: 'devconnect_manage_kit',
-              after: '',
               next: [
                 '// main.dart › main()',
                 'await DevConnect.initAndRunApp(',
@@ -54,9 +60,16 @@ class QuickStartSection extends ConsumerWidget {
             (
               name: 'React Native',
               prompt: true,
-              before: ['yarn add ', 'npm install '],
+              commands: [
+                (manager: 'yarn', before: 'yarn add ', after: '', steps: []),
+                (
+                  manager: 'npm',
+                  before: 'npm install ',
+                  after: '',
+                  steps: [],
+                ),
+              ],
               package: 'devconnect-manage-kit',
-              after: '',
               next: [
                 '// App.tsx',
                 'import { DevConnect } from "devconnect-manage-kit";',
@@ -66,9 +79,15 @@ class QuickStartSection extends ConsumerWidget {
             (
               name: 'Android',
               prompt: false,
-              before: ['implementation("'],
+              commands: [
+                (
+                  manager: 'Gradle',
+                  before: 'implementation("',
+                  after: '")',
+                  steps: [],
+                ),
+              ],
               package: 'io.github.buivietphi:devconnect-android:1.2.0',
-              after: '")',
               next: [
                 '// MyApp.kt › onCreate()',
                 'DevConnect.installForApp(',
@@ -81,14 +100,34 @@ class QuickStartSection extends ConsumerWidget {
             (
               name: 'iOS',
               prompt: false,
-              before: ['.package(url: "'],
+              commands: [
+                (
+                  manager: 'SwiftPM',
+                  before: '.package(url: "',
+                  after: '", branch: "main")',
+                  steps: [
+                    '// Package.swift: add this line to dependencies',
+                    '// Xcode: File › Add Package Dependencies…, paste just the URL',
+                    '// and set Dependency Rule to Branch › main (the v1.x tags are the desktop app)',
+                    '// then add the DevConnect library to your app target',
+                  ],
+                ),
+                (
+                  manager: 'CocoaPods',
+                  before: "pod 'DevConnect', :git => '",
+                  after: ".git', :tag => 'ios-1.0.0'",
+                  steps: [
+                    '// Podfile › inside your app target, then run: pod install',
+                  ],
+                ),
+              ],
               package: 'https://github.com/ridelinktechs/devconnect-manage-kit',
-              after: '", branch: "main")',
               next: [
                 '// AppDelegate.swift › didFinishLaunching',
                 'import DevConnect',
                 'DevConnect.start(appName: "MyApp")',
                 'DevConnect.enableNetworkCapture()',
+                '// iPhone on Wi-Fi: add NSLocalNetworkUsageDescription to Info.plist',
               ],
             ),
           ],
