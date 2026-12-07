@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-07)
 
 - **Pairing over Wi-Fi**: new `pairingCode` option. The desktop must prove
   it knows the code before the app sends it anything; a Wi-Fi desktop
