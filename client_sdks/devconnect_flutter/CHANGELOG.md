@@ -60,7 +60,7 @@ only when the desktop announces them.
 - **Docs**: every snippet compiles; `driftQueryExecutor` is deprecated (it
   was never a drift `QueryExecutor`; the README has a `QueryInterceptor`).
 
-## 1.1.1
+## 1.1.1 (2026-11-20)
 
 - **Network**: a response read only with `drain()`, or whose subscription's
   `onDone` is replaced (as `asFuture()` does), now completes on the desktop
@@ -71,7 +71,7 @@ only when the desktop announces them.
   request's reported duration, and a request the simulated offline network
   refuses is reported as failed instead of not at all.
 
-## 1.1.0
+## 1.1.0 (2026-11-20)
 
 - **Database inspector**: new `DevConnect.registerDatabase(name, query)`
   lets the desktop's Database page list tables and run SQL through your
@@ -125,7 +125,7 @@ only when the desktop announces them.
 - Docs: the Dio interceptor is added through `InterceptorsWrapper` (it is
   not a Dio `Interceptor` subclass).
 
-## 1.0.6
+## 1.0.6 (2026-08-25)
 
 - **WebSocket inspector (Round 3)**: new `DevConnectWebSocket` wrapper
   (dart:io) and `DevConnectWebSocketHelper` emit `client:ws_open` and
@@ -144,7 +144,7 @@ only when the desktop announces them.
   structured data for headers and query parameters instead of
   stringifying everything.
 
-## 1.0.5
+## 1.0.5 (2026-07-04)
 
 - **Hot reload / hot restart from desktop**: new public API
   `DevConnect.onReloadRequest` and `DevConnect.onHotRestartRequest`.
@@ -164,25 +164,25 @@ only when the desktop announces them.
   `machineId`) are now treated as absent instead of being trusted
   blindly.
 
-## 1.0.4
+## 1.0.4 (2026-06-15)
 
 - **Error monitoring**: new `error_monitor` plugin + cross-platform Error Inspector that captures uncaught and zone errors.
 - **Storage**: `TextComponent`, expanded storage-type coverage, and `SharedPreferences` async + cached wrappers.
 - **Network**: interceptors now parse `multipart/form-data` bodies and capture Android error streams.
 
-## 1.0.3
+## 1.0.3 (2026-04-02)
 
 - Auto HTTP interception (Dio/http), Realm & Isar storage wrappers, zone-mismatch fix.
 
-## 1.0.2
+## 1.0.2 (2026-04-02)
 
 - Storage reporters and auto-wrappers; internal refactor (font/color constants).
 
-## 1.0.1
+## 1.0.1 (2026-04-02)
 
 - Performance profiling, benchmark and memory-leak detection plugins across all SDKs.
 
-## 1.0.0
+## 1.0.0 (2026-04-02)
 
 - Initial release.
 - Auto-intercept HTTP (Dio, http, Firebase, OAuth2, GraphQL, gRPC-web).

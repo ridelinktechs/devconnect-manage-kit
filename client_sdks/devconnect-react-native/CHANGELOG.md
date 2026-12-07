@@ -34,7 +34,7 @@
   storage reads are masked; no BigInt or TextEncoder needed; a query for a
   database the app didn't register fails instead of running on another.
 
-## 1.1.0
+## 1.1.0 (2026-11-20)
 
 - **Database inspector**: new `DevConnect.registerDatabase(name, query)`
   (with the `DatabaseQuery` type) lets the desktop's Database page list
@@ -63,7 +63,7 @@
   connection attempt is still under way, when changes are queued rather
   than lost.
 
-## 1.0.9
+## 1.0.9 (2026-08-25)
 
 - **WebSocket inspector (Round 3)**: new `installWebSocketInterceptor()`
   patches `global.WebSocket` so every constructed socket automatically
@@ -85,7 +85,7 @@
   SDK patches `global.fetch` to match the regex + headers + scope
   and returns the canned response, with optional delay.
 
-## 1.0.8
+## 1.0.8 (2026-07-13)
 
 - **Nested fetch dedup correctness**: the in-flight `fetch` tracker
   is now a `fetchStackCount` counter instead of an `isInsideFetch`
@@ -96,7 +96,7 @@
   interception. Synchronous throws from `originalFetch()` are also
   handled separately so the counter always cleans up.
 
-## 1.0.7
+## 1.0.7 (2026-07-11)
 
 - **Fetch / XHR dedup**: when the same request runs through both
   transports (e.g. `fetch` internally calls `XMLHttpRequest`, or a
@@ -106,7 +106,7 @@
   duplicate rows showed up in DevConnect Manage Tool's network
   inspector. Hot-reload + host-cache features from 1.0.6 unchanged.
 
-## 1.0.6
+## 1.0.6 (2026-07-04)
 
 - **Hot reload from desktop**: new public API
   `DevConnect.registerReloadHandler(() => { ... })`. The SDK now
@@ -138,7 +138,7 @@
   `machineId`) are now treated as absent instead of being trusted
   blindly.
 
-## 1.0.5
+## 1.0.5 (2026-06-12)
 
 - `react-native` peer dependency constraint removed so the kit
   installs on any RN version.
@@ -147,7 +147,7 @@
 - Storage reporters for MMKV, EncryptedStorage, WatermelonDB,
   SQLite, Realm.
 
-## 1.0.4
+## 1.0.4 (2026-04-02)
 
 - HTTP intercept for `fetch` and `axios` with full multipart /
   form-data body parsing.
@@ -155,7 +155,29 @@
 - AsyncStorage, MMKV, EncryptedStorage, WatermelonDB, SQLite,
   Realm reporters.
 
-## 1.0.3
+## 1.0.3 (2026-03-31)
 
-- Initial published release of `devconnect-manage-kit` for React
-  Native.
+- The `react-native` peer dependency constraint is removed, so the kit
+  installs on any React Native version.
+
+## 1.0.2 (2026-03-31)
+
+- Log payloads that are objects are sent as JSON instead of
+  `[object Object]`.
+
+## 1.0.1 (2026-03-31)
+
+- Storage reporters for MMKV, EncryptedStorage, WatermelonDB, SQLite and
+  Realm, with wrappers that report the writes for you.
+- State reporters for Jotai, Valtio, XState and Zustand, next to the
+  existing Redux and MobX ones.
+- The performance monitor, the memory-leak detector, the benchmark and
+  the async tracker.
+- A README for the SDK and more keywords on the package.
+
+## 1.0.0 (2026-03-30)
+
+- The first published release of `devconnect-manage-kit` for React
+  Native: it captures `fetch` and axios with their bodies, the console,
+  Redux and MobX state, and AsyncStorage, and it reports the device to
+  the desktop app.
