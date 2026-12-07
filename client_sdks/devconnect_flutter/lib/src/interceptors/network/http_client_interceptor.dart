@@ -44,7 +44,7 @@ class DevConnectHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     final innerClient = _previous != null
-        ? _previous!.createHttpClient(context)
+        ? _previous.createHttpClient(context)
         : super.createHttpClient(context);
     if (!DevConnectClient.enabled) return innerClient;
     return _DevConnectHttpClient(innerClient);
