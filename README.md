@@ -15,7 +15,7 @@ Logs, network, state, storage, databases, layout, performance and a mock server,
 [![iOS](https://img.shields.io/badge/iOS-SDK-000000?logo=apple)](client_sdks/devconnect-ios/README.md)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[Get started](#get-started) · [What's inside](#whats-inside) · [How it compares](#how-it-compares) · [Download](#download) · [Desktop guide](docs/guide.md) · [Support](#support)
+[Download](#download) · [Get started](#get-started) · [What's inside](#whats-inside) · [How it compares](#how-it-compares) · [Desktop guide](docs/guide.md) · [Support](#support)
 
 </div>
 
@@ -23,8 +23,33 @@ Logs, network, state, storage, databases, layout, performance and a mock server,
 
 <!-- DEMO_VIDEO: to play the video inline, drag docs/demo/devconnect-tutorial.mp4 into a GitHub issue or PR and put the user-attachments URL it gives alone on a line here, in place of this poster. -->
 <p align="center">
-  <a href="https://cdn.jsdelivr.net/gh/ridelinktechs/devconnect-manage-kit@main/docs/demo/devconnect-tutorial.mp4"><img src="docs/demo/devconnect-tutorial-poster.png" width="800" alt="Watch the 3-minute tour of DevConnect Manage Kit"></a>
+  <a href="https://cdn.jsdelivr.net/gh/ridelinktechs/devconnect-manage-kit@main/docs/demo/devconnect-tutorial.mp4"><img src="docs/demo/devconnect-tutorial-poster.png" width="800" alt="Watch the 1-minute tour of DevConnect Manage Kit"></a>
 </p>
+
+---
+
+## Download
+
+<!-- Point these links at the new files on every desktop release. -->
+<p align="center">
+  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-arm64.dmg"><img src="docs/download/mac-apple-chip.svg" width="216" alt="Download for Mac with Apple chip"></a>
+  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-x86_64.dmg"><img src="docs/download/mac-intel-chip.svg" width="216" alt="Download for Mac with Intel chip"></a>
+  <br>
+  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-Windows-v1.1.0.msix"><img src="docs/download/windows-installer.svg" width="216" alt="Download the Windows installer"></a>
+  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-Windows-v1.1.0.zip"><img src="docs/download/windows-portable.svg" width="216" alt="Download the portable Windows app"></a>
+</p>
+
+<p align="center"><sub>Version 1.1.0, for macOS 12 or later and 64-bit Windows 10 or later. <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases">Release notes and older versions</a></sub></p>
+
+- **Which Mac do you have?** Open the Apple menu and choose **About This Mac**. _Chip: Apple M1_ (or M2, M3 and later) means Apple chip; _Processor: … Intel_ means Intel chip. The [Universal .dmg](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-universal.dmg) runs on both but is larger.
+- **Windows:** the installer (`.msix`) adds DevConnect to the Start menu; the portable `.zip` runs from any folder without installing.
+- **Linux** (x64, `.tar.gz`) comes with the next release. Until then, [build it from source](#build-from-source).
+- **The Mac app without a disk image:** [Apple chip](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-arm64-app.zip), [Intel chip](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-x86_64-app.zip) or [Universal](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-universal-app.zip) `.zip`.
+
+### First launch
+
+- **macOS** blocks the app the first time because it isn't notarized yet. Open **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/DevConnect.app`.
+- **Windows:** the installer is signed with a self-signed test certificate, so trust it once before installing: right-click the `.msix` → Properties → Digital Signatures → Details → View Certificate → Install Certificate → Local Machine → Trusted People. The portable `.zip` needs none of this.
 
 ---
 
@@ -127,30 +152,7 @@ Reactotron and React Native DevTools debug React Native apps, Flutter DevTools d
 
 ---
 
-## Download
-
-<!-- Point these links at the new files on every desktop release. -->
-<p align="center">
-  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-arm64.dmg"><img src="docs/download/mac-apple-chip.svg" width="216" alt="Download for Mac with Apple chip"></a>
-  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-x86_64.dmg"><img src="docs/download/mac-intel-chip.svg" width="216" alt="Download for Mac with Intel chip"></a>
-  <br>
-  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-Windows-v1.1.0.msix"><img src="docs/download/windows-installer.svg" width="216" alt="Download the Windows installer"></a>
-  <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-Windows-v1.1.0.zip"><img src="docs/download/windows-portable.svg" width="216" alt="Download the portable Windows app"></a>
-</p>
-
-<p align="center"><sub>Version 1.1.0, for macOS 12 or later and 64-bit Windows 10 or later. <a href="https://github.com/ridelinktechs/devconnect-manage-kit/releases">Release notes and older versions</a></sub></p>
-
-- **Which Mac do you have?** Open the Apple menu and choose **About This Mac**. _Chip: Apple M1_ (or M2, M3 and later) means Apple chip; _Processor: … Intel_ means Intel chip. The [Universal .dmg](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-universal.dmg) runs on both but is larger.
-- **Windows:** the installer (`.msix`) adds DevConnect to the Start menu; the portable `.zip` runs from any folder without installing.
-- **Linux** (x64, `.tar.gz`) comes with the next release. Until then, [build it from source](#build-from-source).
-- **The Mac app without a disk image:** [Apple chip](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-arm64-app.zip), [Intel chip](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-x86_64-app.zip) or [Universal](https://github.com/ridelinktechs/devconnect-manage-kit/releases/download/v1.1.0/DevConnectManageTool-macOS-v1.1.0-universal-app.zip) `.zip`.
-
-### First launch
-
-- **macOS** blocks the app the first time because it isn't notarized yet. Open **System Settings → Privacy & Security** and click **Open Anyway**, or run `xattr -dr com.apple.quarantine /Applications/DevConnect.app`.
-- **Windows:** the installer is signed with a self-signed test certificate, so trust it once before installing: right-click the `.msix` → Properties → Digital Signatures → Details → View Certificate → Install Certificate → Local Machine → Trusted People. The portable `.zip` needs none of this.
-
-### Build from source
+## Build from source
 
 ```bash
 git clone https://github.com/ridelinktechs/devconnect-manage-kit.git
