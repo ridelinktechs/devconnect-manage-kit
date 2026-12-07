@@ -3871,7 +3871,7 @@ class SVi extends S {
 
   @override
   String get guideSdkIosSteps =>
-      'Trong Xcode, chọn File › Add Package Dependencies… và nhập URL bên dưới\nThêm thư viện DevConnect vào target của app\nGọi DevConnect.start trong application(_:didFinishLaunchingWithOptions:), hoặc trong init() của App nếu dùng SwiftUI\nGọi DevConnect.enableNetworkCapture() để ghi lại các request URLSession\nChạy bản debug: trên Simulator, app tự kết nối tới Mac này';
+      'Trong Xcode, chọn File › Add Package Dependencies…, nhập URL Swift Package Manager bên dưới, đặt Dependency Rule là Branch › main (các tag v1.x của repo là của app desktop) rồi thêm thư viện DevConnect vào target của app\nHoặc dùng CocoaPods: thêm dòng pod bên dưới vào target của app trong Podfile rồi chạy `pod install`\nGọi DevConnect.start trong application(_:didFinishLaunchingWithOptions:), hoặc trong init() của App nếu dùng SwiftUI\nGọi DevConnect.enableNetworkCapture() để ghi lại các request URLSession\nChạy bản debug: trên Simulator, app tự kết nối tới Mac này';
 
   @override
   String get guideSdkIosTip =>
@@ -3879,10 +3879,6 @@ class SVi extends S {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked =>
-      'Theo nhánh main, không kiểm tra bản phát hành';
 
   @override
   String get quickStartPairing => 'Điện thoại qua Wi‑Fi: khởi động SDK với';

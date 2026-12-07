@@ -10,11 +10,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../../core/providers/pairing_code_provider.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../../../../core/theme/color_tokens.dart';
+import '../../../../core/utils/scroll/smooth_scroll_view.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../shared/focus_ring.dart';
 import 'code_snippet.dart';
 import 'guide_steps.dart';
 import 'guides.dart';
+import 'inline_code.dart';
 
 const _ease = Cubic(0.2, 0.8, 0.2, 1);
 const _spring = Cubic(0.34, 1.45, 0.64, 1);
@@ -192,14 +194,16 @@ class _GuideDialogState extends State<GuideDialog> {
                               ),
                             );
                           },
-                          child: _GuidePage(
+                          child: SelectionArea(
                             key: ValueKey(_index),
-                            guide: guide,
-                            position:
-                                '${widget.tabLabel} · ${_index + 1}/${widget.guides.length}',
-                            port: widget.port,
-                            host: widget.host,
-                            onClose: _close,
+                            child: _GuidePage(
+                              guide: guide,
+                              position:
+                                  '${widget.tabLabel} · ${_index + 1}/${widget.guides.length}',
+                              port: widget.port,
+                              host: widget.host,
+                              onClose: _close,
+                            ),
                           ),
                         ),
                       ),
@@ -313,7 +317,6 @@ class _GuidePage extends StatelessWidget {
   final VoidCallback onClose;
 
   const _GuidePage({
-    super.key,
     required this.guide,
     required this.position,
     required this.port,
@@ -332,6 +335,7 @@ class _GuidePage extends StatelessWidget {
       letterSpacing: 0.2,
       color: p.textMuted,
     );
+    final summary = TextStyle(fontSize: 13, height: 1.55, color: p.textMuted);
     final steps = guide.steps;
     final tip = guide.tip;
     final keysOnly =
@@ -397,13 +401,15 @@ class _GuidePage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        guide.summary,
-                        style: TextStyle(
-                          fontSize: 13,
-                          height: 1.55,
-                          color: p.textMuted,
+                      Text.rich(
+                        TextSpan(
+                          children: inlineCodeSpans(
+                            context,
+                            guide.summary,
+                            summary,
+                          ),
                         ),
+                        style: summary,
                       ),
                     ],
                   ),
@@ -416,7 +422,7 @@ class _GuidePage extends StatelessWidget {
         ),
         if (hasBody)
           Flexible(
-            child: SingleChildScrollView(
+            child: SmoothScrollView(
               padding: const EdgeInsets.fromLTRB(24, 4, 24, 22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -456,7 +462,7 @@ class _GuidePage extends StatelessWidget {
   }
 }
 
-/// "Pro tip" note with an accent bar down its left edge.
+/// "Pro tip" note: a tinted, bordered box led by a lightbulb.
 class _TipCallout extends StatelessWidget {
   final String text;
   final Color color;
@@ -466,61 +472,41 @@ class _TipCallout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: p.isDark ? 0.09 : 0.07),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(width: 3, color: color),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 11, 14, 12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Icon(
-                          LucideIcons.lightbulb,
-                          size: 15,
-                          color: color,
-                        ),
+    final style = TextStyle(fontSize: 13, height: 1.5, color: p.text);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: p.isDark ? 0.09 : 0.07),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 11, 14, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(LucideIcons.lightbulb, size: 15, color: color),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${S.of(context).tipsProTip}  ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: color,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${S.of(context).tipsProTip}  ',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  color: color,
-                                ),
-                              ),
-                              TextSpan(text: text),
-                            ],
-                          ),
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.5,
-                            color: p.text,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                    ...inlineCodeSpans(context, text, style),
+                  ],
                 ),
+                style: style,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

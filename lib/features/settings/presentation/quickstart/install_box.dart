@@ -10,24 +10,34 @@ import '../../../../core/preferences/app_preferences.dart';
 import '../../../../core/theme/chrome_palette.dart';
 import '../shared/focus_ring.dart';
 
-/// One platform of the quick start: its install line, split so only the
-/// start animates when switching, and the code that starts it. [before]
-/// holds one start per package manager; its first word names the manager.
+/// One platform of the quick start: its install line, one per package
+/// manager around the shared [package], so only the parts around it
+/// animate when switching, and the code that starts it.
 typedef InstallTarget = ({
   String name,
   bool prompt,
-  List<String> before,
+  List<InstallCommand> commands,
   String package,
-  String after,
   List<String> next,
+});
+
+/// One package manager's install line: what comes [before] and [after]
+/// the package, and the [steps] shown ahead of the platform's next-step
+/// code.
+typedef InstallCommand = ({
+  String manager,
+  String before,
+  String after,
+  List<String> steps,
 });
 
 /// Dark install box with a tab per platform. Switching slides the
 /// underline over and rewrites only the part of the command that changes;
-/// copying turns the icon into a check, floats a "Copied" bubble and
-/// unfolds the next-step code line by line. A platform with several
-/// package managers gets a switch for them on the right. The chosen tab
-/// and manager are remembered.
+/// copying turns the icon into a check and floats a "Copied" bubble. The
+/// install line wraps instead of running past the box, and the next-step
+/// code shows below it. A platform with several package managers gets a
+/// switch for them on the right. The chosen tab, and each platform's
+/// manager, are remembered.
 class InstallBox extends StatefulWidget {
   final List<InstallTarget> targets;
   final String nextLabel;
@@ -58,17 +68,17 @@ class _InstallBoxState extends State<InstallBox>
     0,
     widget.targets.length - 1,
   );
-  String? _manager = AppPreferences().get<String>(_managerKey);
-  late String _shown = _start;
+  final _managers = <String, String?>{};
+  late InstallCommand _shown = _command;
   late final AnimationController _swap = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 300),
     value: 1,
   );
   bool _leaving = false;
+  bool _morphing = false;
   int _swapId = 0;
   bool _copied = false;
-  bool _unfolded = false;
   Timer? _reset;
   final _tabKeys = <GlobalKey>[];
   final _tabsKey = GlobalKey();
@@ -97,16 +107,21 @@ class _InstallBoxState extends State<InstallBox>
     setState(() => _underline = (x, tab.size.width));
   }
 
-  /// Starts of the current platform's install line, one per manager.
-  List<String> get _starts => widget.targets[_cur].before;
+  /// The current platform's install lines, one per manager.
+  List<InstallCommand> get _commands => widget.targets[_cur].commands;
 
-  /// The start for the chosen manager, else the platform's first one.
-  String get _start => _starts.firstWhere(
-    (s) => _nameOf(s) == _manager,
-    orElse: () => _starts.first,
-  );
-
-  static String _nameOf(String start) => start.split(' ').first;
+  /// The line for the manager picked on this platform, else its first one.
+  InstallCommand get _command {
+    final platform = widget.targets[_cur].name;
+    final manager = _managers.putIfAbsent(
+      platform,
+      () => AppPreferences().get<String>('$_managerKey.$platform'),
+    );
+    return _commands.firstWhere(
+      (c) => c.manager == manager,
+      orElse: () => _commands.first,
+    );
+  }
 
   void _pick(int i) {
     if (i == _cur) return;
@@ -117,9 +132,10 @@ class _InstallBoxState extends State<InstallBox>
   }
 
   void _pickManager(String name) {
-    if (name == _nameOf(_start)) return;
-    setState(() => _manager = name);
-    AppPreferences().set(_managerKey, name);
+    if (name == _command.manager) return;
+    final platform = widget.targets[_cur].name;
+    setState(() => _managers[platform] = name);
+    AppPreferences().set('$_managerKey.$platform', name);
     _morph();
   }
 
@@ -127,19 +143,23 @@ class _InstallBoxState extends State<InstallBox>
   Future<void> _morph() async {
     final id = ++_swapId;
     if (MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _shown = _start);
+      setState(() => _shown = _command);
       return;
     }
-    setState(() => _leaving = true);
+    setState(() {
+      _leaving = true;
+      _morphing = true;
+    });
     _swap.duration = const Duration(milliseconds: 200);
     await _swap.forward(from: 0);
     if (!mounted || id != _swapId) return;
     setState(() {
-      _shown = _start;
+      _shown = _command;
       _leaving = false;
     });
     _swap.duration = const Duration(milliseconds: 300);
     await _swap.forward(from: 0);
+    if (mounted && id == _swapId) setState(() => _morphing = false);
   }
 
   void _step(int d) {
@@ -148,17 +168,52 @@ class _InstallBoxState extends State<InstallBox>
   }
 
   void _copy() {
-    final t = widget.targets[_cur];
-    Clipboard.setData(ClipboardData(text: _start + t.package + t.after));
+    final command = _command;
+    Clipboard.setData(
+      ClipboardData(
+        text: command.before + widget.targets[_cur].package + command.after,
+      ),
+    );
     _reset?.cancel();
-    setState(() {
-      _copied = true;
-      _unfolded = true;
-    });
+    setState(() => _copied = true);
     _reset = Timer(const Duration(milliseconds: 1600), () {
       if (mounted) setState(() => _copied = false);
     });
   }
+
+  /// [text] as a part of the install line: plain text that wraps with the
+  /// rest, or while the line switches, a piece that fades, blurs and shifts.
+  InlineSpan _swapping(String text, TextStyle style) => !_morphing
+      ? TextSpan(text: text, style: style)
+      : text.isEmpty
+      ? const TextSpan()
+      : WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: AnimatedBuilder(
+            animation: _swap,
+            builder: (context, child) {
+              final t = Curves.ease.transform(_swap.value);
+              final gone = _leaving ? t : 1 - t;
+              return Opacity(
+                opacity: 1 - gone,
+                child: Transform.translate(
+                  offset: Offset(0, (_leaving ? -4 : 4) * gone),
+                  child: gone < 0.01
+                      ? child
+                      : ImageFiltered(
+                          imageFilter: ui.ImageFilter.blur(
+                            sigmaX: 1.5 * gone,
+                            sigmaY: 1.5 * gone,
+                          ),
+                          child: child,
+                        ),
+                ),
+              );
+            },
+            child: Text(text, style: style),
+          ),
+        );
 
   @override
   Widget build(BuildContext context) {
@@ -230,14 +285,14 @@ class _InstallBoxState extends State<InstallBox>
                           duration: reduce
                               ? Duration.zero
                               : const Duration(milliseconds: 200),
-                          child: target.before.length < 2
+                          child: target.commands.length < 2
                               ? const SizedBox.shrink()
                               : _ManagerSwitch(
                                   key: ValueKey(target.name),
                                   names: [
-                                    for (final s in target.before) _nameOf(s),
+                                    for (final c in target.commands) c.manager,
                                   ],
-                                  selected: _nameOf(_start),
+                                  selected: _command.manager,
                                   onPick: _pickManager,
                                 ),
                         ),
@@ -271,54 +326,28 @@ class _InstallBoxState extends State<InstallBox>
                 child: Row(
                   children: [
                     Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            if (target.prompt) ...[
-                              Text(
-                                r'$',
+                      child: SelectionArea(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              if (target.prompt)
+                                TextSpan(
+                                  text: r'$ ',
+                                  style: mono.copyWith(
+                                    color: const Color(0xFF6B7280),
+                                  ),
+                                ),
+                              _swapping(_shown.before, mono),
+                              TextSpan(
+                                text: target.package,
                                 style: mono.copyWith(
-                                  color: const Color(0xFF6B7280),
+                                  color: const Color(0xFFC4B5FD),
                                 ),
                               ),
-                              const SizedBox(width: 8),
+                              _swapping(_shown.after, mono),
                             ],
-                            AnimatedBuilder(
-                              animation: _swap,
-                              builder: (context, child) {
-                                final t = Curves.ease.transform(_swap.value);
-                                final gone = _leaving ? t : 1 - t;
-                                return Opacity(
-                                  opacity: 1 - gone,
-                                  child: Transform.translate(
-                                    offset: Offset(
-                                      0,
-                                      (_leaving ? -4 : 4) * gone,
-                                    ),
-                                    child: gone < 0.01
-                                        ? child
-                                        : ImageFiltered(
-                                            imageFilter: ui.ImageFilter.blur(
-                                              sigmaX: 1.5 * gone,
-                                              sigmaY: 1.5 * gone,
-                                            ),
-                                            child: child,
-                                          ),
-                                  ),
-                                );
-                              },
-                              child: Text(_shown, style: mono),
-                            ),
-                            Text(
-                              target.package,
-                              style: mono.copyWith(
-                                color: const Color(0xFFC4B5FD),
-                              ),
-                            ),
-                            if (target.after.isNotEmpty)
-                              Text(target.after, style: mono),
-                          ],
+                          ),
+                          style: mono.copyWith(height: 1.55),
                         ),
                       ),
                     ),
@@ -352,17 +381,14 @@ class _InstallBoxState extends State<InstallBox>
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: p.border.withValues(alpha: 0.8)),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var k = 0; k < target.next.length; k++)
-                _UnfoldLine(
-                  key: ValueKey('${target.name}-$k'),
-                  text: target.next[k],
-                  shown: _unfolded,
-                  delay: Duration(milliseconds: 150 + k * 120),
-                ),
-            ],
+          child: SelectionArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final line in [..._command.steps, ...target.next])
+                  _CodeLine(line),
+              ],
+            ),
           ),
         ),
       ],
@@ -559,69 +585,19 @@ class _CopyButton extends StatelessWidget {
   }
 }
 
-/// A line of the next-step code: dim until [shown], then it slides in
-/// after [delay].
-class _UnfoldLine extends StatefulWidget {
+/// A line of the next-step code, its comments, strings and keywords
+/// colored.
+class _CodeLine extends StatelessWidget {
   final String text;
-  final bool shown;
-  final Duration delay;
 
-  const _UnfoldLine({
-    super.key,
-    required this.text,
-    required this.shown,
-    required this.delay,
-  });
-
-  @override
-  State<_UnfoldLine> createState() => _UnfoldLineState();
-}
-
-class _UnfoldLineState extends State<_UnfoldLine> {
-  static const _pill = Cubic(0.3, 1.3, 0.5, 1);
-
-  late bool _on = widget.shown;
-  Timer? _wait;
-
-  @override
-  void didUpdateWidget(_UnfoldLine old) {
-    super.didUpdateWidget(old);
-    if (widget.shown == _on || _wait != null) return;
-    if (!widget.shown || MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _on = widget.shown);
-      return;
-    }
-    _wait = Timer(widget.delay, () {
-      _wait = null;
-      if (mounted) setState(() => _on = true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _wait?.cancel();
-    super.dispose();
-  }
+  const _CodeLine(this.text);
 
   @override
   Widget build(BuildContext context) {
     final p = ChromePalette.of(context);
-    return AnimatedOpacity(
-      opacity: _on ? 1 : 0.25,
-      duration: const Duration(milliseconds: 350),
-      child: AnimatedSlide(
-        offset: _on ? Offset.zero : const Offset(-0.012, 0),
-        duration: const Duration(milliseconds: 450),
-        curve: _pill,
-        child: Text.rich(
-          TextSpan(children: _highlight(widget.text, p)),
-          style: chromeMono(
-            context,
-            size: 12,
-            color: p.text,
-          ).copyWith(height: 1.7),
-        ),
-      ),
+    return Text.rich(
+      TextSpan(children: _highlight(text, p)),
+      style: chromeMono(context, size: 12, color: p.text).copyWith(height: 1.7),
     );
   }
 

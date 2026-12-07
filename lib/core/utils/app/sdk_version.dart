@@ -40,6 +40,8 @@ const _legacyHandshakeVersion = '1.0.0';
 
 /// The SDK version a device reported in its handshake, or null when it's
 /// unknown: nothing reported, or the [_legacyHandshakeVersion] that older
-/// SDKs hardcode.
-String? reportedSdkVersion(String? handshake) =>
-    handshake == _legacyHandshakeVersion ? null : handshake;
+/// SDKs hardcode. iOS (`platform` `ios`) always reports its real version.
+String? reportedSdkVersion(String? handshake, {String? platform}) =>
+    handshake == _legacyHandshakeVersion && platform != 'ios'
+    ? null
+    : handshake;

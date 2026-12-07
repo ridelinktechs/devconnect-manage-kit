@@ -152,7 +152,7 @@ void main() {
       'and remembered', (tester) async {
     Future<void> reset() async {
       await AppPreferences().set('quickStartPlatform', null);
-      await AppPreferences().set('quickStartManager', null);
+      await AppPreferences().set('quickStartManager.React Native', null);
     }
 
     await reset();
@@ -188,14 +188,76 @@ void main() {
 
     await tester.tap(find.text('npm'));
     await tester.pumpAndSettle();
-    expect(find.text('npm install '), findsOneWidget);
+    expect(find.text(r'$ npm install devconnect-manage-kit'), findsOneWidget);
     await tester.tap(find.byIcon(LucideIcons.copy));
     await tester.pump(const Duration(seconds: 2));
     expect(copied, 'npm install devconnect-manage-kit');
-    expect(AppPreferences().get<String>('quickStartManager'), 'npm');
+    expect(
+      AppPreferences().get<String>('quickStartManager.React Native'),
+      'npm',
+    );
 
     await tester.tap(find.text('Flutter'));
     await tester.pumpAndSettle();
     expect(find.text('npm'), findsNothing);
+  });
+
+  testWidgets('iOS installs with SwiftPM or CocoaPods, each with its steps, '
+      'without touching the React Native pick', (tester) async {
+    Future<void> reset() async {
+      await AppPreferences().set('quickStartPlatform', null);
+      await AppPreferences().set('quickStartManager.React Native', null);
+      await AppPreferences().set('quickStartManager.iOS', null);
+    }
+
+    await reset();
+    addTearDown(reset);
+    await AppPreferences().set('quickStartManager.React Native', 'npm');
+    String? copied;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String?;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.pumpWidget(
+      _app(
+        const SingleChildScrollView(
+          child: QuickStartSection(ip: '10.0.0.5', port: 9090),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('iOS'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Add Package Dependencies'), findsOneWidget);
+    expect(find.text('DevConnect.enableNetworkCapture()'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.copy));
+    await tester.pump(const Duration(seconds: 2));
+    expect(
+      copied,
+      '.package(url: "https://github.com/ridelinktechs/devconnect-manage-kit", '
+      'branch: "main")',
+    );
+
+    await tester.tap(find.text('CocoaPods'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('pod install'), findsOneWidget);
+    await tester.tap(find.byIcon(LucideIcons.copy));
+    await tester.pump(const Duration(seconds: 2));
+    expect(
+      copied,
+      "pod 'DevConnect', :git => 'https://github.com/ridelinktechs/devconnect-manage-kit.git', :tag => 'ios-1.0.0'",
+    );
+    expect(AppPreferences().get<String>('quickStartManager.iOS'), 'CocoaPods');
+    expect(
+      AppPreferences().get<String>('quickStartManager.React Native'),
+      'npm',
+    );
   });
 }

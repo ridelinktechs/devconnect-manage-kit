@@ -60,7 +60,10 @@ class LibUpdateTips extends ConsumerWidget {
     final project = selected != null && selectedEntry != null
         ? status(
             selectedEntry,
-            reportedSdkVersion(selected.sdkVersion),
+            reportedSdkVersion(
+              selected.sdkVersion,
+              platform: selected.platform,
+            ),
             project: '${selected.appName} · ${selected.deviceName}',
           )
         : null;
@@ -129,7 +132,7 @@ String? _installedFor(List<DeviceInfo> devices, SdkPlatform p) {
   final versions =
       devices
           .where((d) => d.platform == p.handshakeId)
-          .map((d) => reportedSdkVersion(d.sdkVersion))
+          .map((d) => reportedSdkVersion(d.sdkVersion, platform: d.platform))
           .nonNulls
           .toList()
         ..sort(compareSdkVersions);
@@ -141,36 +144,44 @@ String? _installedFor(List<DeviceInfo> devices, SdkPlatform p) {
 class _SdkEntry {
   final SdkPlatform platform;
 
-  /// Copyable command that prints the version a project has installed.
-  final String check;
+  /// Copyable commands that print the version a project has installed.
+  final List<String> checks;
 
   /// Copyable install lines; `<version>` is swapped for the latest release.
   final List<String> snippets;
 
-  const _SdkEntry(this.platform, this.check, this.snippets);
+  const _SdkEntry(this.platform, this.checks, this.snippets);
 }
 
 class _SdkCatalog {
   static const entries = [
     _SdkEntry(
       SdkPlatform.flutter,
-      'flutter pub deps --style=compact | grep devconnect_manage_kit',
+      ['flutter pub deps --style=compact | grep devconnect_manage_kit'],
       ['devconnect_manage_kit: ^<version>'],
     ),
-    _SdkEntry(SdkPlatform.reactNative, 'npm ls devconnect-manage-kit', [
-      'npm i devconnect-manage-kit@<version>',
-      'yarn add devconnect-manage-kit@<version>',
-    ]),
+    _SdkEntry(
+      SdkPlatform.reactNative,
+      ['npm ls devconnect-manage-kit'],
+      [
+        'npm i devconnect-manage-kit@<version>',
+        'yarn add devconnect-manage-kit@<version>',
+      ],
+    ),
     _SdkEntry(
       SdkPlatform.android,
-      './gradlew :app:dependencies | grep devconnect-android',
+      ['./gradlew :app:dependencies | grep devconnect-android'],
       ['implementation("io.github.buivietphi:devconnect-android:<version>")'],
     ),
     _SdkEntry(
       SdkPlatform.ios,
-      'xcodebuild -showPackageDependencies | grep devconnect',
+      [
+        'xcodebuild -showPackageDependencies | grep devconnect',
+        'grep DevConnect Podfile.lock',
+      ],
       [
         '.package(url: "https://github.com/ridelinktechs/devconnect-manage-kit", branch: "main")',
+        "pod 'DevConnect', :git => 'https://github.com/ridelinktechs/devconnect-manage-kit.git', :tag => 'ios-<version>'",
       ],
     ),
   ];
@@ -311,7 +322,11 @@ class _SdkRow extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 8, bottom: 4),
                   child: Text(loc.sdkTipsCheckProject, style: muted),
                 ),
-                _Snippet(text: status.entry.check, palette: palette),
+                for (final (i, check) in status.entry.checks.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                    child: _Snippet(text: check, palette: palette),
+                  ),
               ],
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 4),

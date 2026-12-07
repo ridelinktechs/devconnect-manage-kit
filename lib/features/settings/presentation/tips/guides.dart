@@ -450,6 +450,10 @@ List<Guide> buildGuides(S s) => [
     code: const [
       ('Swift Package Manager', 'https://github.com/ridelinktechs/devconnect-manage-kit'),
       (
+        'CocoaPods (Podfile)',
+        "pod 'DevConnect', :git => 'https://github.com/ridelinktechs/devconnect-manage-kit.git', :tag => 'ios-1.0.0'",
+      ),
+      (
         'AppDelegate.swift',
         'import DevConnect\n\n'
             'DevConnect.start(appName: "MyApp")\n'

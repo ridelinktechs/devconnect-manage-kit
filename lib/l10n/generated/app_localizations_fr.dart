@@ -4015,7 +4015,7 @@ class SFr extends S {
 
   @override
   String get guideSdkIosSteps =>
-      'Dans Xcode, choisissez File › Add Package Dependencies… et saisissez l\'URL ci-dessous\nAjoutez la bibliothèque DevConnect à la cible de votre app\nAppelez DevConnect.start dans application(_:didFinishLaunchingWithOptions:), ou dans le init() de votre App avec SwiftUI\nAppelez DevConnect.enableNetworkCapture() pour capturer les requêtes URLSession\nLancez une version debug : dans le Simulateur, elle se connecte seule à ce Mac';
+      'Dans Xcode, choisissez File › Add Package Dependencies…, saisissez l\'URL Swift Package Manager ci-dessous, réglez Dependency Rule sur Branch › main (les tags v1.x du dépôt sont ceux de l\'app desktop) et ajoutez la bibliothèque DevConnect à la cible de votre app\nOu avec CocoaPods, ajoutez la ligne pod ci-dessous à la cible de votre app dans le Podfile, puis lancez `pod install`\nAppelez DevConnect.start dans application(_:didFinishLaunchingWithOptions:), ou dans le init() de votre App avec SwiftUI\nAppelez DevConnect.enableNetworkCapture() pour capturer les requêtes URLSession\nLancez une version debug : dans le Simulateur, elle se connecte seule à ce Mac';
 
   @override
   String get guideSdkIosTip =>
@@ -4023,10 +4023,6 @@ class SFr extends S {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked =>
-      'Suit la branche main, sans vérification de version';
 
   @override
   String get quickStartPairing => 'Téléphone en Wi‑Fi : démarrez le SDK avec';

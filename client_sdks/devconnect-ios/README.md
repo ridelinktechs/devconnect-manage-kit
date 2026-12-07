@@ -42,7 +42,8 @@ Debug your iOS app (Swift or Objective-C, UIKit or SwiftUI) with [DevConnect Man
 ### Swift Package Manager
 
 In Xcode, choose **File → Add Package Dependencies…**, enter the repository
-URL and add the **DevConnect** library to your app target:
+URL, set **Dependency Rule** to **Branch** `main` (or **Commit**, below) and
+add the **DevConnect** library to your app target:
 
 ```text
 https://github.com/ridelinktechs/devconnect-manage-kit
@@ -69,11 +70,13 @@ dependency rule in Xcode, or use the commit its tag points to:
          revision: "6152a33c983c8f8f119bbda447b1a17270959b09"),   // ios-1.0.0
 ```
 
-> [!NOTE]
+> [!IMPORTANT]
 > The SDK shares its repository with the desktop app, whose releases use the
-> repository's version tags (`v1.1.0`…). iOS releases are tagged
-> `ios-<version>` instead, which Swift Package Manager doesn't read as
-> versions, so pin by branch or commit rather than by version.
+> repository's version tags (`v1.1.0`…) and hold no `Package.swift`. Xcode's
+> default rule, **Up to Next Major Version**, picks one of them and fails to
+> resolve the package, so use **Branch** or **Commit**. iOS releases are
+> tagged `ios-<version>`, which Swift Package Manager doesn't read as
+> versions.
 
 ### CocoaPods
 
@@ -573,6 +576,9 @@ DevConnect.start(appName: "MyApp", enabled: false)   // off, whatever the build
   it again so the SDK reports the crash when it connects.
 - **`pod install` can't find `DevConnect`.** Install it with `:git` and
   `:tag` as in [CocoaPods](#cocoapods); it isn't on the CocoaPods trunk.
+- **Xcode can't resolve the package**, or reports no `Package.swift`. Its
+  Dependency Rule is on a version, which picks the desktop app's tags: set it
+  to **Branch** `main` or **Commit** ([Swift Package Manager](#swift-package-manager)).
 
 ## Development
 

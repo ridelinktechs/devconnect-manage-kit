@@ -106,7 +106,10 @@ class _DeviceBottomBarState extends ConsumerState<DeviceBottomBar> {
                   isSelected: isActive,
                   palette: palette,
                   device: d,
-                  sdkVersion: reportedSdkVersion(d.sdkVersion),
+                  sdkVersion: reportedSdkVersion(
+                    d.sdkVersion,
+                    platform: d.platform,
+                  ),
                   hidden: isHidden,
                   onToggleHidden: devices.length > 1 || isHidden
                       ? () {

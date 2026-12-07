@@ -3971,7 +3971,7 @@ class SEn extends S {
 
   @override
   String get guideSdkIosSteps =>
-      'In Xcode, choose File › Add Package Dependencies… and enter the URL below\nAdd the DevConnect library to your app target\nCall DevConnect.start in application(_:didFinishLaunchingWithOptions:), or in your App\'s init() with SwiftUI\nCall DevConnect.enableNetworkCapture() to capture URLSession requests\nRun a debug build: in the Simulator it connects to this Mac by itself';
+      'In Xcode, choose File › Add Package Dependencies…, enter the Swift Package Manager URL below, set Dependency Rule to Branch › main (the repository\'s v1.x tags are the desktop app\'s) and add the DevConnect library to your app target\nOr with CocoaPods, add the pod line below to your app\'s target in the Podfile, then run `pod install`\nCall DevConnect.start in application(_:didFinishLaunchingWithOptions:), or in your App\'s init() with SwiftUI\nCall DevConnect.enableNetworkCapture() to capture URLSession requests\nRun a debug build: in the Simulator it connects to this Mac by itself';
 
   @override
   String get guideSdkIosTip =>
@@ -3979,9 +3979,6 @@ class SEn extends S {
 
   @override
   String get sdkTipsIos => 'iOS';
-
-  @override
-  String get sdkTipsUntracked => 'Follows the main branch, no release check';
 
   @override
   String get quickStartPairing => 'Phone on Wi‑Fi: start the SDK with';

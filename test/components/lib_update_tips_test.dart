@@ -52,10 +52,48 @@ void main() {
     expect(find.text('npm i devconnect-manage-kit@1.0.10'), findsOneWidget);
     expect(find.text('Install the latest version:'), findsNWidgets(4));
     expect(
-      find.text('Follows the main branch, no release check'),
+      find.text(
+        "pod 'DevConnect', :git => 'https://github.com/ridelinktechs/devconnect-manage-kit.git', :tag => 'ios-1.0.0'",
+      ),
       findsOneWidget,
-      reason: 'iOS has no release to check against',
+      reason: 'iOS installs the latest ios-<version> tag with CocoaPods',
     );
+  });
+
+  testWidgets('a window too short for every SDK scrolls the popover down to '
+      'iOS', (tester) async {
+    tester.view.physicalSize = const Size(1280, 560);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sdkLatestVersionsProvider.overrideWith(_Latest.new),
+          connectedDevicesProvider.overrideWith(() => _Devices(const [])),
+        ],
+        child: const MaterialApp(
+          localizationsDelegates: S.localizationsDelegates,
+          supportedLocales: S.supportedLocales,
+          home: Scaffold(
+            body: Stack(
+              children: [
+                Positioned(top: 20, right: 14, child: LibUpdateTips()),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Tips lib'));
+    await tester.pumpAndSettle();
+
+    final pod = find.textContaining(":tag => 'ios-1.0.0'");
+    await tester.scrollUntilVisible(
+      pod,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tester.getRect(pod).bottom, lessThan(560));
   });
 
   for (final (sdk, pill) in [
@@ -113,6 +151,7 @@ class _Latest extends SdkVersionsNotifier {
     flutter: '1.0.7',
     reactNative: '1.0.10',
     android: '1.1.1',
+    ios: '1.0.0',
   );
 }
 
